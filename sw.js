@@ -4,7 +4,7 @@
    Läuft nur über https oder http://localhost, nicht per Doppelklick (file://).
    ⚠️ Beim Ändern einer Datei VERSION hochzählen, sonst bleibt der alte Vorrat. */
 "use strict";
-const VERSION = "wzp-v26";
+const VERSION = "wzp-v27";
 const DATEIEN = ["./", "./index.html", "./wzp.html", "./wzp-167.html", "./manifest.webmanifest", "./jsqr.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",

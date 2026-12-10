@@ -12,7 +12,7 @@ const datei = path.join(__dirname, "..", process.env.WZP_DATEI || "wzp.html");
 const html = fs.readFileSync(datei, "utf8");
 const m = /^\/\* <wzp-calc> \*\/\r?\n([\s\S]*?)^\/\* <\/wzp-calc> \*\//m.exec(html);
 if (!m) throw new Error("Marken <wzp-calc> nicht gefunden in " + datei);
-const { WZP, MESSUNG, CSV } = new Function(m[1] + "\n;return { WZP, MESSUNG, CSV };")();
+const { WZP, MESSUNG, CSV, ORT } = new Function(m[1] + "\n;return { WZP, MESSUNG, CSV, ORT: typeof ORT === \"undefined\" ? null : ORT };")();
 const nahe = (ist, soll, tol, text) => assert.ok(Math.abs(ist - soll) <= tol, `${text || ""} ist ${ist}, soll ${soll} ± ${tol}`);
 
 test("Visierwinkel und Grenzkreis", () => {
@@ -119,4 +119,29 @@ test("Höhe im Standbild wie die Kerben am Flaschenöffner", { skip: !MESSUNG.ho
   // Meter-Skala: Fuß bei −4,57° (1,6 m tiefer in 20 m), 2-m-Marke → Winkel und zurück
   const fuss = -Math.atan(1.6 / 20) * 180 / Math.PI;
   nahe(MESSUNG.hoeheBeiWinkel(fuss, 20, MESSUNG.winkelBeiHoehe(fuss, 20, 26.1)), 26.1, 1e-9, "Skala hin und zurück");
+});
+
+test("GPS mitteln, Fläche zwischen den Punkten, Baumplot", { skip: !ORT && "erst ab 1.9.0" }, () => {
+  // 100 m nach Norden = 100 / 111195 Grad Breite
+  const dLat = 100 / (6371008.8 * Math.PI / 180);
+  const v = ORT.lokal(51.8, 9.6, 51.8 + dLat, 9.6);
+  nahe(v.y, 100, 1e-6, "100 m Nord"); nahe(v.x, 0, 1e-9, "Ost 0");
+  // Mittel: ungenaue Werte (> 2 × bester) fallen weg, Gewicht 1/Genauigkeit²
+  const g = ORT.gpsMitteln([{ lat: 51.8, lon: 9.6, genau: 4 }, { lat: 51.8 + dLat / 10, lon: 9.6, genau: 4 }, { lat: 51.9, lon: 9.7, genau: 40 }]);
+  assert.equal(g.n, 2);
+  nahe(ORT.lokal(51.8, 9.6, g.lat, g.lon).y, 5, 1e-6, "Mitte 5 m nördlich");
+  nahe(g.genau_m, 4, 1e-9, "Genauigkeit"); nahe(g.streuung_m, 5, 1e-3, "Streuung");
+  assert.equal(ORT.gpsMitteln([]), null);
+  // Quadrat 100 m × 100 m mit Punkt in der Mitte: Hülle 1 ha, Raster 50 m
+  const q = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }, { x: 50, y: 50 }];
+  assert.equal(ORT.huelle(q).length, 4);
+  nahe(ORT.flaecheM2(ORT.huelle(q)) / 10000, 1, 1e-9, "Hülle ha");
+  nahe(ORT.raster(q.slice(0, 4)).abstand_m, 100, 1e-9, "Rasterabstand");
+  nahe(ORT.raster(q.slice(0, 4)).je_punkt_ha, 1, 1e-9, "je Punkt ha");
+  // Baum 10 m in Richtung Ost (90°)
+  const b = ORT.baumLage(90, 10); nahe(b.x, 10, 1e-9, "Ost"); nahe(b.y, 0, 1e-9, "Nord");
+  assert.equal(ORT.gradText(51.800123, "lat"), "51,80012° N");
+  assert.equal(ORT.gradText(9.6, "lon"), "9,60000° O");
+  const o = ORT.versetzt(51.8, 9.6, { x: 30, y: -40 }), r = ORT.lokal(51.8, 9.6, o.lat, o.lon);
+  nahe(r.x, 30, 1e-6, "zurück Ost"); nahe(r.y, -40, 1e-6, "zurück Nord");
 });

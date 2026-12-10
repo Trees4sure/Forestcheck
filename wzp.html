@@ -228,6 +228,16 @@
   button.gross { min-height: 56px; font-size: 1.1rem; flex: 1 1 10rem; }
   button.gefahr { border-color: var(--fehler); color: var(--fehler); }
   button.klein { min-height: 40px; padding: .2rem .7rem; font-size: .9rem; }
+  .gps-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .1rem 0 .6rem; font-size: .9rem; }
+  .gps-zeile #ap-gps-text { flex: 1 1 14rem; color: var(--text-2); }
+  .gps-zeile.misst #ap-gps-text { color: inherit; font-weight: 600; }
+  .gps-zeile .gps-knoepfe { display: flex; gap: .4rem; }
+  .ort-bild { display: block; width: 100%; height: 320px; border-radius: 10px; background: var(--fl-2); touch-action: manipulation; }
+  .plot-bild { height: 340px; }
+  .ort-info { margin: .5rem 0 0; }
+  .ort-info .knopfzeile { margin-top: .4rem; }
+  .karte-wahl button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); font-weight: 700; }
+  .ort-wahl { border-left: 4px solid #ff8a00; background: var(--fl-2); padding: .5rem .7rem; border-radius: 8px; }
   button:disabled { opacity: .5; cursor: default; }
   .knopfzeile { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
   :focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
@@ -532,6 +542,13 @@
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
         </div>
+        <div class="gps-zeile" id="ap-gps">
+          <span id="ap-gps-text" aria-live="polite"></span>
+          <span class="gps-knoepfe">
+            <button type="button" class="klein" id="ap-gps-messen">GPS messen</button>
+            <button type="button" class="klein" id="ap-gps-maps" hidden>In Maps</button>
+          </span>
+        </div>
         <span class="nur-sr" id="ap-zaehlstand" aria-live="polite"></span>
         <div class="kacheln" id="ap-kacheln"></div>
         <p class="offen-liste" id="ap-offen" hidden></p>
@@ -583,6 +600,12 @@
         <div class="punktkopf"><h3 id="h-baeume">Gezählte Bäume</h3><span class="hinweis nur-mobil">← wischen zum Löschen</span></div>
         <ul class="baum-liste" id="baum-liste" aria-labelledby="h-baeume"></ul>
       </div>
+
+      <details class="karte aufklapp" id="ap-plot-karte">
+        <summary>Baumplot (Draufsicht)</summary>
+        <canvas class="ort-bild plot-bild" id="ap-plot" role="img" aria-label="Baumplot: gezählte Bäume von oben, Norden oben"></canvas>
+        <div class="ort-info" id="ap-plot-info"></div>
+      </details>
 
       <details class="karte aufklapp">
         <summary>Alle Werte dieses Punkts</summary>
@@ -638,6 +661,17 @@
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
         <button type="button" id="x-ergebnisse">Ergebnisse (wzp_ergebnisse.csv)</button>
       </div>
+    </div>
+    <div class="karte">
+      <h3>Für QGIS und QField (GeoJSON)</h3>
+      <p class="hinweis">Öffnen per Ziehen in QGIS oder als Datei in QField. Koordinaten in WGS 84. Nur Punkte mit GPS.</p>
+      <div class="knopfzeile">
+        <button type="button" id="g-punkte">Punkte (wzp_punkte.geojson)</button>
+        <button type="button" id="g-bestaende">Bestände (wzp_bestaende.geojson)</button>
+        <button type="button" id="g-baeume">Bäume mit Abstand (wzp_baeume.geojson)</button>
+      </div>
+      <p class="hinweis">Bestände: Fläche innerhalb der äußeren Punkte (ab 3 Punkten mit GPS) mit den Bestandswerten.
+        Bäume: nur mit Richtung und gemessenem Abstand, sonst ist ihre Lage unbekannt.</p>
     </div>
     <div class="karte" id="karte-teilen">
       <h3>Mit Kollegen teilen</h3>
@@ -695,6 +729,11 @@
       <div class="knopfzeile">
         <button type="button" id="fz-zuruecksetzen">Alle auf Startwerte</button>
       </div>
+    </div>
+    <div class="karte">
+      <h3>GPS (nur dieses Gerät)</h3>
+      <label class="haken"><input type="checkbox" id="e-gps"> GPS je Punkt mitmessen (beim Zählen in der Kamera und mit „GPS messen“)</label>
+      <p class="hinweis">Die Lage bleibt auf dem Handy. Sie geht nur mit Export oder Sicherung hinaus. Das Handy fragt beim ersten Mal nach der Erlaubnis für den Standort.</p>
     </div>
     <div class="karte">
       <h3>Kamera und Laser (nur dieses Gerät)</h3>
@@ -784,7 +823,13 @@
           Die Suche findet Kürzel, deutschen und lateinischen Namen, z. B. „ahorn“ oder „acer“.
           Blatt und Frucht als Bild gibt es für 66 Arten.</li>
         <li>Ein Punkt ohne gezählten Baum bleibt trotzdem stehen – er zählt in der Auswertung mit 0.</li>
-        <li>Unter <strong>Auswertung</strong> stehen die Bestandeswerte mit Genauigkeit.</li>
+        <li><strong>GPS:</strong> misst beim Zählen in der Kamera mit und mittelt (je länger, desto besser). Ohne Kamera am Punkt „GPS messen“
+          und nach etwa einer Minute „Fertig“. Die App zeigt, wie genau das Handy misst (im Wald oft ± 5–15 m). „In Maps“ öffnet den Punkt in der Karten-App.</li>
+        <li>Unter <strong>Auswertung</strong> stehen die Bestandeswerte mit Genauigkeit und eine <strong>Karte</strong> der Punkte (ohne Hintergrund, läuft offline):
+          Farbe nach G, Punkt antippen für Werte, „Punkt öffnen“, „Baumplot“ und „In Maps“. Darunter die grobe Fläche zwischen den Punkten und der mittlere Punktabstand.</li>
+        <li><strong>Baumplot</strong> (am Punkt aufklappen): die gezählten Bäume von oben, Norden oben. Die Richtung kommt vom Kompass beim Zählen.
+          Wo der Abstand gemessen wurde (Maßband, Laser, ARCore), steht der Baum fest (●), sonst irgendwo auf der gestrichelten Linie bis zum Grenzabstand (○).</li>
+        <li>Für <strong>QGIS und QField</strong> unter „Daten“ als GeoJSON exportieren: Punkte, Bestände (Fläche zwischen den Punkten) und Bäume mit Abstand.</li>
         <li>Unter <strong>Daten</strong> nach jedem Waldgang „Sicherung jetzt …“ drücken. Die Daten liegen sonst nur in diesem Browser.</li>
       </ol>
       <h3>Kamera-Relaskop</h3>
@@ -2551,6 +2596,67 @@ function ergebnisCsv(zeilen) {
   return CSV.schreiben(["bestand", "bereich", "schluessel", "kennwert", "wert"],
     zeilen.map((z) => ({ ...z, wert: z.wert == null ? "" : CSV.zahl(Number(z.wert.toFixed(4))) })));
 }
+/* ---------- 3b'''. ORT: GPS je Punkt, Karte, Fläche, Baumplot ----------
+   Reine Funktionen. Lage in Metern um einen Bezugspunkt (Ost x, Nord y; für Bestände von einigen km genau genug).
+   GPS-Mittel: nur Werte, die höchstens doppelt so ungenau sind wie der beste; gewichtet mit 1 / Genauigkeit².
+   genau_m = Median der vom Handy gemeldeten Genauigkeit der verwendeten Werte, streuung_m = mittlerer Abstand der Werte vom Mittel. */
+const ORT = (() => {
+  const R_ERDE = 6371008.8, RAD = Math.PI / 180;
+  function lokal(lat0, lon0, lat, lon) {
+    return { x: (lon - lon0) * RAD * R_ERDE * Math.cos(lat0 * RAD), y: (lat - lat0) * RAD * R_ERDE };
+  }
+  function abstandM(a, b) { const v = lokal(a.lat, a.lon, b.lat, b.lon); return Math.hypot(v.x, v.y); }
+  function median(w) { const s = [...w].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+  /** fixes: [{lat, lon, genau}] → {lat, lon, genau_m, streuung_m, n} oder null */
+  function gpsMitteln(fixes) {
+    const ok = fixes.filter((f) => isFinite(f.lat) && isFinite(f.lon) && f.genau > 0);
+    if (!ok.length) return null;
+    const best = Math.min(...ok.map((f) => f.genau));
+    const nutz = ok.filter((f) => f.genau <= 2 * best);
+    let sw = 0, sLat = 0, sLon = 0;
+    for (const f of nutz) { const w = 1 / (f.genau * f.genau); sw += w; sLat += w * f.lat; sLon += w * f.lon; }
+    const m = { lat: sLat / sw, lon: sLon / sw };
+    const streuung = nutz.reduce((s, f) => s + abstandM(m, f), 0) / nutz.length;
+    return { lat: m.lat, lon: m.lon, genau_m: median(nutz.map((f) => f.genau)), streuung_m: streuung, n: nutz.length };
+  }
+  /** konvexe Hülle (Monotone Chain), Punkte {x, y}; Ergebnis gegen den Uhrzeigersinn */
+  function huelle(pts) {
+    const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+    if (p.length < 3) return p;
+    const kreuz = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const unten = [], oben = [];
+    for (const q of p) { while (unten.length >= 2 && kreuz(unten[unten.length - 2], unten[unten.length - 1], q) <= 0) unten.pop(); unten.push(q); }
+    for (const q of [...p].reverse()) { while (oben.length >= 2 && kreuz(oben[oben.length - 2], oben[oben.length - 1], q) <= 0) oben.pop(); oben.push(q); }
+    return unten.slice(0, -1).concat(oben.slice(0, -1));
+  }
+  /** Fläche eines Vielecks in m² (Gaußsche Trapezformel) */
+  function flaecheM2(poly) {
+    let s = 0;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a.x * b.y - b.x * a.y; }
+    return Math.abs(s) / 2;
+  }
+  /** Raster grob: mittlerer Abstand zum nächsten Nachbarn und Fläche je Punkt bei Quadratraster (Abstand²) */
+  function raster(pts) {
+    if (pts.length < 2) return null;
+    const d = pts.map((a, i) => Math.min(...pts.filter((_, j) => j !== i).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+    const m = d.reduce((s, v) => s + v, 0) / d.length;
+    return { abstand_m: m, je_punkt_ha: m * m / 10000 };
+  }
+  /** Lage eines Baums vom Mittelpunkt aus: Richtung in Grad (0 = Nord, im Uhrzeigersinn), Abstand in m → {x Ost, y Nord} */
+  function baumLage(richtungGrad, abstandM) {
+    return { x: abstandM * Math.sin(richtungGrad * RAD), y: abstandM * Math.cos(richtungGrad * RAD) };
+  }
+  /** Gradzahl als Text mit Halbkugel, z. B. 51,80012° N */
+  function gradText(w, achse, dez = 5) {
+    const h = achse === "lat" ? (w >= 0 ? "N" : "S") : (w >= 0 ? "O" : "W");
+    return Math.abs(w).toFixed(dez).replace(".", ",") + "° " + h;
+  }
+  /** Punkt um {x Ost, y Nord} Meter verschoben → {lat, lon} */
+  function versetzt(lat, lon, v) {
+    return { lat: lat + v.y / R_ERDE / RAD, lon: lon + v.x / (R_ERDE * Math.cos(lat * RAD)) / RAD };
+  }
+  return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt };
+})();
 /* </wzp-calc> */
 
 /* ---------- 3c. SPEICHER, CSV, OBERFLÄCHE ---------- */
@@ -2559,7 +2665,7 @@ function ergebnisCsv(zeilen) {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.8.2" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.9.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3094,6 +3200,69 @@ function ergebnisCsv(zeilen) {
       el("span", { class: "wert" }, wert, einheit ? el("small", { text: " " + einheit }) : null),
       zusatz ? el("span", { class: "zusatz", text: zusatz }) : null);
   }
+  /* ----- GPS je Punkt: beim Zählen in der Kamera und mit „GPS messen“ mitmessen, dann mitteln ----- */
+  const gpsLauf = { watch: null, punktId: null, fixes: [], quelle: "", timer: 0, fehler: "" };
+  const gpsAn = () => geraet.gps !== false && !!navigator.geolocation;
+  const r7 = (w) => Math.round(w * 1e7) / 1e7;
+  function gpsStarten(punktId, quelle) {
+    if (!gpsAn() || !punktId) return;
+    if (gpsLauf.watch != null) { if (gpsLauf.punktId === punktId) { if (quelle === "knopf") gpsLauf.quelle = "knopf"; return; } gpsStoppen(); }
+    Object.assign(gpsLauf, { punktId, fixes: [], quelle, fehler: "" });
+    gpsLauf.watch = navigator.geolocation.watchPosition((pos) => {
+      gpsLauf.fixes.push({ lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy });
+      gpsZeigen();
+    }, (e) => {
+      gpsLauf.fehler = e.code === 1 ? "Standort nicht erlaubt – in den Browser-Einstellungen für diese Seite freigeben."
+        : e.code === 3 ? "Noch kein GPS-Empfang …" : "GPS nicht verfügbar.";
+      if (e.code === 1) gpsStoppen(false);
+      gpsZeigen();
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    clearTimeout(gpsLauf.timer);
+    if (quelle === "knopf") gpsLauf.timer = setTimeout(() => gpsStoppen(), 90000);    // Knopf: höchstens 90 s
+    gpsZeigen();
+  }
+  /** beendet die Messung und speichert das Mittel am Punkt (beim Zählen nur, wenn genauer als das alte) */
+  function gpsStoppen(sichern = true) {
+    if (gpsLauf.watch != null) navigator.geolocation.clearWatch(gpsLauf.watch);
+    clearTimeout(gpsLauf.timer); gpsLauf.watch = null;
+    const p = daten.punkte.find((q) => q.id === gpsLauf.punktId);
+    const m = ORT.gpsMitteln(gpsLauf.fixes);
+    if (sichern && p && m && (p.lat == null || gpsLauf.quelle === "knopf" || m.genau_m <= (p.gps_genau_m ?? Infinity))) {
+      Object.assign(p, { lat: r7(m.lat), lon: r7(m.lon), gps_genau_m: Math.round(m.genau_m * 10) / 10, gps_n: m.n });
+      speichern(); melde(`GPS gespeichert: ± ${fmt(m.genau_m, 0)} m (${m.n} ${m.n === 1 ? "Wert" : "Werte"}).`);
+    }
+    gpsLauf.fixes = []; gpsLauf.punktId = null;
+    gpsZeigen();
+  }
+  function gpsOrtText(p) { return `${ORT.gradText(p.lat, "lat")} · ${ORT.gradText(p.lon, "lon")} · ± ${fmt(p.gps_genau_m, 0)} m`; }
+  function gpsZeigen() {
+    const p = aktPunkt(); if (!p) return;
+    const laeuft = gpsLauf.watch != null && gpsLauf.punktId === p.id;
+    const m = laeuft ? ORT.gpsMitteln(gpsLauf.fixes) : null;
+    $("ap-gps").classList.toggle("misst", laeuft);
+    $("ap-gps-text").textContent = !gpsAn() ? (navigator.geolocation ? "GPS aus (Einstellungen)." : "Kein GPS in diesem Browser.")
+      : laeuft ? (m ? `GPS misst … ${m.n} ${m.n === 1 ? "Wert" : "Werte"}, Handy meldet ± ${fmt(m.genau_m, 0)} m` : (gpsLauf.fehler || "GPS sucht …"))
+      : gpsLauf.fehler && !p.lat ? gpsLauf.fehler
+      : p.lat != null ? `GPS ${gpsOrtText(p)} (${p.gps_n || 1} ${(p.gps_n || 1) === 1 ? "Wert" : "Werte"})` : "Noch kein GPS – misst beim Zählen in der Kamera mit.";
+    $("ap-gps-messen").textContent = laeuft ? "Fertig" : p.lat != null ? "Neu messen" : "GPS messen";
+    $("ap-gps-messen").hidden = !gpsAn();
+    $("ap-gps-maps").hidden = p.lat == null;
+    if (kam.offen) $("k-stand-text").textContent = zaehlText();
+  }
+  /** Punkt in der Karten-App des Handys zeigen (Android: geo:, sonst OpenStreetMap im Browser) */
+  function inMaps(p) {
+    if (!p || p.lat == null) return;
+    const name = encodeURIComponent(`Punkt ${p.punkt} ${p.bestand}`);
+    const url = /Android/i.test(navigator.userAgent) ? `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${name})`
+      : `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`;
+    window.open(url, "_blank", "noopener");
+  }
+  $("ap-gps-messen").addEventListener("click", () => {
+    const p = aktPunkt(); if (!p) return;
+    if (gpsLauf.watch != null && gpsLauf.punktId === p.id) gpsStoppen(); else gpsStarten(p.id, "knopf");
+  });
+  $("ap-gps-maps").addEventListener("click", () => inMaps(aktPunkt()));
+
   function zeichneAktuellenPunkt() {
     const karte = $("aktueller-punkt");
     const p = daten.punkte.find((x) => x.id === aktuellerPunkt);
@@ -3110,6 +3279,7 @@ function ergebnisCsv(zeilen) {
     $("ap-laserhinweis").textContent = "Mit gemessenem Abstand entschiedene Bäume (Maßband, Laser, ARCore) sind schon waagerecht gerechnet. Wurde der ganze Punkt so entschieden, "
       + "beim Punkt „Gerät korrigiert den Hang selbst“ anhaken – sonst rechnet die App zusätzlich k / cos(Hang).";
     const abl = ablageText(p);
+    gpsZeigen(); plotZeichnen();
     $("ap-info").textContent = `${abl ? abl + " · " : ""}${datumText(p.datum)} · k = ${kText(p.k)} (${fmt(WZP.visierwinkelGrad(p.k), 2)}°) · ${hang}${p.notiz ? " · " + p.notiz : ""}`;
     const bestandBaeume = baeumeDesBestands(p.bestand);
     const kurven = WZP.hoehenkurven(bestandBaeume);
@@ -3285,6 +3455,188 @@ function ergebnisCsv(zeilen) {
     if (wert != null && max > 0) f.append(el("span", { class: "balken", style: `width:${Math.max(2, 100 * wert / max).toFixed(1)}%` }));
     return f;
   }
+  /* ----- Karte der Punkte (ohne Hintergrund, läuft offline) und Baumplot je Punkt ----- */
+  const ORANGE_K = "#ff8a00";
+  const karteZustand = { alle: false, wahl: null, treffer: [] };
+  function farbe(name, ersatz) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || ersatz; }
+  /** Zeichenfläche in Gerätepixeln vorbereiten; gibt Kontext und Größe in CSS-Pixeln */
+  function malflaeche(cv) {
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
+    const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+    return { ctx, w: r.width, h: r.height };
+  }
+  /** runde Maßstabslänge (1, 2, 5 · 10^n) für etwa ziel Meter */
+  function rundeLaenge(ziel) { const e = Math.pow(10, Math.floor(Math.log10(ziel))); return [1, 2, 5, 10].map((f) => f * e).filter((v) => v <= ziel).pop() || e; }
+  function nordpfeil(ctx, x, y, txt) {
+    ctx.fillStyle = txt; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 18); ctx.lineTo(x, y + 13); ctx.lineTo(x + 7, y + 18); ctx.closePath(); ctx.fill();
+    ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("N", x, y + 32);
+  }
+  function massstab(ctx, x, y, mProPx, w, txt) {
+    const m = rundeLaenge(mProPx * w * 0.3), px = m / mProPx;
+    ctx.strokeStyle = txt; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px, y); ctx.lineTo(x + px, y - 5); ctx.stroke();
+    ctx.fillStyle = txt; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(m >= 1000 ? fmt(m / 1000, 0) + " km" : fmt(m, 0) + " m", x, y - 8);
+  }
+  function gruenNachG(G, min, max) {          // hell → dunkel nach G
+    const t = max > min ? Math.max(0, Math.min(1, (G - min) / (max - min))) : 0.5;
+    const a = [207, 227, 207], b = [31, 74, 42];
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+  }
+  function punktZeigen(id, plot) {
+    aktuellerPunkt = id; speichern(); baumFormLeeren(true); zeichneAlles(); leisteZu(); zeigeSeite("b-punkt");
+    if (plot) { $("ap-plot-karte").open = true; plotZeichnen(); requestAnimationFrame(() => $("ap-plot-karte").scrollIntoView({ block: "start", behavior: "smooth" })); }
+    else $("b-punkt").scrollTo({ top: 0 });
+  }
+  function karteKarte(bestand) {
+    const ps = karteZustand.alle ? daten.punkte : daten.punkte.filter((p) => p.bestand === bestand);
+    const mit = ps.filter((p) => p.lat != null && p.lon != null);
+    const chip = (alle, text) => { const b = el("button", { type: "button", class: "klein", "aria-pressed": String(karteZustand.alle === alle), text });
+      b.addEventListener("click", () => { karteZustand.alle = alle; karteZustand.wahl = null; zeichneAuswertung(); }); return b; };
+    const k = el("div", { class: "karte" }, el("div", { class: "punktkopf" }, el("h3", { text: "Karte" }),
+      el("div", { class: "knopfzeile karte-wahl", style: "margin:0" }, chip(false, "Dieser Bestand"), chip(true, "Alle Bestände"))));
+    if (!mit.length) {
+      k.append(el("p", { class: "hinweis", text: "Noch kein Punkt mit GPS. Das GPS misst beim Zählen in der Kamera mit, oder am Punkt „GPS messen“ drücken." }));
+      return k;
+    }
+    const cv = el("canvas", { class: "ort-bild", role: "img", "aria-label": "Karte der Punkte, Norden oben. Punkt antippen für Werte." });
+    const info = el("div", { class: "ort-info", "aria-live": "polite" });
+    k.append(cv, info);
+    // Werte je Punkt aus der Bestandsauswertung
+    const werte = new Map();
+    for (const b of new Set(mit.map((p) => p.bestand))) {
+      const e = bestandErgebnis(b);
+      e.punkte.forEach((x) => werte.set(x.punkt.id, { G: x.G, N: x.N, V: x.V, n: daten.baeume.filter((t) => t.punktId === x.punkt.id).length, bestandG: e.st.G ? e.st.G.mittel : null }));
+    }
+    const lat0 = mit.reduce((s, p) => s + p.lat, 0) / mit.length, lon0 = mit.reduce((s, p) => s + p.lon, 0) / mit.length;
+    const xy = new Map(mit.map((p) => [p.id, ORT.lokal(lat0, lon0, p.lat, p.lon)]));
+    const gruppen = [...new Set(mit.map((p) => p.bestand))].map((b) => ({ b, pts: mit.filter((p) => p.bestand === b).map((p) => xy.get(p.id)) }));
+    // Fläche und Raster (nur je Bestand sinnvoll)
+    if (!karteZustand.alle) {
+      const pts = [...xy.values()], h = ORT.huelle(pts), r = ORT.raster(pts);
+      const teile = [];
+      if (pts.length >= 3) teile.push(`Zwischen den Punkten ${fmt(ORT.flaecheM2(h) / 10000, 1)} ha (Fläche innerhalb der äußeren Punkte).`);
+      if (r) teile.push(`Punktabstand im Mittel ${fmt(r.abstand_m, 0)} m, also je Punkt rund ${fmt(r.je_punkt_ha, 1)} ha bei Quadratraster.`);
+      if (ps.length > mit.length) teile.push(`${ps.length - mit.length} ${ps.length - mit.length === 1 ? "Punkt" : "Punkte"} ohne GPS.`);
+      if (teile.length) k.append(el("p", { class: "hinweis", text: teile.join(" ") + (pts.length >= 2 ? " Grobe Einordnung, GPS im Wald oft ± 5–15 m." : "") }));
+    } else if (ps.length > mit.length) k.append(el("p", { class: "hinweis", text: `${ps.length - mit.length} ${ps.length - mit.length === 1 ? "Punkt" : "Punkte"} ohne GPS.` }));
+
+    function infoZeigen() {
+      const p = mit.find((q) => q.id === karteZustand.wahl);
+      if (!p) { info.replaceChildren(el("p", { class: "hinweis", text: "Punkt antippen: Werte, Punkt öffnen, Baumplot, In Maps." })); return; }
+      const w = werte.get(p.id) || {};
+      const knopf = (text, f) => { const b = el("button", { type: "button", class: "klein", text }); b.addEventListener("click", f); return b; };
+      info.replaceChildren(el("div", { class: "ort-wahl" },
+        el("strong", { text: `Punkt ${p.punkt}` + (karteZustand.alle ? ` · Bestand ${p.bestand}` : "") }),
+        el("span", { text: ` · G ${fmt(w.G, 1)} m²/ha · N ${w.N == null ? "–" : fmt(w.N, 0)} /ha · ${w.n} ${w.n === 1 ? "Baum" : "Bäume"} · GPS ± ${fmt(p.gps_genau_m, 0)} m` }),
+        el("div", { class: "knopfzeile" }, knopf("Punkt öffnen", () => punktZeigen(p.id)), knopf("Baumplot", () => punktZeigen(p.id, true)), knopf("In Maps", () => inMaps(p)))));
+    }
+    function malen() {
+      const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
+      const txt = farbe("--text", "#17221b"), gold = farbe("--gold", "#b58a2a");
+      const alle = [...xy.values()];
+      const minX = Math.min(...alle.map((v) => v.x)), maxX = Math.max(...alle.map((v) => v.x));
+      const minY = Math.min(...alle.map((v) => v.y)), maxY = Math.max(...alle.map((v) => v.y));
+      const spanne = Math.max(maxX - minX, maxY - minY, 60), rand = 44;
+      const s = Math.min((w - 2 * rand) / Math.max(maxX - minX, spanne * 0.3, 1e-9), (h - 2 * rand) / Math.max(maxY - minY, spanne * 0.3, 1e-9));
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const bild = (v) => ({ x: w / 2 + (v.x - cx) * s, y: h / 2 - (v.y - cy) * s });
+      // Flächen je Bestand
+      for (const g of gruppen) {
+        const hl = ORT.huelle(g.pts).map(bild);
+        if (hl.length >= 3) {
+          ctx.beginPath(); hl.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath();
+          ctx.globalAlpha = .18; ctx.fillStyle = gold; ctx.fill(); ctx.globalAlpha = 1;
+          ctx.setLineDash([6, 5]); ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (karteZustand.alle) {
+          const bp = g.pts.map(bild), oben = Math.min(...bp.map((q) => q.y)), mitteX = bp.reduce((a, q) => a + q.x, 0) / bp.length;
+          const bg = werte.get(mit.find((p) => p.bestand === g.b).id).bestandG;
+          ctx.fillStyle = txt; ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(`${g.b}${bg != null ? " · G " + fmt(bg, 1) : ""}`, Math.max(50, Math.min(w - 50, mitteX)), Math.max(14, oben - 20));
+        }
+      }
+      // Punkte
+      const gs = mit.map((p) => (werte.get(p.id) || {}).G).filter((v) => v != null);
+      const gMin = Math.min(...gs), gMax = Math.max(...gs);
+      karteZustand.treffer = [];
+      for (const p of mit) {
+        const q = bild(xy.get(p.id)), G = (werte.get(p.id) || {}).G, r = 13;
+        ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fillStyle = G == null ? "#ccc" : gruenNachG(G, gMin, gMax); ctx.fill();
+        ctx.lineWidth = p.id === karteZustand.wahl ? 4 : 1.5; ctx.strokeStyle = p.id === karteZustand.wahl ? ORANGE_K : "rgba(0,0,0,.35)"; ctx.stroke();
+        const dunkel = G != null && (gMax <= gMin || (G - gMin) / (gMax - gMin) > .45);
+        ctx.fillStyle = dunkel ? "#fff" : "#17221b"; ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(p.punkt), q.x, q.y + 1); ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = txt; ctx.font = "12px system-ui, sans-serif"; if (!karteZustand.alle) ctx.fillText(G == null ? "" : "G " + fmt(G, 0), q.x, q.y + r + 14);
+        karteZustand.treffer.push({ id: p.id, x: q.x, y: q.y });
+      }
+      nordpfeil(ctx, 20, 10, txt);
+      massstab(ctx, 14, h - 12, 1 / s, w, txt);
+    }
+    cv.addEventListener("click", (ev) => {
+      const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      const n = karteZustand.treffer.map((t) => ({ t, d: Math.hypot(t.x - x, t.y - y) })).sort((a, b) => a.d - b.d)[0];
+      karteZustand.wahl = n && n.d < 30 ? n.t.id : null; malen(); infoZeigen();
+    });
+    requestAnimationFrame(() => { malen(); infoZeigen(); });
+    return k;
+  }
+
+  /** Baumplot: gezählte Bäume von oben. Richtung vom Kompass beim Zählen; Abstand nur, wo gemessen – sonst Linie bis zum Grenzabstand. */
+  function plotZeichnen() {
+    const p = aktPunkt(), cv = $("ap-plot"), info = $("ap-plot-info");
+    if (!p || !$("ap-plot-karte").open) return;
+    const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
+    const txt = farbe("--text", "#17221b"), txt2 = farbe("--text-2", "#4d5a51"), braun = "#6b4a2f";
+    const bs = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
+    const mitR = bs.filter((b) => b.richtung_grad != null);
+    const lage = mitR.map((b) => {
+      const ab = b.abstand_h_m ?? b.abstand_m ?? null;
+      const grenz = b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, p.k) : null;
+      return { b, ab, grenz };
+    });
+    const weit = Math.max(5, ...lage.map((l) => l.ab ?? l.grenz ?? 0));
+    const ring = weit > 30 ? 10 : 5, rMax = Math.ceil(weit / ring) * ring;
+    const s = (Math.min(w, h) / 2 - 28) / rMax, mx = w / 2, my = h / 2 + 6;
+    const bild = (richtung, m) => { const v = ORT.baumLage(richtung, m); return { x: mx + v.x * s, y: my - v.y * s }; };
+    // Ringe
+    ctx.strokeStyle = txt2; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.fillStyle = txt2; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left";
+    for (let r = ring; r <= rMax; r += ring) { ctx.beginPath(); ctx.arc(mx, my, r * s, 0, 2 * Math.PI); ctx.stroke(); ctx.fillText(r + " m", mx + r * s * .72 + 3, my + r * s * .72 + 12); }
+    ctx.setLineDash([]);
+    // Bäume
+    const zuletzt = [];
+    for (const l of lage) {
+      const d = l.ab ?? l.grenz ?? rMax * 0.9, q = bild(l.b.richtung_grad, d);
+      ctx.strokeStyle = l.ab != null ? braun : txt2; ctx.lineWidth = l.ab != null ? 2 : 1.2; ctx.setLineDash(l.ab != null ? [] : [5, 4]);
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.setLineDash([]);
+      const r = l.b.bhd_cm != null ? Math.max(4, Math.min(12, l.b.bhd_cm / 5)) : 5;
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI);
+      if (l.ab != null) { ctx.fillStyle = braun; ctx.fill(); } else { ctx.fillStyle = farbe("--fl-2", "#e8eee3"); ctx.fill(); ctx.strokeStyle = braun; ctx.lineWidth = 2; ctx.stroke(); }
+      zuletzt.push({ q, r, nr: l.b.nr, richtung: l.b.richtung_grad });
+    }
+    ctx.fillStyle = txt; ctx.font = "600 12px system-ui, sans-serif";
+    for (const z of zuletzt) {           // Nummer außen neben den Baum
+      const v = ORT.baumLage(z.richtung, 1); ctx.textAlign = v.x >= 0 ? "left" : "right";
+      ctx.fillText(String(z.nr), z.q.x + v.x * (z.r + 4), z.q.y - v.y * (z.r + 4) + 4);
+    }
+    // Mitte
+    ctx.strokeStyle = ORANGE_K; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(mx - 9, my); ctx.lineTo(mx + 9, my); ctx.moveTo(mx, my - 9); ctx.lineTo(mx, my + 9); ctx.stroke();
+    nordpfeil(ctx, w - 22, 8, txt);
+    if (!mitR.length) { ctx.fillStyle = txt2; ctx.font = "13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Noch kein Baum mit Richtung.", mx, h - 14); }
+    // Text darunter
+    const gemessen = lage.filter((l) => l.ab != null).sort((a, b) => a.ab - b.ab);
+    const ohne = bs.length - mitR.length;
+    const teile = [el("p", {}, el("strong", { text: "Mitte: " }), document.createTextNode(p.lat != null ? gpsOrtText(p) : "noch kein GPS"))];
+    if (mitR.length) teile.push(el("p", { class: "hinweis", text: "● Abstand gemessen · ○ Abstand unbekannt: Der Baum steht irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k)." }));
+    if (ohne) teile.push(el("p", { class: "hinweis", text: `${ohne} ${ohne === 1 ? "Baum" : "Bäume"} ohne Richtung (ohne Kompass oder von Hand eingetragen).` }));
+    if (gemessen.length) teile.push(el("p", {}, el("strong", { text: "Wiederfinden: " }), document.createTextNode(gemessen.map((l) =>
+      `Nr. ${l.b.nr} (${l.b.baumart}${l.b.bhd_cm != null ? ", BHD " + fmt(l.b.bhd_cm, 0) : ""}) ${fmt(l.ab, 1)} m in Richtung ${fmt(l.b.richtung_grad, 0)}°`).join(" · ") + ".")));
+    info.replaceChildren(...teile);
+  }
+  $("ap-plot-karte").addEventListener("toggle", plotZeichnen);
+  window.addEventListener("resize", () => { if (!$("b-punkt").hidden) plotZeichnen(); });
+
   function zeichneAuswertung() {
     const sel = $("a-bestand"); const alt = sel.value;
     const liste = bestandListe();
@@ -3315,6 +3667,7 @@ function ergebnisCsv(zeilen) {
     const g10 = e.st.G && e.st.G.punkte_15 != null ? `Für ±15 % bei G etwa ${e.st.G.punkte_15} Punkte nötig, für ±10 % etwa ${e.st.G.punkte_10}.` : "";
     ziel.append(el("div", { class: "karte punkt-karte" }, el("h3", { text: `Bestand ${bestand} · ${e.punkteAnzahl} ${e.punkteAnzahl === 1 ? "Punkt" : "Punkte"}` }),
       kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null));
+    ziel.append(karteKarte(bestand));
     const stZeile = (name, s, dez, einheit) => s ? [name + " (" + einheit + ")", fmt(s.mittel, dez),
       s.se == null ? "–" : "± " + fmt(s.ki_oben - s.mittel, dez), s.vk == null ? "–" : fmt(s.vk, 0) + " %",
       s.punkte_10 == null ? "–" : String(s.punkte_10), s.punkte_15 == null ? "–" : String(s.punkte_15)]
@@ -3371,7 +3724,8 @@ function ergebnisCsv(zeilen) {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  const PUNKT_KOPF = ["bestand", "punkt", "datum", "k", "hang_grad", "hang_durch_geraet", "flaeche_ha", "hm_m", "notiz", "forstamt", "revier", "abteilung"];
+  const PUNKT_KOPF = ["bestand", "punkt", "datum", "k", "hang_grad", "hang_durch_geraet", "flaeche_ha", "hm_m", "notiz", "forstamt", "revier", "abteilung",
+    "lat", "lon", "gps_genau_m", "gps_n"];
   const BAUM_KOPF = ["bestand", "punkt", "nr", "baumart", "zaehlung", "bhd_cm", "bhd_quelle", "abstand_m", "abstand_h_m", "hoehe_m", "formzahl"];
   function sortiertePunkte() { return [...daten.punkte].sort((a, b) => a.bestand.localeCompare(b.bestand, "de") || a.punkt - b.punkt); }
   const csvPunkte = () => CSV.schreiben(PUNKT_KOPF, sortiertePunkte().map((p) => ({
@@ -3380,6 +3734,7 @@ function ergebnisCsv(zeilen) {
       flaeche_ha: CSV.zahl(daten.bestaende[p.bestand] ? daten.bestaende[p.bestand].flaeche_ha : null),
       hm_m: CSV.zahl(daten.bestaende[p.bestand] ? daten.bestaende[p.bestand].hm_m : null), notiz: p.notiz || "",
       forstamt: p.forstamt || "", revier: p.revier || "", abteilung: p.abteilung || "",
+      lat: CSV.zahl(p.lat), lon: CSV.zahl(p.lon), gps_genau_m: CSV.zahl(p.gps_genau_m), gps_n: CSV.zahl(p.gps_n),
     })));
   $("x-punkte").addEventListener("click", () => herunterladen("wzp_punkte.csv", csvPunkte()));
   function csvBaeume() {
@@ -3397,6 +3752,70 @@ function ergebnisCsv(zeilen) {
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
   const csvErgebnisse = () => ergebnisCsv(bestandListe().flatMap((b) => WZP.ergebnisZeilen(b, bestandErgebnis(b))));
   $("x-ergebnisse").addEventListener("click", () => herunterladen("wzp_ergebnisse.csv", csvErgebnisse()));
+  /* ----- Export für QGIS und QField: GeoJSON (WGS 84, Längengrad vor Breitengrad) ----- */
+  function geoHerunterladen(name, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/geo+json" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const rnd = (w, d) => (w == null || !isFinite(w) ? null : Math.round(w * 10 ** d) / 10 ** d);
+  const sammlung = (name, features) => ({ type: "FeatureCollection", name, crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } }, features });
+  function geoPunkte() {
+    const f = [];
+    for (const b of bestandListe()) {
+      const e = bestandErgebnis(b);
+      for (const x of e.punkte) {
+        const p = x.punkt; if (p.lat == null) continue;
+        f.push({ type: "Feature", geometry: { type: "Point", coordinates: [rnd(p.lon, 7), rnd(p.lat, 7)] }, properties: {
+          forstamt: p.forstamt || null, revier: p.revier || null, abteilung: p.abteilung || null, bestand: p.bestand, punkt: p.punkt, datum: p.datum,
+          k: p.k, hang_grad: p.hang_grad ?? null, baeume: daten.baeume.filter((t) => t.punktId === p.id).length, zaehlung: rnd(x.zaehlung, 1),
+          g_m2ha: rnd(x.G, 2), n_ha: rnd(x.N, 1), v_grob_m3ha: rnd(x.V, 1), dg_cm: rnd(x.dg, 1), hg_m: rnd(x.hg, 1),
+          gps_genau_m: p.gps_genau_m ?? null, gps_n: p.gps_n ?? null, notiz: p.notiz || null } });
+      }
+    }
+    return sammlung("wzp_punkte", f);
+  }
+  function geoBestaende() {
+    const f = [];
+    for (const b of bestandListe()) {
+      const ps = daten.punkte.filter((p) => p.bestand === b && p.lat != null);
+      if (ps.length < 3) continue;
+      const lat0 = ps[0].lat, lon0 = ps[0].lon;
+      const h = ORT.huelle(ps.map((p) => ({ ...ORT.lokal(lat0, lon0, p.lat, p.lon), lat: p.lat, lon: p.lon })));
+      if (h.length < 3) continue;
+      const e = bestandErgebnis(b), eins = (feld) => { const w = [...new Set(ps.map((p) => p[feld] || ""))]; return w.length === 1 && w[0] ? w[0] : null; };
+      const ring = [...h, h[0]].map((q) => [rnd(q.lon, 7), rnd(q.lat, 7)]);
+      f.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: {
+        forstamt: eins("forstamt"), revier: eins("revier"), abteilung: eins("abteilung"), bestand: b,
+        punkte: e.punkteAnzahl, punkte_mit_gps: ps.length, flaeche_zwischen_punkten_ha: rnd(ORT.flaecheM2(h) / 10000, 2),
+        g_m2ha: rnd(e.st.G && e.st.G.mittel, 2), n_ha: rnd(e.st.N && e.st.N.mittel, 1), v_fh_m3ha: rnd(e.st.VFH && e.st.VFH.mittel, 1),
+        v_grob_m3ha: rnd(e.st.V && e.st.V.mittel, 1), dg_cm: rnd(e.dg, 1), hg_m: rnd(e.hg, 1) } });
+    }
+    return sammlung("wzp_bestaende", f);
+  }
+  function geoBaeume() {
+    const f = [];
+    for (const t of daten.baeume) {
+      const p = daten.punkte.find((q) => q.id === t.punktId);
+      const ab = t.abstand_h_m ?? t.abstand_m ?? null;
+      if (!p || p.lat == null || t.richtung_grad == null || ab == null) continue;
+      const o = ORT.versetzt(p.lat, p.lon, ORT.baumLage(t.richtung_grad, ab));
+      f.push({ type: "Feature", geometry: { type: "Point", coordinates: [rnd(o.lon, 7), rnd(o.lat, 7)] }, properties: {
+        bestand: p.bestand, punkt: p.punkt, nr: t.nr, baumart: t.baumart, zaehlung: t.zaehlung, bhd_cm: t.bhd_cm ?? null, hoehe_m: t.hoehe_m ?? null,
+        abstand_m: rnd(ab, 2), richtung_grad: rnd(t.richtung_grad, 0) } });
+    }
+    return sammlung("wzp_baeume", f);
+  }
+  function geoExport(name, fn) {
+    const g = fn();
+    if (!g.features.length) { melde(name === "wzp_bestaende" ? "Keine Bestände mit mindestens 3 GPS-Punkten." : name === "wzp_baeume" ? "Keine Bäume mit GPS am Punkt, Richtung und gemessenem Abstand." : "Noch kein Punkt mit GPS."); return; }
+    geoHerunterladen(name + ".geojson", g);
+  }
+  $("g-punkte").addEventListener("click", () => geoExport("wzp_punkte", geoPunkte));
+  $("g-bestaende").addEventListener("click", () => geoExport("wzp_bestaende", geoBestaende));
+  $("g-baeume").addEventListener("click", () => geoExport("wzp_baeume", geoBaeume));
+
 
   /* ----- Sicherung (eine Datei) -----
      Je Punkt eine Prüfzahl über Punkt und Bäume; nach einer Sicherung merkt sich die App die Prüfzahlen.
@@ -3452,7 +3871,8 @@ function ergebnisCsv(zeilen) {
     const punkte = d.punkte.map((q) => ({ bestand: q.bestand, punkt: CSV.zahl(q.punkt), datum: q.datum, k: CSV.zahl(q.k), hang_grad: CSV.zahl(q.hang_grad),
       hang_durch_geraet: q.hang_durch_geraet ? "ja" : "nein", flaeche_ha: CSV.zahl(best[q.bestand] ? best[q.bestand].flaeche_ha : null),
       hm_m: CSV.zahl(best[q.bestand] ? best[q.bestand].hm_m : null), notiz: q.notiz || "", rundum: CSV.zahl(q.rundum),
-      forstamt: q.forstamt || "", revier: q.revier || "", abteilung: q.abteilung || "" }));
+      forstamt: q.forstamt || "", revier: q.revier || "", abteilung: q.abteilung || "",
+      lat: CSV.zahl(q.lat), lon: CSV.zahl(q.lon), gps_genau_m: CSV.zahl(q.gps_genau_m), gps_n: CSV.zahl(q.gps_n) }));
     const baeume = d.baeume.filter((b) => vonId.has(b.punktId)).map((b) => { const q = vonId.get(b.punktId); return {
       bestand: q.bestand, punkt: CSV.zahl(q.punkt), nr: CSV.zahl(b.nr), baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung), bhd_cm: CSV.zahl(b.bhd_cm),
       bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m), abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m),
@@ -3501,7 +3921,7 @@ function ergebnisCsv(zeilen) {
         el("ul", {}, ...fehler.slice(0, 20).map((t) => el("li", { text: t })))));
       return;
     }
-    const fehlend = (roh, soll) => soll.filter((s) => !["formzahl", "abstand_m", "abstand_h_m", "bhd_quelle", "notiz", "flaeche_ha", "hm_m", "hang_durch_geraet", "hang_grad", "forstamt", "revier", "abteilung"].includes(s) && !roh.kopf.includes(s));
+    const fehlend = (roh, soll) => soll.filter((s) => !["formzahl", "abstand_m", "abstand_h_m", "bhd_quelle", "notiz", "flaeche_ha", "hm_m", "hang_durch_geraet", "hang_grad", "forstamt", "revier", "abteilung", "lat", "lon", "gps_genau_m", "gps_n"].includes(s) && !roh.kopf.includes(s));
     if (punkteRoh && fehlend(punkteRoh, PUNKT_KOPF).length) fehler.push(`${punkteRoh.name}: Spalten fehlen: ${fehlend(punkteRoh, PUNKT_KOPF).join(", ")}`);
     if (baeumeRoh && fehlend(baeumeRoh, BAUM_KOPF).length) fehler.push(`${baeumeRoh.name}: Spalten fehlen: ${fehlend(baeumeRoh, BAUM_KOPF).join(", ")}`);
     const zahl = (t) => zahlLesen(t);
@@ -3511,6 +3931,14 @@ function ergebnisCsv(zeilen) {
       const p = { bestand: r.bestand, punkt: zahl(r.punkt), datum: r.datum, k: zahl(r.k), hang_grad: zahl(r.hang_grad),
         hang_durch_geraet: /^(ja|true|1)$/i.test(r.hang_durch_geraet || ""), notiz: (r.notiz || "").slice(0, 200) };
       for (const f of ["forstamt", "revier", "abteilung"]) { const w = (r[f] || "").trim().slice(0, 40); if (w) p[f] = w; }
+      const lat = zahl(r.lat), lon = zahl(r.lon);
+      if (lat !== null && lon !== null) {
+        if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+          p.lat = lat; p.lon = lon;
+          const g = zahl(r.gps_genau_m), n = zahl(r.gps_n);
+          if (g !== null && g >= 0) p.gps_genau_m = g; if (Number.isInteger(n) && n > 0) p.gps_n = n;
+        } else fehler.push(`${zeile}: lat/lon außerhalb der Erde.`);
+      }
       const rundum = zahl(r.rundum); if (rundum >= 0 && rundum <= 100 && rundum !== null) p.rundum = rundum;
       if (!p.bestand || p.bestand.length > 40) fehler.push(`${zeile}: Bestand fehlt oder zu lang.`);
       if (!Number.isInteger(p.punkt) || p.punkt < 1) fehler.push(`${zeile}: Punkt-Nr. ungültig.`);
@@ -4005,7 +4433,8 @@ function ergebnisCsv(zeilen) {
     const p = aktPunkt(); if (!p) return "";
     const bs = daten.baeume.filter((b) => b.punktId === p.id), ohne = bs.filter((b) => b.bhd_cm == null).length;
     return `${bs.length} ${bs.length === 1 ? "Baum" : "Bäume"}` + (ohne ? `, ${ohne} ohne BHD` : "") +
-      (kam.richtung != null && kam.modus === "zaehlen" ? ` · rundum ${fmt(MESSUNG.rundumAnteil([...kam.besucht].map((f) => f * 10)) * 100, 0)} %` : "");
+      (kam.richtung != null && kam.modus === "zaehlen" ? ` · rundum ${fmt(MESSUNG.rundumAnteil([...kam.besucht].map((f) => f * 10)) * 100, 0)} %` : "") +
+      (gpsLauf.watch != null && gpsLauf.punktId === p.id ? (() => { const m = ORT.gpsMitteln(gpsLauf.fixes); return m ? ` · GPS ± ${fmt(m.genau_m, 0)} m` : " · GPS sucht"; })() : "");
   }
   /** Zählung groß im Bild (oben rechts), darunter G; blinkt kurz bei einer neuen Zählung */
   function zahlZeigen(neu) {
@@ -4127,6 +4556,7 @@ function ergebnisCsv(zeilen) {
     ansicht();
     $("k-schliessen").focus();
     wachHalten(true);
+    if (modus === "zaehlen") gpsStarten(aktPunkt().id, "zaehlen");
     await kameraStarten();
   }
   function kameraSchliessen() {
@@ -4136,6 +4566,7 @@ function ergebnisCsv(zeilen) {
       if (r > (p0.rundum || 0)) { p0.rundum = r; speichern(); }
     }
     wachHalten(false);
+    if (gpsLauf.watch != null && gpsLauf.quelle === "zaehlen") gpsStoppen();
     kameraStoppen(); kam.offen = false; kam.angehalten = false;
     $("kamera").hidden = true;
     document.querySelectorAll("body > header, body > nav, body > .rahmen, #blatt-punkt, #speicherwarnung").forEach((e) => { e.inert = false; });
@@ -5468,7 +5899,7 @@ function ergebnisCsv(zeilen) {
       (k.quelle === "arcore" ? ", mit ARCore" : "") + (k.messungen ? `, ${k.messungen.length} Messung${k.messungen.length > 1 ? "en" : ""}` + (k.abweichung != null ? `, Abweichung ${fmt(k.abweichung * 100, 1)} %` : "") : "") + ")."
       : "Kamera noch nicht kalibriert.";
     $("e-laser").checked = !!geraet.laser_an;
-    $("e-kanten").checked = kantenAn(); $("e-arcore").checked = arcoreAn();
+    $("e-kanten").checked = kantenAn(); $("e-arcore").checked = arcoreAn(); $("e-gps").checked = geraet.gps !== false;
     const an = { kanten: kantenAn(), arcore: arcoreAn(), laser: !!geraet.laser_an, rinde: !!geraet.laser_an && !!geraet.rinde_sammeln };
     document.querySelectorAll("[data-versuch]").forEach((e) => { if (e.dataset.versuch in an) e.hidden = !an[e.dataset.versuch]; });
     $("k-ar-start").hidden = !arKal.moeglich || !arcoreAn();
@@ -5491,6 +5922,7 @@ function ergebnisCsv(zeilen) {
     $("kb-tabelle").closest(".tabelle-rahmen").hidden = !kb.n;
   }
   $("e-kanten").addEventListener("change", () => { geraet.kanten_versuch = $("e-kanten").checked; geraetSpeichern(); zeichneGeraet(); });
+  $("e-gps").addEventListener("change", () => { geraet.gps = $("e-gps").checked; if (!geraet.gps) gpsStoppen(false); geraetSpeichern(); zeichneGeraet(); zeichneAktuellenPunkt(); });
   $("e-arcore").addEventListener("change", () => { geraet.arcore_baum = $("e-arcore").checked; geraetSpeichern(); zeichneGeraet(); });
   $("e-laser").addEventListener("change", () => { geraet.laser_an = $("e-laser").checked; geraetSpeichern(); zeichneGeraet(); });
   $("e-bhd-berechnen").addEventListener("change", () => { geraet.bhd_berechnen = $("e-bhd-berechnen").checked; geraetSpeichern(); zeichneGeraet(); });

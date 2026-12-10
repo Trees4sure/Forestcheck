@@ -2,9 +2,9 @@
 
 Eine einzige HTML-Datei (`wzp.html`), mit der man Winkelzählproben im Bestand erfasst und auswertet: G, N, V je ha,
 dg, mittlerer BHD, Hg, Baumartenanteile, Durchmesserverteilung, mit Genauigkeit und nötiger Punktzahl. Läuft offline,
-ohne Server, ohne GPS. Daten als CSV.
+ohne Server. Daten als CSV, Lage der Punkte auch als GeoJSON.
 
-Stand: Version 1.8.2 – Baumarten-Auswahl ohne Sträucher, mit 23 fremdländischen Gehölzen und Blatt-und-Frucht-Bildern. 1.8.0: Ablage nach Forstamt, Revier und Abteilung, Baumarten-Auswahl mit Suche, groben Filtern und Blattbildern, Höhe wie mit den Kerben am Flaschenöffner (Standbild mit Linien an Fuß, Spitze und Marke; Meter-Skala beim Peilen). Davor: Erfassen, Auswerten, Kamera-Relaskop (Stufe 3), Laser am Handy (Stufe 4), Rindenmuster als Versuch (Stufe 6), neue Oberfläche, Teilen per QR-Code und Datei, Kalibrieren mit DIN-A4-Blatt (ohne Maßband mit ARCore), ARCore am Baum (Abstand, BHD, Höhe), Richtungsleiste, Zählfaktor-Vorschlag, Hilfe als rechte Leiste mit Versionsanzeige, Spalt prüfen mit Zollstock, Schnellknöpfe für Baumarten, ARCore mit Prüfungen und Spalt-Probe, Höhe mit dem Neigungssensor, Vorrat nach Formhöhen-Tarif, Kompass geglättet mit Hinweis „schon gezählt“, Bild hell oder invers, Stammkanten im Spalt erkennen (Versuch).
+Stand: Version 1.9.0 – GPS je Punkt (beim Zählen gemittelt, mit Genauigkeit), Karte der Punkte in der Auswertung (ohne Hintergrund, offline; Fläche zwischen den Punkten, Punktabstand), Baumplot je Punkt (Draufsicht aus Kompassrichtung und gemessenem Abstand), Export als GeoJSON für QGIS und QField. 1.8.x: Baumarten-Auswahl ohne Sträucher, mit 23 fremdländischen Gehölzen und Blatt-und-Frucht-Bildern. 1.8.0: Ablage nach Forstamt, Revier und Abteilung, Baumarten-Auswahl mit Suche, groben Filtern und Blattbildern, Höhe wie mit den Kerben am Flaschenöffner (Standbild mit Linien an Fuß, Spitze und Marke; Meter-Skala beim Peilen). Davor: Erfassen, Auswerten, Kamera-Relaskop (Stufe 3), Laser am Handy (Stufe 4), Rindenmuster als Versuch (Stufe 6), neue Oberfläche, Teilen per QR-Code und Datei, Kalibrieren mit DIN-A4-Blatt (ohne Maßband mit ARCore), ARCore am Baum (Abstand, BHD, Höhe), Richtungsleiste, Zählfaktor-Vorschlag, Hilfe als rechte Leiste mit Versionsanzeige, Spalt prüfen mit Zollstock, Schnellknöpfe für Baumarten, ARCore mit Prüfungen und Spalt-Probe, Höhe mit dem Neigungssensor, Vorrat nach Formhöhen-Tarif, Kompass geglättet mit Hinweis „schon gezählt“, Bild hell oder invers, Stammkanten im Spalt erkennen (Versuch).
 
 ## Schnellstart
 
@@ -48,7 +48,8 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen und Rechentests
 
-- `wzp.html` ist die laufende Fassung (1.8.2, Testphase). `wzp-167.html` ist die Fassung 1.6.7 als Rückfall: Sie liest dieselben gespeicherten Punkte und dieselbe Kamera-Kalibrierung. Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
-- Punkte-CSV hat seit 1.8.0 am Ende die Spalten `forstamt`, `revier`, `abteilung` (dürfen leer sein oder fehlen).
+- `wzp.html` ist die laufende Fassung (1.9.0, Testphase). `wzp-167.html` ist die Fassung 1.6.7 als Rückfall: Sie liest dieselben gespeicherten Punkte und dieselbe Kamera-Kalibrierung. Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
+- Punkte-CSV hat seit 1.8.0 am Ende die Spalten `forstamt`, `revier`, `abteilung`, seit 1.9.0 `lat`, `lon` (WGS 84, Dezimalgrad), `gps_genau_m`, `gps_n` (alle dürfen leer sein oder fehlen). 1.6.7 lässt sie beim Bearbeiten stehen (geprüft).
+- GeoJSON (Daten → Für QGIS und QField): `wzp_punkte`, `wzp_bestaende` (Fläche innerhalb der äußeren Punkte, ab 3 Punkten mit GPS), `wzp_baeume` (nur mit Richtung und gemessenem Abstand).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
 - Rechentests: `node --test tests/wzp_calc.test.js` prüft den Rechenteil von `wzp.html`. Beispiel: BHD 40, 30, 20 bei k = 4 ergibt G = 12 m²/ha und N = 215,7 je ha; Höhe im Standbild: 2-m-Marke bei 8 % ergibt 25 m.
