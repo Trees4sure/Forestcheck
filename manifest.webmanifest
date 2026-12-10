@@ -6,8 +6,8 @@
   "start_url": "./wzp.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f4ee",
-  "theme_color": "#2c5a38",
+  "background_color": "#f1f4f3",
+  "theme_color": "#1d4a45",
   "icons": [
     {
       "src": "icons/icon-192.png",

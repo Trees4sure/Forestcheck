@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
-<meta name="theme-color" content="#2c5a38">
+<meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -26,20 +26,22 @@
 <style>
   /* ---------- 1. CSS ---------- */
   :root {
-    --bg: #f2f4ee;          /* Salbei, hell – passend zum Logo */
+    --bg: #f1f4f3;          /* hell, leicht grünblau */
     --fl: #ffffff;          /* Fläche von Karten */
-    --fl-2: #e8eee3;        /* getönte Fläche (Kacheln, Kopfzeilen) */
-    --text: #17221b;
-    --text-2: #4d5a51;
-    --rand: #d3dacd;
-    --akzent: #2c5a38;      /* Waldgrün, Kontrast auf Weiß > 7:1 */
-    --akzent-2: #3f7a4d;
+    --fl-2: #e4ecea;        /* getönte Fläche (Kacheln, Kopfzeilen) */
+    --text: #14211f;
+    --text-2: #4c5d5a;
+    --rand: #cfdad7;
+    --akzent: #1d4a45;      /* Tannen-Petrol, Kontrast auf Weiß > 9:1 */
+    --akzent-2: #2f6b63;
     --akzent-text: #ffffff;
-    --gold: #b58a2a;        /* Goldring des Logos, nur Schmuck und Markierung */
-    --gold-hell: #f3e6c2;
+    --gold: #ff8a00;        /* Orange: Signalfarbe für Linien und Markierungen */
+    --gold-hell: #ffe6c7;
+    --signal: #ff8a00;      /* Hauptknöpfe */
+    --signal-text: #1a1200;
     --warn: #8a3b00;
     --fehler: #a4161a;
-    --ok: #2c5a38;
+    --ok: #2c6b4f;
     --fokus: #0b57d0;
     --schatten: 0 1px 2px rgba(23,34,27,.06), 0 6px 18px rgba(23,34,27,.07);
     --abstand: 1rem;
@@ -51,18 +53,29 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-modus="hell"]) {
-      --bg: #0f1511; --fl: #18211b; --fl-2: #213026; --text: #eef2ef; --text-2: #b4c0b8; --rand: #34423a;
-      --akzent: #8fd19e; --akzent-2: #a9dfb5; --akzent-text: #0c140e; --gold: #d9b45a; --gold-hell: #3a3220;
-      --warn: #ffb37a; --fehler: #ff8a8a; --ok: #8fd19e; --fokus: #8ab4ff;
+      --bg: #0c1514; --fl: #142120; --fl-2: #1c2c2a; --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b;
+      --akzent: #1d4a45; --akzent-2: #7cc2b6; --akzent-text: #ffffff; --gold: #ff8a00; --gold-hell: #3a2a14;
+      --warn: #ffb37a; --fehler: #ff8a8a; --ok: #7cc2a0; --fokus: #8ab4ff;
       --schatten: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
     }
   }
   :root[data-modus="dunkel"] {
-      --bg: #0f1511; --fl: #18211b; --fl-2: #213026; --text: #eef2ef; --text-2: #b4c0b8; --rand: #34423a;
-      --akzent: #8fd19e; --akzent-2: #a9dfb5; --akzent-text: #0c140e; --gold: #d9b45a; --gold-hell: #3a3220;
-      --warn: #ffb37a; --fehler: #ff8a8a; --ok: #8fd19e; --fokus: #8ab4ff;
+      --bg: #0c1514; --fl: #142120; --fl-2: #1c2c2a; --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b;
+      --akzent: #1d4a45; --akzent-2: #7cc2b6; --akzent-text: #ffffff; --gold: #ff8a00; --gold-hell: #3a2a14;
+      --warn: #ffb37a; --fehler: #ff8a8a; --ok: #7cc2a0; --fokus: #8ab4ff;
       --schatten: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
   }
+  /* Dunkel: Kopf und Flächen in dunklem Petrol, Schrift und Ränder im helleren Ton */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-modus="hell"]) nav.unten button[aria-current="page"], :root:not([data-modus="hell"]) details.erklaerung summary { color: var(--akzent-2); }
+    :root:not([data-modus="hell"]) button, :root:not([data-modus="hell"]) .knopf { border-color: var(--akzent-2); }
+    :root:not([data-modus="hell"]) button.haupt { border-color: var(--signal); }
+    :root:not([data-modus="hell"]) .auswahl.segment label:has(input:checked), :root:not([data-modus="hell"]) .karte-wahl button[aria-pressed="true"], :root:not([data-modus="hell"]) .aw-filter button[aria-pressed="true"], :root:not([data-modus="hell"]) .art-schnell button[aria-pressed="true"] { background: var(--akzent-2); color: #0c1514; border-color: var(--akzent-2); }
+  }
+  :root[data-modus="dunkel"] nav.unten button[aria-current="page"], :root[data-modus="dunkel"] details.erklaerung summary { color: var(--akzent-2); }
+  :root[data-modus="dunkel"] button, :root[data-modus="dunkel"] .knopf { border-color: var(--akzent-2); }
+  :root[data-modus="dunkel"] button.haupt { border-color: var(--signal); }
+  :root[data-modus="dunkel"] .auswahl.segment label:has(input:checked), :root[data-modus="dunkel"] .karte-wahl button[aria-pressed="true"], :root[data-modus="dunkel"] .aw-filter button[aria-pressed="true"], :root[data-modus="dunkel"] .art-schnell button[aria-pressed="true"] { background: var(--akzent-2); color: #0c1514; border-color: var(--akzent-2); }
   :root[data-modus="hell"] { color-scheme: light; }
   :root[data-modus="dunkel"] { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -232,7 +245,7 @@
     font: inherit; min-height: 44px; min-width: 44px; padding: .3rem 1rem; border-radius: 12px;
     border: 1.5px solid var(--akzent); background: var(--fl); color: var(--text); cursor: pointer;
   }
-  button.haupt { background: var(--akzent); color: var(--akzent-text); font-weight: 600; }
+  button.haupt { background: var(--signal); border-color: var(--signal); color: var(--signal-text); font-weight: 700; }
   button.gross { min-height: 56px; font-size: 1.1rem; flex: 1 1 10rem; }
   button.gefahr { border-color: var(--fehler); color: var(--fehler); }
   button.klein { min-height: 40px; padding: .2rem .7rem; font-size: .9rem; }
@@ -2744,7 +2757,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.11.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.12.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
