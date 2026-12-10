@@ -50,13 +50,21 @@
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-modus="hell"]) {
       --bg: #0f1511; --fl: #18211b; --fl-2: #213026; --text: #eef2ef; --text-2: #b4c0b8; --rand: #34423a;
       --akzent: #8fd19e; --akzent-2: #a9dfb5; --akzent-text: #0c140e; --gold: #d9b45a; --gold-hell: #3a3220;
       --warn: #ffb37a; --fehler: #ff8a8a; --ok: #8fd19e; --fokus: #8ab4ff;
       --schatten: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
     }
   }
+  :root[data-modus="dunkel"] {
+      --bg: #0f1511; --fl: #18211b; --fl-2: #213026; --text: #eef2ef; --text-2: #b4c0b8; --rand: #34423a;
+      --akzent: #8fd19e; --akzent-2: #a9dfb5; --akzent-text: #0c140e; --gold: #d9b45a; --gold-hell: #3a3220;
+      --warn: #ffb37a; --fehler: #ff8a8a; --ok: #8fd19e; --fokus: #8ab4ff;
+      --schatten: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+  }
+  :root[data-modus="hell"] { color-scheme: light; }
+  :root[data-modus="dunkel"] { color-scheme: dark; }
   * { box-sizing: border-box; }
   html { font-size: 106.25%; height: 100%; overflow: hidden; }   /* sonst machen breite Tabellen die ganze Seite am Handy breiter als den Bildschirm */
   body {
@@ -520,6 +528,10 @@
     .heft-seite:last-child { break-after: auto; }
   }
 </style>
+<script>
+  /* Hell oder dunkel nach Wahl auf diesem Gerät (sonst wie das Handy), vor dem ersten Zeichnen */
+  try { const m = (JSON.parse(localStorage.getItem("wzp.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
+</script>
 </head>
 <body>
 
@@ -748,6 +760,14 @@
   <!-- ================= EINSTELLUNGEN ================= -->
   <section class="bereich seite" id="b-einstellungen" aria-labelledby="h-einstellungen">
     <h2 id="h-einstellungen">Einstellungen</h2>
+    <div class="karte">
+      <h3>Anzeige (nur dieses Gerät)</h3>
+      <div class="auswahl segment" id="e-modus" role="radiogroup" aria-label="Hell oder dunkel">
+        <label><input type="radio" name="modus" value="system" checked> Wie Handy</label>
+        <label><input type="radio" name="modus" value="hell"> Hell</label>
+        <label><input type="radio" name="modus" value="dunkel"> Dunkel</label>
+      </div>
+    </div>
     <div class="karte">
       <h3>Formzahlen</h3>
       <p class="warnung">Nur für den <strong>groben Vorrat</strong> (Grundfläche × Höhe × Formzahl). Die Startwerte sind grobe Platzhalter
@@ -6373,6 +6393,16 @@ const ORT = (() => {
     $("kb-tabelle").closest(".tabelle-rahmen").hidden = !kb.n;
   }
   $("e-kanten").addEventListener("change", () => { geraet.kanten_versuch = $("e-kanten").checked; geraetSpeichern(); zeichneGeraet(); });
+  function modusSetzen() {
+    const m = geraet.modus === "hell" || geraet.modus === "dunkel" ? geraet.modus : null;
+    if (m) document.documentElement.dataset.modus = m; else delete document.documentElement.dataset.modus;
+    document.querySelectorAll('#e-modus input').forEach((i) => { i.checked = i.value === (m || "system"); });
+  }
+  document.querySelectorAll('#e-modus input').forEach((i) => i.addEventListener("change", () => {
+    geraet.modus = i.value === "system" ? null : i.value; geraetSpeichern(); modusSetzen();
+    if (!$("b-auswertung").hidden) zeichneAuswertung();
+  }));
+  modusSetzen();
   $("e-gps").addEventListener("change", () => { geraet.gps = $("e-gps").checked; if (!geraet.gps) gpsStoppen(false); geraetSpeichern(); zeichneGeraet(); zeichneAktuellenPunkt(); });
   $("e-arcore").addEventListener("change", () => { geraet.arcore_baum = $("e-arcore").checked; geraetSpeichern(); zeichneGeraet(); });
   $("e-laser").addEventListener("change", () => { geraet.laser_an = $("e-laser").checked; geraetSpeichern(); zeichneGeraet(); });
