@@ -507,6 +507,13 @@
   .k-frage-bild svg.grafik { min-width: 0; }
   .offen-liste { margin: .5rem 0 0; padding: .45rem .7rem; border-left: 5px solid var(--gold); background: var(--fl-2); border-radius: 0 10px 10px 0; font-size: .95rem; }
   .offen-liste[hidden] { display: none; }
+  .hinweis-knopf { display: block; width: 100%; text-align: left; margin: .5rem 0 0; padding: .45rem .7rem; border: 0; border-left: 5px solid var(--gold) !important;
+    background: var(--fl-2); color: var(--text); border-radius: 0 10px 10px 0; font-size: .95rem; min-height: 44px; font-weight: 400; }
+  .hinweis-knopf[hidden] { display: none; }
+  .gv-liste { padding-left: 0; list-style: none; margin: .6rem 0; display: grid; gap: .35rem; }
+  .gv-liste li { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
+  .hin-text { font-size: 1.1rem; font-weight: 700; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; background: var(--gold-hell); }
+  .hin-text[hidden] { display: none; }
   .baum-liste .baum .pruef { min-height: 36px; padding: 0 .6rem; font-size: .85rem; flex: none; white-space: nowrap; }
   [data-versuch][hidden] { display: none; }
   /* Bestandsheft: Druckseiten im Vollbild, beim Drucken nur das Heft */
@@ -610,6 +617,7 @@
         <span class="nur-sr" id="ap-zaehlstand" aria-live="polite"></span>
         <div class="kacheln" id="ap-kacheln"></div>
         <p class="offen-liste" id="ap-offen" hidden></p>
+        <button type="button" class="hinweis-knopf" id="ap-genau" hidden></button>
         <p class="warnung" id="ap-laserhinweis" hidden></p>
         <button type="button" class="haupt breit kamera-knopf" id="k-oeffnen">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -895,6 +903,8 @@
           Farbe nach G, Punkt antippen für Werte, „Punkt öffnen“, „Baumplot“ und „In Maps“. Darunter die grobe Fläche zwischen den Punkten und der mittlere Punktabstand.</li>
         <li><strong>Baumplot</strong> (am Punkt aufklappen): die gezählten Bäume von oben, Norden oben. Die Richtung kommt vom Kompass beim Zählen.
           Wo der Abstand gemessen wurde (Maßband, Laser, ARCore), steht der Baum fest (●), sonst irgendwo auf der gestrichelten Linie bis zum Grenzabstand (○).</li>
+        <li><strong>Weitere Punkte:</strong> Am Punkt steht ab 2 Punkten, wie genau G im Bestand schon ist (95 %), und wie viele Punkte für das Ziel (± 10, 15 oder 20 %) etwa nötig sind.
+          Antippen zeigt eine Karte mit vorgeschlagenen Punkten im Raster (Nord/Ost, Abstand wie bisher oder aus der Fläche) und „Hin zu P…“ mit Entfernung und Richtung per GPS. Nur ein Vorschlag – die Auswertung rechnet mit den Punkten, die du aufnimmst.</li>
         <li><strong>Bestandsheft:</strong> in der Auswertung „Bestandsheft (Drucken / PDF)“. Es zeigt vier Seiten: Kennwerte mit Streuung und Baumarten,
           Durchmesser und Höhen, Lage der Punkte, Baumplots aller Punkte. „Drucken oder als PDF“ öffnet das Druckfenster, dort „Als PDF speichern“ wählen. Geht auch offline.</li>
         <li>Für <strong>QGIS und QField</strong> unter „Daten“ als GeoJSON exportieren: Punkte, Bestände (Fläche zwischen den Punkten) und Bäume mit Abstand.</li>
@@ -1111,6 +1121,27 @@
       der Code funktioniert nur mit „QR-Code scannen“ in der App.</p>
     <p class="hinweis" id="qr-hinweis"></p>
     <div class="knopfzeile"><button type="button" id="qr-kopieren">Link kopieren</button><button type="button" id="qr-link-teilen">Link senden …</button></div>
+  </div>
+</div>
+
+<!-- ================= BLATT: WEITERE PUNKTE (Vorschlag) ================= -->
+<div class="blatt" id="blatt-genau" role="dialog" aria-modal="true" aria-labelledby="blatt-genau-titel" hidden>
+  <div class="blatt-griff" aria-hidden="true"><span></span></div>
+  <div class="blatt-kopf">
+    <h2 id="blatt-genau-titel">Weitere Punkte</h2>
+    <button type="button" class="kopf-knopf" data-blatt-zu aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="blatt-inhalt">
+    <p id="gv-text"></p>
+    <div class="auswahl segment" id="gv-ziel" role="radiogroup" aria-label="Ziel für G (95 %)">
+      <label><input type="radio" name="gv-ziel" value="10"> ± 10 %</label>
+      <label><input type="radio" name="gv-ziel" value="15" checked> ± 15 %</label>
+      <label><input type="radio" name="gv-ziel" value="20"> ± 20 %</label>
+    </div>
+    <canvas class="ort-bild" id="gv-karte" role="img" aria-label="Karte: bisherige Punkte und vorgeschlagene Punkte, Norden oben"></canvas>
+    <p class="hin-text" id="gv-hin" aria-live="polite" hidden></p>
+    <ol class="gv-liste" id="gv-liste"></ol>
+    <p class="hinweis">Nur ein Vorschlag: Raster nach Nord und Ost, Abstand wie bisher (oder aus der Fläche des Bestands). Die Auswertung rechnet immer mit den Punkten, die du aufnimmst.</p>
   </div>
 </div>
 
@@ -2747,7 +2778,34 @@ const ORT = (() => {
   function versetzt(lat, lon, v) {
     return { lat: lat + v.y / R_ERDE / RAD, lon: lon + v.x / (R_ERDE * Math.cos(lat * RAD)) / RAD };
   }
-  return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt };
+  /** Vorschlag weiterer Punkte im Quadratraster (nach Nord und Ost ausgerichtet, Ursprung = erster Punkt).
+      pts: [{x, y}] in Reihenfolge der Aufnahme, d: Rasterabstand (m), n: Anzahl.
+      Schritt für Schritt vom zuletzt aufgenommenen Punkt aus: der freie Rasterpunkt mit kleinster Summe aus
+      Weg (vom vorigen Punkt) und halbem Abstand zur Mitte aller Punkte – so wächst das Raster kompakt. */
+  function vorschlag(pts, d, n) {
+    if (!pts.length || !(d > 0) || !(n > 0)) return [];
+    const o = pts[0], belegt = pts.map((p) => ({ x: p.x, y: p.y })), out = [];
+    let akt = belegt[belegt.length - 1];
+    for (let k = 0; k < n; k++) {
+      const cx = belegt.reduce((s, b) => s + b.x, 0) / belegt.length, cy = belegt.reduce((s, b) => s + b.y, 0) / belegt.length;
+      const i0 = Math.round((akt.x - o.x) / d), j0 = Math.round((akt.y - o.y) / d);
+      let best = null, bw = Infinity;
+      for (let j = j0 + 3; j >= j0 - 3; j--) for (let i = i0 - 3; i <= i0 + 3; i++) {   // bei Gleichstand zuerst Nord, dann West
+        const q = { x: o.x + i * d, y: o.y + j * d };
+        if (belegt.some((b) => Math.hypot(b.x - q.x, b.y - q.y) < 0.7 * d)) continue;
+        const w = Math.hypot(q.x - akt.x, q.y - akt.y) + 0.5 * Math.hypot(q.x - cx, q.y - cy);
+        if (w < bw - 1e-9) { bw = w; best = q; }
+      }
+      if (!best) break;
+      const dx = best.x - akt.x, dy = best.y - akt.y;
+      out.push({ x: best.x, y: best.y, vonX: akt.x, vonY: akt.y, abstand: Math.hypot(dx, dy), richtung: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 });
+      belegt.push(best); akt = best;
+    }
+    return out;
+  }
+  /** Himmelsrichtung als Kürzel für Grad (0 = Nord) */
+  function himmel(g) { return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(((g % 360) + 360) % 360 / 45) % 8]; }
+  return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt, vorschlag, himmel };
 })();
 /* </wzp-calc> */
 
@@ -2757,7 +2815,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.12.1" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.13.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3385,6 +3443,7 @@ const ORT = (() => {
       kachel("Hg", e.hg == null ? "–" : fmt(e.hg, 1), "m", e.hg == null && eigene.length ? "Höhe fehlt" : ""));
     const offen = punktOffen(p, eigene);
     $("ap-offen").hidden = !offen.length; $("ap-offen").textContent = offen.length ? "Noch offen: " + offen.join(" · ") : "";
+    genauHinweis(p);
     $("ap-nachtragen").hidden = !eigene.length;
     const liste = $("baum-liste"); liste.replaceChildren();
     if (!eigene.length) liste.append(el("li", { class: "leer", style: "background:none", text: "Noch kein Baum gezählt. Ein Punkt ohne Baum zählt mit 0." }));
@@ -3783,6 +3842,98 @@ const ORT = (() => {
     info.replaceChildren(...teile);
   }
   $("ap-plot-karte").addEventListener("toggle", plotZeichnen);
+  /* ----- Weitere Punkte: Genauigkeit von G im Bestand, nötige Punktzahl, Vorschlag im Raster, „Hin zu“ per GPS ----- */
+  const gv = { bestand: null, ziel: null, hin: null, watch: null, pos: null, vorschlaege: [], lat0: null, lon0: null };
+  const zielProzent = () => [10, 15, 20].includes(geraet.ziel_prozent) ? geraet.ziel_prozent : 15;
+  function genauStand(bestand) {
+    const e = bestandErgebnis(bestand), s = e.st.G, ziel = zielProzent();
+    if (!s || s.se == null || !(s.mittel > 0)) return { e, ok: false };
+    const jetzt = 100 * (s.ki_oben - s.mittel) / s.mittel, noetig = WZP.noetigePunkte(s.vk, ziel);
+    return { e, ok: true, jetzt, ziel, noetig, noch: Math.max(0, noetig - e.punkteAnzahl) };
+  }
+  function genauHinweis(p) {
+    const k = $("ap-genau"), g = genauStand(p.bestand);
+    k.hidden = !g.ok; if (!g.ok) return;
+    k.textContent = g.noch > 0
+      ? `G ± ${fmt(g.jetzt, 0)} % bei ${g.e.punkteAnzahl} Punkten – für ± ${g.ziel} % etwa ${g.noetig} Punkte, noch ${g.noch}. Vorschlag ansehen ›`
+      : `G ± ${fmt(g.jetzt, 0)} % bei ${g.e.punkteAnzahl} Punkten – Ziel ± ${g.ziel} % erreicht ✓ ›`;
+  }
+  $("ap-genau").addEventListener("click", () => { const p = aktPunkt(); if (!p) return; gv.bestand = p.bestand; gv.hin = null; genauZeichnen(); blattZeigen(blaetter.genau); requestAnimationFrame(genauMalen); });
+  document.querySelectorAll('#gv-ziel input').forEach((i) => i.addEventListener("change", () => {
+    geraet.ziel_prozent = Number(i.value); geraetSpeichern(); gv.hin = null; genauZeichnen(); genauMalen(); const p = aktPunkt(); if (p) genauHinweis(p);
+  }));
+  function genauZeichnen() {
+    const g = genauStand(gv.bestand), ps = daten.punkte.filter((p) => p.bestand === gv.bestand).sort((a, b) => a.punkt - b.punkt);
+    document.querySelectorAll('#gv-ziel input').forEach((i) => { i.checked = Number(i.value) === zielProzent(); });
+    const liste = $("gv-liste"); liste.replaceChildren(); gv.vorschlaege = []; gv.pts = [];
+    if (!g.ok) { $("gv-text").textContent = "Für die Genauigkeit sind mindestens 2 Punkte nötig."; return; }
+    const s = g.e.st.G;
+    $("gv-text").textContent = `Bestand ${gv.bestand}: G ${fmt(s.mittel, 1)} m²/ha, 95 %: ${fmt(s.ki_unten, 1)} bis ${fmt(s.ki_oben, 1)} (± ${fmt(g.jetzt, 0)} %) bei ${g.e.punkteAnzahl} Punkten. ` +
+      (g.noch > 0 ? `Für ± ${g.ziel} % sind etwa ${g.noetig} Punkte nötig, also noch ${g.noch}. Die Zahl wird nach jedem Punkt neu gerechnet.` : `Das Ziel ± ${g.ziel} % ist erreicht.`);
+    const mit = ps.filter((p) => p.lat != null && p.lon != null);
+    if (!mit.length) { liste.append(el("li", { class: "hinweis", text: "Für Vorschläge auf der Karte braucht mindestens ein Punkt GPS." })); return; }
+    if (g.noch <= 0) return;
+    gv.lat0 = mit[0].lat; gv.lon0 = mit[0].lon;
+    const pts = mit.map((p) => ({ ...ORT.lokal(gv.lat0, gv.lon0, p.lat, p.lon), nr: p.punkt }));
+    const fl = (daten.bestaende[gv.bestand] || {}).flaeche_ha, r = ORT.raster(pts);
+    let d = fl > 0 ? Math.sqrt(fl * 10000 / g.noetig) : r ? r.abstand_m : 50;
+    d = Math.max(20, Math.round(d / 5) * 5);
+    let nr = Math.max(...ps.map((p) => p.punkt)), vonNr = mit[mit.length - 1].punkt;
+    gv.d = d; gv.pts = pts;
+    gv.vorschlaege = ORT.vorschlag(pts, d, Math.min(g.noch, 8)).map((v) => {
+      nr += 1; const o = { ...v, nr, vonNr, ...ORT.versetzt(gv.lat0, gv.lon0, v) }; vonNr = nr; return o; });
+    for (const v of gv.vorschlaege) {
+      const b = el("button", { type: "button", class: "klein", text: gv.hin === v.nr ? "Stopp" : `Hin zu P${v.nr}` });
+      b.addEventListener("click", () => { if (gv.hin === v.nr) genauHinStopp(); else genauHin(v.nr); });
+      liste.append(el("li", {}, el("span", {}, el("strong", { text: `P${v.nr}: ` }),
+        document.createTextNode(`${fmt(v.abstand, 0)} m nach ${ORT.himmel(v.richtung)} (${fmt(v.richtung, 0)}°) von ${v.vonNr <= Math.max(...ps.map((p) => p.punkt)) ? "Punkt " : "P"}${v.vonNr}`)), b));
+    }
+    if (g.noch > gv.vorschlaege.length) liste.append(el("li", { class: "hinweis", text: `Danach weiter im ${fmt(d, 0)}-m-Raster; die Liste wächst mit jedem neuen Punkt.` }));
+  }
+  function genauHin(nr) {
+    gv.hin = nr; genauZeichnen();
+    if (!navigator.geolocation) { $("gv-hin").hidden = false; $("gv-hin").textContent = "Dieses Gerät hat kein GPS."; return; }
+    if (gv.watch == null) gv.watch = navigator.geolocation.watchPosition((pos) => { gv.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy }; genauHinText(); genauMalen(); },
+      (err) => { $("gv-hin").hidden = false; $("gv-hin").textContent = err.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000 });
+    genauHinText(); genauMalen();
+  }
+  function genauHinStopp() {
+    if (gv.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(gv.watch);
+    gv.watch = null; gv.hin = null; gv.pos = null; $("gv-hin").hidden = true; if (!blaetter.genau.hidden) { genauZeichnen(); genauMalen(); }
+  }
+  function genauHinText() {
+    const v = gv.vorschlaege.find((x) => x.nr === gv.hin), t = $("gv-hin"); t.hidden = !v; if (!v) return;
+    if (!gv.pos) { t.textContent = `Hin zu P${v.nr}: warte auf GPS …`; return; }
+    const w = ORT.lokal(gv.pos.lat, gv.pos.lon, v.lat, v.lon), m = Math.hypot(w.x, w.y), r = (Math.atan2(w.x, w.y) * 180 / Math.PI + 360) % 360;
+    t.textContent = m <= Math.max(5, gv.pos.genau || 0)
+      ? `P${v.nr}: angekommen (± ${fmt(gv.pos.genau, 0)} m). Hier den neuen Punkt anlegen.`
+      : `P${v.nr}: noch ${fmt(m, 0)} m nach ${ORT.himmel(r)} (${fmt(r, 0)}°) · GPS ± ${fmt(gv.pos.genau, 0)} m`;
+  }
+  function genauMalen() {
+    const cv = $("gv-karte"); if (blaetter.genau.hidden) return;
+    const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
+    const pts = gv.pts || [], vs = gv.vorschlaege; if (!pts.length) return;
+    const txt = farbe("--text", "#17221b"), gold = farbe("--gold", "#ff8a00"), akz = farbe("--akzent-2", "#2f6b63"), akzText = farbe("--fl", "#fff");
+    const ich = gv.pos && gv.lat0 != null ? ORT.lokal(gv.lat0, gv.lon0, gv.pos.lat, gv.pos.lon) : null;
+    const alle = [...pts, ...vs, ...(ich ? [ich] : [])];
+    const minX = Math.min(...alle.map((v) => v.x)), maxX = Math.max(...alle.map((v) => v.x)), minY = Math.min(...alle.map((v) => v.y)), maxY = Math.max(...alle.map((v) => v.y));
+    const rand = 30, s = Math.min((w - 2 * rand) / Math.max(maxX - minX, 40), (h - 2 * rand) / Math.max(maxY - minY, 40));
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, B = (v) => ({ x: w / 2 + (v.x - cx) * s, y: h / 2 - (v.y - cy) * s });
+    const hl = ORT.huelle(pts).map(B);
+    if (hl.length >= 3) { ctx.beginPath(); hl.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.globalAlpha = .18; ctx.fillStyle = akz; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = gold; ctx.lineWidth = 1.6;
+    for (const v of vs) { const a = B({ x: v.vonX, y: v.vonY }), b = B(v); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const p of pts) { const q = B(p); ctx.fillStyle = akz; ctx.beginPath(); ctx.arc(q.x, q.y, 12, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = akzText; ctx.fillText(String(p.nr), q.x, q.y + 1); }
+    for (const v of vs) {
+      const q = B(v); ctx.beginPath(); ctx.arc(q.x, q.y, 12, 0, 2 * Math.PI); ctx.fillStyle = farbe("--fl", "#fff"); ctx.fill();
+      ctx.lineWidth = gv.hin === v.nr ? 4 : 2.2; ctx.strokeStyle = gold; ctx.stroke(); ctx.fillStyle = txt; ctx.fillText(String(v.nr), q.x, q.y + 1);
+    }
+    if (ich) { const q = B(ich); ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, 2 * Math.PI); ctx.fillStyle = "#1e88e5"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke(); }
+    ctx.textBaseline = "alphabetic"; nordpfeil(ctx, 20, 10, txt); massstab(ctx, w - 14, h - 10, 1 / s, w, txt);
+  }
+
   window.addEventListener("resize", () => { if (!$("b-punkt").hidden) plotZeichnen(); });
 
   function zeichneAuswertung() {
@@ -6531,7 +6682,7 @@ const ORT = (() => {
   $("e-bhd-berechnen").addEventListener("change", () => { geraet.bhd_berechnen = $("e-bhd-berechnen").checked; geraetSpeichern(); zeichneGeraet(); });
 
   /* ----- Teilen: QR-Code, Datei, Scanner, Übernehmen ----- */
-  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen") };
+  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau") };
   function blattZeigen(b) {
     leisteZu(); b.hidden = false; b.classList.add("zu"); schleier.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("zu")));
@@ -6541,6 +6692,7 @@ const ORT = (() => {
     if (b.hidden) return;
     b.classList.add("zu"); setTimeout(() => { b.hidden = true; b.classList.remove("zu"); }, 220);
     if (b === blaetter.qr) qrStopp();
+    if (b === blaetter.genau) genauHinStopp();
     if (!blattOffen() && !Object.values(blaetter).some((x) => x !== b && !x.hidden) && !leiste.classList.contains("offen")) schleier.hidden = true;
   }
   document.querySelectorAll("[data-blatt-zu]").forEach((k) => k.addEventListener("click", () => blattVerbergen(k.closest(".blatt"))));

@@ -163,3 +163,19 @@ test("BHD im Standbild über die 2-m-Marke", { skip: !MESSUNG.bhdAusBild && "ers
   nahe(MESSUNG.bhdAusBild(900, 800, 10, 40, 4), 120, 1e-9, "4-m-Marke");
   assert.equal(MESSUNG.bhdAusBild(700, 900, 0, 10, 2), null);
 });
+
+test("Vorschlag weiterer Punkte im Raster", { skip: !(ORT && ORT.vorschlag) && "erst ab 1.13.0" }, () => {
+  const pts = [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 0, y: 50 }];
+  const v = ORT.vorschlag(pts, 50, 5);
+  assert.equal(v.length, 5);
+  const alle = [...pts];
+  for (const q of v) {
+    assert.ok(Math.abs(q.x / 50 - Math.round(q.x / 50)) < 1e-9 && Math.abs(q.y / 50 - Math.round(q.y / 50)) < 1e-9, "auf dem Raster");
+    assert.ok(alle.every((b) => Math.hypot(b.x - q.x, b.y - q.y) >= 35), "nicht auf einem belegten Punkt");
+    alle.push(q);
+  }
+  assert.deepEqual([v[0].x, v[0].y], [50, 50], "erst die Lücke im Quadrat schließen");
+  assert.ok(Math.abs(v[0].abstand - 50) < 1e-9 && Math.abs(v[0].richtung - 90) < 1e-9, "von (0|50) 50 m nach Osten");
+  assert.equal(ORT.himmel(91), "O");
+  assert.deepEqual(ORT.vorschlag([], 50, 3), []);
+});
