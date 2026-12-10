@@ -237,6 +237,8 @@
   .ort-info { margin: .5rem 0 0; }
   .ort-info .knopfzeile { margin-top: .4rem; }
   .karte-wahl button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); font-weight: 700; }
+  .plot-legende { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .85rem; margin: .4rem 0 0; }
+  .plot-legende i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .3rem; vertical-align: -1px; }
   .ort-wahl { border-left: 4px solid #ff8a00; background: var(--fl-2); padding: .5rem .7rem; border-radius: 8px; }
   button:disabled { opacity: .5; cursor: default; }
   .knopfzeile { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
@@ -830,6 +832,8 @@
         <li><strong>Baumplot</strong> (am Punkt aufklappen): die gezählten Bäume von oben, Norden oben. Die Richtung kommt vom Kompass beim Zählen.
           Wo der Abstand gemessen wurde (Maßband, Laser, ARCore), steht der Baum fest (●), sonst irgendwo auf der gestrichelten Linie bis zum Grenzabstand (○).</li>
         <li>Für <strong>QGIS und QField</strong> unter „Daten“ als GeoJSON exportieren: Punkte, Bestände (Fläche zwischen den Punkten) und Bäume mit Abstand.</li>
+        <li><strong>BHD nachtragen mit ARCore:</strong> nach dem Zählen „BHD nachtragen“, Baum wählen, „BHD mit ARCore“. Dazu darf man den Mittelpunkt verlassen und
+          nah an den Baum gehen; es wird nur BHD (und Höhe) dieses Baums ergänzt, kein neuer Baum angelegt und kein Abstand zum Mittelpunkt überschrieben.</li>
         <li>Unter <strong>Daten</strong> nach jedem Waldgang „Sicherung jetzt …“ drücken. Die Daten liegen sonst nur in diesem Browser.</li>
       </ol>
       <h3>Kamera-Relaskop</h3>
@@ -893,13 +897,15 @@
       <h3>Höhe wie mit dem Flaschenöffner</h3>
       <ol>
         <li>Am Stamm eine Marke in bekannter Höhe anbringen oder ablesen: 2 m oder 4 m (Knöpfe), andere Werte eintippen.</li>
-        <li>Im Kamera-Relaskop „Höhe“, Baum wählen (Standard: zuletzt gezählter). Zwei Wege, die App merkt sich den zuletzt benutzten:</li>
-        <li><strong>Standbild (Kerben):</strong> Zurückgehen, bis der ganze Baum im Bild ist, „Bild anhalten“. Drei Linien ziehen:
+        <li>Im Kamera-Relaskop „Höhe“ (in der Zeile unter „Zählt“), Baum wählen (Standard: zuletzt gezählter). Zwei Wege, voreingestellt ist Standbild; die App merkt sich den zuletzt benutzten:</li>
+        <li><strong>Standbild (Kerben):</strong> Zurückgehen, bis der ganze Baum zwischen den gestrichelten Linien „Spitze etwa hier“ und „Fuß etwa hier“ steht, „Bild anhalten“. Drei Linien ziehen:
           an den Fuß (0 %), an die Spitze (100 %) und gestrichelt an die Marke. Rechts steht die Prozent-Skala wie die Kerben am Flaschenöffner.
           Beispiel: Die 2-m-Marke liegt bei 8 % → 2 m / 0,08 = 25 m. Beim Ziehen zeigt eine Lupe die Stelle; „˄ ˅“ schiebt fein, „Nächste Linie“ wechselt.
           Mit kalibrierter Kamera rechnet die App über die Winkel und gleicht ein schräg gehaltenes Handy aus; ohne Kalibrierung rechnet sie
           wie der Flaschenöffner mit dem Anteil – dann das Handy beim Anhalten senkrecht halten.
-          Bei hohen Bäumen ist die Marke klein im Bild: dann die 4-m-Marke nehmen.</li>
+          Bei hohen Bäumen ist die Marke klein im Bild: dann die 4-m-Marke nehmen.
+          <strong>BHD im selben Bild:</strong> die zwei blauen Linien (↔) in 1,3 m an die Stammkanten ziehen. Die Marke gibt den Maßstab:
+          Fuß–Marke 2 m = 100 Pixel, Kanten 40 Pixel auseinander → 0,4 m = 40 cm. Die App übernimmt diesen BHD nur, wenn noch kein Kluppen-BHD da ist.</li>
         <li><strong>Peilen (Neigung):</strong> Von einem Ort, von dem Fuß und Spitze zu sehen sind: Kreuz auf den Fuß, „Fuß hier“; auf die Marke, „Marke hier“;
           auf die Spitze, „Spitze hier“. Dabei stehen bleiben und nur das Handy neigen. Nach Fuß und Marke steht am Kreuz die Höhe
           („hier 26,1 m“), mit kalibrierter Kamera läuft zusätzlich eine Meter-Skala am Stamm mit – gut, wenn der Baum nicht ganz ins Bild passt.</li>
@@ -1419,6 +1425,7 @@
       <button type="button" id="k-nach-zurueck" class="klein">‹ Zurück</button>
       <button type="button" id="k-nach-weiter" class="haupt gross">Weiter ›</button>
       <button type="button" id="k-nach-ende" class="klein">Fertig</button>
+      <button type="button" id="k-nach-ar" class="klein" hidden>BHD mit ARCore</button>
     </div>
   </div>
   <div class="k-feld" id="k-grenz" hidden>
@@ -1968,6 +1975,14 @@ const MESSUNG = (function () {
       von Fuß, Marke in r m und Spitze. Mit Brennweite f (px) und Neigung n (Grad) beim Anhalten über die Winkel
       (gleicht schräg gehaltenes Handy aus), sonst als Anteil: Höhe = r · (Fuß − Spitze) / (Fuß − Marke).
       Beispiel Anteil: Marke bei 8 % der Baumlänge → 2 m / 0,08 = 25 m. */
+  /** BHD im Standbild wie mit dem Flaschenöffner: Die Marke r (m) über dem Fuß gibt am Stamm den Maßstab.
+      Breite zwischen den Stammkanten (Pixel, in 1,3 m Höhe) · r / (Fuß − Marke in Pixel) → BHD in cm. Gilt, wenn der Baum
+      nicht zu nah ist und das Handy beim Anhalten etwa senkrecht stand. */
+  function bhdAusBild(yFuss, yMarke, xLinks, xRechts, r) {
+    const skala = yFuss - yMarke;
+    if (!(skala > 0) || !(r > 0)) return null;
+    return 100 * r * Math.abs(xRechts - xLinks) / skala;
+  }
   function hoeheAusBild(yFuss, yMarke, ySpitze, r, f, n) {
     if (!(yFuss > yMarke) || !(yMarke > ySpitze) || !(r > 0)) return null;
     if (f > 0 && n != null && isFinite(n)) {
@@ -2167,7 +2182,7 @@ const MESSUNG = (function () {
     return { f, grad: Math.acos(Math.min(1, Math.min(fB, fH) / f)) * 180 / Math.PI, aus: fH > fB ? "hoehe" : "breite" };
   }
 
-  return { brennweitePx, brennweiteAusKanten, bildwinkelGrad, spaltPx, winkelZwischen, bhdAusLaser, abstandAusBhd, hoeheAusMarke, hoeheAusBild, hoeheBeiWinkel, winkelBeiHoehe, abstandAusKamerahoehe, hoeheAusKamerahoehe, bhdAusAbstand, zweiPeilungen, peilFehler, stammKanten, neigungAusLage, horizontal,
+  return { brennweitePx, brennweiteAusKanten, bildwinkelGrad, spaltPx, winkelZwischen, bhdAusLaser, abstandAusBhd, hoeheAusMarke, hoeheAusBild, bhdAusBild, hoeheBeiWinkel, winkelBeiHoehe, abstandAusKamerahoehe, hoeheAusKamerahoehe, bhdAusAbstand, zweiPeilungen, peilFehler, stammKanten, neigungAusLage, horizontal,
     zaehltMitAbstand, fadenkreuzModell, fadenkreuzBei, hellKanten, kalibrierung, schraeglage, brennweiteAusWinkel,
     richtungAusLage, richtungsAbstand, rundumAnteil, hoeheUeberKamera };
 })();
@@ -2665,7 +2680,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.9.1" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.9.2" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3299,7 +3314,7 @@ const ORT = (() => {
     e.zeilen.forEach((z) => {
       const b = z.baum;
       const hText = b.hoehe_m != null ? fmt(b.hoehe_m, 1) + " m" : (z.h != null ? "(" + fmt(z.h, 1) + " m)" : "");
-      const teile = [b.bhd_cm != null ? `BHD ${fmt(b.bhd_cm, 1)} cm${b.bhd_quelle === "berechnet" ? " (Laser)" : b.bhd_quelle === "arcore" ? " (ARCore)" : b.bhd_quelle === "neigung" ? " (Neigung)" : ""}` : "BHD fehlt", hText,
+      const teile = [b.bhd_cm != null ? `BHD ${fmt(b.bhd_cm, 1)} cm${b.bhd_quelle === "berechnet" ? " (Laser)" : b.bhd_quelle === "arcore" ? " (ARCore)" : b.bhd_quelle === "neigung" ? " (Neigung)" : b.bhd_quelle === "bild" ? " (Bild)" : ""}` : "BHD fehlt", hText,
         b.abstand_h_m != null ? `${fmt(b.abstand_h_m, 2)} m` : ""].filter(Boolean);
       const name = ARTEN.get(b.baumart) ? ARTEN.get(b.baumart).name : "";
       const karte = el("div", { class: "baum" },
@@ -3461,7 +3476,39 @@ const ORT = (() => {
   /* ----- Karte der Punkte (ohne Hintergrund, läuft offline) und Baumplot je Punkt ----- */
   const ORANGE_K = "#ff8a00";
   const karteZustand = { alle: false, wahl: null, treffer: [] };
-  function farbe(name, ersatz) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || ersatz; }
+  let hellErzwingen = false;                     // für den Bild-Export: immer helle Farben
+  function farbe(name, ersatz) { return hellErzwingen ? ersatz : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || ersatz; }
+  /** Farbe je Baumartengruppe (Transfergruppe des DSW-Schlüssels) */
+  const GRUPPEN_FARBE = { EI: "#8b5a2b", RB: "#d4a017", HL: "#7a9a3a", WL: "#a5d46a", ER: "#4f7f9f", FI: "#1b5e20", KI: "#b03a2e",
+    LA: "#e8879a", DG: "#6a3d9a", SN: "#00838f" };
+  const GRUPPEN_NAME = { EI: "Eiche", RB: "Buche", HL: "sonst. Hartlaubholz", WL: "Weichlaubholz", ER: "Erle", FI: "Fichte", KI: "Kiefer",
+    LA: "Lärche", DG: "Douglasie", SN: "sonst. Nadelholz" };
+  const artFarbe = (code) => GRUPPEN_FARBE[(ARTEN.get(code) || {}).gruppe] || "#888";
+  /** Zeichnung als PNG speichern: weißer Grund, Titel oben, helle Farben */
+  function bildSpeichern(zeichnen, cv, titel, name, legende) {
+    const alt = [cv.style.width, cv.style.height];
+    cv.style.width = "760px"; cv.style.height = "700px";          // groß zeichnen, unabhängig vom Bildschirm
+    hellErzwingen = true; zeichnen();
+    const d = window.devicePixelRatio || 1, kopf = Math.round(40 * d), fuss = legende && legende.length ? Math.round(34 * d) : 0;
+    const out = document.createElement("canvas"); out.width = cv.width; out.height = cv.height + kopf + fuss;
+    const c = out.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, out.width, out.height);
+    c.fillStyle = "#17221b"; c.font = `600 ${Math.round(17 * d)}px system-ui, sans-serif`; c.textBaseline = "middle"; c.fillText(titel, 14 * d, kopf / 2);
+    c.drawImage(cv, 0, kopf);
+    if (fuss) {
+      let x = 14 * d; const y = kopf + cv.height + fuss / 2; c.font = `${Math.round(13 * d)}px system-ui, sans-serif`;
+      for (const [f, text] of legende) {
+        c.fillStyle = f; c.beginPath(); c.arc(x + 6 * d, y, 6 * d, 0, 2 * Math.PI); c.fill();
+        c.fillStyle = "#17221b"; c.fillText(text, x + 16 * d, y); x += 16 * d + c.measureText(text).width + 18 * d;
+      }
+    }
+    cv.style.width = alt[0]; cv.style.height = alt[1];
+    hellErzwingen = false; zeichnen();
+    out.toBlob((blob) => {
+      const a = el("a", { href: URL.createObjectURL(blob), download: name });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, "image/png");
+  }
+  const dateiTeil = (s) => String(s).replace(/[^\p{L}\p{N}_-]+/gu, "_");
   /** Zeichenfläche in Gerätepixeln vorbereiten; gibt Kontext und Größe in CSS-Pixeln */
   function malflaeche(cv) {
     const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
@@ -3505,7 +3552,11 @@ const ORT = (() => {
     }
     const cv = el("canvas", { class: "ort-bild", role: "img", "aria-label": "Karte der Punkte, Norden oben. Punkt antippen für Werte." });
     const info = el("div", { class: "ort-info", "aria-live": "polite" });
-    k.append(cv, info);
+    const sp = el("button", { type: "button", class: "klein", text: "Als Bild speichern" });
+    k.append(cv, info, el("div", { class: "knopfzeile" }, sp));
+    sp.addEventListener("click", () => bildSpeichern(malen, cv,
+      karteZustand.alle ? "Karte aller Bestände" : `Karte · Bestand ${bestand} · ${mit.length} Punkte mit GPS`,
+      karteZustand.alle ? "wzp_karte_alle.png" : `wzp_karte_${dateiTeil(bestand)}.png`));
     // Werte je Punkt aus der Bestandsauswertung
     const werte = new Map();
     for (const b of new Set(mit.map((p) => p.bestand))) {
@@ -3538,6 +3589,7 @@ const ORT = (() => {
     function malen() {
       const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
       const txt = farbe("--text", "#17221b"), gold = farbe("--gold", "#b58a2a");
+      if (hellErzwingen) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
       const alle = [...xy.values()];
       const minX = Math.min(...alle.map((v) => v.x)), maxX = Math.max(...alle.map((v) => v.x));
       const minY = Math.min(...alle.map((v) => v.y)), maxY = Math.max(...alle.map((v) => v.y));
@@ -3592,6 +3644,8 @@ const ORT = (() => {
     if (!p || !$("ap-plot-karte").open) return;
     const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
     const txt = farbe("--text", "#17221b"), txt2 = farbe("--text-2", "#4d5a51"), braun = "#6b4a2f";
+    if (hellErzwingen) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
+    const VERGR = 5;                                   // Stammkreise 5-fach vergrößert, sonst wären sie kaum zu sehen
     const bs = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
     const mitR = bs.filter((b) => b.richtung_grad != null);
     const lage = mitR.map((b) => {
@@ -3610,12 +3664,13 @@ const ORT = (() => {
     // Bäume
     const zuletzt = [];
     for (const l of lage) {
-      const d = l.ab ?? l.grenz ?? rMax * 0.9, q = bild(l.b.richtung_grad, d);
-      ctx.strokeStyle = l.ab != null ? braun : txt2; ctx.lineWidth = l.ab != null ? 2 : 1.2; ctx.setLineDash(l.ab != null ? [] : [5, 4]);
+      const d = l.ab ?? l.grenz ?? rMax * 0.9, q = bild(l.b.richtung_grad, d), fa = artFarbe(l.b.baumart);
+      ctx.strokeStyle = l.ab != null ? txt : txt2; ctx.lineWidth = l.ab != null ? 1.6 : 1.1; ctx.setLineDash(l.ab != null ? [] : [5, 4]);
       ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.setLineDash([]);
-      const r = l.b.bhd_cm != null ? Math.max(4, Math.min(12, l.b.bhd_cm / 5)) : 5;
+      const r = l.b.bhd_cm != null ? Math.max(3, l.b.bhd_cm / 200 * s * VERGR) : 4;
       ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI);
-      if (l.ab != null) { ctx.fillStyle = braun; ctx.fill(); } else { ctx.fillStyle = farbe("--fl-2", "#e8eee3"); ctx.fill(); ctx.strokeStyle = braun; ctx.lineWidth = 2; ctx.stroke(); }
+      if (l.ab != null) { ctx.fillStyle = fa; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 1; ctx.stroke(); }
+      else { ctx.globalAlpha = .25; ctx.fillStyle = fa; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([3, 2]); ctx.strokeStyle = fa; ctx.lineWidth = 2.2; ctx.stroke(); ctx.setLineDash([]); }
       zuletzt.push({ q, r, nr: l.b.nr, richtung: l.b.richtung_grad });
     }
     ctx.fillStyle = txt; ctx.font = "600 12px system-ui, sans-serif";
@@ -3631,10 +3686,17 @@ const ORT = (() => {
     const gemessen = lage.filter((l) => l.ab != null).sort((a, b) => a.ab - b.ab);
     const ohne = bs.length - mitR.length;
     const teile = [el("p", {}, el("strong", { text: "Mitte: " }), document.createTextNode(p.lat != null ? gpsOrtText(p) : "noch kein GPS"))];
-    if (mitR.length) teile.push(el("p", { class: "hinweis", text: "● Abstand gemessen · ○ Abstand unbekannt: Der Baum steht irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k)." }));
+    const gruppen = [...new Set(mitR.map((b) => (ARTEN.get(b.baumart) || {}).gruppe).filter(Boolean))];
+    if (gruppen.length) teile.push(el("p", { class: "plot-legende" }, ...gruppen.map((g) => el("span", {},
+      el("i", { style: `background:${GRUPPEN_FARBE[g] || "#888"}` }), document.createTextNode(GRUPPEN_NAME[g] || g + " ")))));
+    if (mitR.length) teile.push(el("p", { class: "hinweis", text: `Voller Kreis: Abstand gemessen, steht dort. Heller Kreis: Abstand unbekannt, der Baum steht irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k). Kreisgröße nach BHD, ${VERGR}-fach vergrößert.` }));
     if (ohne) teile.push(el("p", { class: "hinweis", text: `${ohne} ${ohne === 1 ? "Baum" : "Bäume"} ohne Richtung (ohne Kompass oder von Hand eingetragen).` }));
     if (gemessen.length) teile.push(el("p", {}, el("strong", { text: "Wiederfinden: " }), document.createTextNode(gemessen.map((l) =>
       `Nr. ${l.b.nr} (${l.b.baumart}${l.b.bhd_cm != null ? ", BHD " + fmt(l.b.bhd_cm, 0) : ""}) ${fmt(l.ab, 1)} m in Richtung ${fmt(l.b.richtung_grad, 0)}°`).join(" · ") + ".")));
+    const sp = el("button", { type: "button", class: "klein", text: "Als Bild speichern" });
+    sp.addEventListener("click", () => bildSpeichern(plotZeichnen, cv, `Baumplot · Bestand ${p.bestand} · Punkt ${p.punkt} · k = ${kText(p.k)} · ${datumText(p.datum)}`,
+      `wzp_baumplot_${dateiTeil(p.bestand)}_P${p.punkt}.png`, gruppen.map((g) => [GRUPPEN_FARBE[g] || "#888", GRUPPEN_NAME[g] || g])));
+    teile.push(el("div", { class: "knopfzeile" }, sp));
     info.replaceChildren(...teile);
   }
   $("ap-plot-karte").addEventListener("toggle", plotZeichnen);
@@ -3966,7 +4028,7 @@ const ORT = (() => {
       if (!Number.isInteger(b.nr) || b.nr < 1) fehler.push(`${zeile}: Nr. ungültig.`);
       if (b.bhd_cm !== null && !(b.bhd_cm >= 7 && b.bhd_cm <= 250)) fehler.push(`${zeile}: BHD 7–250 oder leer.`);
       if (b.hoehe_m !== null && !(b.hoehe_m >= 1.3 && b.hoehe_m <= 70)) fehler.push(`${zeile}: Höhe 1,3–70 oder leer.`);
-      if (!["", "kluppe", "berechnet", "arcore", "neigung"].includes(b.bhd_quelle)) fehler.push(`${zeile}: bhd_quelle muss kluppe, berechnet, arcore, neigung oder leer sein.`);
+      if (!["", "kluppe", "berechnet", "arcore", "neigung", "bild"].includes(b.bhd_quelle)) fehler.push(`${zeile}: bhd_quelle muss kluppe, berechnet, arcore, neigung, bild oder leer sein.`);
       if (b.richtung_grad !== null && !(b.richtung_grad >= 0 && b.richtung_grad < 360)) fehler.push(`${zeile}: richtung_grad 0 bis 359 oder leer.`);
       for (const f of ["abstand_m", "abstand_h_m"]) if (b[f] !== null && !(b[f] > 0)) fehler.push(`${zeile}: ${f} ungültig.`);
       const gibtPunkt = neuP.some((p) => p.bestand === b.bestand && p.punkt === b.punkt)
@@ -4153,7 +4215,14 @@ const ORT = (() => {
       ctx.restore();
     }
     if (kam.modus === "hoehe" && hm.bild && kam.angehalten && kam.taps.length >= 3) zeichneKerben(ctx, box, linie);
-    else if (kam.modus === "hoehe") {
+    else if (kam.modus === "hoehe" && hm.bild) {                  // vor dem Anhalten: wo Fuß und Spitze etwa hingehören
+      const vh = video.videoHeight || 0;
+      if (vh) for (const [y, text] of [[-vh * 0.38, "Spitze etwa hier"], [vh * 0.36, "Fuß etwa hier"]]) {
+        const [, sy] = aufSchirm(0, y);
+        ctx.setLineDash([12, 8]); linie(0, sy, box.width, sy, ORANGE, 2); ctx.setLineDash([]);
+        schild(ctx, text, 12, sy + (y < 0 ? 20 : -20), "#ffd9a8");
+      }
+    } else if (kam.modus === "hoehe") {
       zeichneMeterSkala(ctx, box, linie, mx, my);
       if (hm.bhdSchritt && kam.kanten) { const [xl] = aufSchirm(kam.kanten.l, 0), [xr] = aufSchirm(kam.kanten.r, 0); linie(xl, my - 50, xl, my + 50, "#00e5ff", 3); linie(xr, my - 50, xr, my + 50, "#00e5ff", 3); }
       linie(mx - 30, my, mx - 6, my, "#fff", 2); linie(mx + 6, my, mx + 30, my, "#fff", 2);
@@ -4211,6 +4280,21 @@ const ORT = (() => {
       const unten = !gestrichelt;                                 // Spitze und Fuß beschriftet unter der Linie, Marke darüber
       schild(ctx, text, 42, Math.min(box.height - 14, Math.max(14, y + (unten ? 20 : -20))), aktiv ? "#fff" : "#ffd9a8");
     };
+    if (kam.taps.length >= 5 && yF > yM) {                       // Stammkanten in 1,3 m (BHD), Höhe folgt Fuß und Marke
+      const rr = r > 0 ? r : 2, yv = kam.taps[HB.FUSS][1] - (kam.taps[HB.FUSS][1] - kam.taps[HB.MARKE][1]) * 1.3 / rr;
+      kam.taps[HB.LINKS][1] = yv; kam.taps[HB.RECHTS][1] = yv;
+      const [xl, y13] = aufSchirm(kam.taps[HB.LINKS][0], yv), [xr] = aufSchirm(kam.taps[HB.RECHTS][0], yv);
+      const BLAU = "#00e5ff";
+      linie(Math.min(xl, xr) - 30, y13, Math.max(xl, xr) + 30, y13, "rgba(0,229,255,.55)", 1.5);
+      for (const [x, i] of [[xl, HB.LINKS], [xr, HB.RECHTS]]) {
+        linie(x, y13 - 46, x, y13 + 46, BLAU, kam.aktiv === i ? 3.5 : 2.5);
+        const gy = y13 + (i === HB.LINKS ? 58 : -58);                // Griffe links unten, rechts oben: liegen nie übereinander
+        ctx.beginPath(); ctx.arc(x, gy, 11, 0, 2 * Math.PI); ctx.fillStyle = kam.aktiv === i ? "#fff" : BLAU; ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#001a1f"; ctx.font = "800 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("↔", x, gy + 1); ctx.textAlign = "start";
+      }
+      schild(ctx, e && e.bhd != null ? `BHD ${fmt(e.bhd, 0)} cm` : "1,3 m: Kanten ziehen", Math.max(xl, xr) + 16, y13 - 30, BLAU);
+    }
     zeile(yS, "Spitze · 100 %", kam.aktiv === HB.SPITZE);
     zeile(yF, "Fuß · 0 %", kam.aktiv === HB.FUSS);
     zeile(yM, `${fmt(r, r % 1 ? 1 : 0)}-m-Marke${e ? " · " + fmt(e.anteil * 100, 1) + " %" : ""}`, kam.aktiv === HB.MARKE, true);
@@ -4373,7 +4457,7 @@ const ORT = (() => {
   function ansicht() {
     const m = kam.modus, p = aktPunkt();
     $("kamera").dataset.modus = m;
-    $("k-baum").hidden = !(m === "zaehlen" || m === "laser" || m === "armess");
+    $("k-baum").hidden = !(m === "zaehlen" || m === "laser" || (m === "armess" && !am.ziel));
     $("k-bhd-feld").hidden = m === "zaehlen";            // beim Zählen kein BHD-Feld: BHD kommt über „BHD nachtragen“
     $("k-nach").hidden = m !== "nach"; $("k-grenz").hidden = m !== "grenz";
     if (m === "nach") nachText();
@@ -4646,7 +4730,7 @@ const ORT = (() => {
   /* Antippen und Ziehen im angehaltenen Bild.
      Solange Markierungen fehlen, setzt jedes Antippen eine neue. Sind alle gesetzt: nahe an einer (28 px) wandert sie mit dem
      Finger mit (relativ, der Finger verdeckt sie nicht), sonst springt die nächste an die Stelle. Beim Ziehen zeigt eine Lupe die Kante. */
-  const tapBedarf = () => kam.modus === "hoehe" && hm.bild ? 3 : kam.modus === "fadenkreuz" ? 1 : kam.modus === "kalibrieren" ? 2 : kam.modus === "laser" && kantenNoetig() ? 2 : 0;
+  const tapBedarf = () => kam.modus === "hoehe" && hm.bild ? 5 : kam.modus === "fadenkreuz" ? 1 : kam.modus === "kalibrieren" ? 2 : kam.modus === "laser" && kantenNoetig() ? 2 : 0;
   function aufVideo(ev) {
     const r = overlay.getBoundingClientRect(), ox = ev.clientX - r.left, oy = ev.clientY - r.top;
     return { ox, oy, x: (ox - kam.geo.left) / kam.geo.s - kam.geo.vw / 2, y: (oy - kam.geo.top) / kam.geo.s - kam.geo.vh / 2 };
@@ -4659,7 +4743,7 @@ const ORT = (() => {
   function abstandZu([x, y, art], ox, oy) {
     const [sx, sy] = aufSchirm(x, y);
     if (kam.modus === "fadenkreuz") return Math.hypot(sx - ox, sy - oy);
-    if (kam.modus === "hoehe") return Math.abs(sy - oy);            // Linien über die ganze Breite
+    if (kam.modus === "hoehe") return art === "v" ? Math.hypot(sx - ox, Math.max(0, Math.abs(sy - oy) - 70)) : Math.abs(sy - oy);   // Kanten kurz, Linien über die ganze Breite
     const [ax, ay, bx, by] = art === "h" ? [sx - 40, sy, sx + 62, sy] : [sx, sy - 40, sx, sy + 62];
     const t = Math.max(0, Math.min(1, ((ox - ax) * (bx - ax) + (oy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
     return Math.hypot(ox - ax - t * (bx - ax), oy - ay - t * (by - ay));
@@ -4689,6 +4773,7 @@ const ORT = (() => {
     if (kam.taps.length < bedarf) { kam.taps.push([v.x, v.y]); i = kam.taps.length - 1; }   // erst alle setzen (schmale Stämme!)
     else if (abst[i] > 28) kam.taps[i] = [v.x, v.y, ...kam.taps[i].slice(2)];              // nächste springt hierher
     kam.aktiv = i; kam.zug = { id: ev.pointerId, ox: v.ox, oy: v.oy, start: [...kam.taps[i]] }; kam.lupenOrt = [v.ox, v.oy];
+    if (kam.modus === "hoehe" && hm.bild && (i === HB.LINKS || i === HB.RECHTS)) hm.kantenBewegt = true;
     try { overlay.setPointerCapture(ev.pointerId); } catch (e) { /* synthetische Zeiger */ }
     $("k-bild").classList.add("zieht");
     ansicht(); neuRechnen();
@@ -4706,6 +4791,7 @@ const ORT = (() => {
   function feinSchieben(dx, dy) {
     if (!kam.angehalten || kam.aktiv < 0 || !kam.taps[kam.aktiv]) return;
     const [x, y, ...rest] = kam.taps[kam.aktiv]; kam.taps[kam.aktiv] = imBild([x + dx, y + dy, ...rest]);
+    if (kam.modus === "hoehe" && hm.bild && (kam.aktiv === HB.LINKS || kam.aktiv === HB.RECHTS)) hm.kantenBewegt = true;
     zeichneOverlay(); neuRechnen();
   }
   $("k-fein-links").addEventListener("click", () => feinSchieben(-0.5, 0));
@@ -4785,13 +4871,14 @@ const ORT = (() => {
     if (bs.some((b) => b.id === alt)) sel.value = alt;
   }
   /* Standbild wie die Kerben am Flaschenöffner: drei waagerechte Linien Fuß, Spitze, Marke (kam.taps in dieser Reihenfolge) */
-  const HB = { FUSS: 0, SPITZE: 1, MARKE: 2 };
+  const HB = { FUSS: 0, SPITZE: 1, MARKE: 2, LINKS: 3, RECHTS: 4 };
   function hoeheBildErgebnis() {
     const r = zahlLesen($("k-hoehe-marke").value), t = kam.taps;
     if (!kam.angehalten || t.length < 3 || !(r > 0)) return null;
     const e = MESSUNG.hoeheAusBild(t[HB.FUSS][1], t[HB.MARKE][1], t[HB.SPITZE][1], r, fPx(), kam.neigungStand);
     if (!e) return null;
-    return { ...e, anteil: (t[HB.FUSS][1] - t[HB.MARKE][1]) / (t[HB.FUSS][1] - t[HB.SPITZE][1]) };
+    const bhd = hm.kantenBewegt && t.length >= 5 ? MESSUNG.bhdAusBild(t[HB.FUSS][1], t[HB.MARKE][1], t[HB.LINKS][0], t[HB.RECHTS][0], r) : null;
+    return { ...e, anteil: (t[HB.FUSS][1] - t[HB.MARKE][1]) / (t[HB.FUSS][1] - t[HB.SPITZE][1]), bhd: bhd >= 7 && bhd <= 250 ? bhd : null };
   }
   function hoeheBildText() {
     const r = zahlLesen($("k-hoehe-marke").value), b = daten.baeume.find((x) => x.id === $("k-hoehe-baum").value);
@@ -4801,12 +4888,12 @@ const ORT = (() => {
     hm.erg = null; $("k-hoehe-uebernehmen").disabled = true; $("k-hoehe-uebernehmen").classList.remove("haupt");
     const tx = $("k-hoehe-text"); tx.replaceChildren();
     if (!$("k-hoehe-baum").options.length) { tx.textContent = "Erst einen Baum zählen, dann seine Höhe messen."; return; }
-    if (!kam.angehalten) { tx.textContent = "Zurückgehen, bis der ganze Baum im Bild ist, Lupe auf 1×. Dann „Bild anhalten“."; return; }
+    if (!kam.angehalten) { tx.textContent = "1. Zurückgehen, bis der ganze Baum zwischen den gestrichelten Linien steht (Lupe 1×), Handy etwa senkrecht. 2. „Bild anhalten“. 3. Die orangen Linien auf Fuß, Spitze und die Marke ziehen – oben steht die Höhe. Für den BHD die zwei blauen Linien an die Stammkanten ziehen."; return; }
     const e = hoeheBildErgebnis();
     if (!e) { tx.textContent = "Linien ordnen: Spitze oben, darunter die Marke, ganz unten der Fuß."; return; }
     if (!(e.h >= 1.3 && e.h <= 70)) { tx.textContent = `Höhe ${fmt(e.h, 1)} m unplausibel – Linien prüfen.`; return; }
     hm.erg = e; $("k-hoehe-uebernehmen").disabled = !b; $("k-hoehe-uebernehmen").classList.toggle("haupt", !!b);
-    tx.append(el("strong", { text: `${fmt(r, 1)} m = ${fmt(e.anteil * 100, 1)} % → Höhe ${fmt(e.h, 1)} m` }),
+    tx.append(el("strong", { text: `${fmt(r, 1)} m = ${fmt(e.anteil * 100, 1)} % → Höhe ${fmt(e.h, 1)} m` + (e.bhd != null ? ` · BHD ${fmt(e.bhd, 0)} cm` : "") }),
       e.art === "winkel" ? ` · Abstand ${fmt(e.abstand, 1)} m. Linien mit dem Finger ziehen.`
         : " · wie am Flaschenöffner: Handy beim Anhalten senkrecht. Linien mit dem Finger ziehen.");
   }
@@ -4864,7 +4951,7 @@ const ORT = (() => {
     return d > 0.5 && d < 200 ? d : null;
   }
   $("k-hoehe-start").addEventListener("click", () => {
-    hmNeu(); hm.bild = geraet.hoehe_weg === "bild"; $("k-hoehe-kamera").value = String(geraet.kamerahoehe || 1.6).replace(".", ",");
+    hmNeu(); hm.bild = geraet.hoehe_weg !== "peil"; $("k-hoehe-kamera").value = String(geraet.kamerahoehe || 1.6).replace(".", ",");
     kam.modus = "hoehe"; hoeheBaeume();
     if (hm.bild) { kam.lupe = 1; geometrie(); }
     anhalten(false);
@@ -4880,8 +4967,10 @@ const ORT = (() => {
   /** Standbild: Linien für Fuß, Spitze und Marke vorbelegen (Fuß unten, Spitze oben, Marke knapp über dem Fuß) */
   function hoeheBildLinien() {
     const vh = video.videoHeight || stand.height; if (!vh) return;
-    const fuss = vh * 0.36, spitze = -vh * 0.38;
-    kam.taps = [[0, fuss, "h"], [0, spitze, "h"], [0, fuss - (fuss - spitze) * 0.15, "h"]]; kam.aktiv = HB.MARKE;
+    const fuss = vh * 0.36, spitze = -vh * 0.38, marke = fuss - (fuss - spitze) * 0.15;
+    const r = zahlLesen($("k-hoehe-marke").value) || 2, y13 = fuss - (fuss - marke) * 1.3 / r, vw = video.videoWidth || vh;
+    kam.taps = [[0, fuss, "h"], [0, spitze, "h"], [0, marke, "h"], [-vw * 0.04, y13, "v"], [vw * 0.04, y13, "v"]]; kam.aktiv = HB.MARKE;
+    hm.kantenBewegt = false;
   }
   $("k-hoehe-peil").addEventListener("click", () => {
     if (hm.bild) { anhalten(true); hoeheBildLinien(); ansicht(); return; }
@@ -4911,6 +5000,7 @@ const ORT = (() => {
     b.hoehe_m = Math.round(hm.erg.h * 10) / 10;
     let dazu = "";
     if (hm.bhd && (b.bhd_cm == null || b.bhd_quelle !== "kluppe")) { b.bhd_cm = hm.bhd.bhd_cm; b.bhd_quelle = "neigung"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm`; }
+    if (hm.bild && hm.erg.bhd != null && (b.bhd_cm == null || b.bhd_quelle !== "kluppe")) { b.bhd_cm = Math.round(hm.erg.bhd); b.bhd_quelle = "bild"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm (Bild)`; }
     if (b.bhd_cm != null && hm.erg.abstand != null) b.abstand_h_m = Math.round((hm.erg.abstand + b.bhd_cm / 200) * 100) / 100;
     speichern(); zeichneAlles();
     melde(`Höhe ${fmt(b.hoehe_m, 1)} m${dazu} für Baum ${b.nr} übernommen.`);
@@ -5001,6 +5091,10 @@ const ORT = (() => {
   $("k-nach-zurueck").addEventListener("click", () => { nachGehe(nach.i - 1); nachText(); zeichneOverlay(); });
   function nachEnde() { if (nach.direkt) kameraSchliessen(); else { kam.modus = "zaehlen"; anhalten(false); } }
   $("k-nach-ende").addEventListener("click", () => { if (nachSpeichern()) nachEnde(); });
+  $("k-nach-ar").addEventListener("click", () => {
+    if (!nach.id || !nachSpeichern()) return;
+    am.ziel = nach.id; $("k-am-ende").textContent = "Zurück zum Nachtragen"; amStart();
+  });
   $("k-nach-start").addEventListener("click", () => { if (nachStart(false)) { kam.modus = "nach"; anhalten(false); } });
   $("ap-nachtragen").addEventListener("click", () => { if (nachStart(true)) kameraOeffnen("nach"); });
 
@@ -5251,6 +5345,7 @@ const ORT = (() => {
     arKal.moeglich = !grund;
     $("k-kal-ar").hidden = !arKal.moeglich && !/Android/i.test(navigator.userAgent);
     $("k-ar-start").hidden = !arKal.moeglich || geraet.arcore_baum === false;
+    $("k-nach-ar").hidden = !arKal.moeglich || geraet.arcore_baum === false;
     $("k-kal-ar-start").disabled = !arKal.moeglich;
     if (!arKal.moeglich && !arKal.ergebnis) $("k-kal-ar-ergebnis").textContent = "ARCore nicht verfügbar: " + grund + ".";
   }
@@ -5409,7 +5504,7 @@ const ORT = (() => {
      BHD: ARCore-Kamerabild anhalten, Stammkanten ziehen → Winkelbreite → MESSUNG.bhdAusLaser.
      Höhe: Fuß und Spitze anpeilen; Neigung und waagerechter Abstand aus ARCores Lage (Raum „local“, y senkrecht).
      Brennweite in der Überlagerung aus ARCores Projektionsmatrix, also ohne Kalibrierung der App. */
-  const am = { laeuft: false, erg: null, wert: null };
+  const am = { laeuft: false, erg: null, wert: null, ziel: null };   // ziel: id eines schon gezählten Baums (BHD nachtragen)
   async function amSitzung(k, kluppe) {
     const root = $("ar-mess"), lw = $("am-leinwand");
     const sitzung = await navigator.xr.requestSession("immersive-ar", {
@@ -5706,6 +5801,21 @@ const ORT = (() => {
     if (kl !== null && !(kl >= 7 && kl <= 250)) { aus.textContent = "BHD 7 bis 250 cm oder leer."; return; }
     if (e.mess && !(e.mess.a >= 0.5 && e.mess.a <= 40)) { aus.textContent = `Abstand ${fmt(e.mess.a, 1)} m unplausibel – neu messen.`; return; }
     const bhd = kl != null ? kl : e.bhdBild, quelle = kl != null ? "kluppe" : e.bhdBild != null ? "arcore" : "";
+    if (am.ziel) {                                     // BHD nachtragen: Standort egal, kein Grenzkreis, kein neuer Baum
+      const z = daten.baeume.find((x) => x.id === am.ziel);
+      const teile = [`Für Nr. ${z ? z.nr : "?"} (${z ? z.baumart : ""})`];
+      if (e.mess) teile.push(`Abstand vom Standort ${fmt(e.mess.a, 2)} m`);
+      teile.push(bhd != null ? `BHD ${fmt(bhd, 1)} cm (aus dem Bild)` : "BHD nicht erkannt – Stammkanten ziehen oder neu messen");
+      if (e.hoehe != null) teile.push(`Höhe ${fmt(e.hoehe, 1)} m`);
+      aus.textContent = teile.join(" · ") + ".";
+      if (z && z.bhd_cm != null && bhd != null && z.bhd_quelle === "kluppe" && Math.abs(bhd / z.bhd_cm - 1) > 0.15) {
+        warn.textContent = `Weicht über 15 % von der Kluppe (${fmt(z.bhd_cm, 1)} cm) ab – die Kluppe bleibt, wenn du nicht übernimmst.`; warn.hidden = false;
+      }
+      if (!z || (bhd == null && e.hoehe == null)) return;
+      am.wert = { bhd, quelle: "arcore", hoehe: e.hoehe };
+      knopf.disabled = false; knopf.textContent = `Für Nr. ${z.nr} übernehmen`;
+      return;
+    }
     const teile = [], warnungen = [];
     let zaehlt = null, dh = null;
     if (e.mess && e.mess.mitte) {                      // Abstand aus zwei Peilungen: e.mess.dh ist schon die Stammmitte vom Probepunkt
@@ -5757,13 +5867,28 @@ const ORT = (() => {
     knopf.disabled = false;
     knopf.textContent = zaehlt === true ? "Übernehmen (zählt)" : zaehlt === false ? "Übernehmen (zählt nicht)" : "Übernehmen (zählt, ohne Prüfung)";
   }
-  function amEnde() { am.erg = null; am.wert = null; kam.modus = "zaehlen"; $("k-bhd").value = ""; anhalten(false); }
-  $("k-ar-start").addEventListener("click", amStart);
+  function amEnde() {
+    am.erg = null; am.wert = null; $("k-bhd").value = "";
+    if (am.ziel) { am.ziel = null; nachGehe(nach.i); kam.modus = "nach"; } else kam.modus = "zaehlen";
+    $("k-am-ende").textContent = "Zurück zum Zählen";
+    anhalten(false);
+  }
+  $("k-ar-start").addEventListener("click", () => { am.ziel = null; $("k-am-ende").textContent = "Zurück zum Zählen"; amStart(); });
   $("k-am-neu").addEventListener("click", amStart);
   $("k-am-ende").addEventListener("click", amEnde);
   $("k-bhd").addEventListener("input", amRechnen);
   $("k-am-uebernehmen").addEventListener("click", () => {
     const v = am.wert; if (!v) return;
+    if (am.ziel) {                                     // vorhandenen Baum ergänzen, keinen neuen anlegen
+      const z = daten.baeume.find((x) => x.id === am.ziel);
+      if (z) {
+        if (v.bhd != null) { z.bhd_cm = Math.round(v.bhd * 10) / 10; z.bhd_quelle = "arcore"; }
+        if (v.hoehe != null) z.hoehe_m = Math.round(v.hoehe * 10) / 10;
+        speichern(); zeichneAlles(); vib(30);
+        melde(`Nr. ${z.nr}: ${[v.bhd != null ? "BHD " + fmt(z.bhd_cm, 1) + " cm" : "", v.hoehe != null ? "Höhe " + fmt(z.hoehe_m, 1) + " m" : ""].filter(Boolean).join(", ")} mit ARCore eingetragen.`);
+      }
+      amEnde(); return;
+    }
     if (v.zaehlt === false) { kam.angesehen++; melde("Nicht gezählt (außerhalb des Grenzkreises, ARCore)."); amEnde(); return; }
     const w = artUndBhd(); if (!w) return;
     kam.angesehen++;
@@ -5906,6 +6031,7 @@ const ORT = (() => {
     const an = { kanten: kantenAn(), arcore: arcoreAn(), laser: !!geraet.laser_an, rinde: !!geraet.laser_an && !!geraet.rinde_sammeln };
     document.querySelectorAll("[data-versuch]").forEach((e) => { if (e.dataset.versuch in an) e.hidden = !an[e.dataset.versuch]; });
     $("k-ar-start").hidden = !arKal.moeglich || !arcoreAn();
+    $("k-nach-ar").hidden = !arKal.moeglich || !arcoreAn();
     zeichneKantenbilanz();
     $("e-bhd-berechnen").checked = !!geraet.bhd_berechnen; $("e-bhd-berechnen").disabled = !geraet.laser_an;
     $("e-fadenkreuz").disabled = !geraet.laser_an;

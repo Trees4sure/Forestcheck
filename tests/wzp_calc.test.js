@@ -156,3 +156,10 @@ test("Vertrauensbereich unten nie unter 0 (wenige, stark streuende Punkte)", () 
   assert.equal(e.st.G.ki_unten, 0);
   nahe(e.st.G.ki_oben, e.st.G.mittel + e.st.G.t * e.st.G.se, 1e-9, "oben unverändert");
 });
+
+test("BHD im Standbild über die 2-m-Marke", { skip: !MESSUNG.bhdAusBild && "erst ab 1.9.2" }, () => {
+  // Fuß bei 900 px, 2-m-Marke bei 700 px → 100 px je m; Kanten 40 px auseinander → 0,4 m = 40 cm
+  nahe(MESSUNG.bhdAusBild(900, 700, -20, 20, 2), 40, 1e-9, "40 cm");
+  nahe(MESSUNG.bhdAusBild(900, 800, 10, 40, 4), 120, 1e-9, "4-m-Marke");
+  assert.equal(MESSUNG.bhdAusBild(700, 900, 0, 10, 2), null);
+});
