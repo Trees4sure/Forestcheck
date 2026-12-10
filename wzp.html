@@ -924,6 +924,11 @@
           Farbe nach G, Punkt antippen für Werte, „Punkt öffnen“, „Baumplot“ und „In Maps“. Darunter die grobe Fläche zwischen den Punkten und der mittlere Punktabstand.</li>
         <li><strong>Baumplot</strong> (am Punkt aufklappen): die gezählten Bäume von oben, Norden oben. Die Richtung kommt vom Kompass beim Zählen.
           Wo der Abstand gemessen wurde (Maßband, Laser, ARCore), steht der Baum fest (●), sonst irgendwo auf der gestrichelten Linie bis zum Grenzabstand (○).</li>
+        <li><strong>fm je Baum</strong> (Baumliste und Export): v = π/4 · d² · h · f, f aus dem Formhöhen-Tarif, sonst Formzahl unter Einstellungen.
+          Höhe gemessen, sonst aus der Höhenkurve. Ohne Rinde: Rindenabzug nach RVR (5. Aufl. 2023, Anlage VII) am BHD angesetzt – eine Näherung;
+          für Kiefer, Eiche und Lärche nennt die RVR nur Orientierungswerte.</li>
+        <li><strong>Warnung beim Eintragen:</strong> Passen Höhe und BHD kaum zusammen (h/d außerhalb 25–150), weicht die Höhe über 30 % von der
+          Höhenkurve der Art ab oder liegt der BHD weit außerhalb der bisherigen Bäume der Art (ab 5 Bäumen), fragt die App nach. „Trotzdem übernehmen“ speichert wie eingegeben.</li>
         <li><strong>Weitere Punkte:</strong> Am Punkt steht ab 2 Punkten, wie genau G im Bestand schon ist (95 %), und wie viele Punkte für das Ziel (± 10, 15 oder 20 %) etwa nötig sind.
           Antippen zeigt eine Karte mit vorgeschlagenen Punkten im Raster (Nord/Ost, Abstand wie bisher oder aus der Fläche) und „Hin zu P…“ mit Entfernung und Richtung per GPS. Nur ein Vorschlag – die Auswertung rechnet mit den Punkten, die du aufnimmst.</li>
         <li><strong>Bestandsheft:</strong> in der Auswertung „Bestandsheft (Drucken / PDF)“. Es zeigt vier Seiten: Kennwerte mit Streuung und Baumarten,
@@ -1885,6 +1890,41 @@ const WZP = (function () {
     return fz > 0 ? { fm: g * h * fz, f: fz, quelle: "formzahl" } : null;
   }
 
+  /** Rindenabzug (doppelte Rindenstärke, cm) nach RVR, 5. Aufl. 2023, Anlage VII „Rindenabzugswerte“ (S. 58):
+      Fichte, Tanne, Douglasie, Buche, Esche empfohlen; Kiefer und Eiche/Lärche nur Orientierungswerte.
+      Je Gruppe: [bis Mittendurchmesser cm, Abzug cm] …; darüber der letzte Abzug + 1.
+      Zuordnung der übrigen Arten wie Hessen-Forst, Rindenabzugswerte (E20, Anlage 01, 2016). */
+  const RVR_RINDE = {
+    fichte: [[26, 1], [50, 2], [Infinity, 3]], tanne: [[22, 1], [38, 2], [55, 3], [Infinity, 4]],
+    douglasie: [[20, 1], [37, 2], [53, 3], [70, 4], [Infinity, 5]], buche: [[41, 1], [Infinity, 2]],
+    esche: [[18, 1], [29, 2], [44, 3], [Infinity, 4]], kiefer: [[20, 1], [36, 2], [62, 3], [Infinity, 4]],
+    eiche_laerche: [[20, 1], [31, 2], [42, 3], [53, 4], [Infinity, 5]] };
+  function rindenAbzugCm(gruppe, dCm) {
+    const t = RVR_RINDE[gruppe]; if (!t || !(dCm > 0)) return null;
+    const d = Math.round(dCm);                       // Tabelle in vollen cm
+    for (const [bis, r] of t) if (d <= bis) return r;
+    return null;
+  }
+  /** RVR-Gruppe einer Art aus DSW-Gruppe, DSW-Nummer und lateinischem Namen (Zuordnung wie Hessen-Forst E20) */
+  function rvrGruppe(gruppe, nr, lat) {
+    lat = lat || "";
+    if (/^Abies\b/.test(lat) || (nr >= 311 && nr <= 319)) return "tanne";
+    if (gruppe === "FI" || gruppe === "SN") return "fichte";
+    if (gruppe === "DG") return "douglasie";
+    if (gruppe === "KI") return "kiefer";
+    if (gruppe === "LA" || gruppe === "EI" || gruppe === "ER") return "eiche_laerche";
+    if (/^Fraxinus\b/.test(lat) || (nr >= 621 && nr <= 629)) return "esche";
+    if (/^(Ulmus|Robinia|Populus)\b/.test(lat) || (nr >= 641 && nr <= 651) || (nr >= 741 && nr <= 749)) return "eiche_laerche";
+    if (gruppe === "RB" || gruppe === "HL" || gruppe === "WL") return "buche";
+    return null;
+  }
+  /** fm ohne Rinde aus fm mit Rinde: Rindenabzug am BHD angesetzt, Volumen ∝ (d − Abzug)² (Näherung) */
+  function fmOhneRinde(fmMR, bhdCm, gruppe) {
+    const r = rindenAbzugCm(gruppe, bhdCm);
+    if (fmMR == null || r == null || !(bhdCm > r)) return null;
+    return fmMR * ((bhdCm - r) / bhdCm) ** 2;
+  }
+
   /** Mittel, Streuung und Genauigkeit über die Punkte. null-Werte → Ergebnis null. */
   function statistik(werte) {
     if (werte.length === 0 || werte.some((x) => x == null)) return null;
@@ -2048,7 +2088,7 @@ const WZP = (function () {
 
   return {
     zaehlfaktorAusPlaettchen, kantenBilanz,
-    ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, baumFm, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
+    ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, baumFm, rindenAbzugCm, rvrGruppe, fmOhneRinde, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
     wirksamerZaehlfaktor, tQuantil975, noetigePunkte, hoehenkurveAnpassen, hoeheAusKurve, hoehenkurven,
     hoeheFuer, punktAuswerten, statistik, bestandAuswerten, ergebnisZeilen, zaehlfaktorVorschlag,
   };
@@ -2845,7 +2885,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.15.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.16.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -2928,9 +2968,11 @@ const ORT = (() => {
   }
   $("meldung-knopf").addEventListener("click", () => { if (meldungAktion) meldungAktion(); $("meldung").hidden = true; meldungAktion = null; });
 
-  function rueckfrage(text) {
+  function rueckfrage(text, ja = "Löschen") {
     return new Promise((ok) => {
       const d = $("rueckfrage"); $("rf-text").textContent = text;
+      $("rf-ja").textContent = ja; $("rf-ja").className = ja === "Löschen" ? "gefahr" : "";
+      $("rf-titel").textContent = ja === "Löschen" ? "Wirklich löschen?" : "Bitte prüfen";
       const fertig = (wert) => { d.close(); $("rf-ja").onclick = $("rf-nein").onclick = null; ok(wert); };
       $("rf-ja").onclick = () => fertig(true); $("rf-nein").onclick = () => fertig(false);
       d.addEventListener("cancel", () => fertig(false), { once: true });
@@ -3328,7 +3370,26 @@ const ORT = (() => {
   });
   $("artwahl").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); artwahlZu(); } });
 
-  bf.addEventListener("submit", (ev) => {
+  /** Ausreißer beim Eintragen: Hinweise, Aufnahme nach Bestätigung trotzdem möglich */
+  function baumWarnungen(punktId, art, bhd, h, ohneId) {
+    const w = [], p = daten.punkte.find((q) => q.id === punktId); if (!p) return w;
+    const andere = baeumeDesBestands(p.bestand).filter((b) => b.id !== ohneId);
+    if (bhd != null && h != null) {
+      const hd = h / (bhd / 100);
+      if (hd < 25 || hd > 150) w.push(`Höhe ${fmt(h, 1)} m und BHD ${fmt(bhd, 1)} cm passen kaum zusammen (h/d ${fmt(hd, 0)}, üblich 25–150).`);
+      const hk = WZP.hoeheFuer({ baumart: art, bhd_cm: bhd, hoehe_m: null }, WZP.hoehenkurven(andere));
+      if (hk.quelle === "kurve_art" && Math.abs(h - hk.h) / hk.h > 0.3) w.push(`Höhe weicht ${fmt(Math.abs(h - hk.h) / hk.h * 100, 0)} % von der Höhenkurve ab (erwartet etwa ${fmt(hk.h, 1)} m).`);
+    }
+    const ds = andere.filter((b) => b.baumart === art && b.bhd_cm != null).map((b) => b.bhd_cm);
+    if (bhd != null && ds.length >= 5) {
+      const lo = Math.min(...ds), hi = Math.max(...ds);
+      if (bhd > 2 * hi || bhd < lo / 2) w.push(`BHD ${fmt(bhd, 1)} cm liegt weit außerhalb der bisherigen ${art} im Bestand (${fmt(lo, 0)}–${fmt(hi, 0)} cm).`);
+    }
+    return w;
+  }
+  const warnFrage = (w) => rueckfrage(w.join(" ") + " Trotzdem übernehmen?", "Trotzdem übernehmen");
+
+  bf.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     if (!aktuellerPunkt) return;
     const knopf = ev.submitter || letzterAbsendeKnopf;
@@ -3341,6 +3402,8 @@ const ORT = (() => {
     ok &= feldFehler($("b-hoehe"), h === null || (h >= 1.3 && h <= 70) ? "" : "Höhe 1,3 bis 70 m oder leer.");
     if (!ok) { bf.querySelector("[aria-invalid=true]").focus(); return; }
     const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h };
+    const warn = baumWarnungen(aktuellerPunkt, art, bhd, h, baumBearbeiten);
+    if (warn.length && !(await warnFrage(warn))) return;
     if (baumBearbeiten) {
       Object.assign(daten.baeume.find((b) => b.id === baumBearbeiten), werte);
       melde("Baum gespeichert.");
@@ -3480,8 +3543,9 @@ const ORT = (() => {
     e.zeilen.forEach((z) => {
       const b = z.baum;
       const hText = b.hoehe_m != null ? fmt(b.hoehe_m, 1) + " m" : (z.h != null ? "(" + fmt(z.h, 1) + " m)" : "");
-      const hFm = b.hoehe_m ?? z.h ?? null, fm = WZP.baumFm(b.baumart, b.bhd_cm, hFm, formzahl(b.baumart));
-      const fmText = fm ? `≈ ${fmt(fm.fm, 2)} fm ` + (fm.quelle === "tarif" ? "(Tarif)" : `(Formzahl ${fmt(fm.f, 2)}${daten.formzahlen[b.baumart] != null ? "" : ", ohne Quelle"})`) : "";
+      const fm = fmBaum(b, kurven);
+      const fmText = fm ? `≈ ${fmt(fm.fm, 2)} fm` + (fm.fmOR != null ? ` · o. R. ${fmt(fm.fmOR, 2)}` : "") + " · " +
+        (fm.quelle === "tarif" ? "Tarif" : `Formzahl ${fmt(fm.f, 2)}${daten.formzahlen[b.baumart] != null ? "" : " ohne Quelle"}`) : "";
       const teile = [b.bhd_cm != null ? `BHD ${fmt(b.bhd_cm, 1)} cm${b.bhd_quelle === "berechnet" ? " (Laser)" : b.bhd_quelle === "arcore" ? " (ARCore)" : b.bhd_quelle === "neigung" ? " (Neigung)" : b.bhd_quelle === "bild" ? " (Bild)" : ""}` : "BHD fehlt", hText,
         b.abstand_h_m != null ? `${fmt(b.abstand_h_m, 2)} m` : ""].filter(Boolean);
       const name = ARTEN.get(b.baumart) ? ARTEN.get(b.baumart).name : "";
@@ -3547,6 +3611,13 @@ const ORT = (() => {
       else { karte.style.transform = ""; setTimeout(() => karte.parentElement && karte.parentElement.classList.remove("wischt"), 200); }
     };
     karte.addEventListener("pointerup", ende); karte.addEventListener("pointercancel", ende);
+  }
+  /** fm eines Baums mit und ohne Rinde; h gemessen, sonst aus der Höhenkurve des Bestands */
+  function fmBaum(b, kurven) {
+    const hq = WZP.hoeheFuer(b, kurven), fm = WZP.baumFm(b.baumart, b.bhd_cm, hq.h, formzahl(b.baumart));
+    if (!fm) return null;
+    const a = ARTEN.get(b.baumart) || {}, g = WZP.rvrGruppe(a.gruppe, a.nr, a.lat);
+    return { ...fm, fmOR: WZP.fmOhneRinde(fm.fm, b.bhd_cm, g), hoehe: hq.quelle === "gemessen" ? "gemessen" : "kurve" };
   }
   function baeumeDesBestands(bestand) {
     const ids = new Set(daten.punkte.filter((p) => p.bestand === bestand).map((p) => p.id));
@@ -4389,17 +4460,21 @@ const ORT = (() => {
   const blickText = (v) => Array.isArray(v) ? v.map((r) => (r == null ? "" : String(Math.round(r)))).join("|") : "";
   const blickLesen = (t) => { const v = String(t || "").split("|").map((x) => (x.trim() === "" ? null : Number(x)));
     return v.length >= 1 && v.some((x) => x != null) && v.every((x) => x == null || (isFinite(x) && x >= 0 && x <= 360)) ? v : null; };
+  const FM_KOPF = ["fm_mR", "fm_oR", "fm_quelle", "fm_hoehe"];
+  const kurvenCache = () => { const m = new Map(); return (bestand) => { if (!m.has(bestand)) m.set(bestand, WZP.hoehenkurven(baeumeDesBestands(bestand))); return m.get(bestand); }; };
+  const fmFelder = (fm) => ({ fm_mR: fm ? CSV.zahl(Math.round(fm.fm * 1000) / 1000) : "", fm_oR: fm && fm.fmOR != null ? CSV.zahl(Math.round(fm.fmOR * 1000) / 1000) : "",
+    fm_quelle: fm ? fm.quelle : "", fm_hoehe: fm ? fm.hoehe : "" });
   function csvBaeume() {
-    const zeilen = [];
+    const zeilen = [], kurve = kurvenCache();
     for (const p of sortiertePunkte()) {
-      daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr).forEach((b) => zeilen.push({
+      daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr).forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))),
         bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung),
         bhd_cm: CSV.zahl(b.bhd_cm), bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m),
         abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m), formzahl: CSV.zahl(formzahl(b.baumart)),
         richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
       }));
     }
-    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad"], zeilen);
+    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF], zeilen);
   }
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
   const csvErgebnisse = () => ergebnisCsv(bestandListe().flatMap((b) => WZP.ergebnisZeilen(b, bestandErgebnis(b))));
@@ -4447,7 +4522,7 @@ const ORT = (() => {
     return sammlung("wzp_bestaende", f);
   }
   function geoBaeume() {
-    const f = [];
+    const f = [], kurve = kurvenCache();
     for (const t of daten.baeume) {
       const p = daten.punkte.find((q) => q.id === t.punktId);
       const ab = t.abstand_h_m ?? t.abstand_m ?? null;
@@ -4455,7 +4530,8 @@ const ORT = (() => {
       const o = ORT.versetzt(p.lat, p.lon, ORT.baumLage(t.richtung_grad, ab));
       f.push({ type: "Feature", geometry: { type: "Point", coordinates: [rnd(o.lon, 7), rnd(o.lat, 7)] }, properties: {
         bestand: p.bestand, punkt: p.punkt, nr: t.nr, baumart: t.baumart, zaehlung: t.zaehlung, bhd_cm: t.bhd_cm ?? null, hoehe_m: t.hoehe_m ?? null,
-        abstand_m: rnd(ab, 2), richtung_grad: rnd(t.richtung_grad, 0) } });
+        abstand_m: rnd(ab, 2), richtung_grad: rnd(t.richtung_grad, 0), ...(() => { const fm = fmBaum(t, kurve(p.bestand));
+          return { fm_mR: fm ? rnd(fm.fm, 3) : null, fm_oR: fm && fm.fmOR != null ? rnd(fm.fmOR, 3) : null, fm_quelle: fm ? fm.quelle : null, fm_hoehe: fm ? fm.hoehe : null }; })() } });
     }
     return sammlung("wzp_baeume", f);
   }
@@ -5670,11 +5746,15 @@ const ORT = (() => {
     $("k-nach-tasten").querySelectorAll("button").forEach((k) => { k.disabled = !b; });
   }
   /** Eingabe des aktuellen Baums prüfen und speichern; false bei ungültigem Wert */
-  function nachSpeichern() {
+  async function nachSpeichern() {
     const b = daten.baeume.find((x) => x.id === nach.id); if (!b) return true;
     const bhd = zahlLesen(nach.bhd), h = zahlLesen(nach.hoehe);
     if (bhd !== null && !(bhd >= 7 && bhd <= 250)) { melde("BHD 7 bis 250 cm oder leer."); nach.feld = "bhd"; nachText(); return false; }
     if (h !== null && !(h >= 1.3 && h <= 70)) { melde("Höhe 1,3 bis 70 m oder leer."); nach.feld = "hoehe"; nachText(); return false; }
+    if ((bhd !== b.bhd_cm || h !== b.hoehe_m)) {
+      const warn = baumWarnungen(b.punktId, b.baumart, bhd, h, b.id);
+      if (warn.length && !(await warnFrage(warn))) return false;
+    }
     if (bhd !== b.bhd_cm) { b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : "kluppe"; delete b.bhd_blick; }
     b.hoehe_m = h;
     speichern(); zeichneAlles();
@@ -5685,12 +5765,12 @@ const ORT = (() => {
   });
   $("k-nach-bhd").addEventListener("click", () => { nach.feld = "bhd"; nachText(); });
   $("k-nach-hoehe").addEventListener("click", () => { nach.feld = "hoehe"; nachText(); });
-  $("k-nach-weiter").addEventListener("click", () => { if (nachSpeichern()) { vib(20); nachGehe(nach.i + 1); nachText(); zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); } });
+  $("k-nach-weiter").addEventListener("click", async () => { if (await nachSpeichern()) { vib(20); nachGehe(nach.i + 1); nachText(); zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); } });
   $("k-nach-zurueck").addEventListener("click", () => { nachGehe(nach.i - 1); nachText(); zeichneOverlay(); });
   function nachEnde() { if (nach.direkt) kameraSchliessen(); else { kam.modus = "zaehlen"; anhalten(false); } }
-  $("k-nach-ende").addEventListener("click", () => { if (nachSpeichern()) nachEnde(); });
-  $("k-nach-ar").addEventListener("click", () => {
-    if (!nach.id || !nachSpeichern()) return;
+  $("k-nach-ende").addEventListener("click", async () => { if (await nachSpeichern()) nachEnde(); });
+  $("k-nach-ar").addEventListener("click", async () => {
+    if (!nach.id || !(await nachSpeichern())) return;
     am.ziel = nach.id; $("k-am-ende").textContent = "Zurück zum Nachtragen"; amStart();
   });
   $("k-nach-start").addEventListener("click", () => { if (nachStart(false)) { kam.modus = "nach"; anhalten(false); } });

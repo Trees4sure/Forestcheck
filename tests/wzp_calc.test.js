@@ -192,3 +192,21 @@ test("fm je Baum: Tarif, sonst Formzahl", { skip: !WZP.baumFm && "erst ab 1.15.0
   assert.equal(WZP.baumFm("RBU", 45, null, 0.5), null);
   assert.equal(WZP.baumFm("RBU", null, 28, 0.5), null);
 });
+
+test("Rindenabzug nach RVR und fm ohne Rinde", { skip: !WZP.rindenAbzugCm && "erst ab 1.16.0" }, () => {
+  assert.equal(WZP.rindenAbzugCm("fichte", 26), 1);
+  assert.equal(WZP.rindenAbzugCm("fichte", 27), 2);
+  assert.equal(WZP.rindenAbzugCm("fichte", 51), 3);
+  assert.equal(WZP.rindenAbzugCm("buche", 41.4), 1);
+  assert.equal(WZP.rindenAbzugCm("buche", 41.6), 2);
+  assert.equal(WZP.rindenAbzugCm("eiche_laerche", 60), 5);
+  assert.equal(WZP.rindenAbzugCm("unbekannt", 30), null);
+  assert.equal(WZP.rvrGruppe("SN", 311, "Abies alba"), "tanne");
+  assert.equal(WZP.rvrGruppe("SN", 351, "Tsuga canadensis"), "fichte");
+  assert.equal(WZP.rvrGruppe("HL", 621, "Fraxinus excelsior"), "esche");
+  assert.equal(WZP.rvrGruppe("HL", 651, "Robinia pseudoacacia"), "eiche_laerche");
+  assert.equal(WZP.rvrGruppe("HL", 611, "Carpinus betulus"), "buche");
+  assert.equal(WZP.rvrGruppe("ER", 721, "Alnus glutinosa"), "eiche_laerche");
+  nahe(WZP.fmOhneRinde(2, 40, "fichte"), 2 * (38 / 40) ** 2, 1e-12, "Fichte 40 cm: 2 cm Abzug");
+  assert.equal(WZP.fmOhneRinde(2, 40, null), null);
+});
