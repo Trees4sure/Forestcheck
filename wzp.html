@@ -148,14 +148,34 @@
   .kopf-hilfe { flex: none; display: inline-flex; align-items: center; gap: .25rem; min-height: 40px; padding: 0 .55rem 0 .4rem;
     border-radius: 999px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: inherit;
     font: inherit; font-size: .85rem; cursor: pointer; white-space: nowrap; }
-  @media (min-width: 1200px) {
-    .hilfeleiste { position: static; transform: none; box-shadow: none; border-left: 1px solid var(--rand); width: 360px; flex: none; }
-    .hilfe-zu { display: none !important; }
-  }
+  /* Punkte-Liste und Hilfe schieben sich auf jedem Gerät ein (Tablet: Liste beim Start offen, sonst über ☰). */
+
+  /* Baumplot: Tablet quer rechts neben der Aufnahme, Handy als Blatt unten zum Hochwischen */
   @media (min-width: 960px) {
-    .seitenleiste { position: static; transform: none; box-shadow: none; border-right: 1px solid var(--rand); width: 300px; flex: none; }
-    .schleier, .nur-mobil, #leiste-auf { display: none !important; }
+    #b-punkt > #aktueller-punkt { max-width: 1400px; }
+    #aktueller-punkt:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--abstand); align-items: start; }
+    #aktueller-punkt > * { grid-column: 1; }
+    #aktueller-punkt > #ap-plot-karte { grid-column: 2; grid-row: 1 / span 30; position: sticky; top: 0; }
+    #ap-plot-karte > summary { pointer-events: none; list-style: none; }
+    #ap-plot-karte > summary::-webkit-details-marker { display: none; }
   }
+  @media (max-width: 959.98px) {
+    #ap-plot-karte { position: fixed; left: 0; right: 0; bottom: var(--nav-h); z-index: 12; margin: 0; padding: 0 var(--abstand);
+      border-radius: 20px 20px 0 0; border-bottom: 0; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain;
+      box-shadow: 0 -6px 20px rgba(0,0,0,.22); }
+    body:not([data-seite="b-punkt"]) #ap-plot-karte { display: none; }
+    #ap-plot-karte > summary { position: sticky; top: 0; z-index: 1; background: var(--fl); list-style: none; text-align: center;
+      padding: .35rem 0 .55rem; touch-action: none; font-weight: 600; display: block; }
+    #ap-plot-karte > summary::-webkit-details-marker { display: none; }
+    #ap-plot-karte > summary::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--rand); margin: .1rem auto .4rem; }
+    #ap-plot-karte > summary .zu-text { display: none; }
+    #ap-plot-karte[open] > summary .auf-text { display: none; }
+    #ap-plot-karte[open] > summary .zu-text { display: inline; }
+    #ap-plot-karte > summary small { font-weight: 400; color: var(--text-2); }
+    #ap-plot-karte .ort-info { padding-bottom: var(--abstand); }
+    #b-punkt { padding-bottom: calc(var(--abstand) + 8rem); }
+  }
+  @media (min-width: 960px) { #ap-plot-karte > summary small { display: none; } }
   .seiten {
     flex: 1 1 auto; min-width: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
     scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -668,7 +688,7 @@
       </div>
 
       <details class="karte aufklapp" id="ap-plot-karte">
-        <summary>Baumplot (Draufsicht)</summary>
+        <summary>Baumplot (Draufsicht) <small class="auf-text">· hochwischen</small><small class="zu-text">· runterwischen</small></summary>
         <canvas class="ort-bild plot-bild" id="ap-plot" role="img" aria-label="Baumplot: gezählte Bäume von oben, Norden oben"></canvas>
         <div class="ort-info" id="ap-plot-info"></div>
       </details>
@@ -2815,7 +2835,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.13.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.14.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -2912,9 +2932,10 @@ const ORT = (() => {
   const seiten = $("seiten");
   const SEITEN = [...document.querySelectorAll("section.seite")].map((x) => x.id);
   let aktiveSeite = "b-punkt";
+  document.body.dataset.seite = aktiveSeite;
   function seiteAktiv(id) {
     if (id === aktiveSeite) return;
-    aktiveSeite = id;
+    aktiveSeite = id; document.body.dataset.seite = id;
     document.querySelectorAll("nav.unten button").forEach((x) => {
       if (x.dataset.ziel === id) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
     });
@@ -2941,7 +2962,6 @@ const ORT = (() => {
   const leiste = $("seitenleiste"), schleier = $("schleier");
   const breit = () => matchMedia("(min-width: 960px)").matches;
   function leisteAuf() {
-    if (breit()) return;
     if (typeof hilfeZu === "function") hilfeZu();
     leiste.classList.add("offen"); schleier.hidden = false; $("leiste-auf").setAttribute("aria-expanded", "true");
     const ziel = leiste.querySelector('[aria-current="true"] .oeffnen') || $("leiste-neu"); ziel.focus();
@@ -2952,9 +2972,8 @@ const ORT = (() => {
     if (!blattOffen()) schleier.hidden = true;
   }
   /* ----- Rechte Leiste: Hilfe ----- */
-  const hilfe = $("hilfeleiste"), hilfeFest = () => matchMedia("(min-width: 1200px)").matches;
+  const hilfe = $("hilfeleiste");
   function hilfeAuf() {
-    if (hilfeFest()) { hilfe.querySelector(".hilfe-inhalt").scrollTo({ top: 0, behavior: "smooth" }); $("h-hilfe").focus?.(); return; }
     leisteZu();
     hilfe.classList.add("offen"); schleier.hidden = false; $("hilfe-auf").setAttribute("aria-expanded", "true"); $("hilfe-zu").focus();
   }
@@ -2968,7 +2987,7 @@ const ORT = (() => {
   $("hilfe-zu").addEventListener("click", hilfeZu);
   wischen(hilfe.querySelector(".leiste-kopf"), { rechts: hilfeZu });
   $("leiste-auf").addEventListener("click", leisteAuf);
-  $("kopf-punkt").addEventListener("click", () => (breit() ? zeigeSeite("b-punkt") : leisteAuf()));
+  $("kopf-punkt").addEventListener("click", leisteAuf);
   $("leiste-zu").addEventListener("click", leisteZu);
   $("leer-liste").addEventListener("click", leisteAuf);
   schleier.addEventListener("click", () => { leisteZu(); blattZu(); hilfeZu(); });
@@ -2976,14 +2995,14 @@ const ORT = (() => {
   wischen(leiste, { links: () => leisteZu() });
   // vom linken Rand nach rechts wischen öffnet sie (nur auf der Punkt-Seite, damit das Blättern frei bleibt)
   document.addEventListener("touchstart", (ev) => {
-    const t = ev.touches[0]; if (!t || t.clientX > 18 || breit() || aktiveSeite !== "b-punkt") return;
+    const t = ev.touches[0]; if (!t || t.clientX > 18 || aktiveSeite !== "b-punkt") return;
     const x0 = t.clientX;
     const ende = (e2) => { const t2 = e2.changedTouches[0]; if (t2 && t2.clientX - x0 > 60) leisteAuf(); document.removeEventListener("touchend", ende); };
     document.addEventListener("touchend", ende);
   }, { passive: true });
 
   /** einfache Wischgeste auf einem Element: Rückrufe links/rechts/unten (Mindestweg 60 px, überwiegend in diese Richtung) */
-  function wischen(elem, { links, rechts, unten }) {
+  function wischen(elem, { links, rechts, unten, oben }) {
     let x0 = null, y0 = null;
     elem.addEventListener("pointerdown", (ev) => { if (ev.pointerType === "mouse") return; x0 = ev.clientX; y0 = ev.clientY; });
     elem.addEventListener("pointerup", (ev) => {
@@ -2991,6 +3010,7 @@ const ORT = (() => {
       const dx = ev.clientX - x0, dy = ev.clientY - y0; x0 = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) (dx < 0 ? links : rechts)?.();
       else if (dy > 60 && dy > 1.5 * Math.abs(dx)) unten?.();
+      else if (dy < -40 && -dy > 1.5 * Math.abs(dx)) oben?.();
     });
     elem.addEventListener("pointercancel", () => { x0 = null; });
   }
@@ -3672,7 +3692,7 @@ const ORT = (() => {
   }
   function punktZeigen(id, plot) {
     aktuellerPunkt = id; speichern(); baumFormLeeren(true); zeichneAlles(); leisteZu(); zeigeSeite("b-punkt");
-    if (plot) { $("ap-plot-karte").open = true; plotZeichnen(); requestAnimationFrame(() => $("ap-plot-karte").scrollIntoView({ block: "start", behavior: "smooth" })); }
+    if (plot) { $("ap-plot-karte").open = true; plotZeichnen(); }
     else $("b-punkt").scrollTo({ top: 0 });
   }
   function karteKarte(bestand) {
@@ -3842,6 +3862,18 @@ const ORT = (() => {
     info.replaceChildren(...teile);
   }
   $("ap-plot-karte").addEventListener("toggle", plotZeichnen);
+  /* Baumplot: am Tablet quer immer offen, am Handy Blatt unten (hochwischen öffnet, nach unten wischen schließt) */
+  {
+    const pk = $("ap-plot-karte"), griff = pk.querySelector("summary");
+    let gewischt = false;
+    const plotBreit = () => { if (breit() && !pk.open) pk.open = true; };
+    matchMedia("(min-width: 960px)").addEventListener("change", (ev) => { pk.open = ev.matches; });
+    plotBreit();
+    const merke = () => { gewischt = true; setTimeout(() => { gewischt = false; }, 400); };   // Klick direkt nach dem Wischen nicht noch einmal umschalten
+    wischen(griff, { oben: () => { merke(); if (!breit()) pk.open = true; }, unten: () => { merke(); if (!breit()) pk.open = false; } });
+    wischen(pk.querySelector(".ort-bild"), { unten: () => { if (!breit() && pk.scrollTop <= 0) pk.open = false; } });
+    griff.addEventListener("click", (ev) => { if (gewischt || breit()) ev.preventDefault(); });
+  }
   /* ----- Weitere Punkte: Genauigkeit von G im Bestand, nötige Punktzahl, Vorschlag im Raster, „Hin zu“ per GPS ----- */
   const gv = { bestand: null, ziel: null, hin: null, watch: null, pos: null, vorschlaege: [], lat0: null, lon0: null };
   const zielProzent = () => [10, 15, 20].includes(geraet.ziel_prozent) ? geraet.ziel_prozent : 15;
@@ -4448,12 +4480,22 @@ const ORT = (() => {
     const m = $("nav-sicherung"); m.hidden = u < 3; m.textContent = String(u);
     m.setAttribute("aria-label", u + " Punkte noch nicht gesichert");
   }
+  /** Sicherung lesbar schreiben: eingerückt, je Punkt und je Baum eine Zeile (Import liest auch die alte einzeilige Form) */
+  function sicherungText(stand) {
+    const liste = (arr) => arr.length ? "[\n    " + arr.map((x) => JSON.stringify(x)).join(",\n    ") + "\n  ]" : "[]";
+    const d = stand.daten;
+    return "{\n" + [
+      ...["format", "app", "erstellt"].map((k) => ` ${JSON.stringify(k)}: ${JSON.stringify(stand[k])}`),
+      ' "daten": {\n  "punkte": ' + liste(d.punkte) + ',\n  "baeume": ' + liste(d.baeume) +
+        ',\n  "bestaende": ' + JSON.stringify(d.bestaende) + ',\n  "formzahlen": ' + JSON.stringify(d.formzahlen) + "\n }",
+      ' "geraet": ' + JSON.stringify(stand.geraet)].join(",\n") + "\n}\n";
+  }
   $("s-sichern").addEventListener("click", () => {
     const stand = { format: "wzp-sicherung-1", app: VERSION, erstellt: new Date().toISOString(),
       daten: { punkte: daten.punkte, baeume: daten.baeume, bestaende: daten.bestaende, formzahlen: daten.formzahlen },
       geraet: { kamera: geraet.kamera || null, fadenkreuz: geraet.fadenkreuz || null } };
     const name = `wzp_sicherung_${heute()}.json`;
-    const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(stand)], { type: "application/json" })), download: name });
+    const a = el("a", { href: URL.createObjectURL(new Blob([sicherungText(stand)], { type: "application/json" })), download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     const sig = {}; for (const q of daten.punkte) sig[q.id] = punktSig(q);
@@ -6964,6 +7006,7 @@ const ORT = (() => {
   $("test-marke").hidden = !TESTFASSUNG;
   if (TESTFASSUNG) document.title = "WZP Test";
   artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); zeichneGeraet(); zeichneTeilen(); linkAusAdresse(); speicherSchuetzen();
+  if (breit()) leisteAuf();                            // Tablet: Punkte-Liste beim Start zeigen, danach nur über ☰
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => { /* ohne Offline-Vorrat weiter */ });
     // Die App startet aus dem Vorrat; kommt im Hintergrund eine neuere Fassung, sagt der Service Worker Bescheid.
