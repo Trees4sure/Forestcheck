@@ -1748,7 +1748,7 @@ const WZP = (function () {
     if (m >= 2) {
       const s = Math.sqrt(summe(werte.map((x) => (x - mw) ** 2)) / (m - 1));
       const se = s / Math.sqrt(m), t = tQuantil975(m - 1);
-      Object.assign(erg, { s, se, t, ki_unten: mw - t * se, ki_oben: mw + t * se });
+      Object.assign(erg, { s, se, t, ki_unten: Math.max(0, mw - t * se), ki_oben: mw + t * se });   // G, N, V sind nie negativ: untere Grenze bei 0
       if (mw > 0) {
         erg.vk = 100 * s / mw;
         erg.punkte_10 = noetigePunkte(erg.vk, 10);
@@ -2665,7 +2665,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.9.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.9.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3337,6 +3337,9 @@ const ORT = (() => {
     const halb = eigene.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length;
     if (halb) t.push(`${halb} ${halb === 1 ? "Grenzbaum" : "Grenzbäume"} ungeprüft`);
     if (p.rundum != null && p.rundum < 100) t.push(`Rundblick ${p.rundum} %`);
+    // Plausibilität: Höhe zu BHD (h/d in m/m) außerhalb 25–150 → Messung prüfen (z. B. ARCore-Abstand falsch)
+    const hd = eigene.filter((b) => b.hoehe_m != null && b.bhd_cm > 0).map((b) => ({ b, hd: b.hoehe_m / (b.bhd_cm / 100) })).filter((x) => x.hd < 25 || x.hd > 150);
+    if (hd.length) t.push("prüfen: " + hd.map((x) => `Nr. ${x.b.nr} BHD ${fmt(x.b.bhd_cm, 1)} cm zu Höhe ${fmt(x.b.hoehe_m, 1)} m (h/d ${fmt(x.hd, 0)})`).join(", "));
     return t;
   }
   function svgIcon(d) {
@@ -3472,8 +3475,8 @@ const ORT = (() => {
     ctx.fillStyle = txt; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 18); ctx.lineTo(x, y + 13); ctx.lineTo(x + 7, y + 18); ctx.closePath(); ctx.fill();
     ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("N", x, y + 32);
   }
-  function massstab(ctx, x, y, mProPx, w, txt) {
-    const m = rundeLaenge(mProPx * w * 0.3), px = m / mProPx;
+  function massstab(ctx, rechts, y, mProPx, w, txt) {      // Maßstab unten rechts, endet bei x = rechts
+    const m = rundeLaenge(mProPx * w * 0.3), px = m / mProPx, x = rechts - px;
     ctx.strokeStyle = txt; ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px, y); ctx.lineTo(x + px, y - 5); ctx.stroke();
     ctx.fillStyle = txt; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left";
@@ -3538,7 +3541,7 @@ const ORT = (() => {
       const alle = [...xy.values()];
       const minX = Math.min(...alle.map((v) => v.x)), maxX = Math.max(...alle.map((v) => v.x));
       const minY = Math.min(...alle.map((v) => v.y)), maxY = Math.max(...alle.map((v) => v.y));
-      const spanne = Math.max(maxX - minX, maxY - minY, 60), rand = 44;
+      const spanne = Math.max(maxX - minX, maxY - minY, 60), rand = 48;
       const s = Math.min((w - 2 * rand) / Math.max(maxX - minX, spanne * 0.3, 1e-9), (h - 2 * rand) / Math.max(maxY - minY, spanne * 0.3, 1e-9));
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
       const bild = (v) => ({ x: w / 2 + (v.x - cx) * s, y: h / 2 - (v.y - cy) * s });
@@ -3572,7 +3575,7 @@ const ORT = (() => {
         karteZustand.treffer.push({ id: p.id, x: q.x, y: q.y });
       }
       nordpfeil(ctx, 20, 10, txt);
-      massstab(ctx, 14, h - 12, 1 / s, w, txt);
+      massstab(ctx, w - 14, h - 10, 1 / s, w, txt);
     }
     cv.addEventListener("click", (ev) => {
       const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;

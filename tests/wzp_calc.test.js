@@ -145,3 +145,14 @@ test("GPS mitteln, Fläche zwischen den Punkten, Baumplot", { skip: !ORT && "ers
   const o = ORT.versetzt(51.8, 9.6, { x: 30, y: -40 }), r = ORT.lokal(51.8, 9.6, o.lat, o.lon);
   nahe(r.x, 30, 1e-6, "zurück Ost"); nahe(r.y, -40, 1e-6, "zurück Nord");
 });
+
+test("Vertrauensbereich unten nie unter 0 (wenige, stark streuende Punkte)", () => {
+  const p = [1, 2, 3].map((i) => ({ id: "p" + i, punkt: i, k: 4, hang_grad: null }));
+  const zahl = { p1: 1, p2: 8, p3: 1 };
+  const b = [];
+  p.forEach((q) => { for (let i = 0; i < zahl[q.id]; i++) b.push({ punktId: q.id, baumart: "GFI", zaehlung: 1, bhd_cm: 30, hoehe_m: 25 }); });
+  const e = WZP.bestandAuswerten(p, b, () => 0.5, null, null);
+  assert.ok(e.st.G.mittel - e.st.G.t * e.st.G.se < 0, "Beispiel muss rechnerisch unter 0 gehen");
+  assert.equal(e.st.G.ki_unten, 0);
+  nahe(e.st.G.ki_oben, e.st.G.mittel + e.st.G.t * e.st.G.se, 1e-9, "oben unverändert");
+});
