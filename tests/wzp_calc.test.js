@@ -179,3 +179,16 @@ test("Vorschlag weiterer Punkte im Raster", { skip: !(ORT && ORT.vorschlag) && "
   assert.equal(ORT.himmel(91), "O");
   assert.deepEqual(ORT.vorschlag([], 50, 3), []);
 });
+
+test("fm je Baum: Tarif, sonst Formzahl", { skip: !WZP.baumFm && "erst ab 1.15.0" }, () => {
+  const g = Math.PI / 4 * 0.45 * 0.45;
+  const t = WZP.baumFm("RBU", 45, 28, 0.5);
+  assert.equal(t.quelle, "tarif");
+  nahe(t.fm, g * WZP.fhWert("RBU", 28), 1e-12, "g · FH(h)");
+  nahe(t.f * 28, WZP.fhWert("RBU", 28), 1e-12, "f = FH / h");
+  const f = WZP.baumFm("BAH", 30, 24, 0.5);
+  assert.equal(f.quelle, "formzahl");
+  nahe(f.fm, Math.PI / 4 * 0.09 * 24 * 0.5, 1e-12, "π/4 · d² · h · f");
+  assert.equal(WZP.baumFm("RBU", 45, null, 0.5), null);
+  assert.equal(WZP.baumFm("RBU", null, 28, 0.5), null);
+});

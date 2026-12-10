@@ -214,6 +214,7 @@
   .punkt-karte { border-top: 4px solid var(--gold); }
   .kacheln { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: .8rem 0; }
   @media (min-width: 560px) { .kacheln { grid-template-columns: repeat(4, 1fr); } }
+  .baum .info .fm-text { display: block; color: var(--text); font-weight: 600; }
   .kachel { background: var(--fl-2); border-radius: 12px; padding: .55rem .7rem; }
   .kachel .wert { display: block; font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
   .kachel .wert small { font-size: .85rem; font-weight: 500; color: var(--text-2); }
@@ -1875,6 +1876,15 @@ const WZP = (function () {
     return t[0][1];
   }
 
+  /** Volumen eines Baums v = π/4 · d² · h · f (Derbholz m. R.): f aus dem Formhöhen-Tarif (FH = f · h),
+      wo es für Art und Höhe einen gibt, sonst die Formzahl fz. Ergebnis { fm, f, quelle: "tarif" | "formzahl" } oder null. */
+  function baumFm(code, bhd_cm, h, fz) {
+    if (!(bhd_cm > 0) || !(h > 0)) return null;
+    const g = grundflaeche(bhd_cm), fh = fhWert(code, h);
+    if (fh != null) return { fm: g * fh, f: fh / h, quelle: "tarif" };
+    return fz > 0 ? { fm: g * h * fz, f: fz, quelle: "formzahl" } : null;
+  }
+
   /** Mittel, Streuung und Genauigkeit über die Punkte. null-Werte → Ergebnis null. */
   function statistik(werte) {
     if (werte.length === 0 || werte.some((x) => x == null)) return null;
@@ -2038,7 +2048,7 @@ const WZP = (function () {
 
   return {
     zaehlfaktorAusPlaettchen, kantenBilanz,
-    ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
+    ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, baumFm, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
     wirksamerZaehlfaktor, tQuantil975, noetigePunkte, hoehenkurveAnpassen, hoeheAusKurve, hoehenkurven,
     hoeheFuer, punktAuswerten, statistik, bestandAuswerten, ergebnisZeilen, zaehlfaktorVorschlag,
   };
@@ -2835,7 +2845,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.14.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.15.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3470,6 +3480,8 @@ const ORT = (() => {
     e.zeilen.forEach((z) => {
       const b = z.baum;
       const hText = b.hoehe_m != null ? fmt(b.hoehe_m, 1) + " m" : (z.h != null ? "(" + fmt(z.h, 1) + " m)" : "");
+      const hFm = b.hoehe_m ?? z.h ?? null, fm = WZP.baumFm(b.baumart, b.bhd_cm, hFm, formzahl(b.baumart));
+      const fmText = fm ? `≈ ${fmt(fm.fm, 2)} fm ` + (fm.quelle === "tarif" ? "(Tarif)" : `(Formzahl ${fmt(fm.f, 2)}${daten.formzahlen[b.baumart] != null ? "" : ", ohne Quelle"})`) : "";
       const teile = [b.bhd_cm != null ? `BHD ${fmt(b.bhd_cm, 1)} cm${b.bhd_quelle === "berechnet" ? " (Laser)" : b.bhd_quelle === "arcore" ? " (ARCore)" : b.bhd_quelle === "neigung" ? " (Neigung)" : b.bhd_quelle === "bild" ? " (Bild)" : ""}` : "BHD fehlt", hText,
         b.abstand_h_m != null ? `${fmt(b.abstand_h_m, 2)} m` : ""].filter(Boolean);
       const name = ARTEN.get(b.baumart) ? ARTEN.get(b.baumart).name : "";
@@ -3477,7 +3489,8 @@ const ORT = (() => {
         el("span", { class: "nr", text: String(b.nr) }),
         el("div", { class: "info" },
           el("strong", {}, el("span", { class: "marke" + (b.zaehlung === 1 ? "" : " gold"), text: b.zaehlung === 1 ? "1" : "½" }), b.baumart + " ", el("span", { class: "art-name", text: name })),
-          el("span", { text: teile.join(" · ") })),
+          el("span", { text: teile.join(" · ") }),
+          fmText ? el("span", { class: "fm-text", text: fmText }) : null),
         b.zaehlung === 0.5 && b.abstand_h_m == null ? el("button", { type: "button", class: "pruef", "data-aktion": "baum-grenz", "data-id": b.id,
           "aria-label": `Grenzbaum ${b.nr} mit dem Maßband prüfen`, text: "prüfen" }) : null,
         el("button", { type: "button", class: "kopf-knopf", "data-aktion": "baum-bearbeiten", "data-id": b.id, "aria-label": `Baum ${b.nr} bearbeiten`, title: "Bearbeiten" },
