@@ -430,6 +430,8 @@
   .k-feld[hidden] { display: none; }
   .k-zeile[hidden] { display: none; }
   .k-zeile { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  .k-chips button { min-height: 36px; padding: .2rem .7rem; }
+  .k-chips button[aria-pressed="true"] { background: var(--signal); color: var(--signal-text); border-color: var(--signal); }
   .k-anleitung, .k-ergebnis { margin: 0; font-size: .92rem; }
   .k-ergebnis strong { color: #ff8a00; font-size: 1.15rem; }
   .k-marke { display: flex; gap: .3rem; align-items: center; }
@@ -644,6 +646,7 @@
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>
           Kamera-Relaskop
         </button>
+        <p class="hinweis" id="ap-kal-fehlt" hidden>Kamera noch nicht kalibriert – geht auch gleich am Baum: Kamera öffnen, unten „Jetzt kalibrieren“.</p>
         <div class="knopfzeile" style="margin-top:.5rem">
           <button type="button" id="ap-nachtragen">BHD und Höhen nachtragen</button>
         </div>
@@ -954,7 +957,9 @@
           dunklem Grund, mit dem Maßband 1 m, 2 m und 3 m abmessen, jeweils „Bild anhalten“ – die Kanten sucht die App,
           prüfen (ziehen zeigt eine Lupe), „Messung übernehmen“. Steht das Blatt schräg, meldet die App das
           (Breite und Höhe passen dann nicht zusammen). Am genauesten: Handy auflegen statt halten. Kollegen mit gleichem Handymodell können die
-          Kalibrierung übernehmen (Daten → Mit Kollegen teilen).</li>
+          Kalibrierung übernehmen (Daten → Mit Kollegen teilen). Vergessen? Im Wald geht es auch am Baum: im Zählbild
+          „Jetzt kalibrieren“, Stamm in 1,3 m kluppen, BHD eintragen, Abstand bis zur Rinde messen (Knöpfe 1/2/3/5/10 m) – oder
+          einen Zollstock waagerecht an den Stamm halten. Danach geht es gleich mit dem Zählen weiter.</li>
         <li>Am Punkt „Kamera-Relaskop“ öffnen. Die zwei gelben Linien sind der Spalt für den Zählfaktor des Punkts.
           Den Winkel bildet die Kamera: Der Abstand zum Auge ist egal (keine 50-cm-Regel), das Handy aber über den Punkt halten.</li>
         <li>Jeden Stamm in 1,3 m <strong>in der Bildmitte</strong> anpeilen: breiter als der Spalt → „Zählt (1)“, genau gleich →
@@ -1529,6 +1534,9 @@
     <button type="button" id="k-fein-runter" aria-label="Markierung einen halben Pixel nach unten" hidden>˅</button>
     <button type="button" id="k-fein-rechts" aria-label="Markierung einen halben Pixel nach rechts">›</button>
   </div>
+  <div class="k-feld" id="k-kal-jetzt-feld" hidden>
+    <div class="k-zeile"><button type="button" class="haupt" id="k-kal-jetzt">Jetzt kalibrieren – am Baum oder mit Zollstock</button></div>
+  </div>
   <div class="k-feld" id="k-baum">
     <div class="k-zeile">
       <div class="k-arten" id="k-arten" aria-label="Baumart schnell wählen"></div>
@@ -1650,9 +1658,14 @@
     <div class="k-zeile">
       <div class="feld"><label for="k-kal-objekt">Gegenstand</label><select id="k-kal-objekt">
         <option value="a4q">DIN A4 quer (29,7 cm)</option><option value="a4h">DIN A4 hochkant (21,0 cm)</option>
+        <option value="zoll">Zollstock waagerecht</option><option value="stamm">Baumstamm (BHD gekluppt)</option>
         <option value="frei">anderer Gegenstand</option></select></div>
-      <div class="feld" id="k-kal-breite-feld" hidden><label for="k-kal-breite">Breite in m</label><input type="text" id="k-kal-breite" inputmode="decimal" value="1"></div>
-      <div class="feld"><label for="k-kal-abstand">Abstand in m</label><input type="text" id="k-kal-abstand" inputmode="decimal" value="1"></div>
+      <div class="feld" id="k-kal-breite-feld" hidden><label for="k-kal-breite" id="k-kal-breite-text">Breite in m</label><input type="text" id="k-kal-breite" inputmode="decimal" value="1"></div>
+      <div class="feld"><label for="k-kal-abstand" id="k-kal-abstand-text">Abstand in m</label><input type="text" id="k-kal-abstand" inputmode="decimal" value="1"></div>
+    </div>
+    <div class="k-zeile k-chips" id="k-kal-chips" role="group" aria-label="Abstand wählen">
+      <span>Abstand:</span><button type="button" data-kal-ab="1">1 m</button><button type="button" data-kal-ab="2">2 m</button>
+      <button type="button" data-kal-ab="3">3 m</button><button type="button" data-kal-ab="5">5 m</button><button type="button" data-kal-ab="10">10 m</button>
     </div>
     <p class="k-ergebnis" id="k-kal-ergebnis" aria-live="polite"></p>
     <ol class="k-kal-liste" id="k-kal-liste"></ol>
@@ -2901,7 +2914,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.20.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.21.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -5242,13 +5255,14 @@ const ORT = (() => {
     if (m === "pruefen") pruefText();
     $("k-laser").hidden = m !== "laser";
     $("k-kalibrieren").hidden = m !== "kalibrieren";
+    $("k-kal-jetzt-feld").hidden = !((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk);
     $("k-fadenkreuz").hidden = m !== "fadenkreuz";
     $("k-laser-start").hidden = !geraet.laser_an;
     stand.hidden = !kam.angehalten;
     $("k-titel").textContent = m === "kalibrieren" ? "Kamera kalibrieren" : m === "fadenkreuz" ? "Fadenkreuz justieren"
       : p ? `P ${p.punkt} · k ${kText(p.k)}` : "Kamera-Relaskop";
     if (!kam.stream) { zeichneOverlay(); return; }
-    if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk) hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + " Ohne Kalibrierung kein Spalt: unter Einstellungen „Kamera kalibrieren“.");
+    if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk) hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + " Ohne Kalibrierung kein Spalt – unten „Jetzt kalibrieren“.");
     else if (m === "laser" && !geraet.fadenkreuz) hinweis("Fadenkreuz nicht justiert – es steht in der Bildmitte. Unter Einstellungen justieren.");
     else if (m === "kalibrieren") hinweis(kam.angehalten ? (kam.taps.length < 2 ? (kam.kalHinweis ? kam.kalHinweis + " " : "") + `Kante ${kam.taps.length + 1} von 2 antippen.` : kam.kalHinweis)
       : "Gegenstand in die Bildmitte (Kreuz), dann „Bild anhalten“.");
@@ -5259,13 +5273,19 @@ const ORT = (() => {
     $("k-zurueck").disabled = !kam.sitzung.length;
     $("k-anhalten").textContent = kam.angehalten ? "Weiter filmen" : "Bild anhalten";
     $("k-kal-anhalten").textContent = kam.angehalten ? "Weiter filmen" : "Bild anhalten";
-    const n = kam.kalMessungen.length, a4 = $("k-kal-objekt").value !== "frei";
+    const n = kam.kalMessungen.length, obj = $("k-kal-objekt").value, a4 = obj.startsWith("a4");
     $("k-kal-anleitung").textContent = (n < 3 ? `Messung ${n + 1} von 3: ` : `Messung ${n + 1} (freiwillig): `) +
-      (a4 ? "Weißes A4-Blatt flach vor dunklen Grund (dunkle Tür, Schrank), quer zur Blickrichtung. "
-        : "Gegenstand bekannter Breite waagerecht und quer zur Blickrichtung. ") +
-      "Abstand vom Handy bis zum Blatt mit dem Maßband messen (empfohlen 1, 2 und 3 m), Blatt in die Bildmitte, „Bild anhalten“." +
+      ({ zoll: "Zollstock waagerecht und quer zur Blickrichtung, z. B. an einen Stamm oder eine Wand gehalten; Länge eintragen (1 m oder 2 m). ",
+         stamm: "Geraden Stamm in 1,3 m kluppen, BHD eintragen. Abstand vom Handy bis zur Rinde messen, die App rechnet bis zur Stammmitte. ",
+         frei: "Gegenstand bekannter Breite waagerecht und quer zur Blickrichtung. " }[obj]
+        || "Weißes A4-Blatt flach vor dunklen Grund (dunkle Tür, Schrank), quer zur Blickrichtung. ") +
+      "Abstand mit dem Maßband messen und unten wählen (1 m, 2 m, 3 m oder eintragen), Gegenstand in die Bildmitte, „Bild anhalten“." +
       (a4 ? " Die Kanten werden gesucht – prüfen und bei Bedarf ziehen." : " Dann beide Kanten antippen und bei Bedarf ziehen.");
     $("k-kal-breite-feld").hidden = a4;
+    $("k-kal-breite-text").textContent = obj === "stamm" ? "BHD in cm" : obj === "zoll" ? "Länge in m" : "Breite in m";
+    $("k-kal-abstand-text").textContent = obj === "stamm" ? "Abstand bis Rinde in m" : "Abstand in m";
+    const abJetzt = zahlLesen($("k-kal-abstand").value);
+    document.querySelectorAll("[data-kal-ab]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.kalAb) === abJetzt)));
     const fein = kam.angehalten && tapBedarf() > 0 && kam.taps.length > 0 && kam.aktiv >= 0;
     $("k-fein").hidden = !fein;
     $("k-fein-wechsel").hidden = kam.taps.length < 2;
@@ -5375,7 +5395,7 @@ const ORT = (() => {
     if (!kam.taps.length) { kam.kalHinweis = "Kanten nicht automatisch gefunden (" + erstes.grund + ")."; return; }
     kam.aktiv = 0;
     kam.kalHinweis = "Kanten gefunden – mit der Lupe prüfen, bei Bedarf ziehen. Dann „Messung übernehmen“.";
-    if ($("k-kal-objekt").value === "frei") return;
+    if (!$("k-kal-objekt").value.startsWith("a4")) return;
     // A4: auch obere und untere Kante (Spalte durch die Blattmitte) – Breite : Höhe zeigt, ob das Blatt schräg steht
     const [[xl, yc], [xr]] = kam.taps, xm = Math.round((xl + xr) / 2 + vw / 2), w = 17;
     if (xm - 8 < 0 || xm + 9 > vw) return;
@@ -5394,7 +5414,7 @@ const ORT = (() => {
     if ((modus === "zaehlen" || modus === "laser" || modus === "nach" || modus === "grenz") && !aktPunkt()) { melde("Erst einen Punkt anlegen oder öffnen."); return; }
     kam.fokusZurueck = document.activeElement;
     kam.offen = true; kam.modus = modus; kam.angehalten = false; kam.taps = []; kam.sitzung = []; kam.angesehen = 0; kam.fkMessungen = [];
-    kam.aktiv = -1; kam.zug = null; kam.lupenOrt = null; kam.kalMessungen = []; kam.kalHinweis = ""; kam.besucht = new Set();
+    kam.aktiv = -1; kam.zug = null; kam.lupenOrt = null; kam.kalMessungen = []; kam.kalHinweis = ""; kam.besucht = new Set(); kam.nachKal = null;
     kam.lupe = modus === "zaehlen" || modus === "laser" || modus === "nach" ? (LUPEN.includes(geraet.lupe) ? geraet.lupe : 3) : modus === "kalibrieren" ? 2 : 1;
     $("k-kal-abstand").value = "1"; $("k-kal-warnung").hidden = true;
     $("k-kal-ar-ergebnis").textContent = ""; $("k-kal-ar-warnung").hidden = true; $("k-kal-ar-speichern").hidden = true;
@@ -6003,13 +6023,20 @@ const ORT = (() => {
 
   /* Kalibrierung: mehrere Messungen (empfohlen DIN A4 in 1, 2, 3 m), Ausgleich in MESSUNG.kalibrierung */
   $("k-kal-anhalten").addEventListener("click", () => anhalten(!kam.angehalten));
-  ["k-kal-breite", "k-kal-abstand"].forEach((id) => $(id).addEventListener("input", kalRechnen));
+  ["k-kal-breite", "k-kal-abstand"].forEach((id) => $(id).addEventListener("input", () => { ansicht(); kalRechnen(); }));
+  document.querySelectorAll("[data-kal-ab]").forEach((b) => b.addEventListener("click", () => {
+    $("k-kal-abstand").value = b.dataset.kalAb; ansicht(); kalRechnen();
+  }));
   $("k-kal-objekt").addEventListener("change", () => {
+    const o = $("k-kal-objekt").value, feld = $("k-kal-breite");
+    if (o === "stamm" && !(zahlLesen(feld.value) >= 5)) feld.value = "30";
+    if (o !== "stamm" && zahlLesen(feld.value) > 5) feld.value = "1";
     if (kam.angehalten && kam.modus === "kalibrieren") { kam.taps = []; kam.aktiv = -1; kantenSuchen(); }   // neu suchen (mit/ohne Höhe)
     ansicht(); kalRechnen();
   });
   function kalBreite() {
     const o = $("k-kal-objekt").value;
+    if (o === "stamm") { const d = zahlLesen($("k-kal-breite").value); return d > 0 ? d / 100 : NaN; }
     return o === "a4q" ? 0.297 : o === "a4h" ? 0.21 : zahlLesen($("k-kal-breite").value);
   }
   const kalHoehe = () => ({ a4q: 0.21, a4h: 0.297 })[$("k-kal-objekt").value] || null;
@@ -6018,10 +6045,11 @@ const ORT = (() => {
     kalAktuell = null;
     if (kam.modus !== "kalibrieren") return;
     const aus = $("k-kal-ergebnis"); $("k-kal-messung").disabled = true;
-    const b = kalBreite(), a = zahlLesen($("k-kal-abstand").value);
+    const b = kalBreite(), aEin = zahlLesen($("k-kal-abstand").value), stamm = $("k-kal-objekt").value === "stamm";
     kalListe();
-    if (!(b > 0 && b <= 5)) { aus.textContent = "Breite 0 bis 5 m."; return; }
-    if (!(a >= 0.5 && a <= 50)) { aus.textContent = "Abstand 0,5 bis 50 m."; return; }
+    if (!(b > 0 && b <= 5)) { aus.textContent = stamm ? "BHD 5 bis 250 cm." : "Breite 0 bis 5 m."; return; }
+    if (!(aEin >= 0.5 && aEin <= 50)) { aus.textContent = "Abstand 0,5 bis 50 m."; return; }
+    const a = stamm ? aEin + b / 2 : aEin;               // Stamm: die Kanten liegen etwa in Höhe der Stammmitte
     const senk = kam.taps.filter((t) => t[2] !== "h"), waag = kam.taps.filter((t) => t[2] === "h");
     if (!kam.angehalten || senk.length < 2) { aus.textContent = ""; return; }
     const [x1, x2] = senk.map((t) => t[0]).sort((u, v) => u - v);
@@ -6030,7 +6058,7 @@ const ORT = (() => {
     if (!(bw >= 15 && bw <= 130)) { aus.textContent = `Ergibt Bildwinkel ${fmt(bw, 1)}° – unplausibel, Kanten prüfen.`; return; }
     if (x2 - x1 < 80) { aus.textContent = `Gegenstand nur ${fmt(x2 - x1, 0)} Pixel breit – zu klein für eine genaue Messung, näher heran.`; return; }
     if (Math.max(-x1, x2) > 0.6 * video.videoWidth / 2) { aus.textContent = "Gegenstand reicht zu nah an den Bildrand (dort verzerrt das Objektiv) – weiter weg oder schmaleren nehmen."; return; }
-    let mess = { x1, x2, breite: b, abstand: a }, text = `Diese Messung: ${fmt(x2 - x1, 1)} Pixel breit → Bildwinkel ${fmt(bw, 2)}°.`;
+    let mess = { x1, x2, breite: b, abstand: a, abstand_ein: aEin }, text = `Diese Messung: ${fmt(x2 - x1, 1)} Pixel breit → Bildwinkel ${fmt(bw, 2)}°.`;
     const H = kalHoehe();
     if (H && waag.length === 2) {
       const [y1, y2] = waag.map((t) => t[1]).sort((u, v) => u - v);
@@ -6085,6 +6113,7 @@ const ORT = (() => {
     kam.kalMessungen.push(kalAktuell);
     const n = kam.kalMessungen.length;
     if (n < 3) $("k-kal-abstand").value = String(n + 1);
+    ansicht();
     melde(`Messung ${n} übernommen.`);
     anhalten(false);
   });
@@ -6092,7 +6121,7 @@ const ORT = (() => {
     const b = ev.target.closest("[data-kal-weg]"); if (!b) return;
     const i = Number(b.dataset.kalWeg), m = kam.kalMessungen[i]; if (!m) return;
     kam.kalMessungen.splice(i, 1);
-    $("k-kal-abstand").value = String(m.abstand).replace(".", ",");      // gleich wiederholen
+    $("k-kal-abstand").value = String(m.abstand_ein ?? m.abstand).replace(".", ",");      // gleich wiederholen
     melde(`Messung ${i + 1} gelöscht – in ${fmt(m.abstand, 2)} m wiederholen.`); ansicht(); kalRechnen();
   });
   $("k-kal-speichern").addEventListener("click", () => {
@@ -6103,9 +6132,22 @@ const ORT = (() => {
       messungen: ms.map((m, i) => ({ abstand_m: m.abstand, breite_m: m.breite, f_lang: kalFit.einzel[i] / L, schraeg_grad: m.schraeg_grad ?? null })),
       versatz_m: ms.length >= 3 ? kalFit.versatz : null, abweichung: ms.length >= 2 ? kalFit.abweichung : null };
     geraetSpeichern(); pruefeKalibrierung();
+    if (kam.nachKal) {                                   // aus dem Zählen heraus kalibriert → gleich weiterzählen
+      kam.modus = kam.nachKal; kam.nachKal = null; kam.kalMessungen = []; kam.taps = []; kam.aktiv = -1;
+      kam.lupe = LUPEN.includes(geraet.lupe) ? geraet.lupe : 3; geometrie(); anhalten(false);
+      melde("Kamera kalibriert – weiter zählen."); return;
+    }
     melde("Kamera kalibriert."); kameraSchliessen();
   });
   $("e-kalibrieren").addEventListener("click", () => kameraOeffnen("kalibrieren"));
+  /* Im Zählbild ohne Kalibrierung: gleich hier kalibrieren (Stamm mit gekluppten BHD oder Zollstock), danach weiter zählen */
+  $("k-kal-jetzt").addEventListener("click", () => {
+    kam.nachKal = kam.modus; kam.modus = "kalibrieren"; kam.taps = []; kam.aktiv = -1; kam.kalMessungen = []; kam.kalHinweis = "";
+    kam.lupe = 2; $("k-kal-objekt").value = "stamm";
+    const bhd = zahlLesen($("k-bhd").value); $("k-kal-breite").value = bhd >= 5 && bhd <= 250 ? String(bhd).replace(".", ",") : "30";
+    $("k-kal-abstand").value = "3"; $("k-kal-ergebnis").textContent = ""; $("k-kal-warnung").hidden = true;
+    geometrie(); anhalten(false); kalRechnen();
+  });
 
   /* ----- Kalibrieren mit ARCore (WebXR, nur Android-Chrome) -----
      Handy liegt still. 1) AR-Sitzung: Blatt im ARCore-Kamerabild finden; mit ARCores Brennweite ergibt sich der Winkel,
@@ -6221,7 +6263,7 @@ const ORT = (() => {
     arKal.laeuft = true; arKal.ergebnis = null; arKal.wert = null;
     $("k-kal-ar-ergebnis").textContent = "ARCore startet – Handy nicht bewegen …"; $("k-kal-ar-warnung").hidden = true; $("k-kal-ar-speichern").hidden = true;
     const objekt = $("k-kal-objekt").value;
-    if (objekt === "frei") $("k-kal-objekt").value = "a4q";               // Höhe mitsuchen
+    if (!objekt.startsWith("a4")) $("k-kal-objekt").value = "a4q";               // Höhe mitsuchen
     kameraStoppen(); anhalten(false);
     try { arKal.ergebnis = await arcoreMessen(); }
     catch (e) { $("k-kal-ar-ergebnis").textContent = "ARCore-Messung: " + (e && e.message || e) + "."; }
@@ -6920,6 +6962,7 @@ const ORT = (() => {
     $("e-kamera-status").textContent = k ? `Kamera kalibriert am ${datumText(k.datum)}: Bildwinkel ${fmt(k.bildwinkel_grad, 1)}° (lange Seite, ${k.lang} × ${k.kurz} Pixel` +
       (k.quelle === "arcore" ? ", mit ARCore" : "") + (k.messungen ? `, ${k.messungen.length} Messung${k.messungen.length > 1 ? "en" : ""}` + (k.abweichung != null ? `, Abweichung ${fmt(k.abweichung * 100, 1)} %` : "") : "") + ")."
       : "Kamera noch nicht kalibriert.";
+    $("ap-kal-fehlt").hidden = !!k;
     $("e-laser").checked = !!geraet.laser_an;
     $("e-kanten").checked = kantenAn(); $("e-arcore").checked = arcoreAn(); $("e-gps").checked = geraet.gps !== false;
     const an = { kanten: kantenAn(), arcore: arcoreAn(), laser: !!geraet.laser_an, rinde: !!geraet.rinde_sammeln };
