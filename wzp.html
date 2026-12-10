@@ -864,10 +864,11 @@
     </div>
     <div class="karte">
       <h3>Rindenmuster sammeln (Stufe 6, Versuch)</h3>
-      <p class="hinweis">Bei jeder Laser-Messung macht die App aus einem 20 cm hohen Rindenstück 79 Zahlen (0/1-Muster,
-        Rissrichtung, Rauigkeit) und speichert sie mit der gewählten Baumart. <strong>Das Bild wird nicht gespeichert.</strong>
-        Noch keine Vorschläge beim Zählen – erst sammeln und prüfen.</p>
-      <label class="haken"><input type="checkbox" id="e-rinde"> Rindenmuster bei Laser-Messungen sammeln</label>
+      <p class="hinweis">Beim BHD im Standbild (Höhe → Standbild, blaue Linien an den Stammkanten, „Übernehmen“) und bei jeder Laser-Messung
+        macht die App aus einem 20 cm hohen Rindenstück 79 Zahlen (0/1-Muster, Rissrichtung, Rauigkeit) und speichert sie mit der
+        Baumart des Baums. <strong>Das Bild wird nicht gespeichert.</strong> Ist „Prüfen“ klar besser als Raten (mindestens 10 Prozentpunkte),
+        zeigt das Standbild „Rinde ähnelt …“ – nur als Hinweis, die Baumart bleibt wie gewählt.</p>
+      <label class="haken"><input type="checkbox" id="e-rinde"> Rindenmuster sammeln</label>
       <div class="tabelle-rahmen" style="margin-top:.5rem">
         <table id="rinde-tabelle">
           <caption>Lernsatz auf diesem Gerät</caption>
@@ -881,8 +882,8 @@
         <button type="button" id="rinde-export">Lernsatz exportieren (wzp_rinde.csv)</button>
       </div>
       <div class="feld" style="margin-top:.8rem">
-        <label for="rinde-import">Lernsatz importieren (wird ergänzt, doppelte Beispiele übersprungen)</label>
-        <input type="file" id="rinde-import" accept=".csv,text/csv">
+        <label for="rinde-import">Lernsätze importieren, auch mehrere von Kollegen auf einmal (werden ergänzt, doppelte Beispiele übersprungen)</label>
+        <input type="file" id="rinde-import" accept=".csv,text/csv" multiple>
       </div>
       <div class="knopfzeile">
         <button type="button" class="gefahr" id="rinde-loeschen">Lernsatz löschen …</button>
@@ -1045,11 +1046,14 @@
       <div data-versuch="rinde">
       <h3>Rindenmuster sammeln (Versuch)</h3>
       <ol>
-        <li>Unter Einstellungen „Rindenmuster sammeln“ einschalten (braucht Laser und kalibrierte Kamera).</li>
-        <li>Bei jeder Laser-Messung beide Stammkanten antippen und die Baumart richtig wählen – auch bei Bäumen, die nicht
-          zählen. Für ein Muster näher als etwa 5–6 m herangehen; die App sagt, wenn es zu weit ist.</li>
+        <li>Unter Einstellungen „Rindenmuster sammeln“ einschalten (kein Laser nötig).</li>
+        <li>Am einfachsten über „Höhe“ → Standbild: Fuß, Marke und Spitze setzen, die zwei blauen Linien an die Stammkanten in 1,3 m, „Übernehmen“.
+          Das Rindenstück nimmt die App zwischen den blauen Linien, den Maßstab aus der Marke. Der Baum muss groß genug im Bild sein
+          (höchstens 4 mm Rinde je Pixel), sonst sagt die App „näher heran“. Mit Laser: bei jeder Laser-Messung beide Stammkanten antippen.</li>
+        <li>Lernsätze von Kollegen unter Einstellungen importieren (mehrere Dateien auf einmal) oder per QR-Code teilen.</li>
         <li>Nach 30–50 Beispielen je Art unter Einstellungen „Prüfen“: Die App zeigt, wie oft ein Vorschlag gestimmt hätte,
-          verglichen mit „immer die häufigste Art raten“.</li>
+          verglichen mit „immer die häufigste Art raten“. Ist das Muster mindestens 10 Prozentpunkte besser, zeigt das Standbild
+          „Rinde ähnelt …“ als Hinweis. Gezählt und eingeordnet wird weiter nur über die Knöpfe.</li>
       </ol>
       </div>
       <figure class="abbildung">
@@ -2444,6 +2448,13 @@ const RINDE = (function () {
     const mmPx = a * 1000 / f;
     const k = (x) => x.toFixed(1).replace(".", ",");
     if (mmPx > MM_PX) return { grund: `zu weit (${k(mmPx)} mm je Pixel, nötig höchstens ${MM_PX}) – für Rindenmuster näher als ${k(MM_PX * f / 1000)} m` };
+    return ausschnittMm(x1, x2, y, mmPx);
+  }
+  /** wie ausschnitt, Maßstab direkt (mm je Pixel am Stamm, z. B. aus der Marke im Standbild) */
+  function ausschnittMm(x1, x2, y, mmPx) {
+    const k = (x) => x.toFixed(1).replace(".", ",");
+    if (!(mmPx > 0)) return { grund: "kein Maßstab" };
+    if (mmPx > MM_PX) return { grund: `Baum zu weit oder zu klein im Bild (${k(mmPx)} mm je Pixel, nötig höchstens ${MM_PX}) – näher heran` };
     const w = x2 - x1, sb = w * BREITE_ANTEIL, sh = HOEHE_MM / mmPx;
     const b = Math.round(sb * mmPx / MM_PX), h = Math.round(HOEHE_MM / MM_PX);
     if (b < 12) return { grund: "Stamm zu schmal für ein Rindenmuster (mittlere Hälfte unter 5 cm)" };
@@ -2490,7 +2501,7 @@ const RINDE = (function () {
       basis: beispiele.length ? haeufigste / beispiele.length : null, jeArt, vorschlaege };
   }
 
-  return { MM_PX, HOEHE_MM, BREITE_ANTEIL, K_NACHBARN, GEWICHT_ZAHLEN, N_MERKMALE, merkmale, grauAusRgba, ausschnitt,
+  return { MM_PX, HOEHE_MM, BREITE_ANTEIL, K_NACHBARN, GEWICHT_ZAHLEN, N_MERKMALE, merkmale, grauAusRgba, ausschnitt, ausschnittMm,
     streuung, abstand, vorschlag, pruefen };
 })();
 
@@ -2885,7 +2896,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.16.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.17.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -5567,7 +5578,9 @@ const ORT = (() => {
     if (!e) { tx.textContent = "Linien ordnen: Spitze oben, darunter die Marke, ganz unten der Fuß."; return; }
     if (!(e.h >= 1.3 && e.h <= 70)) { tx.textContent = `Höhe ${fmt(e.h, 1)} m unplausibel – Linien prüfen.`; return; }
     hm.erg = e; $("k-hoehe-uebernehmen").disabled = !b; $("k-hoehe-uebernehmen").classList.toggle("haupt", !!b);
-    tx.append(el("strong", { text: `${fmt(r, 1)} m = ${fmt(e.anteil * 100, 1)} % → Höhe ${fmt(e.h, 1)} m` + (e.bhd != null ? ` · BHD ${fmt(e.bhd, 0)} cm` : "") }),
+    const ri = e.bhd != null && rindeVorschlagAn() ? rindeImHoehenbild() : null;
+    tx.append(el("strong", { text: `${fmt(r, 1)} m = ${fmt(e.anteil * 100, 1)} % → Höhe ${fmt(e.h, 1)} m` + (e.bhd != null ? ` · BHD ${fmt(e.bhd, 0)} cm` : "")
+      + (ri && ri.m ? rindeVorschlagText(ri.m, b ? b.baumart : "") : "") }),
       e.art === "winkel" ? ` · Abstand ${fmt(e.abstand, 1)} m. Linien mit dem Finger ziehen.`
         : " · wie am Flaschenöffner: Handy beim Anhalten senkrecht. Linien mit dem Finger ziehen.");
   }
@@ -5676,8 +5689,13 @@ const ORT = (() => {
     if (hm.bhd && (b.bhd_cm == null || b.bhd_quelle !== "kluppe")) { b.bhd_cm = hm.bhd.bhd_cm; b.bhd_quelle = "neigung"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm`; }
     if (hm.bild && hm.erg.bhd != null && (b.bhd_cm == null || b.bhd_quelle !== "kluppe")) { b.bhd_cm = Math.round(hm.erg.bhd); b.bhd_quelle = "bild"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm (Bild)`; }
     if (b.bhd_cm != null && hm.erg.abstand != null) b.abstand_h_m = Math.round((hm.erg.abstand + b.bhd_cm / 200) * 100) / 100;
+    let rinde = "";
+    if (geraet.rinde_sammeln && hm.bild && hm.erg.bhd != null) {
+      const ri = rindeImHoehenbild();
+      rinde = ri && ri.m ? rindeMerken(b.baumart, ri.m, ri.mmPx, hm.erg.abstand ?? null, hm.erg.bhd) : ri ? ` Kein Rindenmuster: ${ri.grund}.` : "";
+    }
     speichern(); zeichneAlles();
-    melde(`Höhe ${fmt(b.hoehe_m, 1)} m${dazu} für Baum ${b.nr} übernommen.`);
+    melde(`Höhe ${fmt(b.hoehe_m, 1)} m${dazu} für Baum ${b.nr} übernommen.${rinde}`);
     if (hm.bild) { anhalten(false); hoeheBaeume(); return; }
     hmNeu(); hoeheBaeume(); hoeheText();
   });
@@ -6684,26 +6702,59 @@ const ORT = (() => {
     catch (e) { melde("Lernsatz konnte nicht gespeichert werden (Speicher voll?). Bitte exportieren."); return false; }
   }
   /** Ausschnitt aus dem angehaltenen Bild → Merkmale → Lernsatz. Gibt einen Satz für die Meldung zurück. */
-  function rindeSammeln(art, e) {
-    if (kam.taps.length !== 2 || !fPx()) return " Kein Rindenmuster: beide Stammkanten antippen.";
-    const [t1, t2] = [...kam.taps].sort((u, v) => u[0] - v[0]);
+  /** Merkmale aus dem Standbild: Ausschnitt a (aus RINDE.ausschnitt/ausschnittMm, Bildkoordinaten) → { m } oder { grund } */
+  function rindeMerkmale(a) {
     const vw = video.videoWidth, vh = video.videoHeight;
-    const a = RINDE.ausschnitt(t1[0] + vw / 2, t2[0] + vw / 2, (t1[1] + t2[1]) / 2 + vh / 2, e.a, fPx());
-    if (a.grund) return " Kein Rindenmuster: " + a.grund + ".";
-    if (a.sy < 0 || a.sy + a.sh > vh || a.sx < 0 || a.sx + a.sb > vw) return " Kein Rindenmuster: Ausschnitt ragt aus dem Bild.";
+    if (a.grund) return { grund: a.grund };
+    if (a.sy < 0 || a.sy + a.sh > vh || a.sx < 0 || a.sx + a.sb > vw) return { grund: "Ausschnitt ragt aus dem Bild" };
     const c = document.createElement("canvas"); c.width = a.b; c.height = a.h;
     const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.imageSmoothingQuality = "high";
     ctx.drawImage(stand, a.sx, a.sy, a.sb, a.sh, 0, 0, a.b, a.h);
     const m = RINDE.merkmale(RINDE.grauAusRgba(ctx.getImageData(0, 0, a.b, a.h).data), a.b, a.h);
     c.width = c.height = 0;                                       // Bildspeicher sofort freigeben
-    if (!m) return " Kein Rindenmuster: Ausschnitt zu klein.";
+    return m ? { m } : { grund: "Ausschnitt zu klein" };
+  }
+  function rindeMerken(art, m, mmPx, abstand_m, bhd_cm) {
     const p = aktPunkt();
     lernsatz.beispiele.push({ id: neueId(), baumart: art, datum: heute(), bestand: p ? p.bestand : "", punkt: p ? p.punkt : null,
-      abstand_m: e.a, bhd_cm: Math.round(e.bhd * 10) / 10, mm_px: Math.round(a.mmPx * 1000) / 1000,
-      merkmale: m.map((x) => Math.round(x * 1e6) / 1e6) });
-    rindePruefung = null;
+      abstand_m: abstand_m == null ? null : Math.round(abstand_m * 100) / 100, bhd_cm: bhd_cm == null ? null : Math.round(bhd_cm * 10) / 10,
+      mm_px: Math.round(mmPx * 1000) / 1000, merkmale: m.map((x) => Math.round(x * 1e6) / 1e6) });
+    rindePruefung = null; rindeGuete = undefined;
     if (!lernsatzSpeichern()) { lernsatz.beispiele.pop(); return ""; }
     return ` Rindenmuster gespeichert (${art}: ${lernsatz.beispiele.filter((x) => x.baumart === art).length}).`;
+  }
+  function rindeSammeln(art, e) {
+    if (kam.taps.length !== 2 || !fPx()) return " Kein Rindenmuster: beide Stammkanten antippen.";
+    const [t1, t2] = [...kam.taps].sort((u, v) => u[0] - v[0]);
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const a = RINDE.ausschnitt(t1[0] + vw / 2, t2[0] + vw / 2, (t1[1] + t2[1]) / 2 + vh / 2, e.a, fPx());
+    const r = rindeMerkmale(a);
+    if (!r.m) return " Kein Rindenmuster: " + r.grund + ".";
+    return rindeMerken(art, r.m, a.mmPx, e.a, e.bhd);
+  }
+  /** Standbild der Höhe: Ausschnitt zwischen den blauen BHD-Linien, Maßstab aus der Marke (r m zwischen Fuß und Marke) */
+  function rindeImHoehenbild() {
+    const t = kam.taps, r = zahlLesen($("k-hoehe-marke").value);
+    if (!hm.bild || !kam.angehalten || t.length < 5 || !hm.kantenBewegt || !(r > 0)) return null;
+    const skala = t[HB.FUSS][1] - t[HB.MARKE][1]; if (!(skala > 0)) return null;
+    const vw = video.videoWidth, vh = video.videoHeight, x = [t[HB.LINKS][0], t[HB.RECHTS][0]].sort((u, v) => u - v);
+    const a = RINDE.ausschnittMm(x[0] + vw / 2, x[1] + vw / 2, (t[HB.LINKS][1] + t[HB.RECHTS][1]) / 2 + vh / 2, 1000 * r / skala);
+    const e = rindeMerkmale(a);
+    return e.m ? { m: e.m, mmPx: a.mmPx } : { grund: e.grund };
+  }
+  /** Vorschläge erst, wenn der Lernsatz beim Prüfen klar besser ist als Raten (≥ 10 Prozentpunkte) */
+  let rindeGuete;
+  function rindeVorschlagAn() {
+    if (rindeGuete === undefined) {
+      const bs = lernsatz.beispiele;
+      rindeGuete = bs.length >= 10 && new Set(bs.map((e) => e.baumart)).size >= 2 ? RINDE.pruefen(bs) : null;
+    }
+    return !!(rindeGuete && rindeGuete.anteil > rindeGuete.basis + 0.1);
+  }
+  function rindeVorschlagText(m, art) {
+    if (!rindeVorschlagAn()) return "";
+    const v = RINDE.vorschlag(m, lernsatz.beispiele, RINDE.streuung(lernsatz.beispiele)); if (!v) return "";
+    return ` · Rinde ähnelt ${v.art} (${v.stimmen[v.art]} von ${v.n})` + (art && v.art !== art ? " – Baumart prüfen?" : "");
   }
   function zeichneLernsatz() {
     const tb = $("rinde-tabelle").tBodies[0]; tb.replaceChildren();
@@ -6715,7 +6766,7 @@ const ORT = (() => {
       tb.append(el("tr", {}, el("th", { scope: "row", title: artName(a), text: a }), el("td", { class: "zahl", text: String(n[a]) }),
         el("td", { class: "zahl", text: p ? `${p.treffer}/${p.n} (${fmt(100 * p.treffer / p.n, 0)} %)` : "–" })));
     }
-    $("e-rinde").checked = !!geraet.rinde_sammeln; $("e-rinde").disabled = !geraet.laser_an;
+    $("e-rinde").checked = !!geraet.rinde_sammeln;
   }
   $("e-rinde").addEventListener("change", () => { geraet.rinde_sammeln = $("e-rinde").checked; geraetSpeichern(); zeichneGeraet(); });
   $("rinde-pruefen").addEventListener("click", () => {
@@ -6754,19 +6805,23 @@ const ORT = (() => {
     }));
   }
   $("rinde-import").addEventListener("change", async (ev) => {
-    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
-    const { kopf, zeilen } = CSV.lesen(await f.text());
-    const r = rindeAusCsv(kopf, zeilen);
-    if (r.fehler) { $("rinde-pruefung").textContent = `${f.name}: nichts importiert – ${r.fehler}.`; return; }
-    const da = new Set(lernsatz.beispiele.map((e) => e.id)), neu = r.beispiele.filter((e) => !da.has(e.id) && da.add(e.id));
-    lernsatz.beispiele.push(...neu); rindePruefung = null;
-    if (!lernsatzSpeichern()) lernsatz.beispiele.splice(-neu.length, neu.length);
-    $("rinde-pruefung").textContent = `Importiert: ${neu.length} Rindenmuster, ${r.beispiele.length - neu.length} schon vorhanden.`;
+    const dateien = [...ev.target.files]; ev.target.value = ""; if (!dateien.length) return;
+    const berichte = [];
+    for (const f of dateien) {
+      const { kopf, zeilen } = CSV.lesen(await f.text());
+      const r = rindeAusCsv(kopf, zeilen);
+      if (r.fehler) { berichte.push(`${f.name}: nichts importiert – ${r.fehler}.`); continue; }
+      const da = new Set(lernsatz.beispiele.map((e) => e.id)), neu = r.beispiele.filter((e) => !da.has(e.id) && da.add(e.id));
+      lernsatz.beispiele.push(...neu); rindePruefung = null; rindeGuete = undefined;
+      if (!lernsatzSpeichern()) { lernsatz.beispiele.splice(-neu.length, neu.length); berichte.push(`${f.name}: Speicher voll.`); continue; }
+      berichte.push(`${f.name}: ${neu.length} Rindenmuster neu, ${r.beispiele.length - neu.length} schon vorhanden.`);
+    }
+    $("rinde-pruefung").textContent = berichte.join(" ");
     zeichneLernsatz();
   });
   $("rinde-loeschen").addEventListener("click", async () => {
     if (!(await rueckfrage(`Alle ${lernsatz.beispiele.length} Rindenmuster dieses Geräts löschen? Vorher exportieren.`))) return;
-    lernsatz = { schema_version: 1, beispiele: [] }; rindePruefung = null; lernsatzSpeichern();
+    lernsatz = { schema_version: 1, beispiele: [] }; rindePruefung = null; rindeGuete = undefined; lernsatzSpeichern();
     $("rinde-pruefung").textContent = ""; zeichneLernsatz(); melde("Lernsatz gelöscht.");
   });
 
@@ -6778,7 +6833,7 @@ const ORT = (() => {
       : "Kamera noch nicht kalibriert.";
     $("e-laser").checked = !!geraet.laser_an;
     $("e-kanten").checked = kantenAn(); $("e-arcore").checked = arcoreAn(); $("e-gps").checked = geraet.gps !== false;
-    const an = { kanten: kantenAn(), arcore: arcoreAn(), laser: !!geraet.laser_an, rinde: !!geraet.laser_an && !!geraet.rinde_sammeln };
+    const an = { kanten: kantenAn(), arcore: arcoreAn(), laser: !!geraet.laser_an, rinde: !!geraet.rinde_sammeln };
     document.querySelectorAll("[data-versuch]").forEach((e) => { if (e.dataset.versuch in an) e.hidden = !an[e.dataset.versuch]; });
     $("k-ar-start").hidden = !arKal.moeglich || !arcoreAn();
     $("k-nach-ar").hidden = !arKal.moeglich || !arcoreAn();
@@ -6989,7 +7044,7 @@ const ORT = (() => {
     if (an("n-rinde")) {
       const da = new Set(lernsatz.beispiele.map((e) => e.id)), neu = a.rinde.filter((e) => !da.has(e.id) && da.add(e.id))
         .map((e) => ({ ...e, herkunft: e.herkunft || a.name || "" }));
-      lernsatz.beispiele.push(...neu); rindePruefung = null;
+      lernsatz.beispiele.push(...neu); rindePruefung = null; rindeGuete = undefined;
       if (!lernsatzSpeichern()) lernsatz.beispiele.splice(-neu.length, neu.length); else teile.push(`${neu.length} Rindenmuster`);
     }
     angebotJetzt = null; blattVerbergen(blaetter.nehmen); zeichneGeraet(); zeichneTeilen();
