@@ -134,16 +134,9 @@
   .punkt-eintrag .oeffnen strong { display: block; }
   .punkt-eintrag .oeffnen small { color: var(--text-2); }
   .punkt-eintrag .kopf-knopf { color: var(--text-2); }
-  /* Rechte Leiste: Hilfe und Version. Schmal: von rechts einschieben; breit (ab 1200 px): fest rechts */
-  .hilfeleiste {
-    position: fixed; z-index: 15; top: 0; bottom: 0; right: 0; width: min(90vw, 380px); background: var(--fl);
-    transform: translateX(102%); transition: transform .22s ease; box-shadow: var(--schatten);
-    display: flex; flex-direction: column;
-  }
-  .hilfeleiste.offen { transform: none; }
-  .hilfe-version { margin: 0; padding: .5rem 1rem; font-size: .85rem; color: var(--text-2); border-bottom: 1px solid var(--rand); }
-  .hilfe-inhalt { overflow-y: auto; flex: 1 1 auto; padding: .6rem .8rem 2rem; overscroll-behavior-y: contain; }
-  .hilfe-inhalt .karte { padding: .7rem .8rem; }
+  /* Handbuch (handbuch.html) im Rahmen über der ganzen App, auch über der Kamera */
+  .handbuch { position: fixed; inset: 0; z-index: 60; background: var(--bg); }
+  .handbuch iframe { width: 100%; height: 100%; border: 0; display: block; }
   .hilfe-inhalt ol { padding-left: 1.2rem; }
   .kopf-hilfe { flex: none; display: inline-flex; align-items: center; gap: .25rem; min-height: 40px; padding: 0 .55rem 0 .4rem;
     border-radius: 999px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: inherit;
@@ -433,6 +426,7 @@
   .k-chips button { min-height: 36px; padding: .2rem .7rem; }
   .k-chips button[aria-pressed="true"] { background: var(--signal); color: var(--signal-text); border-color: var(--signal); }
   .k-anleitung, .k-ergebnis { margin: 0; font-size: .92rem; }
+  #k-messen-text.nein { color: #ffb3a8; }
   .k-ergebnis strong { color: #ff8a00; font-size: 1.15rem; }
   .k-marke { display: flex; gap: .3rem; align-items: center; }
   .kamera .k-marke input[type=text] { width: 4.2rem; flex: none; }
@@ -485,7 +479,10 @@
   .kamera .haken { color: #ddd; min-height: 40px; font-size: .9rem; }
   .haken[hidden], .feld[hidden] { display: none; }
   .zusatz-haken { align-items: flex-start; margin: .35rem 0; }
-  #aktueller-punkt:not([data-vf="wzp"]) :is(#k-oeffnen, #ap-kal-fehlt, #b-grenz) { display: none !important; }
+  #aktueller-punkt:not([data-vf="wzp"]) :is(#ap-kal-fehlt, #b-grenz) { display: none !important; }
+  .kamera:not([data-vf="wzp"]) :is(#k-zaehl-knoepfe, #k-pruef-start, #k-laser-start, #k-grenz-start, #k-kal-jetzt-feld, #k-ar-start) { display: none !important; }
+  .kamera:not([data-vf="wzp"]) #k-messen { display: block !important; }
+  .kamera:not([data-vf="wzp"]) :is(#k-frage-wzp, #k-frage-grafik), .kamera[data-vf="wzp"] #k-frage-messen { display: none; }
   .eingabe-knopf { display: flex; gap: .4rem; align-items: stretch; }
   .eingabe-knopf input { flex: 1 1 auto; min-width: 0; }
   #b-pruef { cursor: default; }
@@ -494,16 +491,28 @@
   .kreis-zeilen { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: .35rem .5rem; align-items: center; margin-top: .5rem; }
   .kreis-zeilen .hinweis { margin: 0; }
   .zk h3 { margin-bottom: .2rem; }
-  .merk-auf { margin-top: .6rem; border-top: 1px solid var(--rand); padding-top: .4rem; }
-  .merk-auf summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .st-liste { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .35rem; }
+  .st-liste button { width: 100%; display: grid; grid-template-columns: 2rem 30px max-content 1fr; align-items: center; gap: .5rem; text-align: left;
+    min-height: 48px; padding: .3rem .6rem; font-weight: 400; }
+  .st-liste button[aria-current="true"] { border: 2px solid var(--signal); }
+  .st-liste .rolle { font-weight: 800; text-align: center; }
+  .st-liste .st-wo { font-size: .82rem; color: var(--text-2); text-align: right; }
+  .st-edit .eingabe-knopf button { flex: 0 0 auto; padding: 0 .8rem; }
+  .st-liste .leer { color: var(--text-2); font-style: italic; }
+  .st-edit { margin-top: .6rem; border: 2px solid var(--signal); border-radius: 12px; padding: .5rem .7rem .7rem; }
+  .st-edit h4 { margin: .1rem 0 .2rem; }
+  .st-masse { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+  .st-masse .st-richtung { grid-column: span 2; }
+  .st-edit[data-bezug="1"] .st-nachbar { display: none; }
+  .st-edit[data-bezug="1"] .st-masse { grid-template-columns: 1fr; max-width: 9rem; }
+  .merk-auf { margin-top: .8rem; border: 2px solid var(--signal); border-radius: 12px; padding: .2rem .7rem .5rem; }
+  .merk-auf[open] { padding-bottom: .7rem; }
+  .merk-auf summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .merk-auf + .knopfzeile { margin-top: 1.1rem; }
+  #aktueller-punkt:not([data-vf="wzp"]) #b-zaehlt { flex: 0 1 12rem; min-height: 48px; font-size: 1rem; }
   .merk-auf summary .hinweis { font-weight: 400; margin: 0; }
   .baum .merk-text { display: block; font-size: .8rem; color: var(--text-2); }
   .zk-unter { margin: .9rem 0 .1rem; font-size: 1rem; }
-  .st-raster { display: grid; grid-template-columns: 1.6rem minmax(4.2rem, 1fr) 3.3rem 3.3rem 3.3rem 2.6rem; gap: .3rem .3rem; align-items: center; margin-top: .4rem; }
-  .st-raster .kopf { font-size: .72rem; color: var(--text-2); line-height: 1.1; }
-  .st-raster select, .st-raster input { min-width: 0; width: 100%; padding-left: .35rem; padding-right: .2rem; font-size: .95rem; }
-  .st-raster button { min-width: 0; padding: 0; min-height: 40px; }
-  .st-raster .rolle { font-size: .85rem; font-weight: 700; text-align: center; }
   .th-masse { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .5rem; margin-top: .3rem; }
   .st-bild { display: block; width: 100%; max-width: 300px; margin: .5rem auto 0; }
   .vj-tabelle { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: .4rem; font-variant-numeric: tabular-nums; }
@@ -616,7 +625,7 @@
   <h1>WZP <span class="kopf-zusatz">Winkelzählprobe</span><span class="test-marke" id="test-marke" hidden>Test</span></h1>
   <button type="button" class="chip" id="kopf-punkt" aria-controls="seitenleiste" hidden></button>
   <span class="status" id="netzstatus" aria-live="polite"></span>
-  <button type="button" class="kopf-hilfe" id="hilfe-auf" aria-controls="hilfeleiste" aria-expanded="false">
+  <button type="button" class="kopf-hilfe" id="hilfe-auf" aria-controls="handbuch" aria-expanded="false" aria-label="Handbuch">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17h0"/></svg>
     <span id="kopf-version"></span>
   </button>
@@ -652,7 +661,7 @@
     </div>
 
     <div id="aktueller-punkt" hidden>
-      <div class="karte punkt-karte">
+      <div class="karte punkt-karte" data-hilfe="verfahren">
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
@@ -674,7 +683,7 @@
         <p class="warnung" id="ap-laserhinweis" hidden></p>
         <button type="button" class="haupt breit kamera-knopf" id="k-oeffnen">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>
-          Kamera-Relaskop
+          <span id="k-oeffnen-text">Kamera-Relaskop</span>
         </button>
         <p class="hinweis" id="ap-kal-fehlt" hidden>Kamera noch nicht kalibriert – geht auch gleich am Baum: Kamera öffnen, unten „Jetzt kalibrieren“.</p>
         <div class="knopfzeile" style="margin-top:.5rem">
@@ -682,7 +691,7 @@
         </div>
       </div>
 
-      <div class="karte">
+      <div class="karte" data-hilfe="baum">
         <h3>Baum eintragen</h3>
         <form id="baum-form" novalidate>
           <div class="raster drei">
@@ -724,7 +733,7 @@
             </div>
           </div>
           <p class="hinweis-knopf" id="b-pruef" hidden aria-live="polite"></p>
-          <details class="merk-auf" id="b-merk-auf">
+          <details class="merk-auf" id="b-merk-auf" data-hilfe="merkmale">
             <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
             <p class="hinweis" style="margin:.4rem 0 .1rem">Auszeichnen</p>
             <div class="art-schnell" id="b-auszeichnen" role="group" aria-label="Auszeichnen"></div>
@@ -748,23 +757,46 @@
         </form>
       </div>
 
-      <div class="karte">
+      <div class="karte" data-hilfe="nachtragen">
         <div class="punktkopf"><h3 id="h-baeume">Gezählte Bäume</h3><span class="hinweis nur-mobil">← wischen zum Löschen</span></div>
         <ul class="baum-liste" id="baum-liste" aria-labelledby="h-baeume"></ul>
       </div>
 
-      <div class="karte zk" id="zk-struktur" hidden>
+      <div class="karte zk" id="zk-struktur" data-hilfe="struktur" hidden>
         <h3>Strukturstichprobe</h3>
-        <p class="hinweis">Bezugsbaum = nächster Baum zum Punkt. Am Bezugsbaum stehen und die 4 nächsten Nachbarn eintragen: Art, BHD, Richtung vom Bezugsbaum aus (Abstand nur fürs Bild).</p>
-        <div class="st-raster" id="st-zeilen"></div>
-        <button type="button" class="klein" id="st-naechster" hidden>Nächsten Baum des Punkts als Bezugsbaum</button>
+        <p class="hinweis">Bezugsbaum = nächster Baum zum Punkt, dazu seine 4 nächsten Nachbarn (Art, BHD, Richtung vom Bezugsbaum aus).</p>
+        <button type="button" class="haupt breit" id="st-auto" hidden>Aus der Aufnahme übernehmen</button>
+        <p class="hinweis-knopf" id="st-auto-hinweis" hidden></p>
+        <ul class="st-liste" id="st-liste" aria-label="Bezugsbaum und Nachbarn – antippen zum Ändern"></ul>
+        <div class="st-edit" id="st-edit" hidden>
+          <h4 id="st-edit-titel"></h4>
+          <div id="st-aus-feld">
+            <p class="hinweis" style="margin:.2rem 0 .1rem" id="st-aus-titel">Aus der Aufnahme</p>
+            <div class="art-schnell" id="st-aus" role="group" aria-label="Baum aus der Aufnahme"></div>
+          </div>
+          <p class="hinweis" style="margin:.5rem 0 .1rem">Baumart</p>
+          <select id="st-art" hidden tabindex="-1" aria-hidden="true"></select>
+          <div class="art-schnell" id="st-arten" role="group" aria-label="Baumart"></div>
+          <div class="st-masse">
+            <div class="feld"><label for="st-bhd">BHD cm</label><input type="text" id="st-bhd" inputmode="decimal"></div>
+            <div class="feld st-nachbar"><label for="st-ab">Abstand m</label><input type="text" id="st-ab" inputmode="decimal"></div>
+            <div class="feld st-nachbar st-richtung"><label for="st-ri">Richtung ° (0 = Nord)</label>
+              <div class="eingabe-knopf"><input type="text" id="st-ri" inputmode="numeric"><button type="button" class="klein" id="st-kompass" title="Am Bezugsbaum stehen, Handy auf den Nachbarn richten">Kompass</button></div></div>
+          </div>
+          <p class="hinweis" id="st-edit-hinweis"></p>
+          <div class="knopfzeile" style="margin-top:.5rem">
+            <button type="button" id="st-ar" hidden>ARCore: Abstand · BHD</button>
+            <button type="button" id="st-zurueck" class="klein">‹ Zurück</button>
+            <button type="button" class="haupt" id="st-weiter">Weiter ›</button>
+          </div>
+        </div>
         <svg class="st-bild" id="st-bild" viewBox="0 0 300 300" role="img" aria-label="Bezugsbaum mit 4 Nachbarn von oben, Norden oben"></svg>
         <div class="kacheln" id="st-kacheln" style="grid-template-columns:repeat(3,1fr)"></div>
         <p class="hinweis">Jeder Wert = Anteil der 4 Nachbarn (0 bis 1). M Durchmischung: andere Art (Gadow 1993, Forst u. Holz 48). T Differenzierung: Mittel von 1 − dünn/dick (Füldner 1995, Forstarchiv 66).
           W Winkelmaß: Winkel zwischen benachbarten Nachbarn unter 72° (Hui &amp; Gadow 2002, AFJZ 173).</p>
       </div>
 
-      <div class="karte zk" id="zk-verjuengung" hidden>
+      <div class="karte zk" id="zk-verjuengung" data-hilfe="verjuengung" hidden>
         <h3>Verjüngung</h3>
         <p class="hinweis">Kreis 1 m: 20–50 cm hoch · Kreis 2 m: über 50 cm hoch bis 6,9 cm BHD · Mitte 5 m nördlich vom Punkt.</p>
         <div class="kacheln" id="vj-kacheln"></div>
@@ -786,7 +818,7 @@
         <p class="hinweis">Kreise, Größenklassen und Verbiss-Schlüssel (0, 1, 3, 4) wie Bundeswaldinventur 2022, Aufnahmeanweisung 5.4. Unter 4 Pflanzen im 1-m-Kreis: Radius 2 m.</p>
       </div>
 
-      <div class="karte zk" id="zk-totholz" hidden>
+      <div class="karte zk" id="zk-totholz" data-hilfe="totholz" hidden>
         <h3>Totholz</h3>
         <div class="auswahl segment" id="th-art" role="radiogroup" aria-label="Kreis oder Linie">
           <label><input type="radio" name="th-art" value="kreis" checked> Kreis 5 m</label>
@@ -810,14 +842,14 @@
         </div>
         <p class="hinweis" style="margin:.5rem 0 .1rem">Gruppe</p>
         <div class="art-schnell" id="th-gruppe" role="group" aria-label="Baumartengruppe"></div>
+        <p class="hinweis" style="margin:.5rem 0 .1rem">Zersetzung</p>
+        <div class="art-schnell" id="th-zersetzung" role="group" aria-label="Zersetzungsgrad"></div>
         <div class="th-masse">
           <div class="feld"><label for="th-d1" id="th-d1-label">Ø dick cm</label><input type="text" id="th-d1" inputmode="decimal" aria-describedby="th-d1-fehler"><p class="fehlertext" id="th-d1-fehler"></p></div>
           <div class="feld th-kreis-feld"><label for="th-d2">Ø dünn cm</label><input type="text" id="th-d2" inputmode="decimal" aria-describedby="th-d2-hinweis th-d2-fehler"><p class="hinweis" id="th-d2-hinweis">freiwillig</p><p class="fehlertext" id="th-d2-fehler"></p></div>
           <div class="feld th-kreis-feld"><label for="th-laenge-st" id="th-l-label">Länge m</label><input type="text" id="th-laenge-st" inputmode="decimal" aria-describedby="th-laenge-st-fehler"><p class="fehlertext" id="th-laenge-st-fehler"></p></div>
         </div>
-        <p class="hinweis" style="margin:.3rem 0 .1rem">Zersetzung</p>
-        <div class="art-schnell" id="th-zersetzung" role="group" aria-label="Zersetzungsgrad"></div>
-        <div class="knopfzeile"><button type="button" class="haupt gross" id="th-plus">Stück eintragen</button></div>
+        <div class="knopfzeile" style="margin-top:.4rem"><button type="button" class="haupt gross" id="th-plus">Stück eintragen</button></div>
         <ul class="baum-liste" id="th-liste" style="margin-top:.6rem" aria-label="Totholzstücke"></ul>
         <p class="hinweis" id="th-quelle"></p>
       </div>
@@ -1042,185 +1074,7 @@
   <!-- ================= HILFE ================= -->
   </main>
   <!-- ================= RECHTE LEISTE: HILFE UND VERSION ================= -->
-  <aside class="hilfeleiste" id="hilfeleiste" aria-labelledby="h-hilfe">
-    <div class="leiste-kopf">
-      <h2 id="h-hilfe">Hilfe</h2>
-      <button type="button" class="kopf-knopf hilfe-zu" id="hilfe-zu" aria-label="Hilfe schließen">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <p class="hilfe-version"><strong id="version"></strong><br>Daten bleiben auf diesem Gerät.</p>
-    <div class="hilfe-inhalt">
-    <div class="karte">
-      <ol>
-        <li><strong>Punkt anlegen:</strong> Ablage (Forstamt, Revier, Abteilung – freiwillig, Lücken erlaubt), Bestand, Punkt-Nr., Zählfaktor, ggf. Hangneigung.
-          Die Felder der Ablage schlagen vor, was schon benutzt wurde; ist der Bestand leer, gilt die Abteilung als Bestand.
-          In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier zum Aufklappen.</li>
-        <li><strong>Im Kreis drehen</strong> und jeden Baum in Brusthöhe (1,3 m) anvisieren:
-          breiter als der Spalt → <em>Zählt (1)</em>, genau gleich → <em>Grenzbaum (½)</em>, schmaler → nicht eintragen.</li>
-        <li>Je gezähltem Baum <strong>Baumart</strong> und <strong>BHD</strong> (Kluppe), an einigen Bäumen die <strong>Höhe</strong>.
-          Empfehlung: je Punkt und Baumart 1–2 Höhen.</li>
-        <li><strong>Baumart wählen:</strong> Knöpfe mit Blatt für die Arten des Bestands und die zuletzt gewählten; sonst „Baumart wählen“
-          (in der Kamera „Andere …“). Dort grob filtern: <em>Hauptbaumarten</em> (die 15 Arten mit Formhöhen-Tarif: Eichen, Buche, Esche, Erle, Birken,
-          Fichte, Tanne, Kiefer, Lärchen, Douglasie), <em>Fremdländisch</em> (23 fremdländische Gehölze; ohne DSW-Kürzel mit eigenem Kürzel, z. B. AZE Atlaszeder),
-          <em>Nadel</em>, <em>Laub</em> oder <em>Alle</em> (122 DSW-Baumarten und 19 fremdländische). Sträucher stehen nicht in der Liste.
-          Die Suche findet Kürzel, deutschen und lateinischen Namen, z. B. „ahorn“ oder „acer“.
-          Blatt und Frucht als Bild gibt es für 66 Arten.</li>
-        <li>Ein Punkt ohne gezählten Baum bleibt trotzdem stehen – er zählt in der Auswertung mit 0.</li>
-        <li><strong>GPS:</strong> misst beim Zählen in der Kamera mit und mittelt (je länger, desto besser). Ohne Kamera am Punkt „GPS messen“
-          und nach etwa einer Minute „Fertig“. Die App zeigt, wie genau das Handy misst (im Wald oft ± 5–15 m). „In Maps“ öffnet den Punkt in der Karten-App.</li>
-        <li>Unter <strong>Auswertung</strong> stehen die Bestandeswerte mit Genauigkeit und eine <strong>Karte</strong> der Punkte (ohne Hintergrund, läuft offline):
-          Farbe nach G, Punkt antippen für Werte, „Punkt öffnen“, „Baumplot“ und „In Maps“. Darunter die grobe Fläche zwischen den Punkten und der mittlere Punktabstand.</li>
-        <li><strong>Baumplot</strong> (am Punkt aufklappen): die gezählten Bäume von oben, Norden oben. Die Richtung kommt vom Kompass beim Zählen.
-          Wo der Abstand gemessen wurde (Maßband, Laser, ARCore), steht der Baum fest (●), sonst irgendwo auf der gestrichelten Linie bis zum Grenzabstand (○).</li>
-        <li><strong>fm je Baum</strong> (Baumliste und Export): v = π/4 · d² · h · f, Derbholz. Die Formzahl f kommt aus BDAT
-          (Schaftformmodell der Bundeswaldinventur, R-Paket rBDAT der FVA Baden-Württemberg, mittlere Schaftform): je Baumart, BHD und Höhe vorab gerechnet
-          und als Tabelle in der App. Hat die Baumart unter Einstellungen eine eigene Formzahl, gilt diese. Höhe gemessen, sonst aus der Höhenkurve.
-          Ohne Rinde: v · k, Rindenfaktor k ebenfalls aus BDAT. Ein einzelner Baum kann von der mittleren Schaftform um etwa ± 10 % abweichen.</li>
-        <li><strong>Warnung beim Eintragen:</strong> Passen Höhe und BHD kaum zusammen (h/d außerhalb 25–150), weicht die Höhe über 30 % von der
-          Höhenkurve der Art ab oder liegt der BHD weit außerhalb der bisherigen Bäume der Art (ab 5 Bäumen), fragt die App nach. „Trotzdem übernehmen“ speichert wie eingegeben.</li>
-        <li><strong>Weitere Punkte:</strong> Am Punkt steht ab 2 Punkten, wie genau G im Bestand schon ist (95 %), und wie viele Punkte für das Ziel (± 10, 15 oder 20 %) etwa nötig sind.
-          Antippen zeigt eine Karte mit vorgeschlagenen Punkten im Raster (Nord/Ost, Abstand wie bisher oder aus der Fläche) und „Hin zu P…“ mit Entfernung und Richtung per GPS. Nur ein Vorschlag – die Auswertung rechnet mit den Punkten, die du aufnimmst.</li>
-        <li><strong>Bestandsheft:</strong> in der Auswertung „Bestandsheft (Drucken / PDF)“. Es zeigt vier Seiten: Kennwerte mit Streuung und Baumarten,
-          Durchmesser und Höhen, Lage der Punkte, Baumplots aller Punkte. „Drucken oder als PDF“ öffnet das Druckfenster, dort „Als PDF speichern“ wählen. Geht auch offline.</li>
-        <li>Für <strong>QField und QGIS</strong> unter „Daten“ → „QField-Paket (ZIP)“: fertiges Projekt mit Karte (Punkte nach G, Bäume nach Baumart in echter Größe,
-          Bestände, Rindenmuster), Formularen mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Bestand → Ergebnisse).
-          QField: „Projekt aus ZIP importieren“. QGIS: entpacken, <code>wzp_auswertung.qgs</code> öffnen. Einzelne Ebenen gibt es weiter als GeoJSON.</li>
-        <li><strong>BHD nachtragen mit ARCore (Kreuzkluppung):</strong> nach dem Zählen „BHD nachtragen“, Baum wählen, „BHD mit ARCore“. Dazu den Mittelpunkt verlassen,
-          2–3 m vor den Baum (näher ist genauer). 1. Kreuz auf den Stammfuß (Bergseite), „Fuß hier“: Die App zeichnet 1,3 m darüber eine orange Linie fest an den Stamm.
-          2. Messung 1 mit Blick Nord oder Süd: Kreuz auf die Linie, „Abstand messen“, Stammkanten ziehen, „Kanten fertig“. 3. Ein Viertel um den Baum gehen (die App zeigt die Grad),
-          Messung 2 mit Blick Ost oder West. Der BHD ist das Mittel der zwei Messungen. Es wird nur BHD (und Höhe) dieses Baums ergänzt; kein neuer Baum, kein Abstand überschrieben.
-          Im Baumplot zeigen zwei orange Striche am Baum die gemessenen Durchmesser.</li>
-        <li><strong>Verfahren je Punkt</strong> (beim Punkt anlegen): <em>WZP</em>, <em>n Bäume</em> oder <em>Probekreis</em>. Der nächste Punkt im Bestand übernimmt die Wahl.
-          <em>n Bäume</em> (6-Baum-Stichprobe nach Prodan, n wählbar 3–20): die n nächsten Bäume ab 7 cm mit BHD, Abstand bis zur Rinde und Richtung;
-          N = n · 10 000 / (π r²), r = Abstand bis zur Mitte des n-ten Baums. <em>Probekreis</em>: ein oder mehrere Kreise mit BHD-Schwelle
-          (z. B. 6 m ab 7 cm, 12 m ab 30 cm); jeder Baum zählt im größten Kreis, dessen Schwelle er erreicht. Beim Eintragen prüft die App gleich, ob der Baum zählt.
-          Der Baumplot zeigt die Kreise orange.</li>
-        <li><strong>Zusätzlich am Punkt</strong> (Haken beim Punkt): <em>Struktur</em> (Bezugsbaum = nächster Baum, 4 Nachbarn → Durchmischung M, Differenzierung T, Winkelmaß W),
-          <em>Verjüngung</em> (Kreis 1 m und 2 m, 5 m nördlich; Art, Größe, Verbiss antippen, „+1 Pflanze“), <em>Totholz</em> (Kreis 5 m oder Linien, Stücke mit Typ, Gruppe, Durchmesser, Länge, Zersetzung).
-          Die Karten dazu stehen am Punkt unter „Gezählte Bäume“; Ergebnisse in der Auswertung, im Bestandsheft (Seite „Weitere Aufnahmen“) und im Export.</li>
-        <li><strong>Schäden, Habitat, Güte, Auszeichnen</strong> (beim Baum eintragen aufklappen, freiwillig): Merkmale wie BWI 2022, Güte A–D (geschätzt),
-          Z-Baum / Entnahme / Habitatbaum. Die Auswertung rechnet je ha und zeigt die Auszeigeliste, auch im Bestandsheft.</li>
-        <li><strong>Oberhöhe H100</strong> (Auswertung): mittlere Höhe der 100 stärksten Stämme je ha, aus den aufgenommenen Bäumen (Höhe gemessen, sonst Höhenkurve).</li>
-        <li>Unter <strong>Daten</strong> nach jedem Waldgang „Sicherung jetzt …“ drücken. Die Daten liegen sonst nur in diesem Browser.</li>
-      </ol>
-      <h3>Kamera-Relaskop</h3>
-      <ol>
-        <li>Einmal je Handy unter <strong>Einstellungen → Kamera kalibrieren</strong>. Android mit ARCore: Handy hinlegen,
-          A4-Blatt in beliebigem Abstand, „Mit ARCore kalibrieren“ – ohne Maßband. Sonst: weißes DIN-A4-Blatt quer vor
-          dunklem Grund, mit dem Maßband 1 m, 2 m und 3 m abmessen, jeweils „Bild anhalten“ – die Kanten sucht die App,
-          prüfen (ziehen zeigt eine Lupe), „Messung übernehmen“. Steht das Blatt schräg, meldet die App das
-          (Breite und Höhe passen dann nicht zusammen). Am genauesten: Handy auflegen statt halten. Kollegen mit gleichem Handymodell können die
-          Kalibrierung übernehmen (Daten → Mit Kollegen teilen). Vergessen? Im Wald geht es auch am Baum: im Zählbild
-          „Jetzt kalibrieren“, Stamm in 1,3 m kluppen, BHD eintragen, Abstand bis zur Rinde messen (Knöpfe 1/2/3/5/10 m) – oder
-          einen Zollstock waagerecht an den Stamm halten. Danach geht es gleich mit dem Zählen weiter.</li>
-        <li>Am Punkt „Kamera-Relaskop“ öffnen. Die zwei gelben Linien sind der Spalt für den Zählfaktor des Punkts.
-          Den Winkel bildet die Kamera: Der Abstand zum Auge ist egal (keine 50-cm-Regel), das Handy aber über den Punkt halten.</li>
-        <li>Jeden Stamm in 1,3 m <strong>in der Bildmitte</strong> anpeilen: breiter als der Spalt → „Zählt (1)“, genau gleich →
-          „Grenzbaum (½)“, schmaler → einfach weiterdrehen, nichts tippen. Baumart vorher wählen (Knöpfe mit Blatt über den Zählknöpfen, sonst „Andere …“).
-          Die große Zahl oben rechts ist die Zählsumme, darunter G. „↶ zurück“ nimmt den letzten Baum zurück.</li>
-        <li><strong>Zweiter Durchgang:</strong> „BHD nachtragen“ geht die Bäume ohne BHD der Reihe nach durch; die Leiste zeigt türkis,
-          wo der Baum steht. BHD mit dem Zahlenfeld tippen, Höhe nur wo gemessen. Am Punkt steht unter „Noch offen“, was fehlt.</li>
-        <li><strong>Grenzbaum prüfen</strong> (unter „Mehr …“ oder „prüfen“ in der Baumliste): BHD mit der Kluppe und Abstand vom Punkt
-          zur Stammmitte mit dem Maßband. Beispiel: BHD 30 cm bei k = 4 → Grenzkreis 7,50 m; steht der Baum 7,20 m weit, zählt er voll, sonst gar nicht.</li>
-        <li><strong>Spalt prüfen</strong> (unter „Mehr …“): Zollstock waagerecht in 1 m oder 2 m Abstand zur
-          Handykamera. Der Spalt muss so viele cm abdecken, wie die App anzeigt (k = 4: 4 cm in 1 m, 8 cm in 2 m). Deckt er
-          deutlich weniger oder mehr ab, neu kalibrieren. Zum Vergleich der Flaschenöffner: Plättchen 10 mm bei 50 cm Schnur = k 1.</li>
-        <li>„Lupe“ (1× bis 4×, beim Zählen 3×) vergrößert nur die Anzeige, der Spalt wächst mit – die Messung ändert sich nicht.</li>
-        <li>Hang: Handy entlang der Falllinie auf ein Ziel in Augenhöhe richten, „Neigung als Hang übernehmen“ (unter „Mehr …“).
-          Das Kamera-Relaskop korrigiert den Hang <strong>nicht</strong> selbst; die App rechnet K = k / cos(Hang).</li>
-        <li><strong>Richtungsleiste</strong> (unten im Bild, wo das Handy einen Kompass hat): Das Dreieck ist die Blickrichtung.
-          Hell hinterlegt = schon angesehen, Striche mit Nummer = gezählte Bäume (orange = zählt, gelb = Grenzbaum). So wird kein Baum doppelt
-          gezählt; „rundum … %“ zeigt, wie viel vom Kreis abgedreht ist. Die Richtung ist über etwa eine halbe Sekunde
-          geglättet, leichtes Schwanken bewegt das Dreieck kaum. Zeigst du weniger als 8° neben einen gezählten Baum, wird sein Strich
-          weiß und es steht z. B. „Nr. 3 ELA schon gezählt“ darüber – steht ein anderer Baum dahinter, trotzdem zählen.
-          Tipp auf einen Strich zeigt Nr., Art und wie weit du dich zu ihm drehen musst.</li>
-        <li data-versuch="kanten"><strong>Kanten erkennen (Versuch):</strong> Die App sucht auf Höhe des Kreuzes die nächsten Stammkanten links und rechts
-          der Mitte (türkise Striche) und färbt den Spalt: orange = breiter („BREITER → Zählt“), gelb gestrichelt = etwa gleich, grau = schmaler.
-          Dahinter steht das Verhältnis, z. B. 1,32× (Stamm 1,32-mal so breit wie der Spalt). Nur ein Hinweis – gezählt wird mit den Knöpfen.
-          Sitzen die türkisen Striche nicht am Stamm (Ast, Stamm dahinter, Gegenlicht), gilt der Hinweis nicht. Abschalten: Einstellungen → Versuche.</li>
-        <li><strong>Bild</strong> (◐ oben): normal → hell (heller, mehr Kontrast) → invers (Farben umgekehrt). Ändert nur die Anzeige, nicht die Messung.</li>
-      </ol>
-      <div data-versuch="arcore">
-      <h3>ARCore am Baum (Android)</h3>
-      <ol>
-        <li>Für Grenzbäume, BHD ohne Kluppe und Höhen: im Kamera-Relaskop Baumart wählen (BHD aus der Kluppe, falls schon
-          gemessen), dann „ARCore: Abstand · BHD · Höhe“.</li>
-        <li><strong>Abstand über zwei Standpunkte (empfohlen):</strong> Am Probepunkt das Kreuz auf die Stammmitte in 1,3 m, „Peilen (2 Standpunkte)“.
-          Dann 1 bis 2 Schritte zur Seite gehen, Kreuz wieder auf die Stammmitte, „Peilung 2“. Die App schneidet die zwei Richtungen und nennt den Abstand
-          mit Unsicherheit, z. B. „Stammmitte 8,00 m ± 0,54 m“ bei 1,5 m zur Seite. Je weiter zur Seite, desto genauer. Die Tiefenkarte wird dabei nicht gebraucht.</li>
-        <li><strong>Abstand über die Tiefenkarte:</strong> Kreuz auf den Stamm in 1,3 m. Steht dort „kein Abstand“, das Handy etwas seitwärts bewegen,
-          bis ARCore den Stamm erkennt. „Abstand messen“.</li>
-        <li><strong>BHD:</strong> Das Bild hält an, zwei Linien stehen auf dem Spalt. Beide auf die Stammränder ziehen (Lupe hilft).
-          „Kanten fertig“. Mit Kluppen-BHD ist das freiwillig.</li>
-        <li><strong>Höhe:</strong> „Höhe messen“, Kreuz auf den Stammfuß, „Fuß hier“, dann auf die Spitze, „Spitze hier“.</li>
-        <li>„Fertig“: Die App zeigt Abstand, BHD, Grenzkreis-Entscheidung und Höhe; „Übernehmen“ trägt den Baum ein.
-          Bei sehr knappen Bäumen (unter 3 % vom Grenzkreis) lieber mit dem Maßband nachmessen.</li>
-        <li><strong>Prüfungen:</strong> Die App nimmt zuerst die Tiefenkarte. Weicht der ARCore-Treffer über 10 % davon ab,
-          schwankt der Abstand über 5 % oder liegt er außerhalb 0,5–40 m, misst sie nicht, sondern bittet um eine neue Messung.
-          Ein BHD aus dem Bild über 250 cm gilt als falscher Abstand.</li>
-        <li><strong>Spalt-Probe:</strong> Sind die Stammkanten gezogen, prüft die App ohne ARCore, ob der Stamm breiter als der Spalt ist.
-          Widerspricht das dem ARCore-Abstand, gilt die Spalt-Probe. Mit Kluppen-BHD zeigt sie zusätzlich den Abstand aus Kluppe und Bild,
-          z. B. „Abstand aus Kluppe und Bild 2,02 m“ – weicht ARCore über 10 % ab, ist ARCore unsicher.</li>
-      </ol>
-      </div>
-      <h3>Höhe wie mit dem Flaschenöffner</h3>
-      <ol>
-        <li>Am Stamm eine Marke in bekannter Höhe anbringen oder ablesen: 2 m oder 4 m (Knöpfe), andere Werte eintippen.</li>
-        <li>Im Kamera-Relaskop „Höhe“ (in der Zeile unter „Zählt“), Baum wählen (Standard: zuletzt gezählter). Zwei Wege, voreingestellt ist Standbild; die App merkt sich den zuletzt benutzten:</li>
-        <li><strong>Standbild (Kerben):</strong> Zurückgehen, bis der ganze Baum zwischen den gestrichelten Linien „Spitze etwa hier“ und „Fuß etwa hier“ steht, „Bild anhalten“. Drei Linien ziehen:
-          an den Fuß (0 %), an die Spitze (100 %) und gestrichelt an die Marke. Rechts steht die Prozent-Skala wie die Kerben am Flaschenöffner.
-          Beispiel: Die 2-m-Marke liegt bei 8 % → 2 m / 0,08 = 25 m. Beim Ziehen zeigt eine Lupe die Stelle; „˄ ˅“ schiebt fein, „Nächste Linie“ wechselt.
-          Mit kalibrierter Kamera rechnet die App über die Winkel und gleicht ein schräg gehaltenes Handy aus; ohne Kalibrierung rechnet sie
-          wie der Flaschenöffner mit dem Anteil – dann das Handy beim Anhalten senkrecht halten.
-          Bei hohen Bäumen ist die Marke klein im Bild: dann die 4-m-Marke nehmen.
-          <strong>BHD im selben Bild:</strong> die zwei blauen Linien (↔) in 1,3 m an die Stammkanten ziehen. Die Marke gibt den Maßstab:
-          Fuß–Marke 2 m = 100 Pixel, Kanten 40 Pixel auseinander → 0,4 m = 40 cm. Die App übernimmt diesen BHD nur, wenn noch kein Kluppen-BHD da ist.</li>
-        <li><strong>Peilen (Neigung):</strong> Von einem Ort, von dem Fuß und Spitze zu sehen sind: Kreuz auf den Fuß, „Fuß hier“; auf die Marke, „Marke hier“;
-          auf die Spitze, „Spitze hier“. Dabei stehen bleiben und nur das Handy neigen. Nach Fuß und Marke steht am Kreuz die Höhe
-          („hier 26,1 m“), mit kalibrierter Kamera läuft zusätzlich eine Meter-Skala am Stamm mit – gut, wenn der Baum nicht ganz ins Bild passt.</li>
-        <li>H = Marke · (tan Spitze − tan Fuß) / (tan Marke − tan Fuß), z. B. 2 m · (tan 50° − tan −5°) / (tan 2° − tan −5°) ≈ 20,9 m (Abstand 16,3 m).
-          Ein Abstand ist nicht nötig; er wird nebenbei angezeigt. Je weiter weg, desto ungenauer die Marke – etwa 0,5 bis 1 Baumlänge passt.</li>
-        <li><strong>Ohne Marke</strong> (nur auf ebenem Boden): Haken setzen, Kamerahöhe über dem Boden eintragen (z. B. 1,6 m), dann nur Fuß und Spitze.
-          Abstand = Kamerahöhe / tan(Winkel zum Fuß), z. B. 1,6 m und 9,1° abwärts → 10 m.</li>
-        <li><strong>BHD</strong> (freiwillig, braucht die Kantenerkennung): nach der Höhe „BHD messen“, Kreuz auf den Stamm in 1,3 m; sitzen die türkisen
-          Striche an beiden Stammkanten, „BHD hier“. Der Wert steht in der Baumliste mit „(Neigung)“ und ersetzt keinen Kluppenwert.
-          0,3° Sensorfehler machen bei 20 m Abstand etwa 5 % aus – die Kluppe bleibt das Maß.</li>
-      </ol>
-      <h3>Vorrat nach Formhöhen-Tarif</h3>
-      <ol>
-        <li>V/ha = G/ha · FH(hm) je Baumart. FH aus dem Tarif v. Laer &amp; Speidel (Eiche, Buche, Esche, Erle, Birke, Fichte, Tanne, Kiefer, Lärche),
-          Douglasie gerechnet als V/G aus der NW-FVA-Ertragstafel 2021.</li>
-        <li>hm = Mittel der gemessenen Höhen dieser Baumart im Bestand; ohne Messung die „Mittelhöhe des Bestands“ unter Auswertung.</li>
-        <li>Beispiel: G 33 m²/ha Lärche, hm 26 m → FH 11,5 → V ≈ 380 m³/ha. Baumarten ohne Tarif bleiben leer; die Auswertung zeigt,
-          wie viel Prozent der Grundfläche abgedeckt sind.</li>
-      </ol>
-      <div data-versuch="laser">
-      <h3>Laser am Handy</h3>
-      <ol>
-        <li>Laser fest neben der Kamera (Klemme, Klett). Unter Einstellungen „Laser am Handy“ einschalten und das
-          <strong>Fadenkreuz justieren</strong>: an einer Wand in etwa 5 m und 15 m den roten Laserpunkt antippen.</li>
-        <li>Im Kamera-Relaskop „Mit Laser messen“: Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“,
-          Abstand eintippen. Mit „BHD berechnen“ die linke und rechte Stammkante antippen – sonst BHD (Kluppe) eintragen.</li>
-        <li>Die App entscheidet über den Grenzkreis: horizontaler Abstand zur Stammmitte ≤ 50 · BHD / √k → zählt.
-          Die Neigung des Handys im Moment des Anhaltens rechnet den Schrägabstand waagerecht um.</li>
-        <li>Wird ein ganzer Punkt so entschieden, bei Hang „Gerät korrigiert den Hang selbst“ anhaken.</li>
-      </ol>
-      </div>
-      <div data-versuch="rinde">
-      <h3>Rindenmuster sammeln (Versuch)</h3>
-      <ol>
-        <li>Unter Einstellungen „Rindenmuster sammeln“ einschalten (kein Laser nötig).</li>
-        <li>Am einfachsten über „Höhe“ → Standbild: Fuß, Marke und Spitze setzen, die zwei blauen Linien an die Stammkanten in 1,3 m, „Übernehmen“.
-          Das Rindenstück nimmt die App zwischen den blauen Linien, den Maßstab aus der Marke. Der Baum muss groß genug im Bild sein
-          (höchstens 4 mm Rinde je Pixel), sonst sagt die App „näher heran“. Mit Laser: bei jeder Laser-Messung beide Stammkanten antippen.</li>
-        <li>Lernsätze von Kollegen unter Einstellungen importieren (mehrere Dateien auf einmal) oder per QR-Code teilen.</li>
-        <li>Nach 30–50 Beispielen je Art unter Einstellungen „Prüfen“: Die App zeigt, wie oft ein Vorschlag gestimmt hätte,
-          verglichen mit „immer die häufigste Art raten“. Ist das Muster mindestens 10 Prozentpunkte besser, zeigt das Standbild
-          „Rinde ähnelt …“ als Hinweis. Gezählt und eingeordnet wird weiter nur über die Knöpfe.</li>
-      </ol>
-      </div>
-      <figure class="abbildung">
+  <template id="grafik-visieren">
 <!-- grafik:visieren -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 780" role="img" aria-labelledby="g-visieren-titel g-visieren-beschr" class="grafik" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 <title id="g-visieren-titel">Visieren in 1,3 m Höhe: zählt der Baum?</title>
@@ -1270,22 +1124,12 @@
 <text x="762.0" y="755.0" font-size="13" font-weight="bold" text-anchor="start" fill="#a4161a">Auge</text>
 </svg>
 <!-- /grafik:visieren -->
-        <figcaption>Grafik seitlich wischen.</figcaption>
-      </figure>
-      <h3>Zählfaktor k</h3>
-      <p>Der Zählfaktor legt den Visierwinkel fest. Jeder gezählte Baum steht für <strong>k m²/ha</strong> Grundfläche,
-        ein Grenzbaum für die Hälfte. G = k × Zählung.</p>
-      <div class="tabelle-rahmen"><table>
-        <caption>Visierwinkel und Grenzkreis je Zählfaktor</caption>
-        <thead><tr><th scope="col" class="zahl">k (m²/ha)</th><th scope="col" class="zahl">Winkel</th><th scope="col">Grenzkreis</th><th scope="col">Ein gezählter Baum mit BHD 30 cm steht für</th></tr></thead>
-        <tbody id="hilfe-winkel"></tbody>
-      </table></div>
-      <p>Wahl des Zählfaktors: erwartete Zählung ≈ G des Bestands / k, günstig sind etwa 5–15 Bäume je Punkt.
-        Ausführlich unter „+ Neuer Punkt → Was bedeutet der Zählfaktor?“.</p>
-      <p class="hinweis">Beispiele zum Nachrechnen: <code>tests/wzp_calc.test.js</code> im Repo.</p>
-    </div>
-    </div>
-  </aside>
+  </template>
+</div>
+
+<!-- Handbuch: eigene Seite handbuch.html im Rahmen, über allem (auch über der Kamera) -->
+<div class="handbuch" id="handbuch" role="dialog" aria-modal="true" aria-label="Handbuch" hidden>
+  <iframe id="handbuch-rahmen" title="Handbuch"></iframe>
 </div>
 
 <nav class="unten" aria-label="Bereiche">
@@ -1707,15 +1551,22 @@
     <div class="k-zahl" id="k-zahl" aria-hidden="true"></div>
     <p class="k-hinweis" id="k-hinweis" aria-live="polite"></p>
     <div class="k-frage-bild" id="k-frage-bild" hidden>
-      <ul>
+      <ul id="k-frage-wzp">
         <li>Stamm in 1,3 m Höhe in die Bildmitte, zwischen die zwei Linien (Spalt).</li>
         <li><strong>Breiter</strong> als der Spalt → „Zählt (1)“.</li>
         <li><strong>Genau gleich</strong> breit → „Grenzbaum (½)“, danach am besten „Grenzbaum prüfen“ (Maßband).</li>
         <li><strong>Schmaler</strong> → nichts drücken, weiterdrehen.</li>
         <li>Einmal ganz herum; die Leiste unten zeigt, was schon angesehen ist.</li>
       </ul>
+      <ul id="k-frage-messen">
+        <li>Baumart wählen, den Baum anpeilen: Die Richtung kommt beim „Übernehmen“ vom Kompass.</li>
+        <li>Abstand vom Punkt bis zur Rinde (Maßband oder Laser) und BHD (Kluppe) ins Zahlenfeld tippen.</li>
+        <li>Oder „ARCore messen“: Abstand und BHD ohne Maßband und Kluppe.</li>
+        <li>Die App sagt gleich, ob der Baum zählt (Kreis, n nächste Bäume).</li>
+      </ul>
       <div id="k-frage-grafik"></div>
-      <button type="button" id="k-frage-zu" class="haupt gross">Schließen</button>
+      <div class="knopfzeile"><button type="button" id="k-frage-handbuch" class="gross">Im Handbuch lesen</button>
+        <button type="button" id="k-frage-zu" class="haupt gross">Schließen</button></div>
     </div>
   </div>
   <div class="k-fein" id="k-fein" hidden>
@@ -1737,7 +1588,20 @@
     </div>
   </div>
   <div class="k-feld" id="k-zaehlen">
-    <div class="k-zeile">
+    <div id="k-messen" hidden>
+      <p class="k-ergebnis" id="k-messen-text" aria-live="polite"></p>
+      <div class="k-zeile">
+        <button type="button" class="k-wert" id="k-messen-abstand" aria-pressed="true">Abstand bis Rinde<strong>–</strong>m</button>
+        <button type="button" class="k-wert" id="k-messen-bhd" aria-pressed="false">BHD<strong>–</strong>cm</button>
+      </div>
+      <div class="k-tasten" id="k-messen-tasten"></div>
+      <div class="k-zeile">
+        <button type="button" class="haupt riesig" id="k-messen-ok" disabled>Übernehmen</button>
+        <button type="button" class="riesig" id="k-messen-ar" hidden>ARCore messen</button>
+        <button type="button" id="k-messen-zurueck" class="k-zurueck" disabled aria-label="Letzten Baum zurücknehmen">↶<br>zurück</button>
+      </div>
+    </div>
+    <div class="k-zeile" id="k-zaehl-knoepfe">
       <button type="button" class="haupt riesig" data-k-zaehlung="1">Zählt (1)</button>
       <button type="button" class="riesig" data-k-zaehlung="0.5">Grenzbaum (½)</button>
       <button type="button" id="k-zurueck" class="k-zurueck" disabled aria-label="Letzten Baum zurücknehmen">↶<br>zurück</button>
@@ -3399,7 +3263,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.24.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.25.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3538,20 +3402,48 @@ const ORT = (() => {
     if (!blattOffen()) schleier.hidden = true;
   }
   /* ----- Rechte Leiste: Hilfe ----- */
-  const hilfe = $("hilfeleiste");
-  function hilfeAuf() {
+  /* Handbuch: öffnet an der Stelle, die zu dem passt, was gerade zu sehen ist (hilfeKapitel) */
+  const hilfe = $("handbuch");
+  function hilfeAuf(kapitel) {
     leisteZu();
-    hilfe.classList.add("offen"); schleier.hidden = false; $("hilfe-auf").setAttribute("aria-expanded", "true"); $("hilfe-zu").focus();
+    const modus = document.documentElement.dataset.modus || "";
+    const ziel = "handbuch.html" + (modus ? "?modus=" + modus : "") + "#" + (kapitel || hilfeKapitel());
+    const r = $("handbuch-rahmen");
+    if (r.getAttribute("src") !== ziel) r.setAttribute("src", ziel);
+    hilfe.hidden = false; $("hilfe-auf").setAttribute("aria-expanded", "true");
+    setTimeout(() => { try { r.focus(); } catch (e) { /* ohne */ } }, 50);
   }
   function hilfeZu() {
-    if (!hilfe.classList.contains("offen")) return;
-    hilfe.classList.remove("offen"); $("hilfe-auf").setAttribute("aria-expanded", "false");
-    if (!blattOffen() && !leiste.classList.contains("offen")) schleier.hidden = true;
-    $("hilfe-auf").focus();
+    if (hilfe.hidden) return;
+    hilfe.hidden = true; $("hilfe-auf").setAttribute("aria-expanded", "false");
+    ($("kamera").hidden ? $("hilfe-auf") : $("k-frage")).focus();
   }
-  $("hilfe-auf").addEventListener("click", () => (hilfe.classList.contains("offen") ? hilfeZu() : hilfeAuf()));
-  $("hilfe-zu").addEventListener("click", hilfeZu);
-  wischen(hilfe.querySelector(".leiste-kopf"), { rechts: hilfeZu });
+  window.addEventListener("message", (ev) => { if (ev.data && ev.data.handbuch === "zu") hilfeZu(); });
+  /** Kapitel des Handbuchs für das, was gerade zu sehen ist */
+  function hilfeKapitel() {
+    if (!$("kamera").hidden) {
+      const p = aktPunkt(), m = kam.modus;
+      return { nach: "nachtragen", hoehe: "hoehe", armess: "arcore", laser: "laser", fadenkreuz: "laser", kalibrieren: "kalibrieren", grenz: "grenzbaum", pruefen: "grenzbaum" }[m]
+        || (p && WZP.verfahren(p) !== "wzp" ? "kamera-messen" : "relaskop");
+    }
+    if (!$("blatt-genau").hidden) return "kennwerte";
+    if (blattOffen()) return "start";
+    if (aktiveSeite === "b-auswertung") return "auswertung";
+    if (aktiveSeite === "b-daten") return "daten";
+    if (aktiveSeite === "b-einstellungen") return "einstellungen";
+    const p = aktPunkt(); if (!p) return "start";
+    if ($("ap-plot-karte").open && getComputedStyle($("ap-plot-karte")).position === "fixed") return "karte";
+    // was liegt in der Mitte des Bildschirms?
+    const y = window.innerHeight * 0.45, vfKap = { wzp: "wzp", sechs: "n-baeume", kreis: "probekreis" }[WZP.verfahren(p)];
+    let treffer = null;                       // innerstes Element über der Bildmitte (z. B. Merkmale im Feld „Baum eintragen“)
+    for (const e of document.querySelectorAll("#b-punkt [data-hilfe]")) {
+      if (e.hidden || !e.offsetParent) continue;
+      const r = e.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y && !(e.dataset.hilfe === "merkmale" && !e.open)) treffer = e.dataset.hilfe;
+    }
+    return !treffer || treffer === "verfahren" ? vfKap : treffer;
+  }
+  $("hilfe-auf").addEventListener("click", () => (hilfe.hidden ? hilfeAuf() : hilfeZu()));
   $("leiste-auf").addEventListener("click", leisteAuf);
   $("kopf-punkt").addEventListener("click", leisteAuf);
   $("leiste-zu").addEventListener("click", leisteZu);
@@ -3609,7 +3501,7 @@ const ORT = (() => {
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape" || !$("kamera").hidden) return;
     if (blattOffen()) { ev.preventDefault(); blattZu(); } else if (leiste.classList.contains("offen")) { ev.preventDefault(); leisteZu(); }
-    else if (hilfe.classList.contains("offen")) { ev.preventDefault(); hilfeZu(); }
+    else if (!hilfe.hidden) { ev.preventDefault(); hilfeZu(); }
   });
 
   /* ----- Punkt anlegen / bearbeiten ----- */
@@ -3932,7 +3824,7 @@ const ORT = (() => {
     }));
   }
   const aw = { ziel: "b", fokusZurueck: null };
-  const AW_SELECT = { b: "b-art", k: "k-art", vj: "vj-art" };
+  const AW_SELECT = { b: "b-art", k: "k-art", vj: "vj-art", st: "st-art" };
   function artwahlAuf(ziel) {
     aw.ziel = ziel; aw.fokusZurueck = document.activeElement;
     $("aw-suche").value = ""; $("artwahl").hidden = false; artwahlZeichnen();
@@ -3947,7 +3839,9 @@ const ORT = (() => {
     const sel = $(AW_SELECT[aw.ziel] || "b-art");
     if (![...sel.options].some((o) => o.value === code)) sel.append(el("option", { value: code, text: artName(code) }));
     sel.value = code;
-    if (aw.ziel === "k") artKnoepfe(); else if (aw.ziel === "vj") vjZeichnen(); else { feldFehler($("b-art"), ""); artKnopfZeigen(); }
+    if (aw.ziel === "k") artKnoepfe(); else if (aw.ziel === "vj") vjZeichnen();
+    else if (aw.ziel === "st") { const p = zPunkt(); if (p && st.i != null) stSetzen(p, st.i, { baumart: code, nr: null }); }
+    else { feldFehler($("b-art"), ""); artKnopfZeigen(); }
     artwahlZu();
     if (aw.ziel === "b") $("b-bhd").focus({ preventScroll: true });
   }
@@ -4022,25 +3916,31 @@ const ORT = (() => {
     const c = p.hang_grad > 0 && !p.hang_durch_geraet ? Math.cos(p.hang_grad * Math.PI / 180) : 1;
     return Math.round((abRinde * c + (bhd != null ? bhd / 200 : 0)) * 100) / 100;
   }
-  /** Probekreis: gleich beim Tippen zeigen, in welchem Kreis der Baum zählt (oder warum nicht) */
-  function baumPruefen() {
-    const p = aktPunkt(), aus = $("b-pruef");
-    if (!p || WZP.verfahren(p) === "wzp") { aus.hidden = true; return null; }
-    const bhd = zahlLesen($("b-bhd").value), ab = zahlLesen($("b-abstand").value), vf = WZP.verfahren(p);
+  /** n Bäume und Probekreis: zählt ein Baum mit BHD (cm) und waagerechtem Abstand bis zur Stammmitte (m, oder null)? → { text, nein } */
+  function vfPruefung(p, bhd, mitte, ohneId) {
+    const vf = WZP.verfahren(p);
     let text = "", nein = false;
     if (vf === "kreis" && bhd > 0) {
-      const i = WZP.kreisIndex(p.kreise, bhd), k = i != null ? p.kreise[i] : null, mitte = abstandMitte(p, ab > 0 ? ab : null, bhd);
+      const i = WZP.kreisIndex(p.kreise, bhd), k = i != null ? p.kreise[i] : null;
       if (!k) { text = `${fmt(bhd, 0)} cm liegt unter der kleinsten Schwelle (${fmt(Math.min(...p.kreise.map((q) => q.ab)), 0)} cm): zählt nicht.`; nein = true; }
       else if (mitte == null) text = `${fmt(bhd, 0)} cm → ${p.kreise.length > 1 ? "Kreis " + (i + 1) + " " : ""}(${mText(k.r)}). Abstand leer: zählt, wenn er sicher im Kreis steht.`;
       else if (mitte > k.r) { text = `${fmt(bhd, 0)} cm → ${p.kreise.length > 1 ? "Kreis " + (i + 1) + " " : ""}(${mText(k.r)}). Abstand bis Mitte ${fmt(mitte, 2)} m > ${mText(k.r)}: zählt nicht.`; nein = true; }
       else text = `${fmt(bhd, 0)} cm → ${p.kreise.length > 1 ? "Kreis " + (i + 1) + " " : ""}(${mText(k.r)}), Abstand bis Mitte ${fmt(mitte, 2)} m: zählt, steht für ${fmt(WZP.kreisFaktor(k.r), 1)} Stämme/ha.`;
-    } else if (vf === "sechs" && bhd > 0 && ab > 0) {
-      const mitte = abstandMitte(p, ab, bhd), n = WZP.nBaeume(p);
-      const andere = daten.baeume.filter((b) => b.punktId === p.id && b.id !== baumBearbeiten && b.abstand_h_m != null).map((b) => b.abstand_h_m);
+    } else if (vf === "sechs" && bhd > 0 && mitte != null) {
+      const n = WZP.nBaeume(p);
+      const andere = daten.baeume.filter((b) => b.punktId === p.id && b.id !== ohneId && b.abstand_h_m != null).map((b) => b.abstand_h_m);
       const rang = andere.filter((a) => a < mitte).length + 1;
       text = `Abstand bis Mitte ${fmt(mitte, 2)} m → ${rang}. nächster Baum` + (rang > n ? `: weiter weg als der ${n}. – zählt nicht.` : ".");
       nein = rang > n;
     }
+    return { text, nein };
+  }
+  /** Probekreis / n Bäume: gleich beim Tippen zeigen, ob und wo der Baum zählt (oder warum nicht) */
+  function baumPruefen() {
+    const p = aktPunkt(), aus = $("b-pruef");
+    if (!p || WZP.verfahren(p) === "wzp") { aus.hidden = true; return null; }
+    const bhd = zahlLesen($("b-bhd").value), ab = zahlLesen($("b-abstand").value);
+    const { text, nein } = vfPruefung(p, bhd, abstandMitte(p, ab > 0 ? ab : null, bhd), baumBearbeiten);
     aus.hidden = !text; aus.textContent = text; aus.classList.toggle("nein", nein);
     return { nein };
   }
@@ -4131,74 +4031,161 @@ const ORT = (() => {
     return ok ? v : undefined;
   };
 
-  /* ----- Strukturstichprobe ----- */
-  const ST_ROLLEN = ["Bezug", "N1", "N2", "N3", "N4"];
-  (function stAufbauen() {
-    const box = $("st-zeilen");
-    box.append(...["", "Art", "BHD cm", "Abst. m", "Richt. °", ""].map((t) => el("span", { class: "kopf", text: t })));
-    ST_ROLLEN.forEach((rolle, i) => {
-      const art = el("select", { id: "st-art-" + i, "aria-label": `${rolle}: Baumart` });
-      const bhd = el("input", { type: "text", id: "st-bhd-" + i, inputmode: "decimal", "aria-label": `${rolle}: BHD cm` });
-      box.append(el("span", { class: "rolle", text: i ? String(i) : "B", title: i ? "Nachbar " + i : "Bezugsbaum" }), art, bhd);
-      if (!i) { box.append(el("span", { class: "kopf", text: "← Bezugsbaum", style: "grid-column: span 3" })); return; }
-      const ab = el("input", { type: "text", id: "st-ab-" + i, inputmode: "decimal", "aria-label": `${rolle}: Abstand m` });
-      const ri = el("input", { type: "text", id: "st-ri-" + i, inputmode: "numeric", "aria-label": `${rolle}: Richtung Grad` });
-      const ko = el("button", { type: "button", class: "klein", title: "Handy auf den Nachbarn richten", "aria-label": `${rolle}: Richtung vom Kompass`, text: "◎" });
-      ko.addEventListener("click", () => {
-        const r = richtungJetzt();
-        if (r == null) { melde("Kein Kompass: Richtung von Hand eintragen (0 = Nord, 90 = Ost)."); return; }
-        ri.value = String(r); stSpeichern();
-      });
-      box.append(ab, ri, ko);
-    });
-    box.addEventListener("change", stSpeichern);
-  })();
-  function stArtenFuellen(sel, wert) {
-    const p = zPunkt(), oben = schnellArten(8);
-    sel.replaceChildren(el("option", { value: "", text: "–" }));
-    if (oben.length) sel.append(el("optgroup", { label: "Im Bestand und zuletzt" }, ...oben.map((c) => el("option", { value: c, text: c }))));
-    sel.append(el("optgroup", { label: "Alle" }, ...[...ARTEN.values()].filter((a) => !a.strauch || a.code === wert)
-      .sort((a, b) => a.code.localeCompare(b.code)).map((a) => el("option", { value: a.code, text: a.code + " – " + a.name }))));
-    sel.value = wert || "";
-    void p;
+  /* ----- Strukturstichprobe -----
+     Liste: Bezugsbaum (B) und 4 Nachbarn; Antippen öffnet die Eingabe darunter (Baum aus der Aufnahme, Art, BHD, Abstand, Richtung).
+     „Aus der Aufnahme übernehmen“: B = nächster Baum mit Abstand, Nachbarn = die 4 nächsten aufgenommenen Bäume zu B
+     (Abstand und Richtung von B aus aus den Lagen am Punkt gerechnet). */
+  const ST_ROLLEN = ["Bezugsbaum", "Nachbar 1", "Nachbar 2", "Nachbar 3", "Nachbar 4"];
+  const st = { i: null };                                  // offene Zeile (0 = Bezugsbaum) oder null
+  function stDaten(p) {
+    const s = p.struktur || {};
+    return { bezug: { ...(s.bezug || {}) }, nachbarn: [0, 1, 2, 3].map((i) => ({ ...((s.nachbarn || [])[i] || {}) })) };
   }
-  function stSpeichern() {
-    const p = zPunkt(); if (!p) return;
-    const alt = p.struktur || {}, altN = alt.nachbarn || [];
-    const wert = (input, min, max, vorher) => { const v = zahlOderNull(input, min, max); return v === undefined ? (vorher ?? null) : v; };
-    const bezug = { baumart: $("st-art-0").value, bhd_cm: wert($("st-bhd-0"), 1, 250, alt.bezug && alt.bezug.bhd_cm) };
-    const nachbarn = [1, 2, 3, 4].map((i) => {
-      const v = altN[i - 1] || {};
-      const ri = wert($("st-ri-" + i), 0, 359.9, v.richtung_grad);
-      return { baumart: $("st-art-" + i).value, bhd_cm: wert($("st-bhd-" + i), 1, 250, v.bhd_cm),
-        abstand_m: wert($("st-ab-" + i), 0, 50, v.abstand_m), richtung_grad: ri == null ? null : Math.round(ri) % 360 };
-    });
-    p.struktur = { bezug, nachbarn };
-    speichern(); stAnzeige(p);
+  const stZeile = (s, i) => (i ? s.nachbarn[i - 1] : s.bezug);
+  /** Lage eines aufgenommenen Baums am Punkt (m, Ost/Nord) oder null */
+  function stLage(b) { return b && b.abstand_h_m != null && b.richtung_grad != null ? ORT.baumLage(b.richtung_grad, b.abstand_h_m) : null; }
+  /** Abstand (Mitte zu Mitte) und Richtung von Baum a zu Baum b, beide mit Lage am Punkt */
+  function stRelativ(a, b) {
+    const la = stLage(a), lb = stLage(b); if (!la || !lb) return null;
+    const dx = lb.x - la.x, dy = lb.y - la.y;
+    return { abstand_m: Math.round(Math.hypot(dx, dy) * 10) / 10, richtung_grad: Math.round((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360) % 360 };
+  }
+  const stBaeume = (p) => daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => (a.abstand_h_m ?? 1e9) - (b.abstand_h_m ?? 1e9) || a.nr - b.nr);
+  /** Vorschlag aus der Aufnahme: B = nächster Baum mit Abstand; Nachbarn = 4 nächste zu B unter den Bäumen mit Lage */
+  function stVorschlag(p) {
+    const mitLage = stBaeume(p).filter(stLage);
+    if (!mitLage.length) return null;
+    const B = mitLage[0];
+    const nb = mitLage.slice(1).map((b) => ({ b, r: stRelativ(B, b) })).sort((x, y) => x.r.abstand_m - y.r.abstand_m).slice(0, 4);
+    return { B, nb };
+  }
+  function stSchreiben(p, s) { p.struktur = s; speichern(); stZeichnen(p); }
+  $("st-auto").addEventListener("click", () => {
+    const p = zPunkt(), v = p && stVorschlag(p); if (!v) return;
+    const alt = p.struktur ? JSON.parse(JSON.stringify(p.struktur)) : null;
+    const nach = (b) => ({ baumart: b.baumart, bhd_cm: b.bhd_cm ?? null, nr: b.nr });
+    stSchreiben(p, { bezug: nach(v.B), nachbarn: [0, 1, 2, 3].map((i) => (v.nb[i] ? { ...nach(v.nb[i].b), ...v.nb[i].r } : {})) });
+    st.i = null; stZeichnen(p);
+    melde(`Bezugsbaum Nr. ${v.B.nr} und ${v.nb.length} Nachbarn übernommen.`, "Rückgängig", () => { if (alt) p.struktur = alt; else delete p.struktur; speichern(); stZeichnen(p); });
+  });
+  /** Hinweis je Verfahren, was beim Übernehmen fehlen kann */
+  function stAutoHinweis(p, v) {
+    const vf = WZP.verfahren(p), teile = [];
+    if (vf === "wzp") teile.push("WZP: dünne Bäume in der Nähe sind nicht gezählt und haben meist keinen Abstand – prüfen, ob ein näherer Baum fehlt.");
+    else if (vf === "kreis") teile.push(`Probekreis: Bäume unter ${fmt(Math.min(...(p.kreise || [{ ab: 7 }]).map((k) => k.ab)), 0)} cm fehlen in der Aufnahme.`);
+    else teile.push(`${WZP.nBaeume(p)} Bäume: Nachbarn des Bezugsbaums jenseits des ${WZP.nBaeume(p)}. Baums fehlen.`);
+    if (v && v.nb.length < 4) teile.push(`Nur ${v.nb.length} Nachbarn mit Lage – den Rest eintragen.`);
+    else teile.push("Auf der anderen Seite des Bezugsbaums kann ein näherer Nachbar stehen, der nicht aufgenommen ist.");
+    return teile.join(" ");
   }
   function stZeichnen(p) {
-    const s = p.struktur || {}, n = s.nachbarn || [];
-    const reihe = [s.bezug || {}, ...[0, 1, 2, 3].map((i) => n[i] || {})];
-    const aktiv = document.activeElement;
-    reihe.forEach((r, i) => {
-      const sel = $("st-art-" + i); if (sel !== aktiv) stArtenFuellen(sel, r.baumart);
-      const setz = (id, v, dez) => { const e = $(id); if (e && e !== aktiv) { e.value = v == null ? "" : fmt(v, dez).replace(/\./g, ""); e.removeAttribute("aria-invalid"); } };
-      setz("st-bhd-" + i, r.bhd_cm, r.bhd_cm != null && r.bhd_cm % 1 ? 1 : 0);
-      if (i) { setz("st-ab-" + i, r.abstand_m, 1); setz("st-ri-" + i, r.richtung_grad, 0); }
-    });
-    const naechster = stNaechster(p);
-    $("st-naechster").hidden = !naechster || (s.bezug && s.bezug.baumart === naechster.baumart && s.bezug.bhd_cm === naechster.bhd_cm);
-    if (naechster) $("st-naechster").textContent = `Nächsten Baum als Bezugsbaum: ${naechster.baumart}${naechster.bhd_cm != null ? " " + fmt(naechster.bhd_cm, 0) + " cm" : ""} (${fmt(naechster.abstand_h_m, 1)} m)`;
+    const s = stDaten(p), v = stVorschlag(p);
+    const schon = !!(s.bezug.baumart || s.nachbarn.some((n) => n.baumart));      // schon etwas eingetragen → Knopf klein, Hinweis nur nach dem Übernehmen
+    $("st-auto").hidden = !v; $("st-auto").className = schon ? "klein" : "haupt breit";
+    if (v) $("st-auto").textContent = schon ? "Neu aus der Aufnahme übernehmen" : `Aus der Aufnahme übernehmen: Nr. ${v.B.nr} ${v.B.baumart} (${fmt(v.B.abstand_h_m, 1)} m) + ${v.nb.length} Nachbarn`;
+    const hw = $("st-auto-hinweis"), ausAufnahme = s.bezug.nr != null;
+    hw.hidden = !v || !(ausAufnahme || !schon); if (v) hw.textContent = stAutoHinweis(p, v);
+    $("st-liste").replaceChildren(...[0, 1, 2, 3, 4].map((i) => {
+      const r = stZeile(s, i), da = r.baumart || r.bhd_cm != null;
+      const wo = [r.nr != null ? `Nr. ${r.nr}` : "", i && r.abstand_m != null ? fmt(r.abstand_m, 1) + " m" : "", i && r.richtung_grad != null ? Math.round(r.richtung_grad) + "°" : ""].filter(Boolean).join(" · ");
+      const k = el("button", { type: "button", "aria-current": String(st.i === i), "aria-label": `${ST_ROLLEN[i]} ändern` },
+        el("span", { class: "rolle", text: i ? String(i) : "B" }),
+        r.baumart ? blattBild(r.baumart, "", 30) : el("span"),
+        da ? el("span", {}, el("b", { text: r.baumart || "?" }), r.bhd_cm != null ? ` ${fmt(r.bhd_cm, 0)} cm` : " · BHD fehlt")
+          : el("span", { class: "leer", text: i ? "Nachbar eintragen" : "Bezugsbaum eintragen" }),
+        el("span", { class: "st-wo", text: wo }));
+      k.addEventListener("click", () => { st.i = st.i === i ? null : i; stZeichnen(p); if (st.i != null) $("st-edit").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+      return el("li", {}, k);
+    }));
+    stEditZeichnen(p, s);
     stAnzeige(p);
   }
-  /** nächster gemessener Baum des Punkts (Abstand waagerecht bis Mitte) */
-  function stNaechster(p) {
-    return daten.baeume.filter((b) => b.punktId === p.id && b.abstand_h_m != null).sort((a, b) => a.abstand_h_m - b.abstand_h_m)[0] || null;
+  function stEditZeichnen(p, s) {
+    const box = $("st-edit"), i = st.i;
+    box.hidden = i == null; if (i == null) return;
+    const r = stZeile(s, i);
+    box.dataset.bezug = i ? "0" : "1";
+    $("st-edit-titel").textContent = i ? `Nachbar ${i} – vom Bezugsbaum aus` : "Bezugsbaum – nächster Baum zum Punkt";
+    // Bäume der Aufnahme: B nach Abstand zum Punkt, Nachbarn nach Abstand zu B
+    const B = s.bezug.nr != null ? daten.baeume.find((b) => b.punktId === p.id && b.nr === s.bezug.nr) : null;
+    let wahl = stBaeume(p).filter((b) => !i || !B || b.id !== B.id);
+    if (i && B && stLage(B)) wahl = wahl.map((b) => ({ b, r: stRelativ(B, b) })).sort((x, y) => (x.r ? x.r.abstand_m : 1e9) - (y.r ? y.r.abstand_m : 1e9)).map((x) => x.b);
+    const vergeben = new Set([s.bezug.nr, ...s.nachbarn.map((n) => n.nr)].filter((x) => x != null));
+    $("st-aus-feld").hidden = !wahl.length;
+    $("st-aus-titel").textContent = i ? (B && stLage(B) ? "Aus der Aufnahme (nach Abstand zum Bezugsbaum)" : "Aus der Aufnahme") : "Aus der Aufnahme (nach Abstand zum Punkt)";
+    $("st-aus").replaceChildren(...wahl.slice(0, 12).map((b) => {
+      const rel = i && B ? stRelativ(B, b) : null;
+      const text = `Nr. ${b.nr} ${b.baumart}${b.bhd_cm != null ? " " + fmt(b.bhd_cm, 0) : ""}` + (rel ? ` · ${fmt(rel.abstand_m, 1)} m` : !i && b.abstand_h_m != null ? ` · ${fmt(b.abstand_h_m, 1)} m` : "");
+      const k = el("button", { type: "button", class: "klein", "aria-pressed": String(r.nr === b.nr), text });
+      if (vergeben.has(b.nr) && r.nr !== b.nr) k.style.opacity = ".55";
+      k.addEventListener("click", () => {
+        const neu = { baumart: b.baumart, bhd_cm: b.bhd_cm ?? null, nr: b.nr };
+        if (i) Object.assign(neu, rel || { abstand_m: r.abstand_m ?? null, richtung_grad: r.richtung_grad ?? null });
+        stSetzen(p, i, neu);
+      });
+      return k;
+    }));
+    const sel = $("st-art"), arten = schnellArten(5);
+    if (r.baumart && !arten.includes(r.baumart)) arten.unshift(r.baumart);
+    if (r.baumart && ![...sel.options].some((o) => o.value === r.baumart)) sel.append(el("option", { value: r.baumart, text: r.baumart }));
+    sel.value = r.baumart || "";
+    $("st-arten").replaceChildren(...arten.slice(0, 6).map((c) => {
+      const k = el("button", { type: "button", class: "klein", "aria-pressed": String(c === r.baumart), "aria-label": artName(c) }, blattBild(c, "", 26), c);
+      k.addEventListener("click", () => stSetzen(p, i, { baumart: c, nr: null }));
+      return k;
+    }), (() => { const k = el("button", { type: "button", class: "klein", text: arten.length ? "Andere …" : "Baumart wählen" }); k.addEventListener("click", () => artwahlAuf("st")); return k; })());
+    const setz = (id, v, dez) => { const e = $(id); if (e !== document.activeElement) { e.value = v == null ? "" : fmt(v, dez).replace(/\./g, ""); e.removeAttribute("aria-invalid"); } };
+    setz("st-bhd", r.bhd_cm, r.bhd_cm != null && r.bhd_cm % 1 ? 1 : 0);
+    setz("st-ab", r.abstand_m, 1); setz("st-ri", r.richtung_grad, 0);
+    $("st-edit-hinweis").textContent = i ? "Am Bezugsbaum stehen: Richtung mit „Kompass“, Abstand Mitte zu Mitte (nur fürs Bild). Aus der Aufnahme rechnet die App beides selbst."
+      : "BHD aus der Aufnahme, mit der Kluppe oder „ARCore: Abstand · BHD“.";
+    let arOk = false; try { arOk = arKal.moeglich; } catch (x) { /* noch nicht geprüft */ }
+    $("st-ar").hidden = !arOk || geraet.arcore_baum === false;
+    $("st-zurueck").disabled = i === 0;
+    $("st-weiter").textContent = i === 4 ? "Fertig ✓" : "Weiter ›";
   }
-  $("st-naechster").addEventListener("click", () => {
-    const p = zPunkt(), b = p && stNaechster(p); if (!b) return;
-    p.struktur = Object.assign({ nachbarn: [] }, p.struktur, { bezug: { baumart: b.baumart, bhd_cm: b.bhd_cm ?? null } });
-    speichern(); stZeichnen(p);
+  /** Werte einer Zeile ändern (nr: null = von Hand, nicht mehr aus der Aufnahme) */
+  function stSetzen(p, i, werte) {
+    const s = stDaten(p), r = stZeile(s, i);
+    Object.assign(r, werte);
+    if (r.nr == null) delete r.nr;
+    stSchreiben(p, s);
+  }
+  function stFelderLesen() {
+    const p = zPunkt(); if (!p || st.i == null) return;
+    const i = st.i, s = stDaten(p), r = stZeile(s, i);
+    const bhd = zahlOderNull($("st-bhd"), 1, 250), ab = i ? zahlOderNull($("st-ab"), 0, 50) : null, ri = i ? zahlOderNull($("st-ri"), 0, 359.9) : null;
+    const neu = {};
+    if (bhd !== undefined && bhd !== (r.bhd_cm ?? null)) neu.bhd_cm = bhd;
+    if (i && ab !== undefined && ab !== (r.abstand_m ?? null)) neu.abstand_m = ab;
+    if (i && ri !== undefined && (ri == null ? null : Math.round(ri) % 360) !== (r.richtung_grad ?? null)) neu.richtung_grad = ri == null ? null : Math.round(ri) % 360;
+    if (Object.keys(neu).length) { if (r.nr != null) neu.nr = null; stSetzen(p, i, neu); }
+  }
+  ["st-bhd", "st-ab", "st-ri"].forEach((id) => $(id).addEventListener("change", stFelderLesen));
+  $("st-kompass").addEventListener("click", () => {
+    const r = richtungJetzt(), p = zPunkt();
+    if (r == null) { melde("Kein Kompass: Richtung von Hand eintragen (0 = Nord, 90 = Ost)."); return; }
+    if (p && st.i) stSetzen(p, st.i, { richtung_grad: r, nr: null });
+  });
+  $("st-zurueck").addEventListener("click", () => { stFelderLesen(); const p = zPunkt(); if (p && st.i > 0) { st.i--; stZeichnen(p); } });
+  $("st-weiter").addEventListener("click", () => { stFelderLesen(); const p = zPunkt(); if (!p) return; st.i = st.i >= 4 ? null : st.i + 1; stZeichnen(p); });
+  /* ARCore vom Bezugsbaum aus: Abstand und BHD des Nachbarn (Richtung vom Kompass im Moment des Starts); beim Bezugsbaum nur der BHD */
+  $("st-ar").addEventListener("click", async () => {
+    const p = zPunkt(); if (!p || st.i == null || am.laeuft) return;
+    const i = st.i, richtung = richtungJetzt(), kl = zahlLesen($("st-bhd").value);
+    am.laeuft = true; let e = null, fehler = "";
+    try { e = await amSitzung(4, kl != null && kl >= 7 && kl <= 250 ? kl : null); } catch (x) { fehler = "ARCore: " + (x && x.message || x); }
+    am.laeuft = false;
+    if (fehler || !e) { melde(fehler || "ARCore ohne Ergebnis."); return; }
+    const bhd = kl != null ? kl : e.bhdBild != null ? Math.round(e.bhdBild * 10) / 10 : null, neu = { nr: null };
+    if (bhd != null) neu.bhd_cm = bhd;
+    if (i && e.mess) {
+      const mitte = e.mess.mitte ? e.mess.dh : e.mess.dh + (bhd != null ? bhd / 200 : 0);
+      neu.abstand_m = Math.round(mitte * 10) / 10;
+      if (richtung != null) neu.richtung_grad = richtung;
+    }
+    stSetzen(p, i, neu);
+    melde(`${ST_ROLLEN[i]}: ${[neu.bhd_cm != null ? "BHD " + fmt(neu.bhd_cm, 1) + " cm" : "", neu.abstand_m != null ? "Abstand " + fmt(neu.abstand_m, 1) + " m" : "", neu.richtung_grad != null ? neu.richtung_grad + "°" : ""].filter(Boolean).join(", ") || "nichts gemessen"} (ARCore).`);
   });
   function stAnzeige(p) {
     const s = p.struktur || {}, w = WZP.strukturWerte(s.bezug, s.nachbarn);
@@ -4407,6 +4394,8 @@ const ORT = (() => {
     if (!feldFehler($("th-laenge"), v != null && isFinite(v) && v >= 1 && v <= 50 ? "" : "1–50 m")) return;
     p.totholz = Object.assign(thAufbau(p), { laenge: v }); speichern(); thZeichnen();
   });
+  // Eingabetaste im letzten Maß trägt gleich ein (kein Weg zum Knopf)
+  ["th-d1", "th-d2", "th-laenge-st"].forEach((id) => $(id).addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("th-plus").click(); } }));
   $("th-plus").addEventListener("click", () => {
     const p = zPunkt(); if (!p) return;
     const a = thAufbau(p), linie = a.art === "linie";
@@ -4539,6 +4528,7 @@ const ORT = (() => {
     const abl = ablageText(p);
     gpsZeigen(); plotZeichnen();
     const vf = WZP.verfahren(p); $("aktueller-punkt").dataset.vf = vf;
+    $("k-oeffnen-text").textContent = vf === "wzp" ? "Kamera-Relaskop" : vf === "sechs" ? `Kamera: ${WZP.nBaeume(p)} Bäume messen` : "Kamera: Bäume im Kreis messen";
     $("ap-info").textContent = `${abl ? abl + " · " : ""}${datumText(p.datum)} · ${verfahrenText(p)} · ${hang}${p.notiz ? " · " + p.notiz : ""}`;
     const bestandBaeume = baeumeDesBestands(p.bestand);
     const kurven = WZP.hoehenkurven(bestandBaeume);
@@ -5733,7 +5723,7 @@ const ORT = (() => {
       totholz_linien_grad: a && a.art === "linie" ? a.linien.join("|") : "", totholz_linie_m: a && a.art === "linie" ? CSV.zahl(a.laenge) : "",
       struktur_M: st ? r3(st.M) : "", struktur_T: st ? r3(st.T) : "", struktur_W: st ? r3(st.W) : "" };
   }
-  const STRUKTUR_KOPF = ["bestand", "punkt", "rolle", "baumart", "bhd_cm", "abstand_m", "richtung_grad"];
+  const STRUKTUR_KOPF = ["bestand", "punkt", "rolle", "baumart", "bhd_cm", "abstand_m", "richtung_grad", "baum_nr"];
   const VJ_KOPF = ["bestand", "punkt", "baumart", "groesse", "groesse_bwi", "verbiss", "anzahl", "kreis_r_m", "je_ha"];
   const TH_KOPF = ["bestand", "punkt", "nr", "aufnahme", "typ", "gruppe", "d1_cm", "d2_cm", "laenge_m", "zersetzung", "linie_grad", "volumen_m3", "je_ha_m3"];
   function strukturZeilen(punkte) {
@@ -5742,7 +5732,7 @@ const ORT = (() => {
       if (!p.zusatz || !p.zusatz.struktur || !p.struktur) continue;
       const reihe = [["bezug", p.struktur.bezug || {}], ...(p.struktur.nachbarn || []).slice(0, 4).map((n, i) => ["n" + (i + 1), n || {}])];
       for (const [rolle, b] of reihe) if (b.baumart || b.bhd_cm != null) z.push({ bestand: p.bestand, punkt: p.punkt, rolle, baumart: b.baumart || "",
-        bhd_cm: CSV.zahl(b.bhd_cm), abstand_m: CSV.zahl(b.abstand_m), richtung_grad: CSV.zahl(b.richtung_grad) });
+        bhd_cm: CSV.zahl(b.bhd_cm), abstand_m: CSV.zahl(b.abstand_m), richtung_grad: CSV.zahl(b.richtung_grad), baum_nr: CSV.zahl(b.nr) });
     }
     return z;
   }
@@ -6414,7 +6404,7 @@ const ORT = (() => {
       const b = r.bestand, n = zahl(r.punkt);
       if (!punktDa(b, n)) { fehler.push(`${zeile}: Punkt ${r.punkt} im Bestand „${b}“ gibt es nicht.`); return; }
       if (art === "struktur") {
-        const x = { bestand: b, punkt: n, rolle: r.rolle, baumart: r.baumart || "", bhd_cm: zahl(r.bhd_cm), abstand_m: zahl(r.abstand_m), richtung_grad: zahl(r.richtung_grad) };
+        const x = { bestand: b, punkt: n, rolle: r.rolle, baumart: r.baumart || "", bhd_cm: zahl(r.bhd_cm), abstand_m: zahl(r.abstand_m), richtung_grad: zahl(r.richtung_grad), nr: zahl(r.baum_nr) };
         if (!/^(bezug|n[1-4])$/.test(x.rolle || "")) fehler.push(`${zeile}: rolle bezug oder n1 bis n4.`);
         if (x.baumart && !ARTEN.has(x.baumart)) fehler.push(`${zeile}: Baumart „${x.baumart}“ unbekannt.`);
         if (x.richtung_grad != null && !(x.richtung_grad >= 0 && x.richtung_grad < 360)) fehler.push(`${zeile}: richtung_grad 0 bis 359.`);
@@ -6468,7 +6458,7 @@ const ORT = (() => {
         for (const x of neuZ.struktur) {
           const p = daten.punkte.find((q) => q.id === idVon[schluessel(x.bestand, x.punkt)]); if (!p) continue;
           const st = p.struktur = p.struktur || { bezug: {}, nachbarn: [{}, {}, {}, {}] };
-          const b = { baumart: x.baumart, bhd_cm: x.bhd_cm };
+          const b = { baumart: x.baumart, bhd_cm: x.bhd_cm, ...(x.nr != null ? { nr: x.nr } : {}) };
           if (x.rolle === "bezug") st.bezug = b; else st.nachbarn[Number(x.rolle.slice(1)) - 1] = { ...b, abstand_m: x.abstand_m, richtung_grad: x.richtung_grad };
           zusatzN++;
         }
@@ -6578,7 +6568,10 @@ const ORT = (() => {
     };
     const [mx, my] = aufSchirm(0, 0);
     const f = fPx(), p = aktPunkt();
-    if ((kam.modus === "zaehlen" || kam.modus === "laser" || kam.modus === "pruefen") && f && p) {
+    if (kam.modus === "zaehlen" && p && WZP.verfahren(p) !== "wzp") {     // n Bäume, Probekreis: nur ein Kreuz zum Anpeilen
+      linie(mx, my - 34, mx, my - 8, "#ffd400", 2); linie(mx, my + 8, mx, my + 34, "#ffd400", 2);
+      linie(mx - 34, my, mx - 8, my, "#ffd400", 2); linie(mx + 8, my, mx + 34, my, "#ffd400", 2);
+    } else if ((kam.modus === "zaehlen" || kam.modus === "laser" || kam.modus === "pruefen") && f && p) {
       const halb = MESSUNG.spaltPx(p.k, f) * kam.geo.s / 2;
       const y1 = box.height * 0.18, y2 = box.height * 0.82;
       if (kam.modus === "zaehlen" || kam.modus === "pruefen") { // außerhalb des Spalts abdunkeln, damit der Spalt sofort ins Auge fällt
@@ -6820,7 +6813,7 @@ const ORT = (() => {
     r = kam.richtung;
     if (!kam.offen || !(kam.modus === "zaehlen" || kam.modus === "nach") || !kam.stream) return;
     if (kam.modus === "zaehlen") kam.besucht.add(Math.floor(r / 10) % 36);
-    const neu = () => { kam.richtungZeit = performance.now(); kam.richtungTimer = 0; zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); if (kam.modus === "nach") nachText(); };
+    const neu = () => { kam.richtungZeit = performance.now(); kam.richtungTimer = 0; zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); if (kam.modus === "nach") nachText(); else messText(); };
     if (performance.now() - kam.richtungZeit > 80) neu();
     else if (!kam.richtungTimer) kam.richtungTimer = setTimeout(neu, 90);   // letzte Lage auf jeden Fall zeichnen
   }
@@ -6879,8 +6872,8 @@ const ORT = (() => {
 
   /* Ansicht je Modus */
   function ansicht() {
-    const m = kam.modus, p = aktPunkt();
-    $("kamera").dataset.modus = m;
+    const m = kam.modus, p = aktPunkt(), vfK = p ? WZP.verfahren(p) : "wzp";
+    $("kamera").dataset.modus = m; $("kamera").dataset.vf = vfK;
     $("k-baum").hidden = !(m === "zaehlen" || m === "laser" || (m === "armess" && !am.ziel));
     $("k-bhd-feld").hidden = m === "zaehlen";            // beim Zählen kein BHD-Feld: BHD kommt über „BHD nachtragen“
     $("k-nach").hidden = m !== "nach"; $("k-grenz").hidden = m !== "grenz";
@@ -6904,9 +6897,9 @@ const ORT = (() => {
     $("k-laser-start").hidden = !geraet.laser_an;
     stand.hidden = !kam.angehalten;
     $("k-titel").textContent = m === "kalibrieren" ? "Kamera kalibrieren" : m === "fadenkreuz" ? "Fadenkreuz justieren"
-      : p ? `P ${p.punkt} · k ${kText(p.k)}` : "Kamera-Relaskop";
+      : p ? `P ${p.punkt} · ${vfK === "wzp" ? "k " + kText(p.k) : vfK === "sechs" ? WZP.nBaeume(p) + " Bäume" : "Probekreis"}` : "Kamera-Relaskop";
     if (!kam.stream) { zeichneOverlay(); return; }
-    if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk) hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + " Ohne Kalibrierung kein Spalt – unten „Jetzt kalibrieren“.");
+    if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk && vfK === "wzp") hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + " Ohne Kalibrierung kein Spalt – unten „Jetzt kalibrieren“.");
     else if (m === "laser" && !geraet.fadenkreuz) hinweis("Fadenkreuz nicht justiert – es steht in der Bildmitte. Unter Einstellungen justieren.");
     else if (m === "kalibrieren") hinweis(kam.angehalten ? (kam.taps.length < 2 ? (kam.kalHinweis ? kam.kalHinweis + " " : "") + `Kante ${kam.taps.length + 1} von 2 antippen.` : kam.kalHinweis)
       : "Gegenstand in die Bildmitte (Kreuz), dann „Bild anhalten“.");
@@ -6915,6 +6908,7 @@ const ORT = (() => {
     else hinweis("");
     $("k-stand-text").textContent = zaehlText();
     $("k-zurueck").disabled = !kam.sitzung.length;
+    if (m === "zaehlen" && vfK !== "wzp") messText();
     $("k-anhalten").textContent = kam.angehalten ? "Weiter filmen" : "Bild anhalten";
     $("k-kal-anhalten").textContent = kam.angehalten ? "Weiter filmen" : "Bild anhalten";
     const n = kam.kalMessungen.length, obj = $("k-kal-objekt").value, a4 = obj.startsWith("a4");
@@ -6968,6 +6962,12 @@ const ORT = (() => {
   function zahlZeigen(neu) {
     const p = aktPunkt(), z = $("k-zahl");
     if (!p || !(kam.modus === "zaehlen" || kam.modus === "nach")) { z.replaceChildren(); return; }
+    if (WZP.verfahren(p) !== "wzp") {
+      const bs = daten.baeume.filter((b) => b.punktId === p.id), e = WZP.punktAuswerten(p, bs, { jeArt: {}, alle: null }, () => 0.5);
+      z.replaceChildren(String(e.zaehlung), el("small", { text: e.N != null ? `N ${fmt(e.N, 0)}/ha` : WZP.verfahren(p) === "sechs" ? `von ${WZP.nBaeume(p)}` : "" }));
+      if (neu) { z.classList.remove("neu"); void z.offsetWidth; z.classList.add("neu"); }
+      return;
+    }
     const s = daten.baeume.filter((b) => b.punktId === p.id).reduce((a, b) => a + b.zaehlung, 0);
     z.replaceChildren(fmt(s, s % 1 ? 1 : 0), el("small", { text: `G ${fmt(s * WZP.wirksamerZaehlfaktor(p), 0)} m²/ha` }));
     if (neu) { z.classList.remove("neu"); void z.offsetWidth; z.classList.add("neu"); }
@@ -6981,7 +6981,7 @@ const ORT = (() => {
   function frageZeigen(an) {
     const f = $("k-frage-bild"), ziel = $("k-frage-grafik");
     if (an && !ziel.firstChild) {
-      const g = document.querySelector("#hilfeleiste svg.grafik");
+      const t = $("grafik-visieren"), g = t && t.content.querySelector("svg.grafik");
       if (g) {
         const c = g.cloneNode(true);
         c.removeAttribute("aria-labelledby"); c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
@@ -6994,6 +6994,7 @@ const ORT = (() => {
   }
   $("k-frage").addEventListener("click", () => frageZeigen($("k-frage-bild").hidden));
   $("k-frage-zu").addEventListener("click", () => { frageZeigen(false); $("k-frage").focus(); });
+  $("k-frage-handbuch").addEventListener("click", () => { frageZeigen(false); hilfeAuf(); });
   $("k-mehr").addEventListener("click", () => mehrZeigen($("k-mehr-feld").hidden));
   function mehrZeigen(an) { $("k-mehr-feld").hidden = !an; $("k-mehr").setAttribute("aria-expanded", String(an)); $("k-mehr").textContent = an ? "Weniger" : "Mehr …"; }
   /* Bildschirm anlassen, solange die Kamera offen ist (Screen Wake Lock; fehlt die Funktion, passiert nichts) */
@@ -7112,7 +7113,8 @@ const ORT = (() => {
   function kantenSchritt() {
     kam.kanten = null;
     const p = aktPunkt(), f = fPx();
-    if (!kantenAn() || !kam.offen || !(kam.modus === "zaehlen" || (kam.modus === "hoehe" && hm.bhdSchritt)) || kam.angehalten || !kam.stream || !video.videoWidth || !p || !f) { kam.kantenWerte = []; return; }
+    if (!kantenAn() || !kam.offen || !(kam.modus === "zaehlen" || (kam.modus === "hoehe" && hm.bhdSchritt)) || kam.angehalten || !kam.stream || !video.videoWidth || !p || !f
+      || (kam.modus === "zaehlen" && WZP.verfahren(p) !== "wzp")) { kam.kantenWerte = []; return; }
     const vw = video.videoWidth, vh = video.videoHeight, cw = Math.min(vw, 960), sk = vw / cw, h = 12;
     if (kantenLw.width !== cw || kantenLw.height !== h) { kantenLw.width = cw; kantenLw.height = h; }
     const ctx = kantenLw.getContext("2d", { willReadFrequently: true });
@@ -7274,6 +7276,44 @@ const ORT = (() => {
     vib(z === 1 ? 40 : [30, 70, 30]);          // Rückmeldung: Vibration und die große Zahl oben rechts (keine Meldung über den Knöpfen)
     ansicht(); zahlZeigen(true);
   }));
+  /* ----- n Bäume und Probekreis in der Kamera: Richtung vom Kompass beim Übernehmen, Abstand und BHD tippen oder mit ARCore ----- */
+  const mess = { feld: "abstand", abstand: "", bhd: "", frisch: { abstand: true, bhd: true } };
+  function messNeu() { Object.assign(mess, { feld: "abstand", abstand: "", bhd: "", frisch: { abstand: true, bhd: true } }); }
+  function messText() {
+    const p = aktPunkt(); if (!p || WZP.verfahren(p) === "wzp" || kam.modus !== "zaehlen") return;
+    const vf = WZP.verfahren(p);
+    feldZeigen("k-messen-abstand", mess.abstand, mess.feld === "abstand"); feldZeigen("k-messen-bhd", mess.bhd, mess.feld === "bhd");
+    const ab = zahlLesen(mess.abstand), bhd = zahlLesen(mess.bhd), r = richtungJetzt();
+    const pr = vfPruefung(p, bhd, ab != null ? abstandMitte(p, ab, bhd) : null, null);
+    const bs = daten.baeume.filter((b) => b.punktId === p.id), teile = [];
+    if (vf === "sechs") {
+      const n = WZP.nBaeume(p), m = bs.filter((b) => b.abstand_h_m != null).length;
+      teile.push(m >= n ? `${n} Bäume gemessen – fertig, wenn kein näherer fehlt.` : `Baum ${m + 1} von ${n}: die nächsten Bäume ab 7 cm, Abstand nötig.`);
+    } else teile.push(`${bs.length} ${bs.length === 1 ? "Baum" : "Bäume"} eingetragen.`);
+    teile.push(r == null ? "Kein Kompass – Richtung bleibt leer." : `Richtung ${r}°.`);
+    teile.push(pr.text || "Baum anpeilen, Abstand bis zur Rinde (Maßband, Laser) und BHD (Kluppe) tippen – oder „ARCore messen“.");
+    $("k-messen-text").textContent = teile.join(" ");
+    $("k-messen-text").classList.toggle("nein", pr.nein);
+    const abOk = ab == null ? vf !== "sechs" : ab >= 0 && ab <= 60;
+    $("k-messen-ok").disabled = !(ARTEN.has($("k-art").value) && bhd >= 7 && bhd <= 250 && abOk);
+    $("k-messen-ok").textContent = pr.nein ? "Trotzdem übernehmen" : "Übernehmen";
+    $("k-messen-zurueck").disabled = !kam.sitzung.length;
+  }
+  tastenfeld($("k-messen-tasten"), (t) => {
+    mess[mess.feld] = tippen(mess[mess.feld], t, mess.frisch[mess.feld]); mess.frisch[mess.feld] = false; messText();
+  });
+  $("k-messen-abstand").addEventListener("click", () => { mess.feld = "abstand"; messText(); });
+  $("k-messen-bhd").addEventListener("click", () => { mess.feld = "bhd"; messText(); });
+  $("k-messen-ok").addEventListener("click", () => {
+    const p = aktPunkt(), art = $("k-art").value; if (!p || !ARTEN.has(art)) return;
+    const ab = zahlLesen(mess.abstand), bhd = zahlLesen(mess.bhd);
+    const b = baumHinzufuegen({ baumart: art, zaehlung: 1, bhd_cm: bhd, bhd_quelle: "kluppe", abstand_m: ab, abstand_h_m: abstandMitte(p, ab, bhd), richtung_grad: richtungJetzt() });
+    vib(40); melde(`Baum ${b.nr} (${art}) eingetragen.`); messNeu(); ansicht(); zahlZeigen(true);
+  });
+  $("k-messen-zurueck").addEventListener("click", () => $("k-zurueck").click());
+  $("k-messen-ar").addEventListener("click", () => {
+    am.ziel = null; $("k-bhd").value = mess.bhd; $("k-am-ende").textContent = "Zurück zum Messen"; amStart();
+  });
   /* Schnellknöpfe Baumart im Kamerabild: wie unter „Baum eintragen“ (Arten des Bestands, dann zuletzt gewählte), höchstens 4 */
   function artKnoepfe() {
     const box = $("k-arten"); if (!box) return;
@@ -7287,6 +7327,7 @@ const ORT = (() => {
     }));
     box.hidden = !arten.length;
     $("k-art-knopf").textContent = arten.length ? "Andere …" : "Baumart wählen";
+    messText();
   }
   $("k-art-knopf").addEventListener("click", () => artwahlAuf("k"));
   $("k-art").addEventListener("change", () => { if (kam.modus === "zaehlen") artKnoepfe(); });
@@ -7821,6 +7862,8 @@ const ORT = (() => {
     $("k-kal-ar").hidden = !arKal.moeglich && !/Android/i.test(navigator.userAgent);
     $("k-ar-start").hidden = !arKal.moeglich || geraet.arcore_baum === false;
     $("k-nach-ar").hidden = !arKal.moeglich || geraet.arcore_baum === false;
+    $("k-messen-ar").hidden = !arKal.moeglich || geraet.arcore_baum === false;
+    $("st-ar").hidden = !arKal.moeglich || geraet.arcore_baum === false || st.i == null;
     $("k-kal-ar-start").disabled = !arKal.moeglich;
     if (!arKal.moeglich && !arKal.ergebnis) $("k-kal-ar-ergebnis").textContent = "ARCore nicht verfügbar: " + grund + ".";
   }
@@ -8327,7 +8370,8 @@ const ORT = (() => {
     const richtung = richtungJetzt();
     kam.modus = "armess"; kameraStoppen(); anhalten(false);
     let fehler = "";
-    try { am.erg = { ...(am.ziel ? await amSitzung(p.k, null, { kreuz: true }) : await amSitzung(p.k, kluppe != null && kluppe >= 7 && kluppe <= 250 ? kluppe : null)), richtung }; }
+    const kAr = WZP.verfahren(p) === "wzp" ? p.k : 4;         // nur für die Hilfslinien der Stammkanten
+    try { am.erg = { ...(am.ziel ? await amSitzung(kAr, null, { kreuz: true }) : await amSitzung(kAr, kluppe != null && kluppe >= 7 && kluppe <= 250 ? kluppe : null)), richtung }; }
     catch (e) { fehler = "ARCore: " + (e && e.message || e); }
     am.laeuft = false;
     await kameraStarten();
@@ -8361,6 +8405,28 @@ const ORT = (() => {
       if (!z || (bhd == null && e.hoehe == null)) return;
       am.wert = { bhd, quelle: "arcore", hoehe: e.hoehe, blick: kr.length ? kr.map((m) => m.blick == null ? null : Math.round(m.blick)) : null };
       knopf.disabled = false; knopf.textContent = `Für Nr. ${z.nr} übernehmen`;
+      return;
+    }
+    if (WZP.verfahren(p) !== "wzp") {                 // n Bäume, Probekreis: Abstand bis Stammmitte und BHD, dann prüfen wie beim Eintragen
+      const teile = [], warnungen = [];
+      let mitte = null;
+      if (e.mess && e.mess.mitte) { mitte = e.mess.dh; teile.push(`Stammmitte ${fmt(mitte, 2)} m ± ${fmt(e.mess.fehler, 2)} m (zwei Standpunkte)`); }
+      else if (e.mess) {
+        if (bhd != null) mitte = e.mess.dh + bhd / 200;
+        teile.push(`Abstand ${fmt(e.mess.a, 2)} m (${e.mess.quelle}, ${e.mess.n} Werte)`);
+        if (e.mess.streuung > 0.05) warnungen.push(`Abstand schwankte um ${fmt(e.mess.streuung * 100, 0)} % – neu messen.`);
+      } else teile.push("Kein Abstand gemessen");
+      teile.push(bhd != null ? `BHD ${fmt(bhd, 1)} cm (${quelle === "kluppe" ? "Kluppe" : "aus dem Bild"})` : "BHD fehlt: oben eintragen (Kluppe) oder neu messen und Stammkanten ziehen");
+      if (kl != null && e.bhdBild != null && Math.abs(e.bhdBild / kl - 1) > 0.15)
+        warnungen.push(`BHD aus dem Bild (${fmt(e.bhdBild, 1)} cm) weicht über 15 % von der Kluppe ab – Kanten oder Abstand prüfen.`);
+      const pr = vfPruefung(p, bhd, mitte != null ? Math.round(mitte * 100) / 100 : null, null);
+      if (pr.text) teile.push(pr.text);
+      if (e.hoehe != null) teile.push(`Höhe ${fmt(e.hoehe, 1)} m`);
+      aus.textContent = teile.join(" · ") + ".";
+      if (warnungen.length) { warn.textContent = warnungen.join(" "); warn.hidden = false; }
+      if (bhd == null || (WZP.verfahren(p) === "sechs" && mitte == null)) return;
+      am.wert = { zaehlt: !pr.nein, bhd, quelle, a: e.mess ? e.mess.a : null, dh: mitte, hoehe: e.hoehe };
+      knopf.disabled = false; knopf.textContent = pr.nein ? "Zählt nicht – nicht eintragen" : "Übernehmen";
       return;
     }
     const teile = [], warnungen = [];
@@ -8415,7 +8481,7 @@ const ORT = (() => {
     knopf.textContent = zaehlt === true ? "Übernehmen (zählt)" : zaehlt === false ? "Übernehmen (zählt nicht)" : "Übernehmen (zählt, ohne Prüfung)";
   }
   function amEnde() {
-    am.erg = null; am.wert = null; $("k-bhd").value = "";
+    am.erg = null; am.wert = null; $("k-bhd").value = ""; messNeu();
     if (am.ziel) { am.ziel = null; nachGehe(nach.i); kam.modus = "nach"; } else kam.modus = "zaehlen";
     $("k-am-ende").textContent = "Zurück zum Zählen";
     anhalten(false);
@@ -8436,7 +8502,7 @@ const ORT = (() => {
       }
       amEnde(); return;
     }
-    if (v.zaehlt === false) { kam.angesehen++; melde("Nicht gezählt (außerhalb des Grenzkreises, ARCore)."); amEnde(); return; }
+    if (v.zaehlt === false) { kam.angesehen++; melde(WZP.verfahren(aktPunkt()) === "wzp" ? "Nicht gezählt (außerhalb des Grenzkreises, ARCore)." : "Zählt nicht – nicht eingetragen."); amEnde(); return; }
     const w = artUndBhd(); if (!w) return;
     kam.angesehen++;
     const rund = (x, n) => (x == null ? null : Math.round(x * n) / n);
@@ -8925,19 +8991,14 @@ const ORT = (() => {
 
   /* ----- Start ----- */
   document.querySelectorAll("[data-winkel]").forEach((s) => { s.textContent = "(" + fmt(WZP.visierwinkelGrad(Number(s.dataset.winkel)), 2) + "°)"; });
-  $("hilfe-winkel").replaceChildren(...WZP.ZAEHLFAKTOREN.map((k) => el("tr", {},
-    el("td", { class: "zahl", text: String(k) }), el("td", { class: "zahl", text: fmt(WZP.visierwinkelGrad(k), 2) + "°" }),
-    el("td", { text: `R = ${fmt(50 / Math.sqrt(k), 1)} × BHD; BHD 30 cm zählt bis ${fmt(WZP.grenzkreisRadius(30, k), 1)} m` }),
-    el("td", { text: `${fmt(k / WZP.grundflaeche(30), 1)} Stämme/ha` }))));
   document.querySelectorAll('[data-tabelle="grenzkreis"]').forEach((tb) => tb.replaceChildren(...[20, 30, 40, 60].map((d) =>
     el("tr", {}, el("th", { scope: "row", text: String(d) }),
       ...WZP.ZAEHLFAKTOREN.map((k) => el("td", { class: "zahl", text: fmt(WZP.grenzkreisRadius(d, k), 1) }))))));
   document.querySelectorAll('[data-tabelle="zaehlung"]').forEach((tb) => tb.replaceChildren(...[10, 20, 30, 40].map((g) =>
     el("tr", {}, el("th", { scope: "row", text: String(g) }),
       ...WZP.ZAEHLFAKTOREN.map((k) => el("td", { class: "zahl", text: "≈ " + fmt(g / k, Number.isInteger(g / k) ? 0 : 1) }))))));
-  $("version").textContent = VERSION;
   $("kopf-version").textContent = (VERSION.match(/\d+(\.\d+)+/) || [""])[0];
-  $("hilfe-auf").setAttribute("aria-label", "Hilfe öffnen – " + VERSION);
+  $("hilfe-auf").setAttribute("aria-label", "Handbuch öffnen – " + VERSION);
   function netz() { $("netzstatus").textContent = navigator.onLine ? "" : "offline – alles funktioniert weiter"; }
   window.addEventListener("online", netz); window.addEventListener("offline", netz); netz();
   laden();

@@ -4,8 +4,8 @@
    Läuft nur über https oder http://localhost, nicht per Doppelklick (file://).
    ⚠️ Beim Ändern einer Datei VERSION hochzählen, sonst bleibt der alte Vorrat. */
 "use strict";
-const VERSION = "wzp-v46";
-const DATEIEN = ["./", "./index.html", "./wzp.html", "./wzp-167.html", "./manifest.webmanifest", "./jsqr.min.js",
+const VERSION = "wzp-v47";
+const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./wzp-167.html", "./manifest.webmanifest", "./jsqr.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",
   // Blatt und Frucht für die Baumarten-Auswahl (66 Arten)
