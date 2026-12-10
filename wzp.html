@@ -758,8 +758,13 @@
       </div>
     </div>
     <div class="karte">
-      <h3>Für QGIS und QField (GeoJSON)</h3>
-      <p class="hinweis">Öffnen per Ziehen in QGIS oder als Datei in QField. Koordinaten in WGS 84. Nur Punkte mit GPS.</p>
+      <h3>Für QField und QGIS</h3>
+      <div class="knopfzeile">
+        <button type="button" class="haupt" id="x-qfield">QField-Paket (ZIP)</button>
+      </div>
+      <p class="hinweis">Fertiges Projekt mit Karte, Farben nach Baumart, Formularen, Baumplot je Punkt und Bestandsheft je Bestand.
+        QField: „Projekt aus ZIP importieren“ oder entpackt in den Ordner von QField legen. QGIS: entpacken und <code>wzp_auswertung.qgs</code> öffnen.</p>
+      <p class="hinweis">Einzelne Ebenen (GeoJSON, WGS 84, nur Punkte mit GPS):</p>
       <div class="knopfzeile">
         <button type="button" id="g-punkte">Punkte (wzp_punkte.geojson)</button>
         <button type="button" id="g-bestaende">Bestände (wzp_bestaende.geojson)</button>
@@ -942,7 +947,9 @@
           Antippen zeigt eine Karte mit vorgeschlagenen Punkten im Raster (Nord/Ost, Abstand wie bisher oder aus der Fläche) und „Hin zu P…“ mit Entfernung und Richtung per GPS. Nur ein Vorschlag – die Auswertung rechnet mit den Punkten, die du aufnimmst.</li>
         <li><strong>Bestandsheft:</strong> in der Auswertung „Bestandsheft (Drucken / PDF)“. Es zeigt vier Seiten: Kennwerte mit Streuung und Baumarten,
           Durchmesser und Höhen, Lage der Punkte, Baumplots aller Punkte. „Drucken oder als PDF“ öffnet das Druckfenster, dort „Als PDF speichern“ wählen. Geht auch offline.</li>
-        <li>Für <strong>QGIS und QField</strong> unter „Daten“ als GeoJSON exportieren: Punkte, Bestände (Fläche zwischen den Punkten) und Bäume mit Abstand.</li>
+        <li>Für <strong>QField und QGIS</strong> unter „Daten“ → „QField-Paket (ZIP)“: fertiges Projekt mit Karte (Punkte nach G, Bäume nach Baumart in echter Größe,
+          Bestände, Rindenmuster), Formularen mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Bestand → Ergebnisse).
+          QField: „Projekt aus ZIP importieren“. QGIS: entpacken, <code>wzp_auswertung.qgs</code> öffnen. Einzelne Ebenen gibt es weiter als GeoJSON.</li>
         <li><strong>BHD nachtragen mit ARCore (Kreuzkluppung):</strong> nach dem Zählen „BHD nachtragen“, Baum wählen, „BHD mit ARCore“. Dazu den Mittelpunkt verlassen,
           2–3 m vor den Baum (näher ist genauer). 1. Kreuz auf den Stammfuß (Bergseite), „Fuß hier“: Die App zeichnet 1,3 m darüber eine orange Linie fest an den Stamm.
           2. Messung 1 mit Blick Nord oder Süd: Kreuz auf die Linie, „Abstand messen“, Stammkanten ziehen, „Kanten fertig“. 3. Ein Viertel um den Baum gehen (die App zeigt die Grad),
@@ -2914,7 +2921,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.21.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.22.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -4696,6 +4703,221 @@ const ORT = (() => {
     alsGesichertMerken();
     melde(`${name} gespeichert (${f.length} Dateien, Ordner „Downloads“).`);
   });
+  /* ----- QField-Paket: Projektdatei (.qgs) mit Ebenen, Farben, Formularen und Verknüpfungen, Daten als GeoJSON,
+     Baumplots (PNG) und Bestandshefte (HTML). Entpackt in QField („Projekt aus Ordner/ZIP“) und in QGIS zu öffnen. ----- */
+  const QGS = (() => {
+    const x = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "&#10;");
+    const rgba = (hex, a = 255) => { const n = parseInt(hex.replace("#", "").slice(0, 6), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a}`; };
+    const opts = (o) => `<Option type="Map">${Object.entries(o).map(([k, v]) => `<Option type="QString" name="${x(k)}" value="${x(v)}"/>`).join("")}</Option>`;
+    const dd = (p) => `<data_defined_properties><Option type="Map"><Option type="QString" value="" name="name"/>` + (p
+      ? `<Option type="Map" name="properties">${Object.entries(p).map(([k, e]) => `<Option type="Map" name="${k}"><Option type="bool" value="true" name="active"/>` +
+        `<Option type="QString" value="${x(e)}" name="expression"/><Option type="int" value="3" name="type"/></Option>`).join("")}</Option>`
+      : `<Option name="properties"/>`) + `<Option type="QString" value="collection" name="type"/></Option></data_defined_properties>`;
+    const symbol = (typ, name, cls, o, p) => `<symbol type="${typ}" name="${x(name)}" alpha="1" clip_to_extent="1" force_rhr="0" is_animated="0" frame_rate="10">` +
+      `${dd()}<layer class="${cls}" enabled="1" locked="0" pass="0">${opts(o)}${dd(p)}</layer></symbol>`;
+    const marker = (name, o, p) => symbol("marker", name, "SimpleMarker", { angle: 0, horizontal_anchor_point: 1, vertical_anchor_point: 1, joinstyle: "bevel",
+      scale_method: "diameter", offset: "0,0", offset_unit: "MM", outline_style: "solid", outline_width_unit: "MM", size_unit: "MM", ...o }, p);
+    const fill = (name, o) => symbol("fill", name, "SimpleFill", { style: "solid", joinstyle: "bevel", offset: "0,0", offset_unit: "MM", outline_width_unit: "MM", ...o });
+    const kopf = (typ, attr) => `<renderer-v2 type="${typ}" ${attr} symbollevels="0" forceraster="0" enableorderby="0" referencescale="-1">`;
+    const renderer = {
+      einfach: (sym) => kopf("singleSymbol", "") + `<symbols>${sym}</symbols></renderer-v2>`,
+      kategorien: (feld, kats) => kopf("categorizedSymbol", `attr="${x(feld)}"`) +
+        `<categories>${kats.map((k, i) => `<category value="${x(k.wert)}" symbol="${i}" label="${x(k.text)}" render="true" type="string"/>`).join("")}</categories>` +
+        `<symbols>${kats.map((k, i) => k.sym(String(i))).join("")}</symbols></renderer-v2>`,
+      stufen: (feld, st) => kopf("graduatedSymbol", `attr="${x(feld)}" graduatedMethod="GraduatedColor"`) +
+        `<ranges>${st.map((s, i) => `<range lower="${s.von}" upper="${s.bis}" symbol="${i}" label="${x(s.text)}" render="true"/>`).join("")}</ranges>` +
+        `<symbols>${st.map((s, i) => s.sym(String(i))).join("")}</symbols></renderer-v2>`,
+    };
+    const beschriftung = (ausdruck, groesse) => `<labeling type="simple"><settings calloutType="simple">` +
+      `<text-style fieldName="${x(ausdruck)}" isExpression="1" fontFamily="Arial" fontWeight="75" namedStyle="" fontSize="${groesse}" fontSizeUnit="Point" ` +
+      `textColor="29,37,32,255" textOpacity="1" multilineHeight="1" multilineHeightUnit="Percentage" capitalization="0" allowHtml="0" textOrientation="horizontal" blendMode="0">` +
+      `<families/><text-buffer bufferDraw="1" bufferSize="0.8" bufferSizeUnits="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="1" bufferJoinStyle="128" bufferBlendMode="0"/>` +
+      `<text-mask maskEnabled="0"/><background shapeDraw="0"/><shadow shadowDraw="0"/>${dd().replace(/data_defined_properties/g, "dd_properties")}<substitutions/></text-style>` +
+      `<text-format multilineAlign="3" wrapChar="" autoWrapLength="0" formatNumbers="0" decimals="3" plussign="0"/>` +
+      `<placement placement="0" placementFlags="10" polygonPlacementFlags="2" dist="0" distUnits="MM" offsetType="0" quadOffset="4" xOffset="0" yOffset="0" offsetUnits="MM" ` +
+      `priority="5" overlapHandling="AllowOverlapIfRequired" centroidWhole="0" centroidInside="0" fitInPolygonOnly="0" rotationAngle="0" preserveRotation="1"/>` +
+      `<rendering drawLabels="1" obstacle="1" obstacleFactor="1" obstacleType="1" scaleVisibility="0" fontLimitPixelSize="0" maxNumLabels="2000" limitNumLabels="0" ` +
+      `upsidedownLabels="0" labelPerPart="0" mergeLines="0" minFeatureSize="0" unplacedVisibility="0" zIndex="0"/>${dd().replace(/data_defined_properties/g, "dd_properties")}` +
+      `</settings></labeling>`;
+    const ANHANG = {
+      bild: { DocumentViewer: 1, DocumentViewerHeight: 380, DocumentViewerWidth: 380, FileWidget: true, FileWidgetButton: false, FullUrl: false, RelativeStorage: 1, StorageMode: 0, UseLink: false },
+      link: { DocumentViewer: 0, FileWidget: true, FileWidgetButton: false, FullUrl: false, RelativeStorage: 1, StorageMode: 0, UseLink: true },
+    };
+    const optTyp = (v) => (typeof v === "boolean" ? "bool" : Number.isInteger(v) ? "int" : "QString");
+    const widget = (cfg) => `<editWidget type="ExternalResource"><config><Option type="Map">${Object.entries(cfg)
+      .map(([k, v]) => `<Option type="${optTyp(v)}" name="${k}" value="${x(v)}"/>`).join("")}</Option></config></editWidget>`;
+    const PROJ = { 4326: ["+proj=longlat +datum=WGS84 +no_defs", "WGS 84", "longlat", "EPSG:7030", true, 3452],
+      3857: ["+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs", "WGS 84 / Pseudo-Mercator", "merc", "EPSG:7030", false, 3857] };
+    const crsXml = (epsg) => { const z = epsg - 25800, q = PROJ[epsg] || [`+proj=utm +zone=${z} +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs`, `ETRS89 / UTM zone ${z}N`, "utm", "EPSG:7019", false, 2073 + z];
+      return `<spatialrefsys nativeFormat="Wkt"><proj4>${q[0]}</proj4><srsid>${q[5]}</srsid><srid>${epsg}</srid><authid>EPSG:${epsg}</authid><description>${q[1]}</description>` +
+        `<projectionacronym>${q[2]}</projectionacronym><ellipsoidacronym>${q[3]}</ellipsoidacronym><geographicflag>${q[4]}</geographicflag></spatialrefsys>`; };
+    const srs = (epsg) => `<srs>${crsXml(epsg)}</srs>`;
+    const lid = (k) => "wzp_ebene_" + k;                     // QGIS nimmt eine Ebenen-ID erst ab 11 Zeichen an
+    function ebene(l) {
+      const geo = l.geom ? `geometry="${l.geom}" wkbType="${l.geom}"` : `geometry="No geometry" wkbType="NoGeometry"`;
+      const anh = Object.entries(l.anhang || {});
+      return `<maplayer type="vector" ${geo} labelsEnabled="${l.label ? 1 : 0}" readOnly="0" hasScaleBasedVisibilityFlag="0" minScale="100000000" maxScale="0" styleCategories="AllStyleCategories">` +
+        `<id>${lid(l.id)}</id><datasource>./${x(l.datei)}</datasource><layername>${x(l.name)}</layername>${srs(4326)}<provider encoding="UTF-8">ogr</provider>` +
+        (l.renderer || "") + (l.label ? beschriftung(l.label[0], l.label[1]) : "") +
+        `<customproperties><Option type="Map"><Option type="QString" value="copy" name="QFieldSync/action"/><Option type="QString" value="offline" name="QFieldSync/cloud_action"/></Option></customproperties>` +
+        (anh.length ? `<fieldConfiguration>${anh.map(([f, a]) => `<field name="${f}" configurationFlags="NoFlag">${widget(ANHANG[a])}</field>`).join("")}</fieldConfiguration>` : "") +
+        `<aliases>${Object.entries(l.alias || {}).map(([f, a]) => `<alias field="${x(f)}" name="${x(a)}"/>`).join("")}</aliases>` +
+        `<editform tolerant="1"/><editorlayout>generatedlayout</editorlayout>` +
+        `<previewExpression>${x(l.anzeige || "")}</previewExpression><mapTip enabled="1">${x(l.tipp || "")}</mapTip></maplayer>`;
+    }
+    const osm = `<maplayer type="raster" hasScaleBasedVisibilityFlag="0" minScale="100000000" maxScale="0" styleCategories="AllStyleCategories"><id>${lid("osm")}</id>` +
+      `<datasource>type=xyz&amp;url=https://tile.openstreetmap.org/%7Bz%7D/%7Bx%7D/%7By%7D.png&amp;zmax=19&amp;zmin=0</datasource><layername>OpenStreetMap</layername>${srs(3857)}` +
+      `<provider>wms</provider><pipe><rasterrenderer type="singlebandcolordata" band="1" opacity="1" alphaBand="-1" nodataColor=""><rasterTransparency/></rasterrenderer>` +
+      `<brightnesscontrast brightness="0" contrast="0" gamma="1"/><huesaturation saturation="0" grayscaleMode="0" colorizeOn="0"/><rasterresampler maxOversampling="2"/></pipe></maplayer>`;
+    const baumLayer = (l) => `<layer-tree-layer id="${lid(l.id)}" name="${x(l.name)}" checked="Qt::Checked" expanded="${l.zu ? 0 : 1}" providerKey="ogr" source="./${x(l.datei)}"/>`;
+    /** Projekt: oben (Karte, von oben nach unten), tabellen (Gruppe „Tabellen“), beziehungen, Ausschnitt in EPSG:258zz */
+    function projekt({ oben, tabellen, beziehungen, epsg, ausschnitt }) {
+      const alle = [...oben, ...tabellen];
+      const [x0, y0, x1, y1] = ausschnitt;
+      const crs = crsXml(epsg);
+      return `<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>\n<qgis projectname="WZP-Auswertung" version="3.34.0">\n<homePath path=""/><title>WZP-Auswertung</title>` +
+        `<projectCrs>${crs}</projectCrs>\n<layer-tree-group>` + oben.map(baumLayer).join("") +
+        (tabellen.length ? `<layer-tree-group name="Tabellen" checked="Qt::Checked" expanded="0">${tabellen.map((l) => baumLayer({ ...l, zu: true })).join("")}</layer-tree-group>` : "") +
+        `<layer-tree-layer id="${lid("osm")}" name="OpenStreetMap" checked="Qt::Checked" expanded="0" providerKey="wms" source=""/></layer-tree-group>\n` +
+        `<relations>${beziehungen.map((b) => `<relation id="wzp_${b.eltern}_${b.kind}" name="${x(b.name)}" referencedLayer="${lid(b.eltern)}" referencingLayer="${lid(b.kind)}" strength="Association">` +
+          b.felder.map((f) => `<fieldRef referencedField="${f}" referencingField="${f}"/>`).join("") + `</relation>`).join("")}</relations>\n` +
+        `<mapcanvas name="theMapCanvas" annotationsVisible="1"><units>meters</units><extent><xmin>${x0}</xmin><ymin>${y0}</ymin><xmax>${x1}</xmax><ymax>${y1}</ymax></extent>` +
+        `<rotation>0</rotation><destinationsrs>${crs}</destinationsrs></mapcanvas>\n` +
+        `<projectlayers>\n${alle.map((l) => ebene(l)).join("\n")}\n${osm}\n</projectlayers>\n` +
+        `<layerorder>${[...alle].reverse().map((l) => `<layer id="${lid(l.id)}"/>`).join("")}<layer id="${lid("osm")}"/></layerorder>\n` +
+        `<properties><Paths><Absolute type="bool">false</Absolute></Paths><SpatialRefSys><ProjectionsEnabled type="int">1</ProjectionsEnabled></SpatialRefSys><Measurement><DistanceUnits type="QString">meters</DistanceUnits><AreaUnits type="QString">m2</AreaUnits></Measurement></properties>\n` +
+        `<ProjectViewSettings UseProjectScales="0" rotation="0"><Scales/><DefaultViewExtent xmin="${x0}" ymin="${y0}" xmax="${x1}" ymax="${y1}">${crs}</DefaultViewExtent></ProjectViewSettings>\n</qgis>\n`;
+    }
+    /** WGS 84 → UTM (GRS80, Zone zone), für Ausschnitt in Metern */
+    function utm(lat, lon, zone) {
+      const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2), R = Math.PI / 180;
+      const p = lat * R, l = lon * R - ((zone - 1) * 6 - 177) * R;
+      const N = a / Math.sqrt(1 - e2 * Math.sin(p) ** 2), T = Math.tan(p) ** 2, C = ep2 * Math.cos(p) ** 2, A = Math.cos(p) * l;
+      const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p)
+        + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - (35 * e2 ** 3 / 3072) * Math.sin(6 * p));
+      return [500000 + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120),
+        k0 * (M + N * Math.tan(p) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720))];
+    }
+    return { projekt, renderer, marker, fill, rgba, utm };
+  })();
+
+  /** CSV der App → Zeilen mit Zahlen (Dezimalkomma) als Zahl; Schlüssel- und Textspalten bleiben Text */
+  const TEXT_SPALTEN = new Set(["bestand", "forstamt", "revier", "abteilung", "id", "datum", "notiz", "baumart", "quelle", "bhd_quelle", "kanten_hinweis",
+    "bhd_blick_grad", "fm_quelle", "fm_hoehe", "warnung", "baumplot_png", "name", "kennwert", "schluessel", "bereich", "einheit"]);
+  function csvAlsZeilen(text) {
+    const { kopf, zeilen } = CSV.lesen(text);
+    const zahl = new Set(kopf.filter((k) => !TEXT_SPALTEN.has(k) && zeilen.some((z) => (z[k] ?? "") !== "")
+      && zeilen.every((z) => (z[k] ?? "") === "" || /^-?\d+(,\d+)?$/.test(z[k]))));
+    return zeilen.map((z) => Object.fromEntries(kopf.map((k) => [k, (z[k] ?? "") === "" ? null : zahl.has(k) ? Number(z[k].replace(",", ".")) : z[k]])));
+  }
+  const tabelleGeo = (name, zeilen) => sammlung(name, zeilen.map((z) => ({ type: "Feature", geometry: null, properties: z })));
+  const heftDatei = (b) => "hefte/heft_" + String(b).replace(/[^A-Za-z0-9_-]+/g, "_") + ".html";
+  /** Bestandsheft als eigenständige HTML-Seite (Bilder eingebettet, Stil aus der App) */
+  function heftHtml(bestand) {
+    const css = [];
+    for (const s of document.styleSheets) { let r; try { r = s.cssRules; } catch (e) { continue; } for (const q of r) if (/heft-/.test(q.cssText)) css.push(q.cssText); }
+    const inhalt = heftBauen(bestand).filter(Boolean).map((n) => n.outerHTML).join("\n");
+    return `<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
+      `<title>Bestandsheft ${String(bestand).replace(/[<&]/g, "")}</title><style>body{margin:0;padding:.5rem 0;background:#dfe3df;color:#17221b}\n${css.join("\n")}</style></head>\n<body>\n${inhalt}\n</body></html>\n`;
+  }
+  const ALIAS_BAUM = { bestand: "Bestand", punkt: "Punkt", nr: "Baum-Nr.", baumart: "Baumart", zaehlung: "Zählung", bhd_cm: "BHD (cm)", hoehe_m: "Höhe (m)",
+    abstand_m: "Abstand (m)", richtung_grad: "Richtung (°)", fm_mR: "fm mit Rinde (m³)", fm_oR: "fm ohne Rinde (m³)", fm_quelle: "fm aus (tarif/formzahl)",
+    fm_hoehe: "Höhe für fm (gemessen/kurve)", warnung: "Warnung (bestätigt)" };
+  const TIPP_BAUM = `<b>[% "baumart" %]</b> · Punkt [% "punkt" %], Baum [% "nr" %]<br>BHD [% "bhd_cm" %] cm · Höhe [% coalesce("hoehe_m", '–') %] m · Abstand [% "abstand_m" %] m` +
+    `<br>fm [% coalesce(format_number("fm_mR", 3), '–') %] m³ mit Rinde, [% coalesce(format_number("fm_oR", 3), '–') %] m³ ohne ([% "fm_quelle" %], Höhe [% "fm_hoehe" %])` +
+    `<br>[% CASE WHEN "warnung" <> '' THEN '<span style="color:#e65100">⚠ ' || "warnung" || '</span>' END %]`;
+  const ANZEIGE_BAUM = `"baumart" || ' ' || coalesce("bhd_cm", '?') || ' cm (P' || "punkt" || '/' || "nr" || ')'`;
+  const LINK_HEFT = `[% CASE WHEN "heft" IS NOT NULL THEN '<a href="file:///' || regexp_replace(@project_folder, '^/', '') || '/' || "heft" || '">Bestandsheft</a>' END %]`;
+  const BILD_PLOT = `[% CASE WHEN "baumplot" IS NOT NULL THEN '<img width="320" src="file:///' || regexp_replace(@project_folder, '^/', '') || '/' || "baumplot" || '">' END %]`;
+
+  /** Alle Dateien des QField-Pakets (ohne ZIP) – plots: Map punktId → PNG-Pfad, hefte: Set der Bestände mit Heft */
+  function qfieldDateien(plots, hefte) {
+    const f = [], oben = [], tabellen = [], plotVon = new Map();
+    for (const p of daten.punkte) if (plots.has(p.id)) plotVon.set(p.bestand + "|" + p.punkt, plots.get(p.id));
+    const heftVon = (b) => (hefte.has(b) ? heftDatei(b) : null);
+    const datei = (id, g) => { const n = `daten/${id}.geojson`; f.push({ name: n, text: JSON.stringify(g) }); return n; };
+    const kat = (arten, sym) => arten.map((a) => ({ wert: a, text: a + " " + ((ARTEN.get(a) || {}).name || ""), sym: (n) => sym(n, artFarbe(a)) }));
+    const artenIn = (g) => [...new Set(g.features.map((q) => q.properties.baumart).filter(Boolean))].sort();
+    // Karte (oben zuerst)
+    const gp = geoPunkte(), gb = geoBaeume(), gs = geoBestaende();
+    gp.features.forEach((q) => { const pr = q.properties; q.properties = { baumplot: plotVon.get(pr.bestand + "|" + pr.punkt) || null, heft: heftVon(pr.bestand), ...pr }; });
+    gs.features.forEach((q) => { q.properties = { heft: heftVon(q.properties.bestand), ...q.properties }; });
+    // Rindenmuster am Baum (mit Richtung und Abstand), sonst am Punkt
+    const rindeZeilen = lernsatz.beispiele.length ? csvAlsZeilen(rindeCsv(lernsatz.beispiele, false)) : [];
+    const lageBaum = new Map(gb.features.map((q) => [`${q.properties.bestand}|${q.properties.punkt}|${q.properties.nr}`, q.geometry]));
+    const lagePunkt = new Map(gp.features.map((q) => [`${q.properties.bestand}|${q.properties.punkt}`, q.geometry]));
+    const gr = sammlung("rindenmuster", rindeZeilen.map((z) => {
+      const b = lageBaum.get(`${z.bestand}|${z.punkt}|${z.nr}`), p = lagePunkt.get(`${z.bestand}|${z.punkt}`);
+      return b || p ? { type: "Feature", geometry: b || p, properties: { ...z, lage: b ? "Baum" : "Punkt" } } : null;
+    }).filter(Boolean));
+    if (gr.features.length) oben.push({ id: "rindenmuster", name: "Rindenmuster", geom: "Point", datei: datei("rindenmuster", gr), anzeige: `"id"`,
+      renderer: QGS.renderer.kategorien("baumart", kat(artenIn(gr), (n, c) => QGS.marker(n, { name: "triangle", color: QGS.rgba(c), outline_color: "29,37,32,255",
+        outline_width: 0.3, size: 3.2, offset: "0,-2.6" }))),
+      tipp: `<b>Rindenmuster [% "baumart" %]</b> (am [% "lage" %])<br>Punkt [% "punkt" %], Baum [% "nr" %], [% "datum" %]<br>BHD [% "bhd_cm" %] cm, Abstand [% "abstand_m" %] m, [% "mm_px" %] mm/px, Quelle [% "quelle" %]` });
+    if (gp.features.length) {
+      const g = gp.features.map((q) => q.properties.g_m2ha).filter((v) => v != null), lo = Math.min(...g), hi = Math.max(...g);
+      const farben = ["#FFF3E0", "#FFCC80", "#FFA726", "#F57C00", "#BF360C"], st = (i) => lo + (hi - lo) * i / 5;
+      oben.push({ id: "punkte", name: "Punkte", geom: "Point", datei: datei("punkte", gp), label: [`"punkt"`, 8],
+        renderer: QGS.renderer.stufen("g_m2ha", farben.map((c, i) => ({ von: st(i), bis: st(i + 1), text: `${Math.round(st(i))} - ${Math.round(st(i + 1))} m²/ha`,
+          sym: (n) => QGS.marker(n, { name: "square", color: QGS.rgba(c), outline_color: "29,37,32,255", outline_width: 0.3, size: 2.6 }) }))),
+        anhang: { baumplot: "bild", heft: "link" }, alias: { baumplot: "Baumplot", heft: "Bestandsheft" }, anzeige: `'Punkt ' || "punkt" || ' (' || "bestand" || ')'`,
+        tipp: `<b>Punkt [% "punkt" %]</b> · [% "bestand" %]<br>G [% format_number("g_m2ha", 1) %] m²/ha<br>${BILD_PLOT}<br>${LINK_HEFT}` });
+    }
+    if (gb.features.length) oben.push({ id: "baeume", name: "Bäume", geom: "Point", datei: datei("baeume", gb), alias: ALIAS_BAUM, anzeige: ANZEIGE_BAUM, tipp: TIPP_BAUM,
+      renderer: QGS.renderer.kategorien("baumart", kat(artenIn(gb), (n, c) => QGS.marker(n, { name: "circle", color: QGS.rgba(c, 150), outline_color: QGS.rgba(c),
+        outline_width: 0.8, size: 2, size_unit: "MapUnit" }, { size: `coalesce("bhd_cm", 20) / 100` }))) });
+    if (gs.features.length) oben.push({ id: "bestaende", name: "Bestände", geom: "Polygon", datei: datei("bestaende", gs),
+      renderer: QGS.renderer.einfach(QGS.fill("0", { color: "241,248,233,90", outline_color: "124,179,66,255", outline_width: 0.6, outline_style: "dash" })),
+      label: [`"bestand" || '\\nG ' || replace(format_number("g_m2ha", 1), '.', ',') || ' m²/ha'`, 10],
+      anhang: { heft: "link" }, alias: { heft: "Bestandsheft" }, anzeige: `"bestand"`, tipp: `<b>Bestand [% "bestand" %]</b><br>${LINK_HEFT}` });
+    // Tabellen (ohne Geometrie)
+    const tab = (id, name, zeilen, mehr) => { if (zeilen.length) tabellen.push({ id, name, datei: datei(id, tabelleGeo(id, zeilen)), anzeige: `"bestand"`, ...mehr }); };
+    tab("ergebnisse_lang", "Ergebnisse (lang)", csvAlsZeilen(csvErgebnisse()));
+    tab("baeume_alle_tabelle", "Bäume (alle, Tabelle)", csvAlsZeilen(csvBaeume()), { alias: ALIAS_BAUM, anzeige: ANZEIGE_BAUM, tipp: TIPP_BAUM });
+    tab("punkte_tabelle", "Punkte (Tabelle)", csvAlsZeilen(csvPunkte(plots)));
+    tab("rindenmuster_lernsatz", "Rindenmuster (Lernsatz)", rindeZeilen, { anzeige: `"id"` });
+    if (geraet.kamera || geraet.fadenkreuz) tab("geraet_kalibrierung", "Gerät (Kalibrierung)",
+      csvAlsZeilen(geraetCsv({ name: "", kamera: geraet.kamera, fadenkreuz: geraet.fadenkreuz })), { anzeige: "" });
+    // Verknüpfungen wie im Auswertungsprojekt
+    const da = new Set([...oben, ...tabellen].map((l) => l.id)), bez = [];
+    const verknuepfen = (eltern, kind, felder, name) => { if (da.has(eltern) && da.has(kind)) bez.push({ eltern, kind, felder, name }); };
+    verknuepfen("punkte", "baeume_alle_tabelle", ["bestand", "punkt"], "Bäume des Punkts");
+    verknuepfen("punkte", "rindenmuster_lernsatz", ["bestand", "punkt"], "Rindenmuster des Punkts");
+    verknuepfen("baeume", "rindenmuster_lernsatz", ["bestand", "punkt", "nr"], "Rindenmuster des Baums");
+    verknuepfen("bestaende", "ergebnisse_lang", ["bestand"], "Ergebnisse des Bestands");
+    // Ausschnitt: alle Punkte mit GPS, 15 % Rand; UTM-Zone nach mittlerer Länge (32 West, 33 Ost)
+    const ll = daten.punkte.filter((p) => p.lat != null);
+    const lonM = ll.length ? ll.reduce((s, p) => s + p.lon, 0) / ll.length : 10, zone = Math.min(33, Math.max(31, Math.floor((lonM + 180) / 6) + 1));
+    const xy = ll.map((p) => QGS.utm(p.lat, p.lon, zone));
+    let aus = [0, 0, 1, 1];
+    if (xy.length) {
+      const xs = xy.map((q) => q[0]), ys = xy.map((q) => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const w = Math.max(100, (Math.max(...xs) - Math.min(...xs)) * 1.15) / 2, h = Math.max(100, (Math.max(...ys) - Math.min(...ys)) * 1.15) / 2;
+      aus = [mx - w, my - h, mx + w, my + h].map((v) => Math.round(v * 100) / 100);
+    }
+    f.unshift({ name: "wzp_auswertung.qgs", text: QGS.projekt({ oben, tabellen, beziehungen: bez, epsg: 25800 + zone, ausschnitt: aus }) });
+    return f;
+  }
+  $("x-qfield").addEventListener("click", async () => {
+    if (!daten.punkte.length) { melde("Noch keine Punkte."); return; }
+    const knopf = $("x-qfield"); knopf.disabled = true; melde("QField-Paket wird gebaut …");
+    try {
+      const plots = new Map(), bilder = [], hefte = new Set(), heftDateien = [];
+      for (const p of sortiertePunkte()) {
+        const png = await baumplotPng(p);
+        if (png) { const n = plotDateiname(p); plots.set(p.id, n); bilder.push({ name: n, bytes: png }); }
+      }
+      for (const b of bestandListe()) {
+        try { heftDateien.push({ name: heftDatei(b), text: heftHtml(b) }); hefte.add(b); } catch (e) { console.error(e); }
+      }
+      const f = [...qfieldDateien(plots, hefte), ...bilder, ...heftDateien];
+      const name = `wzp_qfield_${heute()}.zip`;
+      blobLaden(name, zipBauen(f));
+      melde(`${name} gespeichert (${f.length} Dateien, Ordner „Downloads“).`);
+    } catch (e) { console.error(e); melde("QField-Paket konnte nicht gebaut werden."); }
+    finally { knopf.disabled = false; }
+  });
+
   function speicherSchuetzen() {
     if (!(navigator.storage && navigator.storage.persist)) return;
     navigator.storage.persist().then((ok) => {
