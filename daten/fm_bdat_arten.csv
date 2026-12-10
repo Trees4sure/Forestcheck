@@ -1,0 +1,37 @@
+bdat_art;name;modell;fz_start
+1;Fichte;1;0,45
+2;Sitka-Fichte;1;0,45
+3;Tanne;2;0,48
+4;Küstentanne;2;0,48
+5;Kiefer;3;0,44
+6;Schwarzkiefer;3;0,44
+7;Weymouthskiefer;4;0,44
+8;Douglasie;5;0,4
+9;Lärche;6;0,42
+10;Europ. Lärche;6;0,42
+11;Jap. Lärche;7;0,42
+12;Thuja;1;0,45
+13;Tsuga;1;0,45
+14;sonst. Nadelbäume;1;0,45
+15;Buche;8;0,5
+16;Hainbuche;9;0,48
+17;Eiche;10;0,51
+18;Roteiche;11;0,45
+19;Pappel;12;0,42
+20;Balsampappel;12;0,42
+21;Esche;13;0,49
+22;Ahorn;13;0,49
+23;Bergahorn;13;0,49
+24;Spitzahorn;13;0,49
+25;Feldahorn;14;0,51
+26;Birke;9;0,48
+27;Linde;8;0,5
+28;Erle;15;0,49
+29;Kirsche;14;0,51
+30;Ulme;13;0,49
+31;Robinie;9;0,48
+32;Elsbeere;14;0,51
+33;Kastanie;10;0,51
+34;Weide;13;0,49
+35;sonst. Laubbäume;13;0,49
+36;Vogelbeere;14;0,51

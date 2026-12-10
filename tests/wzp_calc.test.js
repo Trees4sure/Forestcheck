@@ -180,35 +180,38 @@ test("Vorschlag weiterer Punkte im Raster", { skip: !(ORT && ORT.vorschlag) && "
   assert.deepEqual(ORT.vorschlag([], 50, 3), []);
 });
 
-test("fm je Baum: Tarif, sonst Formzahl", { skip: !WZP.baumFm && "erst ab 1.15.0" }, () => {
-  const g = Math.PI / 4 * 0.45 * 0.45;
-  const t = WZP.baumFm("RBU", 45, 28, 0.5);
-  assert.equal(t.quelle, "tarif");
-  nahe(t.fm, g * WZP.fhWert("RBU", 28), 1e-12, "g · FH(h)");
-  nahe(t.f * 28, WZP.fhWert("RBU", 28), 1e-12, "f = FH / h");
-  const f = WZP.baumFm("BAH", 30, 24, 0.5);
-  assert.equal(f.quelle, "formzahl");
-  nahe(f.fm, Math.PI / 4 * 0.09 * 24 * 0.5, 1e-12, "π/4 · d² · h · f");
-  assert.equal(WZP.baumFm("RBU", 45, null, 0.5), null);
-  assert.equal(WZP.baumFm("RBU", null, 28, 0.5), null);
+test("BDAT-Art aus DSW-Code und lateinischem Namen", { skip: !WZP.bdatArt && "erst ab 1.24.0" }, () => {
+  assert.equal(WZP.bdatArt("GFI", "FI", "Picea abies"), 1);
+  assert.equal(WZP.bdatArt("SFI", "FI", "Picea sitchensis"), 2);
+  assert.equal(WZP.bdatArt("JLA", "LA", "Larix kaempferi"), 11);
+  assert.equal(WZP.bdatArt("HLA", "LA", "Larix x eurolepis"), 9);
+  assert.equal(WZP.bdatArt("REI", "EI", "Quercus rubra"), 18);
+  assert.equal(WZP.bdatArt("TEI", "EI", "Quercus petraea"), 17);
+  assert.equal(WZP.bdatArt("VKB", "HL", "Cerasus avium"), 29);
+  assert.equal(WZP.bdatArt("BIS", "WL", ""), 26);               // Sonstige Birken
+  assert.equal(WZP.bdatArt("LLZ", "SN", "Chamaecyparis lawsoniana"), 14);
+  assert.equal(WZP.bdatArt("NB", "HL", "Juglans spec."), 35);
 });
 
-test("Rindenabzug nach RVR und fm ohne Rinde", { skip: !WZP.rindenAbzugCm && "erst ab 1.16.0" }, () => {
-  assert.equal(WZP.rindenAbzugCm("fichte", 26), 1);
-  assert.equal(WZP.rindenAbzugCm("fichte", 27), 2);
-  assert.equal(WZP.rindenAbzugCm("fichte", 51), 3);
-  assert.equal(WZP.rindenAbzugCm("buche", 41.4), 1);
-  assert.equal(WZP.rindenAbzugCm("buche", 41.6), 2);
-  assert.equal(WZP.rindenAbzugCm("eiche_laerche", 60), 5);
-  assert.equal(WZP.rindenAbzugCm("unbekannt", 30), null);
-  assert.equal(WZP.rvrGruppe("SN", 311, "Abies alba"), "tanne");
-  assert.equal(WZP.rvrGruppe("SN", 351, "Tsuga canadensis"), "fichte");
-  assert.equal(WZP.rvrGruppe("HL", 621, "Fraxinus excelsior"), "esche");
-  assert.equal(WZP.rvrGruppe("HL", 651, "Robinia pseudoacacia"), "eiche_laerche");
-  assert.equal(WZP.rvrGruppe("HL", 611, "Carpinus betulus"), "buche");
-  assert.equal(WZP.rvrGruppe("ER", 721, "Alnus glutinosa"), "eiche_laerche");
-  nahe(WZP.fmOhneRinde(2, 40, "fichte"), 2 * (38 / 40) ** 2, 1e-12, "Fichte 40 cm: 2 cm Abzug");
-  assert.equal(WZP.fmOhneRinde(2, 40, null), null);
+test("fm je Baum aus BDAT (Formzahl und Rindenfaktor), Vergleichswerte aus rBDAT 1.1.0", { skip: !WZP.bdatArt && "erst ab 1.24.0" }, () => {
+  // Fichte BHD 30, h 26 (Rasterpunkt): BDAT Derbholz m. R. 0,8829 m³, o. R. 0,7853 m³
+  const fi = WZP.baumFm(1, 30, 26, null);
+  assert.equal(fi.quelle, "bdat");
+  nahe(fi.f, 0.480, 0.0005, "f Fichte");
+  nahe(fi.fm, 0.8829, 0.002, "fm m. R. Fichte");
+  nahe(fi.fmOR, 0.7853, 0.004, "fm o. R. Fichte");
+  // zwischen den Rasterpunkten: höchstens ein paar Prozent neben BDAT
+  nahe(WZP.baumFm(1, 33, 27, null).fm, 1.0911, 0.03, "Fichte 33/27");
+  nahe(WZP.baumFm(15, 40, 30, null).fm, 1.9242, 0.05, "Buche 40/30");
+  nahe(WZP.baumFm(26, 27, 22, null).fmOR, 0.4325, 0.015, "Birke 27/22 o. R.");
+  // eigene Formzahl hat Vorrang, Rinde weiter aus BDAT
+  const eig = WZP.baumFm(23, 30, 24, 0.5);
+  assert.equal(eig.quelle, "formzahl");
+  nahe(eig.fm, Math.PI / 4 * 0.09 * 24 * 0.5, 1e-12, "π/4 · d² · h · f");
+  nahe(eig.fmOR, eig.fm * WZP.bdatRinde(23, 30, 24), 1e-12, "o. R. = v · k");
+  assert.equal(WZP.baumFm(15, 45, null, null), null);
+  assert.equal(WZP.baumFm(15, null, 28, null), null);
+  nahe(WZP.bdatStartformzahl(8), 0.40, 0.005, "Startformzahl Douglasie");
 });
 
 /* ----- weitere Verfahren und Zusatzaufnahmen ----- */
