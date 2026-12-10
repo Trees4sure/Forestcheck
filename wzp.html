@@ -488,6 +488,37 @@
   .offen-liste[hidden] { display: none; }
   .baum-liste .baum .pruef { min-height: 36px; padding: 0 .6rem; font-size: .85rem; flex: none; white-space: nowrap; }
   [data-versuch][hidden] { display: none; }
+  /* Bestandsheft: Druckseiten im Vollbild, beim Drucken nur das Heft */
+  .heft { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #dfe3df; color: #17221b; }
+  .heft-leiste { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem .8rem; background: #fff; border-bottom: 1px solid #ccd3cd; }
+  .heft-leiste .hinweis { color: #5b665e; margin: 0; }
+  .heft-leiste button { background: #fff; color: #17221b; border-color: #9aa39c; }
+  .heft-leiste button.haupt { background: #ff8a00; border-color: #ff8a00; color: #1a1200; font-weight: 700; }
+  .heft-seite { background: #fff; max-width: 210mm; margin: 1rem auto; padding: 12mm 12mm 10mm; box-shadow: 0 1px 6px rgba(0,0,0,.18); box-sizing: border-box; font: 11pt/1.4 system-ui, sans-serif; }
+  .heft-seite h1 { font-size: 22pt; margin: 0; font-weight: 600; }
+  .heft-seite h2 { font-size: 13pt; font-weight: 600; margin: 1.1em 0 .5em; padding-bottom: .2em; border-bottom: 2px solid #e65100; }
+  .heft-seite > h2:first-child { margin-top: 0; }
+  .heft-unter { font-weight: 600; margin: .1em 0 .6em; }
+  .heft-kopf { display: grid; grid-template-columns: repeat(3, auto 1fr); gap: .25em .8em; margin: 0; font-size: 10pt; }
+  .heft-kopf dt { font-weight: 600; } .heft-kopf dd { margin: 0; }
+  .heft-tabelle { width: 100%; border-collapse: collapse; font-size: 10pt; margin: .3em 0 .6em; break-inside: avoid; }
+  .heft-tabelle th, .heft-tabelle td { padding: .3em .4em; border-bottom: 1px solid #e3e6e3; text-align: left; vertical-align: bottom; }
+  .heft-tabelle th { border-bottom: 1.5px solid #9aa39c; } .heft-tabelle .zahl { text-align: right; }
+  .heft-bild { display: block; width: 100%; height: auto; margin: .3em 0; break-inside: avoid; }
+  .heft-legende { display: flex; flex-wrap: wrap; gap: .2em 1em; font-size: 9.5pt; margin: .2em 0 .6em; justify-content: center; }
+  .heft-legende i { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .3em; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .heft-fuss { font-size: 9pt; color: #5b665e; text-align: center; margin: .2em 0 .6em; }
+  .heft-quelle { font-size: 8.5pt; color: #5b665e; border-top: 1px solid #ccd3cd; padding-top: .4em; margin-top: 1.2em; }
+  @media screen and (max-width: 600px) { .heft-seite { padding: 6mm 4mm; margin: .5rem 0; overflow-x: auto; } .heft-kopf { grid-template-columns: repeat(2, auto 1fr); } .heft-tabelle { font-size: 8.5pt; } }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body.heft-offen > *:not(#heft) { display: none !important; }
+    html:has(body.heft-offen), body.heft-offen { height: auto !important; overflow: visible !important; display: block !important; background: #fff; }
+    .heft { position: static; overflow: visible; background: #fff; }
+    .heft-leiste { display: none; }
+    .heft-seite { box-shadow: none; margin: 0; padding: 0; max-width: none; break-after: page; }
+    .heft-seite:last-child { break-after: auto; }
+  }
 </style>
 </head>
 <body>
@@ -831,6 +862,8 @@
           Farbe nach G, Punkt antippen für Werte, „Punkt öffnen“, „Baumplot“ und „In Maps“. Darunter die grobe Fläche zwischen den Punkten und der mittlere Punktabstand.</li>
         <li><strong>Baumplot</strong> (am Punkt aufklappen): die gezählten Bäume von oben, Norden oben. Die Richtung kommt vom Kompass beim Zählen.
           Wo der Abstand gemessen wurde (Maßband, Laser, ARCore), steht der Baum fest (●), sonst irgendwo auf der gestrichelten Linie bis zum Grenzabstand (○).</li>
+        <li><strong>Bestandsheft:</strong> in der Auswertung „Bestandsheft (Drucken / PDF)“. Es zeigt vier Seiten: Kennwerte mit Streuung und Baumarten,
+          Durchmesser und Höhen, Lage der Punkte, Baumplots aller Punkte. „Drucken oder als PDF“ öffnet das Druckfenster, dort „Als PDF speichern“ wählen. Geht auch offline.</li>
         <li>Für <strong>QGIS und QField</strong> unter „Daten“ als GeoJSON exportieren: Punkte, Bestände (Fläche zwischen den Punkten) und Bäume mit Abstand.</li>
         <li><strong>BHD nachtragen mit ARCore:</strong> nach dem Zählen „BHD nachtragen“, Baum wählen, „BHD mit ARCore“. Dazu darf man den Mittelpunkt verlassen und
           nah an den Baum gehen; es wird nur BHD (und Höhe) dieses Baums ergänzt, kein neuer Baum angelegt und kein Abstand zum Mittelpunkt überschrieben.</li>
@@ -1317,6 +1350,14 @@
   <div class="aw-liste" id="aw-liste"></div>
 </div>
 
+<div class="heft" id="heft" role="dialog" aria-modal="true" aria-label="Bestandsheft" hidden>
+  <div class="heft-leiste">
+    <button type="button" class="haupt" id="heft-drucken">Drucken oder als PDF</button>
+    <button type="button" id="heft-zu">Schließen</button>
+    <span class="hinweis">Im Druckfenster „Als PDF speichern“ wählen.</span>
+  </div>
+  <div id="heft-inhalt"></div>
+</div>
 <div class="meldung" id="meldung" role="status" aria-live="polite" hidden>
   <span id="meldung-text"></span>
   <button type="button" id="meldung-knopf" hidden>Rückgängig</button>
@@ -2680,7 +2721,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.9.2" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.10.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3730,8 +3771,10 @@ const ORT = (() => {
     const kopfKacheln = el("div", { class: "kacheln" }, stKachel("Grundfläche G", e.st.G, 1, "m²/ha"), stKachel("Stammzahl N", e.st.N, 0, "/ha"),
       ...vKacheln, kachel("Hg", fmt(e.hg, 1), "m", `dg ${fmt(e.dg, 1)} cm`));
     const g10 = e.st.G && e.st.G.punkte_15 != null ? `Für ±15 % bei G etwa ${e.st.G.punkte_15} Punkte nötig, für ±10 % etwa ${e.st.G.punkte_10}.` : "";
+    const heftKnopf = el("button", { type: "button", class: "klein", text: "Bestandsheft (Drucken / PDF)" });
+    heftKnopf.addEventListener("click", () => heftZeigen(bestand));
     ziel.append(el("div", { class: "karte punkt-karte" }, el("h3", { text: `Bestand ${bestand} · ${e.punkteAnzahl} ${e.punkteAnzahl === 1 ? "Punkt" : "Punkte"}` }),
-      kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null));
+      kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null, el("div", { class: "knopfzeile" }, heftKnopf)));
     ziel.append(karteKarte(bestand));
     const stZeile = (name, s, dez, einheit) => s ? [name + " (" + einheit + ")", fmt(s.mittel, dez),
       s.se == null ? "–" : "± " + fmt(s.ki_oben - s.mittel, dez), s.vk == null ? "–" : fmt(s.vk, 0) + " %",
@@ -3780,6 +3823,285 @@ const ORT = (() => {
     if (!feldFehler($("a-hm"), h === null || (h >= 5 && h <= 60) ? "" : "Mittelhöhe 5 bis 60 m oder leer.")) return;
     const b = $("a-bestand").value; if (!b) return;
     daten.bestaende[b] = { ...(daten.bestaende[b] || {}), hm_m: h }; speichern(); zeichneAuswertung();
+  });
+
+  /* ----- Bestandsheft: alle Werte eines Bestands auf vier Druckseiten (Drucken oder „Als PDF speichern“ im Browser) ----- */
+  const HEFT_TEXT = "#17221b", HEFT_GRAU = "#5b665e", HEFT_LINIE = "#e3e6e3";
+  /** Zeichenfläche für das Heft: feste Größe in CSS-Pixeln, d-fach aufgelöst für den Druck, weißer Grund */
+  function leinwand(w, h, d = 3) {
+    const cv = document.createElement("canvas"); cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+    ctx.lineJoin = "round"; return { cv, ctx, w, h };
+  }
+  const alsBild = (l, alt) => el("img", { src: l.cv.toDataURL("image/png"), alt, class: "heft-bild", style: `aspect-ratio:${l.w}/${l.h}` });
+  /** runde Teilung einer Achse, etwa n Abschnitte */
+  function teilung(min, max, n) {
+    const roh = (max - min) / Math.max(1, n), e = 10 ** Math.floor(Math.log10(roh || 1));
+    const st = [1, 2, 2.5, 5, 10].map((f) => f * e).find((v) => v >= roh) || e;
+    const out = []; for (let v = Math.ceil(min / st - 1e-9) * st; v <= max + 1e-9; v += st) out.push(Math.round(v / st) * st);
+    return out;
+  }
+  const achsZahl = (v) => fmt(Math.abs(v) < 1e-9 ? 0 : v, Number.isInteger(Math.round(v * 1e6) / 1e6) ? 0 : 1);
+  /** Achsen mit Gitter; gibt Umrechnung Wert → Bildpunkt */
+  function diagramm(ctx, box, xb, yb, xTitel, yTitel, opt = {}) {
+    const { x, y, w, h } = box;
+    const X = (v) => x + (v - xb[0]) / (xb[1] - xb[0]) * w, Y = (v) => y + h - (v - yb[0]) / (yb[1] - yb[0]) * h;
+    ctx.font = "10.5px system-ui, sans-serif"; ctx.fillStyle = HEFT_GRAU; ctx.strokeStyle = HEFT_LINIE; ctx.lineWidth = 1;
+    if (!opt.ohneY) for (const v of teilung(yb[0], yb[1], opt.ny || 5)) {
+      ctx.beginPath(); ctx.moveTo(x, Y(v)); ctx.lineTo(x + w, Y(v)); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(achsZahl(v), x - 5, Y(v));
+    }
+    for (const v of opt.xWerte || teilung(xb[0], xb[1], opt.nx || 6)) {
+      ctx.beginPath(); ctx.moveTo(X(v), y); ctx.lineTo(X(v), y + h); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(achsZahl(v), X(v), y + h + 4);
+    }
+    ctx.fillStyle = HEFT_TEXT; ctx.font = "12px system-ui, sans-serif"; ctx.textBaseline = "alphabetic";
+    if (xTitel) { ctx.textAlign = "center"; ctx.fillText(xTitel, x + w / 2, y + h + 30); }
+    if (yTitel) { ctx.save(); ctx.translate(x - (opt.yAbstand || 34), y + h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText(yTitel, 0, 0); ctx.restore(); }
+    return { X, Y };
+  }
+  /** Farben je Baumart im Bestand: Farbe der Gruppe; mehrere Arten einer Gruppe heller und dunkler abgestuft */
+  function heftFarben(arten) {
+    const m = new Map(), zahl = {};
+    for (const a of arten) {
+      const g = (ARTEN.get(a) || {}).gruppe, i = zahl[g] = (zahl[g] ?? -1) + 1;
+      const hex = GRUPPEN_FARBE[g] || "#888888", t = [0, .45, -.35, .7, -.55][i % 5];
+      const c = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)), z = t > 0 ? 255 : 0;
+      m.set(a, "#" + c.map((v) => Math.round(v + (z - v) * Math.abs(t)).toString(16).padStart(2, "0")).join(""));
+    }
+    return m;
+  }
+  const heftLegende = (arten, farben, zusatz) => el("p", { class: "heft-legende" }, el("strong", { text: "Baumart" }),
+    ...arten.map((a) => el("span", {}, el("i", { style: `background:${farben.get(a)}` }), document.createTextNode(artName(a).replace(" – ", " ")))), zusatz || null);
+  const heftTabelle = (kopf, zeilen, zahl) => el("table", { class: "heft-tabelle" },
+    el("thead", {}, el("tr", {}, ...kopf.map((k, i) => el("th", { class: zahl.includes(i) ? "zahl" : "", text: k })))),
+    el("tbody", {}, ...zeilen.map((z) => el("tr", {}, ...z.map((x, i) => el("td", { class: zahl.includes(i) ? "zahl" : "", text: x }))))));
+  /** Streuung über die Punkte: je Kennwert ein Streifen mit den Werten der Punkte, Mittel und 95-%-Bereich */
+  function heftStreuung(reihen) {
+    const l = leinwand(700, 150), { ctx } = l, bw = (700 - 30) / reihen.length;
+    reihen.forEach(([titel, werte, s], i) => {
+      const lo = Math.min(...werte, s.ki_unten), hi = Math.max(...werte, s.ki_oben), pad = (hi - lo) * .08 || 1;
+      const box = { x: 15 + i * bw + 10, y: 26, w: bw - 20, h: 78 };
+      const { X } = diagramm(ctx, box, [lo - pad, hi + pad], [0, 1], "", "", { ohneY: true, nx: 4 });
+      ctx.fillStyle = "rgba(255,138,0,.22)"; ctx.fillRect(X(s.ki_unten), box.y, X(s.ki_oben) - X(s.ki_unten), box.h);
+      werte.forEach((v, j) => { ctx.beginPath(); ctx.arc(X(v), box.y + box.h * (.15 + .7 * (((j * 37) % 17) / 16)), 3.4, 0, 2 * Math.PI); ctx.fillStyle = "#37474f"; ctx.fill(); });
+      ctx.strokeStyle = "#e65100"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(s.mittel), box.y - 4); ctx.lineTo(X(s.mittel), box.y + box.h); ctx.stroke();
+      ctx.fillStyle = HEFT_TEXT; ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(titel, box.x + box.w / 2, 16);
+    });
+    ctx.fillStyle = HEFT_GRAU; ctx.font = "10.5px system-ui, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText("Punkte: Wert je Stichprobenpunkt · Linie: Mittel · Band: 95-%-Vertrauensbereich", 690, 144);
+    return l;
+  }
+  function heftAnteile(jeArt, farben) {
+    const l = leinwand(700, 62), { ctx } = l, x0 = 20, bw = 660; let x = x0;
+    for (const a of jeArt) {
+      const w = bw * (a.anteil || 0) / 100; ctx.fillStyle = farben.get(a.art); ctx.fillRect(x, 6, w, 26);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.strokeRect(x, 6, w, 26);
+      ctx.font = "600 11px system-ui, sans-serif"; const t = `${a.art} ${fmt(a.anteil, 0)} %`;
+      if (ctx.measureText(t).width + 8 < w) { ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(t, x + w / 2, 23); }
+      x += w;
+    }
+    ctx.fillStyle = HEFT_GRAU; ctx.font = "10.5px system-ui, sans-serif"; ctx.textAlign = "center";
+    for (const v of [0, 25, 50, 75, 100]) ctx.fillText(String(v), x0 + bw * v / 100, 46);
+    ctx.fillText("Anteil an der Grundfläche (%)", x0 + bw / 2, 60);
+    return l;
+  }
+  /** Durchmesserverteilung je Baumart gestapelt (Stämme je ha, 4-cm-Stufen) */
+  function heftStufen(e, arten, farben) {
+    const m = e.punkteAnzahl, B = WZP.STUFENBREITE_CM, t = {};
+    for (const z of e.punkte.flatMap((x) => x.zeilen)) {
+      if (z.n == null) continue;
+      const u = Math.floor(z.baum.bhd_cm / B) * B; (t[u] = t[u] || {})[z.baum.baumart] = (t[u][z.baum.baumart] || 0) + z.n / m;
+    }
+    const us = Object.keys(t).map(Number); if (!us.length) return null;
+    const sum = (u) => Object.values(t[u]).reduce((s, v) => s + v, 0), yMax = Math.max(...us.map(sum)) * 1.08;
+    const xb = [Math.min(...us) - B / 2, Math.max(...us) + B * 1.5];
+    const l = leinwand(700, 300), { ctx } = l;
+    const { X, Y } = diagramm(ctx, { x: 56, y: 10, w: 630, h: 244 }, xb, [0, yMax], "BHD (cm), Stufen zu 4 cm", "Stämme je ha", { nx: 8 });
+    for (const u of us) {
+      let unten = 0;
+      for (const a of arten) {
+        const v = t[u][a]; if (!v) continue;
+        ctx.fillStyle = farben.get(a); ctx.fillRect(X(u) + .6, Y(unten + v), X(u + B) - X(u) - 1.2, Y(unten) - Y(unten + v)); unten += v;
+      }
+    }
+    return l;
+  }
+  /** Höhen: gemessene Höhen je Baumart und die Höhenkurven der App (gestrichelt: alle Arten) */
+  function heftHoehen(e, baeume, arten, farben) {
+    const paare = baeume.filter((b) => b.bhd_cm != null && b.hoehe_m != null);
+    if (!paare.length) return null;
+    const mitD = baeume.filter((b) => b.bhd_cm != null).map((b) => b.bhd_cm);
+    const dMin = Math.min(...mitD), dMax = Math.max(...mitD), kurve = (k, d) => 1.3 + k.a * Math.exp(-k.b / d);
+    const hs = paare.map((b) => b.hoehe_m);
+    for (const k of [...Object.values(e.kurven.jeArt), e.kurven.alle].filter(Boolean)) hs.push(kurve(k, dMin), kurve(k, dMax));
+    const yb = [Math.max(0, Math.floor(Math.min(...hs) / 5) * 5 - 2), Math.ceil(Math.max(...hs) / 5) * 5 + 1];
+    const l = leinwand(700, 300), { ctx } = l;
+    const { X, Y } = diagramm(ctx, { x: 56, y: 10, w: 630, h: 244 }, [Math.max(0, dMin - 4), dMax + 4], yb, "BHD (cm)", "Höhe (m)");
+    const linie = (k, von, bis, f, strich) => {
+      ctx.beginPath(); for (let i = 0; i <= 60; i++) { const d = von + (bis - von) * i / 60; i ? ctx.lineTo(X(d), Y(kurve(k, d))) : ctx.moveTo(X(d), Y(kurve(k, d))); }
+      ctx.strokeStyle = f; ctx.lineWidth = strich ? 1.4 : 2.4; ctx.setLineDash(strich ? [6, 5] : []); ctx.stroke(); ctx.setLineDash([]);
+    };
+    if (e.kurven.alle) linie(e.kurven.alle, dMin, dMax, "#5b665e", true);
+    for (const a of arten) {
+      const k = e.kurven.jeArt[a]; if (!k) continue;
+      const ds = baeume.filter((b) => b.baumart === a && b.bhd_cm != null).map((b) => b.bhd_cm);
+      linie(k, Math.min(...ds), Math.max(...ds), farben.get(a));
+    }
+    for (const b of paare) { ctx.beginPath(); ctx.arc(X(b.bhd_cm), Y(b.hoehe_m), 3.6, 0, 2 * Math.PI); ctx.fillStyle = farben.get(b.baumart); ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = .8; ctx.stroke(); }
+    return l;
+  }
+  /** Lage der Punkte: Kästchen nach G, Fläche innerhalb der äußeren Punkte, Bäume mit gemessenem Abstand */
+  function heftLage(e, farben) {
+    const mit = e.punkte.filter((x) => x.punkt.lat != null);
+    if (!mit.length) return null;
+    const lat0 = mit.reduce((s, x) => s + x.punkt.lat, 0) / mit.length, lon0 = mit.reduce((s, x) => s + x.punkt.lon, 0) / mit.length;
+    const pts = mit.map((x) => ({ pe: x, ...ORT.lokal(lat0, lon0, x.punkt.lat, x.punkt.lon) }));
+    const baeume = [];
+    for (const q of pts) for (const z of q.pe.zeilen) {
+      const b = z.baum, ab = b.abstand_h_m ?? b.abstand_m ?? null;
+      if (b.richtung_grad == null || ab == null) continue;
+      const v = ORT.baumLage(b.richtung_grad, ab); baeume.push({ b, x: q.x + v.x, y: q.y + v.y });
+    }
+    const alle = [...pts, ...baeume];
+    let xb = [Math.min(...alle.map((v) => v.x)), Math.max(...alle.map((v) => v.x))], yb = [Math.min(...alle.map((v) => v.y)), Math.max(...alle.map((v) => v.y))];
+    const W = 620, H = 430, sp = Math.max(xb[1] - xb[0], yb[1] - yb[0], 40) * .08;
+    xb = [xb[0] - sp, xb[1] + sp]; yb = [yb[0] - sp, yb[1] + sp];
+    const s = Math.min(W / (xb[1] - xb[0]), H / (yb[1] - yb[0]));     // gleicher Maßstab in beiden Richtungen
+    const mx = (xb[0] + xb[1]) / 2, my = (yb[0] + yb[1]) / 2;
+    xb = [mx - W / s / 2, mx + W / s / 2]; yb = [my - H / s / 2, my + H / s / 2];
+    const l = leinwand(700, 530), { ctx } = l;
+    const { X, Y } = diagramm(ctx, { x: 60, y: 8, w: W, h: H }, xb, yb, "Ost (m)", "Nord (m)", { yAbstand: 40 });
+    const h = ORT.huelle(pts);
+    if (h.length >= 3) {
+      ctx.beginPath(); h.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Y(q.y)) : ctx.moveTo(X(q.x), Y(q.y)))); ctx.closePath();
+      ctx.fillStyle = "rgba(181,138,42,.12)"; ctx.fill(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#b58a2a"; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+    }
+    for (const t of baeume) {
+      ctx.beginPath(); ctx.arc(X(t.x), Y(t.y), t.b.bhd_cm != null ? 2 + t.b.bhd_cm / 18 : 3, 0, 2 * Math.PI);
+      ctx.fillStyle = farben.get(t.b.baumart); ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    const gs = pts.map((q) => q.pe.G), gMin = Math.min(...gs), gMax = Math.max(...gs);
+    const orange = (G) => { const t = gMax > gMin ? (G - gMin) / (gMax - gMin) : .5, a = [255, 230, 204], b = [230, 81, 0];
+      return { f: `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`, dunkel: t > .55 }; };
+    ctx.font = "700 11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const q of pts) {
+      const o = orange(q.pe.G), txt = String(q.pe.punkt.punkt), bw = Math.max(20, ctx.measureText(txt).width + 10);
+      ctx.fillStyle = o.f; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 1;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(X(q.x) - bw / 2, Y(q.y) - 10, bw, 20, 4); else ctx.rect(X(q.x) - bw / 2, Y(q.y) - 10, bw, 20); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = o.dunkel ? "#fff" : HEFT_TEXT; ctx.fillText(txt, X(q.x), Y(q.y) + .5);
+    }
+    ctx.textBaseline = "alphabetic"; nordpfeil(ctx, 60 + W - 16, 14, HEFT_TEXT);
+    // Farbleiste G
+    const lx = 230, ly = 490, lw = 240; const gr = ctx.createLinearGradient(lx, 0, lx + lw, 0); gr.addColorStop(0, "rgb(255,230,204)"); gr.addColorStop(1, "rgb(230,81,0)");
+    ctx.fillStyle = gr; ctx.fillRect(lx, ly, lw, 12); ctx.fillStyle = HEFT_TEXT; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillText("G m²/ha", lx - 8, ly + 11);
+    ctx.font = "10.5px system-ui, sans-serif"; ctx.fillStyle = HEFT_GRAU; ctx.textAlign = "left"; ctx.fillText(fmt(gMin, 0), lx, ly + 26);
+    ctx.textAlign = "right"; ctx.fillText(fmt(gMax, 0), lx + lw, ly + 26);
+    return { l, pts, ohne: e.punkteAnzahl - mit.length, mitBaum: baeume.length };
+  }
+  /** Baumplots aller Punkte als Raster, gleicher Maßstab; voller Kreis = Abstand gemessen, hell = am Grenzkreis gezeichnet */
+  function heftBaumplots(e, farben) {
+    const VERGR = 5, liste = [...e.punkte].sort((a, b) => a.punkt.punkt - b.punkt.punkt);
+    const lage = (x) => x.zeilen.map((z) => z.baum).filter((b) => b.richtung_grad != null).map((b) => {
+      const ab = b.abstand_h_m ?? b.abstand_m ?? null, grenz = b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, x.punkt.k) : null;
+      return { b, ab, d: ab ?? grenz };
+    });
+    const weit = Math.max(5, ...liste.flatMap((x) => lage(x).map((t) => t.d ?? 0)));
+    const ring = weit > 30 ? 10 : 5, rMax = Math.ceil(weit / ring) * ring;
+    const sp = liste.length > 12 ? 5 : 4, je = sp * 4, seiten = [];
+    for (let i = 0; i < liste.length; i += je) {
+      const teil = liste.slice(i, i + je), zeilen = Math.ceil(teil.length / sp), zw = 700 / sp, zh = zw + 14;
+      const l = leinwand(700, zeilen * zh, liste.length > 40 ? 2 : 3), { ctx } = l;
+      teil.forEach((x, j) => {
+        const ox = (j % sp) * zw, oy = Math.floor(j / sp) * zh, mx = ox + zw / 2, my = oy + 18 + (zh - 18) / 2, s = ((zw - 16) / 2) / rMax;
+        ctx.fillStyle = HEFT_TEXT; ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(`Punkt ${x.punkt.punkt}`, mx, oy + 13);
+        ctx.strokeStyle = "#c9cfca"; ctx.lineWidth = .8;
+        for (let r = ring; r <= rMax; r += ring) { ctx.beginPath(); ctx.arc(mx, my, r * s, 0, 2 * Math.PI); ctx.stroke(); }
+        const ts = lage(x);
+        for (const t of ts) {
+          const d = t.d ?? rMax * .9, v = ORT.baumLage(t.b.richtung_grad, d), qx = mx + v.x * s, qy = my - v.y * s, fa = farben.get(t.b.baumart);
+          ctx.strokeStyle = t.ab != null ? "rgba(23,34,27,.55)" : "rgba(23,34,27,.3)"; ctx.lineWidth = .8; ctx.setLineDash(t.ab != null ? [] : [3, 3]);
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(qx, qy); ctx.stroke(); ctx.setLineDash([]);
+          const r = t.b.bhd_cm != null ? Math.max(2.2, t.b.bhd_cm / 200 * s * VERGR) : 2.5;
+          ctx.beginPath(); ctx.arc(qx, qy, r, 0, 2 * Math.PI);
+          if (t.ab != null) { ctx.fillStyle = fa; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = .7; ctx.stroke(); }
+          else { ctx.globalAlpha = .28; ctx.fillStyle = fa; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([2, 2]); ctx.strokeStyle = fa; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); }
+        }
+        ctx.strokeStyle = HEFT_TEXT; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(mx - 5, my); ctx.lineTo(mx + 5, my); ctx.moveTo(mx, my - 5); ctx.lineTo(mx, my + 5); ctx.stroke();
+        if (!ts.length) { ctx.fillStyle = HEFT_GRAU; ctx.font = "10.5px system-ui, sans-serif"; ctx.fillText("ohne Richtung", mx, my + 22); }
+      });
+      seiten.push(l);
+    }
+    return { seiten, ring, VERGR };
+  }
+  function heftBauen(bestand) {
+    const e = bestandErgebnis(bestand), ps = daten.punkte.filter((p) => p.bestand === bestand), bs = baeumeDesBestands(bestand);
+    const be = daten.bestaende[bestand] || {}, fl = be.flaeche_ha ?? null;
+    const arten = [...e.jeArt].sort((a, b) => b.G - a.G).map((a) => a.art), farben = heftFarben(arten);
+    const jeArt = [...e.jeArt].sort((a, b) => b.G - a.G);
+    const eins = (f) => { const w = [...new Set(ps.map((p) => p[f] || ""))].filter(Boolean); return w.length === 1 ? w[0] : w.length ? "mehrere" : "–"; };
+    const tage = [...new Set(ps.map((p) => p.datum).filter(Boolean))].sort();
+    const ks = [...new Set(ps.map((p) => p.k))];
+    const seite = (titel, ...inhalt) => el("section", { class: "heft-seite" }, titel ? el("h2", { text: titel }) : null, ...inhalt);
+    const kopf = el("dl", { class: "heft-kopf" }, ...[["Forstamt", eins("forstamt")], ["Revier", eins("revier")], ["Abteilung", eins("abteilung")],
+      ["Aufnahme", tage.length ? datumText(tage[0]) + (tage.length > 1 ? " bis " + datumText(tage[tage.length - 1]) : "") : "–"],
+      ["Punkte", `${e.punkteAnzahl} (${ps.filter((p) => p.lat != null).length} mit GPS)`], ["Zählfaktor", ks.length === 1 ? kText(ks[0]) : ks.map(kText).join(", ")],
+      ["Fläche", fl ? fmt(fl, 2) + " ha" : "–"], ["gezählt", fmt(bs.reduce((s, b) => s + (b.zaehlung || 0), 0), 1) + " Bäume"], ["Baumarten", String(arten.length)]]
+      .flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+    const stZ = (name, einh, s, dez) => [name, einh, s ? fmt(s.mittel, dez) : "–", s && s.se != null ? `${fmt(s.ki_unten, dez)} bis ${fmt(s.ki_oben, dez)}` : "–",
+      s && s.vk != null ? fmt(s.vk, 0) : "–", s && s.punkte_10 != null ? String(s.punkte_10) : "–", s && s.punkte_15 != null ? String(s.punkte_15) : "–"];
+    const kz = [stZ("Grundfläche G", "m²/ha", e.st.G, 1), stZ("Stammzahl N", "/ha", e.st.N, 0)];
+    if (e.st.VFH) kz.push(stZ("Vorrat (Formhöhen-Tarif)", "m³/ha", e.st.VFH, 0));
+    kz.push(stZ("Vorrat grob (Formzahl)", "m³/ha", e.st.V, 0));
+    const satz = [`Grundflächenmittelstamm dg ${fmt(e.dg, 1)} cm, mittlerer BHD ${fmt(e.dm, 1)} cm, Lorey-Höhe Hg ${fmt(e.hg, 1)} m.`];
+    if (e.gesamt) satz.push(`Auf ${fmt(fl, 2)} ha: G ${fmt(e.gesamt.G, 0)} m², N ${fmt(e.gesamt.N, 0)} Stämme` +
+      (e.st.VFH ? `, V ${fmt(e.st.VFH.mittel * fl, 0)} m³ (Tarif)` : e.gesamt.V != null ? `, V ${fmt(e.gesamt.V, 0)} m³ (grob)` : "") + ".");
+    if (e.fhAnteil != null && e.st.VFH) satz.push(`Der Formhöhen-Tarif deckt ${fmt(e.fhAnteil, 0)} % der Grundfläche ab.`);
+    const streu = [["G (m²/ha)", e.punkte.map((x) => x.G), e.st.G], ["N (/ha)", e.punkte.map((x) => x.N), e.st.N],
+      e.st.VFH ? ["V Tarif (m³/ha)", e.punkte.map((x) => x.vFH), e.st.VFH] : ["V grob (m³/ha)", e.punkte.map((x) => x.V), e.st.V]]
+      .filter(([, w, s]) => s && s.se != null && w.every((v) => v != null));
+    const s1 = seite(null, el("h1", { text: `Bestand ${bestand}` }), el("p", { class: "heft-unter", text: "Winkelzählprobe – Übersicht" }), kopf,
+      el("h2", { text: "Kennwerte des Bestands" }), heftTabelle(["Kennwert", "Einheit", "Mittel", "95-%-Bereich", "VK %", "Punkte ±10 %", "±15 %"], kz, [2, 3, 4, 5, 6]),
+      el("p", { text: satz.join(" ") }), streu.length ? alsBild(heftStreuung(streu), "Streuung der Kennwerte über die Punkte") : null,
+      el("h2", { text: "Baumarten" }),
+      heftTabelle(["Baumart", "G m²/ha", "Anteil G %", "N /ha", e.st.VFH ? "V Tarif m³/ha" : "V grob m³/ha", "hm m"],
+        jeArt.map((a) => [artName(a.art).replace(" – ", " "), fmt(a.G, 1), fmt(a.anteil, 0), fmt(a.N, 0), fmt(e.st.VFH ? a.vFH : a.V, 0), fmt(a.hm, 1)]), [1, 2, 3, 4, 5]),
+      alsBild(heftAnteile(jeArt, farben), "Anteile der Baumarten an der Grundfläche"));
+    const stufen = heftStufen(e, arten, farben), hoehen = heftHoehen(e, bs, arten, farben);
+    const s2 = seite("Durchmesser und Höhe",
+      stufen ? alsBild(stufen, "Durchmesserverteilung") : el("p", { text: "Durchmesserverteilung entfällt: Bei mindestens einem Baum fehlt der BHD." }),
+      heftLegende(arten, farben),
+      hoehen ? alsBild(hoehen, "Höhen und Höhenkurven") : el("p", { text: "Keine Höhe gemessen – Höhenkurven entfallen." }),
+      hoehen ? el("p", { class: "heft-fuss", text: "Punkte: gemessene Höhen · Linien: Höhenkurve h = 1,3 + a · exp(−b / BHD) je Baumart · gestrichelt: alle Arten" }) : null);
+    const lage = heftLage(e, farben), teile = [];
+    if (lage) {
+      const xy = lage.pts.map((q) => ({ x: q.x, y: q.y })), r = ORT.raster(xy);
+      if (xy.length >= 3) teile.push(`Fläche zwischen den Punkten (Hülle): ${fmt(ORT.flaecheM2(ORT.huelle(xy)) / 10000, 2)} ha.`);
+      if (r) teile.push(`Mittlerer Abstand zum nächsten Punkt: ${fmt(r.abstand_m, 0)} m.`);
+      if (lage.ohne) teile.push(`${lage.ohne} ${lage.ohne === 1 ? "Punkt" : "Punkte"} ohne GPS.`);
+    }
+    const s3 = seite("Lage der Punkte", ...(lage ? [el("p", { text: teile.join(" ") }), alsBild(lage.l, "Lage der Punkte"), heftLegende(arten, farben),
+      el("p", { class: "heft-fuss", text: `Kästchen: Punkt-Nr., Farbe nach G/ha · Kreise: ${lage.mitBaum} Bäume mit gemessenem Abstand, Größe nach BHD · GPS im Wald oft ± 5–15 m` })]
+      : [el("p", { text: "Keine GPS-Lage an den Punkten – die Karte entfällt." })]));
+    const bp = heftBaumplots(e, farben);
+    const s4 = bp.seiten.map((l, i) => seite(i ? "Baumplots je Punkt (Fortsetzung)" : "Baumplots je Punkt", alsBild(l, "Baumplots je Punkt"),
+      i === bp.seiten.length - 1 ? heftLegende(arten, farben) : null,
+      i === bp.seiten.length - 1 ? el("p", { class: "heft-fuss", text: `Norden oben · Ringe alle ${bp.ring} m · Kreisgröße nach BHD, ${bp.VERGR}-fach vergrößert · voll: Abstand gemessen · hell und gestrichelt: Abstand nicht gemessen, gezeichnet am Grenzkreis` }) : null,
+      i === bp.seiten.length - 1 ? el("p", { class: "heft-quelle", text: `${VERSION} · erstellt am ${datumText(heute())} · Werte wie in der Auswertung der App` }) : null));
+    return [s1, s2, s3, ...s4];
+  }
+  function heftZeigen(bestand) {
+    const h = $("heft"), inhalt = $("heft-inhalt");
+    try { inhalt.replaceChildren(...heftBauen(bestand)); }
+    catch (err) { console.error(err); melde("Bestandsheft konnte nicht erstellt werden."); return; }
+    h.dataset.bestand = bestand; h.hidden = false; document.body.classList.add("heft-offen"); h.scrollTop = 0; $("heft-drucken").focus();
+  }
+  function heftZu() { $("heft").hidden = true; document.body.classList.remove("heft-offen"); $("heft-inhalt").replaceChildren(); }
+  $("heft-zu").addEventListener("click", heftZu);
+  $("heft-drucken").addEventListener("click", () => {
+    const alt = document.title; document.title = "Bestandsheft_" + dateiTeil($("heft").dataset.bestand || "");   // Vorschlag für den PDF-Namen
+    window.addEventListener("afterprint", () => { document.title = alt; }, { once: true });
+    window.print();
   });
 
   /* ----- Export ----- */
