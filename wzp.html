@@ -252,12 +252,12 @@
     min-height: 44px; padding: 0 .8rem; border: 1.5px solid var(--rand); border-radius: 10px; cursor: pointer;
   }
   .auswahl.segment { gap: 0; flex-wrap: nowrap; }
-  .auswahl.segment label { flex: 1 1 0; justify-content: center; border-radius: 0; margin-left: -1.5px; }
+  .auswahl.segment label { flex: 1 1 0; justify-content: center; border-radius: 0; margin-left: -1.5px; position: relative; }
   .auswahl.segment label:first-child { border-radius: 10px 0 0 10px; margin-left: 0; }
   .auswahl.segment label:last-child { border-radius: 0 10px 10px 0; }
   .auswahl.segment label:has(input:checked) { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
   .auswahl.segment label:has(input:checked) .hinweis { color: inherit; opacity: .85; }
-  .auswahl.segment input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .auswahl.segment input { position: absolute; left: 50%; top: 50%; margin: 0; opacity: 0; width: 1px; height: 1px; }
   .auswahl.segment label:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 2px; }
   .auswahl input { width: 1.2rem; height: 1.2rem; accent-color: var(--akzent); }
   .haken { display: flex; align-items: center; gap: .5rem; font-weight: 500; min-height: 44px; }
@@ -810,7 +810,7 @@
     <div class="karte">
       <h3>Anzeige (nur dieses Gerät)</h3>
       <div class="auswahl segment" id="e-modus" role="radiogroup" aria-label="Hell oder dunkel">
-        <label><input type="radio" name="modus" value="system" checked> Wie Handy</label>
+        <label><input type="radio" name="modus" value="system" checked> Wie Gerät</label>
         <label><input type="radio" name="modus" value="hell"> Hell</label>
         <label><input type="radio" name="modus" value="dunkel"> Dunkel</label>
       </div>
@@ -2901,7 +2901,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.19.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.19.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -6927,6 +6927,11 @@ const ORT = (() => {
     if (!$("b-auswertung").hidden) zeichneAuswertung();
   }));
   modusSetzen();
+  // Schutz: Ein Fokus darf die Seite nie seitlich verschieben (body ist fest, gescrollt wird nur in den Seiten)
+  document.addEventListener("focusin", () => requestAnimationFrame(() => {
+    if (document.body.scrollLeft || document.body.scrollTop) document.body.scrollLeft = document.body.scrollTop = 0;
+    if (document.documentElement.scrollLeft || document.documentElement.scrollTop) document.documentElement.scrollLeft = document.documentElement.scrollTop = 0;
+  }));
   $("e-gps").addEventListener("change", () => { geraet.gps = $("e-gps").checked; if (!geraet.gps) gpsStoppen(false); geraetSpeichern(); zeichneGeraet(); zeichneAktuellenPunkt(); });
   $("e-arcore").addEventListener("change", () => { geraet.arcore_baum = $("e-arcore").checked; geraetSpeichern(); zeichneGeraet(); });
   $("e-laser").addEventListener("change", () => { geraet.laser_an = $("e-laser").checked; geraetSpeichern(); zeichneGeraet(); });
