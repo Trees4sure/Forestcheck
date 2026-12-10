@@ -2757,7 +2757,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.12.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.12.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3956,7 +3956,13 @@ const ORT = (() => {
       const u = Math.floor(z.baum.bhd_cm / B) * B; (t[u] = t[u] || {})[z.baum.baumart] = (t[u][z.baum.baumart] || 0) + z.n / m;
     }
     const us = Object.keys(t).map(Number); if (!us.length) return null;
-    const sum = (u) => Object.values(t[u]).reduce((s, v) => s + v, 0), yMax = Math.max(...us.map(sum)) * 1.08;
+    // Streuung je Stufe über die Punkte: Stämme je ha der Stufe an jedem Punkt, daraus 95-%-Bereich (wie bei G und N)
+    const ki = {};
+    if (m >= 2) for (const u of us) {
+      const werte = e.punkte.map((x) => x.zeilen.filter((z) => z.n != null && Math.floor(z.baum.bhd_cm / B) * B === u).reduce((s, z) => s + z.n, 0));
+      ki[u] = WZP.statistik(werte);
+    }
+    const sum = (u) => Object.values(t[u]).reduce((s, v) => s + v, 0), yMax = Math.max(...us.map((u) => Math.max(sum(u), ki[u] ? ki[u].ki_oben : 0))) * 1.06;
     const xb = [Math.min(...us) - B / 2, Math.max(...us) + B * 1.5];
     const l = leinwand(700, 300), { ctx } = l;
     const { X, Y } = diagramm(ctx, { x: 56, y: 10, w: 630, h: 244 }, xb, [0, yMax], "BHD (cm), Stufen zu 4 cm", "Stämme je ha", { nx: 8 });
@@ -3966,6 +3972,12 @@ const ORT = (() => {
         const v = t[u][a]; if (!v) continue;
         ctx.fillStyle = farben.get(a); ctx.fillRect(X(u) + .6, Y(unten + v), X(u + B) - X(u) - 1.2, Y(unten) - Y(unten + v)); unten += v;
       }
+    }
+    ctx.strokeStyle = HEFT_TEXT; ctx.lineWidth = 1.6;
+    for (const u of us) {                         // Fehlerbalken: 95-%-Vertrauensbereich der Stämme je ha in der Stufe
+      const k = ki[u]; if (!k || k.se == null) continue;
+      const xm = X(u + B / 2), o = Y(k.ki_oben), un = Y(k.ki_unten);
+      ctx.beginPath(); ctx.moveTo(xm, o); ctx.lineTo(xm, un); ctx.moveTo(xm - 5, o); ctx.lineTo(xm + 5, o); ctx.moveTo(xm - 5, un); ctx.lineTo(xm + 5, un); ctx.stroke();
     }
     return l;
   }
@@ -3999,11 +4011,15 @@ const ORT = (() => {
     if (!mit.length) return null;
     const lat0 = mit.reduce((s, x) => s + x.punkt.lat, 0) / mit.length, lon0 = mit.reduce((s, x) => s + x.punkt.lon, 0) / mit.length;
     const pts = mit.map((x) => ({ pe: x, ...ORT.lokal(lat0, lon0, x.punkt.lat, x.punkt.lon) }));
-    const baeume = [];
-    for (const q of pts) for (const z of q.pe.zeilen) {
-      const b = z.baum, ab = b.abstand_h_m ?? b.abstand_m ?? null;
-      if (b.richtung_grad == null || ab == null) continue;
-      const v = ORT.baumLage(b.richtung_grad, ab); baeume.push({ b, x: q.x + v.x, y: q.y + v.y });
+    const baeume = [];                          // Kreisplot je Punkt: Bäume mit Richtung; ohne gemessenen Abstand am Grenzkreis (blass)
+    for (const q of pts) {
+      q.r = 0;
+      for (const z of q.pe.zeilen) {
+        const b = z.baum, ab = b.abstand_h_m ?? b.abstand_m ?? null, grenz = b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, q.pe.punkt.k) : null;
+        if (b.richtung_grad == null || (ab ?? grenz) == null) continue;
+        const v = ORT.baumLage(b.richtung_grad, ab ?? grenz); baeume.push({ b, x: q.x + v.x, y: q.y + v.y, px: q.x, py: q.y, gemessen: ab != null });
+        q.r = Math.max(q.r, ab ?? grenz);
+      }
     }
     const alle = [...pts, ...baeume];
     let xb = [Math.min(...alle.map((v) => v.x)), Math.max(...alle.map((v) => v.x))], yb = [Math.min(...alle.map((v) => v.y)), Math.max(...alle.map((v) => v.y))];
@@ -4019,9 +4035,14 @@ const ORT = (() => {
       ctx.beginPath(); h.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Y(q.y)) : ctx.moveTo(X(q.x), Y(q.y)))); ctx.closePath();
       ctx.fillStyle = "rgba(181,138,42,.12)"; ctx.fill(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#b58a2a"; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
     }
+    ctx.strokeStyle = "rgba(23,34,27,.35)"; ctx.lineWidth = .8; ctx.setLineDash([3, 3]);
+    for (const q of pts) if (q.r > 0) { ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), Math.max(4, X(q.x + Math.ceil(q.r / 5) * 5) - X(q.x)), 0, 2 * Math.PI); ctx.stroke(); }
+    ctx.setLineDash([]);
     for (const t of baeume) {
+      ctx.strokeStyle = t.gemessen ? "rgba(23,34,27,.5)" : "rgba(23,34,27,.2)"; ctx.lineWidth = .7; ctx.setLineDash(t.gemessen ? [] : [2, 2]);
+      ctx.beginPath(); ctx.moveTo(X(t.px), Y(t.py)); ctx.lineTo(X(t.x), Y(t.y)); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(X(t.x), Y(t.y), t.b.bhd_cm != null ? 2 + t.b.bhd_cm / 18 : 3, 0, 2 * Math.PI);
-      ctx.fillStyle = farben.get(t.b.baumart); ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = farben.get(t.b.baumart); ctx.globalAlpha = t.gemessen ? .95 : .3; ctx.fill(); ctx.globalAlpha = 1;
     }
     const gs = pts.map((q) => q.pe.G), gMin = Math.min(...gs), gMax = Math.max(...gs);
     const orange = (G) => { const t = gMax > gMin ? (G - gMin) / (gMax - gMin) : .5, a = [255, 230, 204], b = [230, 81, 0];
@@ -4039,7 +4060,7 @@ const ORT = (() => {
     ctx.fillStyle = gr; ctx.fillRect(lx, ly, lw, 12); ctx.fillStyle = HEFT_TEXT; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillText("G m²/ha", lx - 8, ly + 11);
     ctx.font = "10.5px system-ui, sans-serif"; ctx.fillStyle = HEFT_GRAU; ctx.textAlign = "left"; ctx.fillText(fmt(gMin, 0), lx, ly + 26);
     ctx.textAlign = "right"; ctx.fillText(fmt(gMax, 0), lx + lw, ly + 26);
-    return { l, pts, ohne: e.punkteAnzahl - mit.length, mitBaum: baeume.length };
+    return { l, pts, ohne: e.punkteAnzahl - mit.length, mitBaum: baeume.filter((t) => t.gemessen).length, ohneAbstand: baeume.filter((t) => !t.gemessen).length };
   }
   /** Baumplots aller Punkte als Raster, gleicher Maßstab; voller Kreis = Abstand gemessen, hell = am Grenzkreis gezeichnet */
   function heftBaumplots(e, farben) {
@@ -4112,6 +4133,7 @@ const ORT = (() => {
     const stufen = heftStufen(e, arten, farben), hoehen = heftHoehen(e, bs, arten, farben);
     const s2 = seite("Durchmesser und Höhe",
       stufen ? alsBild(stufen, "Durchmesserverteilung") : el("p", { text: "Durchmesserverteilung entfällt: Bei mindestens einem Baum fehlt der BHD." }),
+      stufen && e.punkteAnzahl >= 2 ? el("p", { class: "heft-fuss", text: "Balken: Mittel über die Punkte, Farbe nach Baumart · Striche: 95-%-Vertrauensbereich der Stammzahl je Stufe" }) : null,
       heftLegende(arten, farben),
       hoehen ? alsBild(hoehen, "Höhen und Höhenkurven") : el("p", { text: "Keine Höhe gemessen – Höhenkurven entfallen." }),
       hoehen ? el("p", { class: "heft-fuss", text: "Punkte: gemessene Höhen · Linien: Höhenkurve h = 1,3 + a · exp(−b / BHD) je Baumart · gestrichelt: alle Arten" }) : null);
@@ -4123,7 +4145,8 @@ const ORT = (() => {
       if (lage.ohne) teile.push(`${lage.ohne} ${lage.ohne === 1 ? "Punkt" : "Punkte"} ohne GPS.`);
     }
     const s3 = seite("Lage der Punkte", ...(lage ? [el("p", { text: teile.join(" ") }), alsBild(lage.l, "Lage der Punkte"), heftLegende(arten, farben),
-      el("p", { class: "heft-fuss", text: `Kästchen: Punkt-Nr., Farbe nach G/ha · Kreise: ${lage.mitBaum} Bäume mit gemessenem Abstand, Größe nach BHD · GPS im Wald oft ± 5–15 m` })]
+      el("p", { class: "heft-fuss", text: `Kästchen: Punkt-Nr., Farbe nach G/ha · gestrichelter Kreis: Kreisplot des Punkts · Bäume (Größe nach BHD): ${lage.mitBaum} mit gemessenem Abstand am echten Ort` +
+        (lage.ohneAbstand ? `, ${lage.ohneAbstand} ohne Abstand blass am Grenzkreis` : "") + " · GPS im Wald oft ± 5–15 m" })]
       : [el("p", { text: "Keine GPS-Lage an den Punkten – die Karte entfällt." })]));
     const bp = heftBaumplots(e, farben);
     const s4 = bp.seiten.map((l, i) => seite(i ? "Baumplots je Punkt (Fortsetzung)" : "Baumplots je Punkt", alsBild(l, "Baumplots je Punkt"),
