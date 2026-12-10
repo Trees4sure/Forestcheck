@@ -741,8 +741,12 @@
       <p class="hinweis" id="s-speicher"></p>
     </div>
     <div class="karte">
-      <h3>Exportieren (CSV)</h3>
-      <p class="hinweis">Semikolon, Dezimalkomma, UTF-8 – direkt lesbar mit <code>read.csv2()</code> in R und mit Excel.</p>
+      <h3>Exportieren</h3>
+      <div class="knopfzeile">
+        <button type="button" id="x-zip">Alles als ZIP</button>
+      </div>
+      <p class="hinweis">Alle CSV, GeoJSON und eine Sicherung in einer Datei – entpackt der Ordner für Auswertung und QGIS.</p>
+      <p class="hinweis">Einzeln: Semikolon, Dezimalkomma, UTF-8 – direkt lesbar mit <code>read.csv2()</code> in R und mit Excel.</p>
       <div class="knopfzeile">
         <button type="button" id="x-punkte">Punkte (wzp_punkte.csv)</button>
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
@@ -2897,7 +2901,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.18.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.19.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -4592,17 +4596,64 @@ const ORT = (() => {
         ',\n  "bestaende": ' + JSON.stringify(d.bestaende) + ',\n  "formzahlen": ' + JSON.stringify(d.formzahlen) + "\n }",
       ' "geraet": ' + JSON.stringify(stand.geraet)].join(",\n") + "\n}\n";
   }
-  $("s-sichern").addEventListener("click", () => {
-    const stand = { format: "wzp-sicherung-1", app: VERSION, erstellt: new Date().toISOString(),
-      daten: { punkte: daten.punkte, baeume: daten.baeume, bestaende: daten.bestaende, formzahlen: daten.formzahlen },
-      geraet: { kamera: geraet.kamera || null, fadenkreuz: geraet.fadenkreuz || null } };
-    const name = `wzp_sicherung_${heute()}.json`;
-    const a = el("a", { href: URL.createObjectURL(new Blob([sicherungText(stand)], { type: "application/json" })), download: name });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const sicherungStand = () => ({ format: "wzp-sicherung-1", app: VERSION, erstellt: new Date().toISOString(),
+    daten: { punkte: daten.punkte, baeume: daten.baeume, bestaende: daten.bestaende, formzahlen: daten.formzahlen },
+    geraet: { kamera: geraet.kamera || null, fadenkreuz: geraet.fadenkreuz || null } });
+  function alsGesichertMerken() {
     const sig = {}; for (const q of daten.punkte) sig[q.id] = punktSig(q);
     daten.sicherung = { zeit: Date.now(), sig }; speichern(); zeichneSicherung();
+  }
+  function blobLaden(name, blob) {
+    const a = el("a", { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("s-sichern").addEventListener("click", () => {
+    const name = `wzp_sicherung_${heute()}.json`;
+    blobLaden(name, new Blob([sicherungText(sicherungStand())], { type: "application/json" }));
+    alsGesichertMerken();
     melde(`Sicherung gespeichert: ${name} (Ordner „Downloads“).`);
+  });
+
+  /** ZIP ohne Kompression (Verfahren „stored“), Dateinamen UTF-8 – reicht für Text, läuft offline */
+  const CRC_TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_TAB[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function zipBauen(dateien) {
+    const enc = new TextEncoder(), teile = [], zentral = [], jetzt = new Date();
+    const zeit = (jetzt.getHours() << 11) | (jetzt.getMinutes() << 5) | (jetzt.getSeconds() >> 1);
+    const tag = ((jetzt.getFullYear() - 1980) << 9) | ((jetzt.getMonth() + 1) << 5) | jetzt.getDate();
+    let pos = 0;
+    for (const { name, text } of dateien) {
+      const n = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+      const kopf = (sig, extra) => { const h = new DataView(new ArrayBuffer(extra)); h.setUint32(0, sig, true); return h; };
+      const l = kopf(0x04034b50, 30);
+      l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint16(8, 0, true); l.setUint16(10, zeit, true); l.setUint16(12, tag, true);
+      l.setUint32(14, crc, true); l.setUint32(18, d.length, true); l.setUint32(22, d.length, true); l.setUint16(26, n.length, true); l.setUint16(28, 0, true);
+      const z = kopf(0x02014b50, 46);
+      z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, 0, true); z.setUint16(12, zeit, true); z.setUint16(14, tag, true);
+      z.setUint32(16, crc, true); z.setUint32(20, d.length, true); z.setUint32(24, d.length, true); z.setUint16(28, n.length, true); z.setUint32(42, pos, true);
+      teile.push(l, n, d); zentral.push(z, n); pos += 30 + n.length + d.length;
+    }
+    const groesse = zentral.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true);
+    e.setUint32(12, groesse, true); e.setUint32(16, pos, true);
+    return new Blob([...teile, ...zentral, e], { type: "application/zip" });
+  }
+  $("x-zip").addEventListener("click", () => {
+    if (!daten.punkte.length) { melde("Noch keine Punkte."); return; }
+    const BOM = "\ufeff", d = heute(), f = [
+      { name: "wzp_punkte.csv", text: BOM + csvPunkte() }, { name: "wzp_baeume.csv", text: BOM + csvBaeume() },
+      { name: "wzp_ergebnisse.csv", text: BOM + csvErgebnisse() }];
+    if (lernsatz.beispiele.length) f.push({ name: "wzp_rinde.csv", text: BOM + rindeCsv(lernsatz.beispiele, false) });
+    if (geraet.kamera || geraet.fadenkreuz) f.push({ name: "wzp_geraet.csv", text: BOM + geraetCsv({ name: "", kamera: geraet.kamera, fadenkreuz: geraet.fadenkreuz }) });
+    for (const [n, fn] of [["wzp_punkte", geoPunkte], ["wzp_bestaende", geoBestaende], ["wzp_baeume", geoBaeume]]) {
+      const g = fn(); if (g.features.length) f.push({ name: n + ".geojson", text: JSON.stringify(g, null, 1) });
+    }
+    f.push({ name: `wzp_sicherung_${d}.json`, text: sicherungText(sicherungStand()) });
+    const name = `wzp_export_${d}.zip`;
+    blobLaden(name, zipBauen(f));
+    alsGesichertMerken();
+    melde(`${name} gespeichert (${f.length} Dateien, Ordner „Downloads“).`);
   });
   function speicherSchuetzen() {
     if (!(navigator.storage && navigator.storage.persist)) return;
