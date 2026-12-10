@@ -484,6 +484,32 @@
   .kamera button.k-wert[aria-pressed="true"] { background: #000; color: #fff; border: 2.5px solid #ffd400; }
   .kamera .haken { color: #ddd; min-height: 40px; font-size: .9rem; }
   .haken[hidden], .feld[hidden] { display: none; }
+  .zusatz-haken { align-items: flex-start; margin: .35rem 0; }
+  #aktueller-punkt:not([data-vf="wzp"]) :is(#k-oeffnen, #ap-kal-fehlt, #b-grenz) { display: none !important; }
+  .eingabe-knopf { display: flex; gap: .4rem; align-items: stretch; }
+  .eingabe-knopf input { flex: 1 1 auto; min-width: 0; }
+  #b-pruef { cursor: default; }
+  #b-pruef.nein { border-left-color: var(--fehler) !important; }
+  .zusatz-haken input { margin-top: .15rem; }
+  .kreis-zeilen { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: .35rem .5rem; align-items: center; margin-top: .5rem; }
+  .kreis-zeilen .hinweis { margin: 0; }
+  .zk h3 { margin-bottom: .2rem; }
+  .merk-auf { margin-top: .6rem; border-top: 1px solid var(--rand); padding-top: .4rem; }
+  .merk-auf summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .merk-auf summary .hinweis { font-weight: 400; margin: 0; }
+  .baum .merk-text { display: block; font-size: .8rem; color: var(--text-2); }
+  .zk-unter { margin: .9rem 0 .1rem; font-size: 1rem; }
+  .st-raster { display: grid; grid-template-columns: 1.6rem minmax(4.2rem, 1fr) 3.3rem 3.3rem 3.3rem 2.6rem; gap: .3rem .3rem; align-items: center; margin-top: .4rem; }
+  .st-raster .kopf { font-size: .72rem; color: var(--text-2); line-height: 1.1; }
+  .st-raster select, .st-raster input { min-width: 0; width: 100%; padding-left: .35rem; padding-right: .2rem; font-size: .95rem; }
+  .st-raster button { min-width: 0; padding: 0; min-height: 40px; }
+  .st-raster .rolle { font-size: .85rem; font-weight: 700; text-align: center; }
+  .th-masse { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .5rem; margin-top: .3rem; }
+  .st-bild { display: block; width: 100%; max-width: 300px; margin: .5rem auto 0; }
+  .vj-tabelle { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+  .vj-tabelle th, .vj-tabelle td { padding: .2rem .3rem; border-top: 1px solid var(--rand); text-align: center; }
+  .vj-tabelle th:first-child, .vj-tabelle td:first-child { text-align: left; }
+  .vj-tabelle thead th { font-weight: 500; color: var(--text-2); border-top: 0; }
   /* Baumart wählen */
   .art-knopf { width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left; min-height: 56px; padding: .3rem .7rem .3rem .4rem; }
   .art-knopf img, .art-bild { width: 44px; height: 44px; flex: none; border-radius: 8px; background: #fff; object-fit: contain; }
@@ -559,6 +585,10 @@
   .heft-legende { display: flex; flex-wrap: wrap; gap: .2em 1em; font-size: 9.5pt; margin: .2em 0 .6em; justify-content: center; }
   .heft-legende i { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .3em; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .heft-fuss { font-size: 9pt; color: #5b665e; text-align: center; margin: .2em 0 .6em; }
+  .heft-werte { display: flex; flex-wrap: wrap; gap: .4em; margin: .3em 0 .4em; }
+  .heft-werte span { background: #eef1ee; border-radius: 6px; padding: .25em .6em; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .heft-werte b { display: block; font-size: 14pt; }
+  .heft-zwei { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1em; align-items: start; break-inside: avoid; }
   .heft-quelle { font-size: 8.5pt; color: #5b665e; border-top: 1px solid #ccd3cd; padding-top: .4em; margin-top: 1.2em; }
   @media screen and (max-width: 600px) { .heft-seite { padding: 6mm 4mm; margin: .5rem 0; overflow-x: auto; } .heft-kopf { grid-template-columns: repeat(2, auto 1fr); } .heft-tabelle { font-size: 8.5pt; } }
   @media print {
@@ -678,9 +708,41 @@
               </div>
             </div>
           </div>
+          <div class="raster zwei eng" id="b-lage" hidden style="margin-top:.2rem">
+            <div class="feld">
+              <label for="b-abstand">Abstand bis Rinde m</label>
+              <input type="text" id="b-abstand" inputmode="decimal" aria-describedby="b-abstand-hinweis b-abstand-fehler">
+              <p class="hinweis" id="b-abstand-hinweis">Maßband oder Laser, vom Punkt</p>
+              <p class="fehlertext" id="b-abstand-fehler"></p>
+            </div>
+            <div class="feld">
+              <label for="b-richtung">Richtung °</label>
+              <div class="eingabe-knopf"><input type="text" id="b-richtung" inputmode="numeric" aria-describedby="b-richtung-hinweis b-richtung-fehler">
+                <button type="button" class="klein" id="b-kompass" title="Handy auf den Baum richten">Kompass</button></div>
+              <p class="hinweis" id="b-richtung-hinweis">0 = Nord, 90 = Ost</p>
+              <p class="fehlertext" id="b-richtung-fehler"></p>
+            </div>
+          </div>
+          <p class="hinweis-knopf" id="b-pruef" hidden aria-live="polite"></p>
+          <details class="merk-auf" id="b-merk-auf">
+            <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
+            <p class="hinweis" style="margin:.4rem 0 .1rem">Auszeichnen</p>
+            <div class="art-schnell" id="b-auszeichnen" role="group" aria-label="Auszeichnen"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Güte (geschätzt, RVR-Klassen)</p>
+            <div class="art-schnell" id="b-guete" role="group" aria-label="Güteklasse"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Schäden</p>
+            <div class="art-schnell" id="b-m-schaden" role="group" aria-label="Schäden"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Kronenbruch</p>
+            <div class="art-schnell" id="b-kronenbruch" role="group" aria-label="Kronenbruch"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Habitatbaum-Merkmale</p>
+            <div class="art-schnell" id="b-m-habitat" role="group" aria-label="Habitatbaum-Merkmale"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Zustand</p>
+            <div class="art-schnell" id="b-m-zustand" role="group" aria-label="Zustand"></div>
+            <p class="hinweis">Merkmale wie Bundeswaldinventur 2022, Aufnahmeanweisung 5.3.14 (Kronenbruch 5.3.12). Güteklassen A–D nach RVR, am stehenden Baum nur geschätzt.</p>
+          </details>
           <div class="knopfzeile">
-            <button type="submit" class="haupt gross" data-zaehlung="1">Zählt (1)</button>
-            <button type="submit" class="gross" data-zaehlung="0.5">Grenzbaum (½)</button>
+            <button type="submit" class="haupt gross" data-zaehlung="1" id="b-zaehlt">Zählt (1)</button>
+            <button type="submit" class="gross" data-zaehlung="0.5" id="b-grenz">Grenzbaum (½)</button>
             <button type="button" id="b-abbrechen" hidden>Bearbeiten abbrechen</button>
           </div>
         </form>
@@ -689,6 +751,75 @@
       <div class="karte">
         <div class="punktkopf"><h3 id="h-baeume">Gezählte Bäume</h3><span class="hinweis nur-mobil">← wischen zum Löschen</span></div>
         <ul class="baum-liste" id="baum-liste" aria-labelledby="h-baeume"></ul>
+      </div>
+
+      <div class="karte zk" id="zk-struktur" hidden>
+        <h3>Strukturstichprobe</h3>
+        <p class="hinweis">Bezugsbaum = nächster Baum zum Punkt. Am Bezugsbaum stehen und die 4 nächsten Nachbarn eintragen: Art, BHD, Richtung vom Bezugsbaum aus (Abstand nur fürs Bild).</p>
+        <div class="st-raster" id="st-zeilen"></div>
+        <button type="button" class="klein" id="st-naechster" hidden>Nächsten Baum des Punkts als Bezugsbaum</button>
+        <svg class="st-bild" id="st-bild" viewBox="0 0 300 300" role="img" aria-label="Bezugsbaum mit 4 Nachbarn von oben, Norden oben"></svg>
+        <div class="kacheln" id="st-kacheln" style="grid-template-columns:repeat(3,1fr)"></div>
+        <p class="hinweis">Jeder Wert = Anteil der 4 Nachbarn (0 bis 1). M Durchmischung: andere Art (Gadow 1993, Forst u. Holz 48). T Differenzierung: Mittel von 1 − dünn/dick (Füldner 1995, Forstarchiv 66).
+          W Winkelmaß: Winkel zwischen benachbarten Nachbarn unter 72° (Hui &amp; Gadow 2002, AFJZ 173).</p>
+      </div>
+
+      <div class="karte zk" id="zk-verjuengung" hidden>
+        <h3>Verjüngung</h3>
+        <p class="hinweis">Kreis 1 m: 20–50 cm hoch · Kreis 2 m: über 50 cm hoch bis 6,9 cm BHD · Mitte 5 m nördlich vom Punkt.</p>
+        <div class="kacheln" id="vj-kacheln"></div>
+        <p class="hinweis-knopf" id="vj-r1-hinweis" hidden></p>
+        <label class="zusatz-haken"><input type="checkbox" id="vj-r1"> <span>1-m-Kreis auf 2 m erweitert (unter 4 Pflanzen 20–50 cm)</span></label>
+        <p class="hinweis" style="margin:.5rem 0 .1rem">Baumart</p>
+        <select id="vj-art" hidden tabindex="-1" aria-hidden="true"></select>
+        <div class="art-schnell" id="vj-arten" role="group" aria-label="Baumart der Pflanze"></div>
+        <p class="hinweis" style="margin:.5rem 0 .1rem">Größe (Höhe bzw. BHD)</p>
+        <div class="art-schnell" id="vj-groesse" role="group" aria-label="Größe"></div>
+        <p class="hinweis" style="margin:.5rem 0 .1rem">Verbiss (letzte 12 Monate)</p>
+        <div class="art-schnell" id="vj-verbiss" role="group" aria-label="Verbiss"></div>
+        <div class="knopfzeile">
+          <button type="button" class="haupt gross" id="vj-plus">+1 Pflanze</button>
+          <button type="button" class="gross" id="vj-minus" style="flex:0 1 6rem">−1</button>
+        </div>
+        <p class="hinweis" id="vj-wahl" aria-live="polite"></p>
+        <div class="tabelle-rahmen"><table class="vj-tabelle" id="vj-tabelle"></table></div>
+        <p class="hinweis">Kreise, Größenklassen und Verbiss-Schlüssel (0, 1, 3, 4) wie Bundeswaldinventur 2022, Aufnahmeanweisung 5.4. Unter 4 Pflanzen im 1-m-Kreis: Radius 2 m.</p>
+      </div>
+
+      <div class="karte zk" id="zk-totholz" hidden>
+        <h3>Totholz</h3>
+        <div class="auswahl segment" id="th-art" role="radiogroup" aria-label="Kreis oder Linie">
+          <label><input type="radio" name="th-art" value="kreis" checked> Kreis 5 m</label>
+          <label><input type="radio" name="th-art" value="linie"> Linie</label>
+        </div>
+        <p class="hinweis" id="th-info"></p>
+        <div class="raster zwei eng" id="th-linie-feld" hidden style="grid-template-columns:1fr 1fr">
+          <div class="feld"><label for="th-linien">Richtungen °</label><input type="text" id="th-linien" inputmode="text" aria-describedby="th-linien-fehler"><p class="fehlertext" id="th-linien-fehler"></p></div>
+          <div class="feld"><label for="th-laenge">Länge je Linie m</label><input type="text" id="th-laenge" inputmode="decimal" aria-describedby="th-laenge-fehler"><p class="fehlertext" id="th-laenge-fehler"></p></div>
+        </div>
+        <svg class="st-bild" id="th-bild" viewBox="0 0 300 300" role="img" aria-label="Totholz-Linien von oben, Norden oben" hidden></svg>
+        <div class="kacheln" id="th-kacheln"></div>
+        <h4 class="zk-unter" id="th-eintragen-titel">Stück eintragen</h4>
+        <div id="th-typ-feld">
+          <p class="hinweis" style="margin:.2rem 0 .1rem">Typ</p>
+          <div class="art-schnell" id="th-typ" role="group" aria-label="Typ"></div>
+        </div>
+        <div id="th-linie-wahl-feld" hidden>
+          <p class="hinweis" style="margin:.2rem 0 .1rem">Linie</p>
+          <div class="art-schnell" id="th-linie" role="group" aria-label="Linie"></div>
+        </div>
+        <p class="hinweis" style="margin:.5rem 0 .1rem">Gruppe</p>
+        <div class="art-schnell" id="th-gruppe" role="group" aria-label="Baumartengruppe"></div>
+        <div class="th-masse">
+          <div class="feld"><label for="th-d1" id="th-d1-label">Ø dick cm</label><input type="text" id="th-d1" inputmode="decimal" aria-describedby="th-d1-fehler"><p class="fehlertext" id="th-d1-fehler"></p></div>
+          <div class="feld th-kreis-feld"><label for="th-d2">Ø dünn cm</label><input type="text" id="th-d2" inputmode="decimal" aria-describedby="th-d2-hinweis th-d2-fehler"><p class="hinweis" id="th-d2-hinweis">freiwillig</p><p class="fehlertext" id="th-d2-fehler"></p></div>
+          <div class="feld th-kreis-feld"><label for="th-laenge-st" id="th-l-label">Länge m</label><input type="text" id="th-laenge-st" inputmode="decimal" aria-describedby="th-laenge-st-fehler"><p class="fehlertext" id="th-laenge-st-fehler"></p></div>
+        </div>
+        <p class="hinweis" style="margin:.3rem 0 .1rem">Zersetzung</p>
+        <div class="art-schnell" id="th-zersetzung" role="group" aria-label="Zersetzungsgrad"></div>
+        <div class="knopfzeile"><button type="button" class="haupt gross" id="th-plus">Stück eintragen</button></div>
+        <ul class="baum-liste" id="th-liste" style="margin-top:.6rem" aria-label="Totholzstücke"></ul>
+        <p class="hinweis" id="th-quelle"></p>
       </div>
 
       <details class="karte aufklapp" id="ap-plot-karte">
@@ -755,6 +886,9 @@
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
         <button type="button" id="x-ergebnisse">Ergebnisse (wzp_ergebnisse.csv)</button>
         <button type="button" id="x-rinde">Rindenmuster (wzp_rinde.csv)</button>
+        <button type="button" id="x-struktur" hidden>Struktur (wzp_struktur.csv)</button>
+        <button type="button" id="x-verjuengung" hidden>Verjüngung (wzp_verjuengung.csv)</button>
+        <button type="button" id="x-totholz" hidden>Totholz (wzp_totholz.csv)</button>
       </div>
     </div>
     <div class="karte">
@@ -955,6 +1089,17 @@
           2. Messung 1 mit Blick Nord oder Süd: Kreuz auf die Linie, „Abstand messen“, Stammkanten ziehen, „Kanten fertig“. 3. Ein Viertel um den Baum gehen (die App zeigt die Grad),
           Messung 2 mit Blick Ost oder West. Der BHD ist das Mittel der zwei Messungen. Es wird nur BHD (und Höhe) dieses Baums ergänzt; kein neuer Baum, kein Abstand überschrieben.
           Im Baumplot zeigen zwei orange Striche am Baum die gemessenen Durchmesser.</li>
+        <li><strong>Verfahren je Punkt</strong> (beim Punkt anlegen): <em>WZP</em>, <em>n Bäume</em> oder <em>Probekreis</em>. Der nächste Punkt im Bestand übernimmt die Wahl.
+          <em>n Bäume</em> (6-Baum-Stichprobe nach Prodan, n wählbar 3–20): die n nächsten Bäume ab 7 cm mit BHD, Abstand bis zur Rinde und Richtung;
+          N = n · 10 000 / (π r²), r = Abstand bis zur Mitte des n-ten Baums. <em>Probekreis</em>: ein oder mehrere Kreise mit BHD-Schwelle
+          (z. B. 6 m ab 7 cm, 12 m ab 30 cm); jeder Baum zählt im größten Kreis, dessen Schwelle er erreicht. Beim Eintragen prüft die App gleich, ob der Baum zählt.
+          Der Baumplot zeigt die Kreise orange.</li>
+        <li><strong>Zusätzlich am Punkt</strong> (Haken beim Punkt): <em>Struktur</em> (Bezugsbaum = nächster Baum, 4 Nachbarn → Durchmischung M, Differenzierung T, Winkelmaß W),
+          <em>Verjüngung</em> (Kreis 1 m und 2 m, 5 m nördlich; Art, Größe, Verbiss antippen, „+1 Pflanze“), <em>Totholz</em> (Kreis 5 m oder Linien, Stücke mit Typ, Gruppe, Durchmesser, Länge, Zersetzung).
+          Die Karten dazu stehen am Punkt unter „Gezählte Bäume“; Ergebnisse in der Auswertung, im Bestandsheft (Seite „Weitere Aufnahmen“) und im Export.</li>
+        <li><strong>Schäden, Habitat, Güte, Auszeichnen</strong> (beim Baum eintragen aufklappen, freiwillig): Merkmale wie BWI 2022, Güte A–D (geschätzt),
+          Z-Baum / Entnahme / Habitatbaum. Die Auswertung rechnet je ha und zeigt die Auszeigeliste, auch im Bestandsheft.</li>
+        <li><strong>Oberhöhe H100</strong> (Auswertung): mittlere Höhe der 100 stärksten Stämme je ha, aus den aufgenommenen Bäumen (Höhe gemessen, sonst Höhenkurve).</li>
         <li>Unter <strong>Daten</strong> nach jedem Waldgang „Sicherung jetzt …“ drücken. Die Daten liegen sonst nur in diesem Browser.</li>
       </ol>
       <h3>Kamera-Relaskop</h3>
@@ -1277,6 +1422,36 @@
         </div>
       </div>
       <fieldset style="margin-top:.8rem">
+        <legend>Verfahren am Punkt</legend>
+        <div class="auswahl segment" id="p-vf-auswahl">
+          <label><input type="radio" name="vf" value="wzp" checked> WZP</label>
+          <label><input type="radio" name="vf" value="sechs"> n Bäume</label>
+          <label><input type="radio" name="vf" value="kreis"> Probekreis</label>
+        </div>
+        <div id="p-vf-sechs" hidden>
+          <div class="raster zwei eng" style="margin-top:.5rem;grid-template-columns:8rem 1fr;align-items:end">
+            <div class="feld">
+              <label for="p-n">Zahl der Bäume</label>
+              <input type="text" id="p-n" inputmode="numeric" value="6" aria-describedby="p-n-fehler">
+              <p class="fehlertext" id="p-n-fehler"></p>
+            </div>
+            <p class="hinweis">6-Baum-Stichprobe nach Prodan: die n nächsten Bäume ab 7 cm BHD mit Abstand (bis Rinde) und Richtung. Kein Zählfaktor nötig.</p>
+          </div>
+        </div>
+        <div id="p-vf-kreis" hidden>
+          <div class="art-schnell" id="p-kreis-vorlagen" role="group" aria-label="Kreise vorbelegen" style="margin-top:.5rem">
+            <button type="button" data-kreise="12.62/7">500 m² · r 12,62 m</button>
+            <button type="button" data-kreise="17.84/7">1000 m² · r 17,84 m</button>
+            <button type="button" data-kreise="">Eigene Kreise</button>
+          </div>
+          <div class="kreis-zeilen" id="p-kreis-zeilen"></div>
+          <button type="button" class="klein" id="p-kreis-plus" style="margin-top:.4rem">+ Kreis</button>
+          <p class="fehlertext" id="p-kreise-fehler"></p>
+          <p class="hinweis">Radius waagerecht. Jeder Baum zählt im größten Kreis, dessen BHD-Schwelle er erreicht. Radien und Schwellen aus eurer Inventuranweisung nehmen.
+            Vorlagen 500 m² und 1000 m² ab 7 cm: Probekreisinventur der NW-FVA (Meyer &amp; Fricke 2018).</p>
+        </div>
+      </fieldset>
+      <fieldset style="margin-top:.8rem" id="p-k-feld">
         <legend>Zählfaktor k (m²/ha)</legend>
         <div class="auswahl segment" id="p-k-auswahl">
           <label><input type="radio" name="k" value="1"> 1 <span class="hinweis" data-winkel="1"></span></label>
@@ -1436,6 +1611,13 @@
           <p class="hinweis">Dann rechnet die App <strong>nicht</strong> zusätzlich um.</p>
         </div>
       </div>
+      <fieldset style="margin-top:.8rem">
+        <legend>Zusätzlich an diesem Punkt</legend>
+        <label class="haken zusatz-haken"><input type="checkbox" id="p-z-struktur"> <span><b>Strukturstichprobe</b><br><span class="hinweis">nächster Baum + seine 4 Nachbarn → Durchmischung, Differenzierung, Winkelmaß</span></span></label>
+        <label class="haken zusatz-haken"><input type="checkbox" id="p-z-verjuengung"> <span><b>Verjüngung</b><br><span class="hinweis">Kreis 1 m (20–50 cm hoch) und 2 m (über 50 cm bis 6,9 cm BHD): Art, Größe, Verbiss</span></span></label>
+        <label class="haken zusatz-haken"><input type="checkbox" id="p-z-totholz"> <span><b>Totholz</b><br><span class="hinweis">Kreis 5 m oder Linie</span></span></label>
+        <p class="hinweis">Der nächste Punkt im Bestand übernimmt Verfahren und Zusätze.</p>
+      </fieldset>
       <div class="feld" style="margin-top:.8rem">
         <label for="p-notiz">Notiz (freiwillig)</label>
         <textarea id="p-notiz" name="notiz" maxlength="200" aria-describedby="p-notiz-hinweis"></textarea>
@@ -1876,27 +2058,221 @@ const WZP = (function () {
     return { h: hoeheAusKurve(k, baum.bhd_cm), quelle: kurven.jeArt[baum.baumart] ? "kurve_art" : "kurve_alle" };
   }
 
+  /* ----- Weitere Verfahren am Punkt (statt Winkelzählprobe) -----
+     n Bäume, Standard 6 (Prodan 1968, Forst- u. Holzwirt 23: 225–226; Formeln nach Suzuki 2012, Uni Freiburg):
+       r₆ = Abstand bis zur Mitte des 6. nächsten Baums (= Abstand bis Rinde + d₆/2), N/ha = 6 · 10 000 / (π · r₆²),
+       G/ha = 2500 / r₆² · Σ d² (d in m) – jeder der 6 Bäume steht für 10 000 / (π · r₆²) Stämme je ha.
+     Probekreis (fest oder konzentrisch): jeder Baum zählt im größten Kreis, dessen BHD-Schwelle er erreicht,
+       und steht für 10 000 / (π · r²) Stämme je ha (r waagerecht). */
+  function verfahren(p) { return p && (p.verfahren === "sechs" || p.verfahren === "kreis") ? p.verfahren : "wzp"; }
+  const kreisFaktor = (r) => (r > 0 ? 10000 / (Math.PI * r * r) : null);
+  /** Kreis eines Baums: Index des größten Kreises, dessen Schwelle (BHD ab, cm) der Baum erreicht; null ohne BHD oder unter allen Schwellen */
+  function kreisIndex(kreise, bhdCm) {
+    if (!Array.isArray(kreise) || bhdCm == null) return null;
+    let i = null;
+    kreise.forEach((k, j) => { if (k && k.r > 0 && bhdCm >= k.ab && (i == null || k.r > kreise[i].r)) i = j; });
+    return i;
+  }
+  /** 6-Baum-Stichprobe: die 6 Bäume mit dem kleinsten waagerechten Abstand zur Mitte; null, solange keine 6 mit Abstand da sind */
+  function sechsRadius(baeume, n = 6) {
+    const m = baeume.filter((b) => b.abstand_h_m != null).sort((a, b) => a.abstand_h_m - b.abstand_h_m);
+    return m.length >= n ? { r6: m[n - 1].abstand_h_m, sechs: m.slice(0, n), n } : null;
+  }
+  /** Zahl der Bäume bei der n-Baum-Stichprobe (Standard 6 wie Prodan; gleiche Rechnung mit n statt 6) */
+  const nBaeume = (p) => (Number.isInteger(p && p.n_baeume) && p.n_baeume >= 3 && p.n_baeume <= 20 ? p.n_baeume : 6);
+
   /** Auswertung eines Punkts. formzahl(art) liefert die Formzahl. */
   function punktAuswerten(punkt, baeume, kurven, formzahl) {
-    const K = wirksamerZaehlfaktor(punkt);
+    const vf = verfahren(punkt);
+    const K = vf === "wzp" ? wirksamerZaehlfaktor(punkt) : null;
+    const sechs = vf === "sechs" ? sechsRadius(baeume, nBaeume(punkt)) : null;
     const zeilen = baeume.map((b) => {
       const hq = hoeheFuer(b, kurven);
-      const w = b.zaehlung * K;                                   // Beitrag zu G/ha
-      const n = b.bhd_cm != null ? w / grundflaeche(b.bhd_cm) : null;   // Stämme/ha
-      const v = hq.h != null ? w * hq.h * formzahl(b.baumart) : null;   // m³/ha
-      return { baum: b, w, n, h: hq.h, hQuelle: hq.quelle, v };
+      let w, n, kreis = null, zaehlt = true;
+      if (vf === "wzp") {
+        w = b.zaehlung * K;                                                  // Beitrag zu G/ha
+        n = b.bhd_cm != null ? w / grundflaeche(b.bhd_cm) : null;            // Stämme/ha
+      } else {
+        let f = null;
+        if (vf === "sechs") { f = sechs ? kreisFaktor(sechs.r6) : null; zaehlt = !sechs || sechs.sechs.includes(b); }
+        else {
+          kreis = kreisIndex(punkt.kreise, b.bhd_cm);
+          const r = kreis != null ? punkt.kreise[kreis].r : null;
+          f = kreisFaktor(r);
+          zaehlt = b.bhd_cm == null || (kreis != null && (b.abstand_h_m == null || b.abstand_h_m <= r + 1e-9));
+        }
+        n = zaehlt ? f : 0;
+        w = !zaehlt ? 0 : n == null || b.bhd_cm == null ? null : n * grundflaeche(b.bhd_cm);
+      }
+      const v = w === 0 ? 0 : (w != null && hq.h != null ? w * hq.h * formzahl(b.baumart) : null);   // m³/ha
+      return { baum: b, w, n, h: hq.h, hQuelle: hq.quelle, v, kreis, zaehlt };
     });
-    const fehltD = zeilen.some((z) => z.n == null);
-    const fehltH = zeilen.some((z) => z.h == null);
-    const G = summe(zeilen.map((z) => z.w));
+    const zaehlen = zeilen.filter((z) => z.w !== 0 || vf === "wzp");
+    const fehltG = zeilen.some((z) => z.w == null) || (vf === "sechs" && !sechs);
+    const fehltD = fehltG || zeilen.some((z) => z.n == null);
+    const fehltH = zaehlen.some((z) => z.h == null);
+    const G = fehltG ? null : summe(zeilen.map((z) => z.w));
     const N = fehltD ? null : summe(zeilen.map((z) => z.n));
-    const V = fehltH ? null : summe(zeilen.map((z) => z.v));
+    const V = fehltH || fehltG ? null : summe(zeilen.map((z) => z.v));
     const dg = N ? 100 * Math.sqrt(4 / Math.PI * G / N) : null;
-    const dm = N ? summe(zeilen.map((z) => z.n * z.baum.bhd_cm)) / N : null;
-    const hg = (!fehltH && G > 0) ? summe(zeilen.map((z) => z.w * z.h)) / G : null;
+    const dm = N ? summe(zeilen.map((z) => (z.n ? z.n * z.baum.bhd_cm : 0))) / N : null;
+    const hg = (!fehltH && G > 0) ? summe(zeilen.map((z) => (z.w ? z.w * z.h : 0))) / G : null;
     return {
-      punkt, K, zaehlung: summe(baeume.map((b) => b.zaehlung)), G, N, V, dg, dm, hg,
-      fehltD, fehltH, zeilen,
+      punkt, verfahren: vf, K, r6: sechs ? sechs.r6 : null, zaehlung: vf === "wzp" ? summe(baeume.map((b) => b.zaehlung)) : zeilen.filter((z) => z.zaehlt).length,
+      G, N, V, dg, dm, hg, fehltG, fehltD, fehltH, zeilen,
+    };
+  }
+
+  /* ----- Zusatzaufnahmen am Punkt ----- */
+  /** Strukturstichprobe am Bezugsbaum mit 4 Nachbarn (Anteile, je 0 bis 1):
+      Durchmischung M = Anteil Nachbarn anderer Art (Gadow 1993, Forst u. Holz 48: 601–606),
+      Differenzierung T = Mittel von 1 − dünn/dick (Füldner 1995, Forstarchiv 66: 235–240),
+      Winkelmaß W = Anteil der Winkel zwischen benachbarten Nachbarn unter 72° (Hui & Gadow 2002, AFJZ 173: 173–176; 4 Nachbarn).
+      M braucht die Arten, T die BHD, W die Richtungen (vom Bezugsbaum aus) – fehlt etwas, bleibt der Wert leer. */
+  const STANDARDWINKEL = 72;
+  function strukturWerte(bezug, nachbarn) {
+    const n = (nachbarn || []).filter((x) => x && x.baumart);
+    if (!bezug || !bezug.baumart || n.length < 4) return null;
+    const v = n.slice(0, 4);
+    const M = v.filter((x) => x.baumart !== bezug.baumart).length / 4;
+    const T = bezug.bhd_cm > 0 && v.every((x) => x.bhd_cm > 0)
+      ? summe(v.map((x) => 1 - Math.min(x.bhd_cm, bezug.bhd_cm) / Math.max(x.bhd_cm, bezug.bhd_cm))) / 4 : null;
+    let W = null, winkel = null;
+    if (v.every((x) => x.richtung_grad != null)) {
+      const r = v.map((x) => ((x.richtung_grad % 360) + 360) % 360).sort((a, b) => a - b);
+      winkel = r.map((g, i) => { const d = ((r[(i + 1) % 4] - g) + 360) % 360; return { von: g, grad: d > 180 ? 360 - d : d }; });
+      W = winkel.filter((w) => w.grad < STANDARDWINKEL).length / 4;
+    }
+    return { M, T, W, winkel };
+  }
+  /** Verjüngung nach Bundeswaldinventur 2022, Aufnahmeanweisung 5.4: Kreis 1 m für 20–50 cm Höhe (unter 4 Pflanzen → 2 m),
+      Kreis 2 m für über 50 cm Höhe bis 6,9 cm BHD; Größenklassen 1, 2, 5, 6; Verbiss 0, 1, 3, 4 (letzte 12 Monate). */
+  const VJ_GROESSEN = [
+    { key: "20_50", text: "20–50 cm", lang: "20–50 cm hoch", kreis: 1, bwi: null },
+    { key: "50_130", text: "50–130 cm", lang: "über 50 bis 130 cm hoch", kreis: 2, bwi: 1 },
+    { key: "ueber130", text: "> 130 cm", lang: "über 130 cm hoch bis 4,9 cm BHD", kreis: 2, bwi: 2 },
+    { key: "bhd5", text: "5–5,9 cm", lang: "5,0–5,9 cm BHD", kreis: 2, bwi: 5 },
+    { key: "bhd6", text: "6–6,9 cm", lang: "6,0–6,9 cm BHD", kreis: 2, bwi: 6 }];
+  const VERBISS = [[0, "kein", "kein Verbiss"], [1, "Terminal", "nur Terminalknospe"], [3, "Seitentriebe", "mind. 3 Seitentriebe im oberen Drittel, Terminalknospe nicht"],
+    [4, "beides", "Seitentriebe und Terminalknospe"]];
+  const VJ_MIN_1M = 4;
+  function verjuengungAuswerten(eintraege, r1) {
+    const jeArt = {}, jeGroesse = {};
+    let ha = 0, haVerb = 0, pflanzen = 0, n1 = 0;
+    for (const e of eintraege || []) {
+      const g = VJ_GROESSEN.find((x) => x.key === e.groesse); if (!g || !(e.anzahl > 0)) continue;
+      const f = kreisFaktor(g.kreis === 1 ? (r1 === 2 ? 2 : 1) : 2) * e.anzahl;
+      ha += f; pflanzen += e.anzahl; if (g.kreis === 1) n1 += e.anzahl;
+      if (e.verbiss === 1 || e.verbiss === 4) haVerb += f;
+      const a = jeArt[e.baumart] = jeArt[e.baumart] || { pflanzen: 0, ha: 0, verbissHa: 0, jeGroesse: {} };
+      a.pflanzen += e.anzahl; a.ha += f; if (e.verbiss === 1 || e.verbiss === 4) a.verbissHa += f;
+      a.jeGroesse[g.key] = (a.jeGroesse[g.key] || 0) + f;
+      jeGroesse[g.key] = (jeGroesse[g.key] || 0) + f;
+    }
+    return { pflanzen, proHa: ha, jeArt, jeGroesse, n1, terminalProzent: ha > 0 ? 100 * haVerb / ha : null };
+  }
+  /** Totholz nach BWI 3, Aufnahmeanweisung 5.9 (Kreis 5 m, ab 10 cm am dickeren Ende, Stöcke ab 20 cm; Typ, Gruppe, Zersetzung 1–4).
+      Volumen je Stück: zwei Durchmesser → Kegelstumpf π·L/12·(d₁² + d₁d₂ + d₂²), ein Durchmesser → Walze π/4·d²·L (Geometrie).
+      Linie (liegendes Totholz): V = π² · Σ d² / (8 · L), d in cm an der Kreuzung, L in m → m³/ha (Van Wagner 1968, Forest Science 14: 20–26). */
+  const TOTHOLZ_TYPEN = [[11, "liegend, ganzer Baum mit Wurzelanlauf", "liegend"], [12, "liegend, Stammstück mit Wurzelanlauf", "liegend"],
+    [13, "liegend, Stück ohne Wurzelanlauf", "liegend"], [2, "stehend, ganzer Baum", "stehend"], [3, "stehend, Bruchstück ab 1,3 m", "stehend"],
+    [4, "Wurzelstock unter 1,3 m", "stehend"], [5, "Abfuhrrest, aufgeschichtet", "liegend"]];
+  const TOTHOLZ_GRUPPEN = [[1, "Nadelholz"], [2, "Laubholz außer Eiche"], [3, "Eiche"]];
+  const ZERSETZUNG = [[1, "unzersetzt, Rinde am Stamm"], [2, "beginnend, Holz noch fest"], [3, "fortgeschritten, Splint weich"], [4, "stark, Holz durchgehend weich"]];
+  function totholzVolumen(d1Cm, d2Cm, laengeM) {
+    if (!(d1Cm > 0) || !(laengeM > 0)) return null;
+    const a = d1Cm / 100, b = d2Cm > 0 ? d2Cm / 100 : null;
+    return b != null ? Math.PI * laengeM / 12 * (a * a + a * b + b * b) : Math.PI / 4 * a * a * laengeM;
+  }
+  function totholzAuswerten(aufbau, stuecke) {
+    const a = aufbau || {}, liste = stuecke || [], jeZ = { 1: 0, 2: 0, 3: 0, 4: 0 }, jeZs = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let V = 0, liegend = 0, stehend = 0;
+    if (a.art === "linie") {
+      const L = (a.linien || []).length * (a.laenge || 0);
+      if (!(L > 0)) return null;
+      const k = Math.PI ** 2 / (8 * L);
+      for (const s of liste) { if (!(s.d1_cm > 0)) continue; const v = k * s.d1_cm ** 2; V += v; liegend += v; if (jeZ[s.zersetzung] != null) jeZ[s.zersetzung] += v; }
+      return { V, liegend, stehend, jeZersetzung: jeZ, jeZersetzungStehend: jeZs, n: liste.length, L };
+    }
+    const f = kreisFaktor(a.r > 0 ? a.r : 5);
+    for (const s of liste) {
+      const v0 = totholzVolumen(s.d1_cm, s.d2_cm, s.laenge_m); if (v0 == null) continue;
+      const v = v0 * f, t = TOTHOLZ_TYPEN.find((x) => x[0] === s.typ);
+      const steht = t && t[2] === "stehend";
+      V += v; if (steht) stehend += v; else liegend += v;
+      if (jeZ[s.zersetzung] != null) { jeZ[s.zersetzung] += v; if (steht) jeZs[s.zersetzung] += v; }
+    }
+    return { V, liegend, stehend, jeZersetzung: jeZ, jeZersetzungStehend: jeZs, n: liste.length };
+  }
+  /** Merkmale am Baum (vorhanden ja/nein) wie Bundeswaldinventur 2022, Aufnahmeanweisung 5.3.14 „Bäume mit besonderen Merkmalen“;
+      Kronenbruch wie 5.3.12 (0 kein, 1 bis 3 m abgebrochen, 2 über 3 m). Güte: Güteklassen A–D der Rahmenvereinbarung Rohholzhandel (RVR), am stehenden Baum geschätzt.
+      Auszeichnen: Z-Baum, Entnahme, Habitatbaum (bleibt) – Auszeigeliste. */
+  const BAUM_MERKMALE = [
+    ["schaele_neu", "Schäle (< 12 Monate)", "schaden"], ["schaele_alt", "Schäle (> 12 Monate)", "schaden"], ["ruecke", "Rücke-/Fällschaden", "schaden"],
+    ["harzlachten", "Harzlachten", "schaden"], ["pilz", "Pilzkonsolen", "schaden"], ["kaefer", "Käferbohrlöcher", "schaden"],
+    ["rinde", "lose Rinde / Rindentaschen", "schaden"], ["sonst", "sonstige Beschädigung", "schaden"],
+    ["stammfaeule", "Stammfäule", "habitat"], ["verletzung", "Stammverletzung", "habitat"], ["mulm", "Mulmhöhle", "habitat"],
+    ["saftfluss", "Schleim-/Saftfluss", "habitat"], ["hoehle", "Höhlenbaum", "habitat"], ["zopf", "Zopftrocknis", "habitat"],
+    ["kronentotholz", "Kronentotholz", "habitat"], ["biotopbaum", "markierter Biotopbaum", "habitat"],
+    ["frisch_tot", "frisch abgestorben", "zustand"], ["tot", "tot", "zustand"]];
+  const KRONENBRUCH = [[0, "kein"], [1, "Wipfelbruch bis 3 m"], [2, "Kronenbruch über 3 m"]];
+  const GUETE = ["A", "B", "C", "D"];
+  const AUSZEICHNEN = [["z", "Z-Baum"], ["entnahme", "Entnahme"], ["habitat", "Habitatbaum"]];
+  /** je ha: Stämme mit Merkmal, Güte, Kronenbruch; Auszeichnung mit N, G, V je ha. zeilen aller Punkte, m = Zahl der Punkte. null, wenn nichts erfasst. */
+  function merkmaleAuswerten(zeilen, m) {
+    const mit = zeilen.filter((z) => { const b = z.baum; return (b.merkmale && b.merkmale.length) || b.kronenbruch > 0 || b.guete || b.auszeichnen; });
+    if (!mit.length || !(m > 0)) return null;
+    const zaehl = (test) => { const q = zeilen.filter((z) => z.n > 0 && test(z.baum)); return { baeume: q.length, N: summe(q.map((z) => z.n)) / m,
+      G: q.some((z) => z.w == null) ? null : summe(q.map((z) => z.w)) / m, V: q.some((z) => z.v == null) ? null : summe(q.map((z) => z.v)) / m }; };
+    return {
+      ohneN: zeilen.filter((z) => z.n == null).length,
+      merkmale: BAUM_MERKMALE.map(([key, text, gruppe]) => ({ key, text, gruppe, ...zaehl((b) => (b.merkmale || []).includes(key)) })).filter((x) => x.baeume),
+      kronenbruch: [1, 2].map((k) => ({ code: k, ...zaehl((b) => b.kronenbruch === k) })).filter((x) => x.baeume),
+      guete: GUETE.map((g) => ({ guete: g, ...zaehl((b) => b.guete === g) })).filter((x) => x.baeume),
+      auszeichnen: AUSZEICHNEN.map(([key, text]) => ({ key, text, ...zaehl((b) => b.auszeichnen === key) })).filter((x) => x.baeume),
+    };
+  }
+  /** Oberhöhe H100 = mittlere Höhe der 100 stärksten Stämme je ha (Albert et al. 2024, NW-FVA-Ertragstafeln, Glossar).
+      Aus den aufgenommenen Bäumen: jeder Baum steht für n Stämme/ha (n / Zahl der Punkte); nach BHD absteigend,
+      bis 100 Stämme/ha erreicht sind (der letzte nur anteilig). Höhe gemessen, sonst aus der Höhenkurve.
+      Hat der Bestand unter 100 Stämme/ha, gilt der Mittelwert aller. Ergebnis { h100, d100, n } oder null (BHD oder Höhe fehlt). */
+  const OBERHOEHE_N = 100;
+  function oberhoehe(zeilen, m) {
+    const z = zeilen.filter((x) => x.n > 0);
+    if (!z.length || !(m > 0) || z.some((x) => x.baum.bhd_cm == null)) return null;
+    z.sort((a, b) => b.baum.bhd_cm - a.baum.bhd_cm);
+    let rest = OBERHOEHE_N, sh = 0, sd = 0, sn = 0, k = 0;
+    for (const x of z) {
+      if (rest <= 1e-9) break;
+      if (x.h == null) return null;
+      const g = Math.min(rest, x.n / m);
+      sh += g * x.h; sd += g * x.baum.bhd_cm ** 2; sn += g; rest -= g; k++;
+    }
+    return sn > 0 ? { h100: sh / sn, d100: Math.sqrt(sd / sn), n: k, nHa: sn } : null;
+  }
+  /** Zusatzaufnahmen eines Bestands: Mittel über die Punkte, an denen sie gemacht wurden */
+  function zusatzAuswerten(punkte, verjuengung, totholz) {
+    const mit = (f) => punkte.filter((p) => p.zusatz && p.zusatz[f]);
+    const st = mit("struktur").map((p) => strukturWerte(p.struktur && p.struktur.bezug, p.struktur && p.struktur.nachbarn)).filter(Boolean);
+    const mw = (f) => { const w = st.map((x) => x[f]).filter((x) => x != null); return w.length ? { mittel: mittel(w), n: w.length, werte: w } : null; };
+    const vjP = mit("verjuengung").map((p) => ({ p, e: verjuengungAuswerten((verjuengung || []).filter((v) => v.punktId === p.id), p.vj_r1) }));
+    const vjArt = {};
+    for (const { e } of vjP) for (const [art, a] of Object.entries(e.jeArt)) {
+      const z = vjArt[art] = vjArt[art] || { ha: 0, verbissHa: 0, jeGroesse: {} }; z.ha += a.ha / vjP.length; z.verbissHa += a.verbissHa / vjP.length;
+      for (const [g, h] of Object.entries(a.jeGroesse)) z.jeGroesse[g] = (z.jeGroesse[g] || 0) + h / vjP.length; }
+    const vjGr = {};
+    for (const { e } of vjP) for (const [g, h] of Object.entries(e.jeGroesse)) vjGr[g] = (vjGr[g] || 0) + h / vjP.length;
+    const vjHa = vjP.length ? mittel(vjP.map((x) => x.e.proHa)) : null, vjVerb = summe(Object.values(vjArt).map((z) => z.verbissHa));
+    const thP = mit("totholz").map((p) => ({ p, e: totholzAuswerten(p.totholz, (totholz || []).filter((t) => t.punktId === p.id)) })).filter((x) => x.e);
+    const thZ = { 1: 0, 2: 0, 3: 0, 4: 0 }, thZs = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    for (const { e } of thP) for (const z of [1, 2, 3, 4]) { thZ[z] += e.jeZersetzung[z] / thP.length; thZs[z] += e.jeZersetzungStehend[z] / thP.length; }
+    const thArt = [...new Set(thP.map((x) => (x.p.totholz && x.p.totholz.art) || "kreis"))];
+    return {
+      struktur: st.length ? { n: st.length, M: mw("M"), T: mw("T"), W: mw("W") } : null,
+      verjuengung: vjP.length ? { n: vjP.length, st: statistik(vjP.map((x) => x.e.proHa)), proHa: vjHa, jeArt: vjArt, jeGroesse: vjGr,
+        terminalProzent: vjHa > 0 ? 100 * vjVerb / vjHa : null } : null,
+      totholz: thP.length ? { n: thP.length, st: statistik(thP.map((x) => x.e.V)), liegend: mittel(thP.map((x) => x.e.liegend)),
+        stehend: mittel(thP.map((x) => x.e.stehend)), jeZersetzung: thZ, jeZersetzungStehend: thZs, arten: thArt } : null,
     };
   }
 
@@ -1972,9 +2348,15 @@ const WZP = (function () {
     return erg;
   }
 
+  /** Kreise als Text, z. B. „6/7|12/30“ (Radius m / BHD ab cm, Dezimalpunkt) – so stehen sie auch in der Punkte-CSV */
+  function kreiseText(kreise) { return Array.isArray(kreise) ? kreise.filter((k) => k && k.r > 0).map((k) => `${k.r}/${k.ab}`).join("|") : ""; }
+  function kreiseLesen(t) {
+    const k = String(t || "").split("|").map((x) => x.trim()).filter(Boolean).map((x) => { const [r, ab] = x.split("/").map((v) => Number(String(v).replace(",", "."))); return { r, ab }; });
+    return k.length && k.every((q) => q.r > 0 && q.r <= 50 && q.ab >= 0 && q.ab <= 250) ? k.sort((a, b) => a.r - b.r) : null;
+  }
   /** Auswertung eines Bestands. punkte: [{id, punkt, k, hang_grad, hang_durch_geraet}],
       baeume: [{punktId, baumart, zaehlung, bhd_cm, hoehe_m}], flaeche_ha: Zahl oder null. */
-  function bestandAuswerten(punkte, baeume, formzahl, flaeche_ha, hmBestand) {
+  function bestandAuswerten(punkte, baeume, formzahl, flaeche_ha, hmBestand, zusatz) {
     const kurven = hoehenkurven(baeume);
     const pe = punkte.map((p) => punktAuswerten(p, baeume.filter((b) => b.punktId === p.id), kurven, formzahl));
     const m = pe.length;
@@ -1984,17 +2366,17 @@ const WZP = (function () {
     const dg = (Gm != null && Nm) ? 100 * Math.sqrt(4 / Math.PI * Gm / Nm) : null;
     const nSum = st.N ? summe(alle.map((z) => z.n)) : 0;
     const dm = (st.N && nSum > 0) ? summe(alle.map((z) => z.n * z.baum.bhd_cm)) / nSum : null;
-    const wSum = summe(alle.map((z) => z.w));
-    const hg = (alle.every((z) => z.h != null) && wSum > 0) ? summe(alle.map((z) => z.w * z.h)) / wSum : null;
+    const wNull = alle.some((z) => z.w == null), wSum = wNull ? null : summe(alle.map((z) => z.w));
+    const hg = (!wNull && alle.every((z) => z.h != null || z.w === 0) && wSum > 0) ? summe(alle.map((z) => (z.w ? z.w * z.h : 0))) / wSum : null;
 
     // je Baumart: Summe über alle Punkte / Zahl der Punkte
     const arten = [...new Set(alle.map((z) => z.baum.baumart))].sort();
     const jeArt = arten.map((art) => {
       const z = alle.filter((x) => x.baum.baumart === art);
-      const G = summe(z.map((x) => x.w)) / m;
+      const G = z.some((x) => x.w == null) ? null : summe(z.map((x) => x.w)) / m;
       const N = z.some((x) => x.n == null) ? null : summe(z.map((x) => x.n)) / m;
       const V = z.some((x) => x.v == null) ? null : summe(z.map((x) => x.v)) / m;
-      return { art, G, anteil: wSum > 0 ? 100 * G * m / wSum : null, N, V };
+      return { art, G, anteil: G != null && wSum > 0 ? 100 * G * m / wSum : null, N, V };
     });
 
     // Durchmesserverteilung: Stämme/ha je Stufe [u, u + 4)
@@ -2023,14 +2405,21 @@ const WZP = (function () {
       fh[art] = { hm, hmQuelle: hs.length ? `Mittel aus ${hs.length} ${hs.length === 1 ? "Höhe" : "Höhen"}` : hm != null ? "Eingabe Bestand" : "",
         fh: hm != null ? fhWert(art, hm) : null, tarif: FH_ARTEN[art] || null };
     }
-    for (const a of jeArt) { a.hm = fh[a.art].hm; a.hmQuelle = fh[a.art].hmQuelle; a.fh = fh[a.art].fh; a.tarif = fh[a.art].tarif; a.vFH = a.fh != null ? a.G * a.fh : null; }
-    pe.forEach((x) => { x.vFH = summe(x.zeilen.map((z) => (fh[z.baum.baumart].fh != null ? z.w * fh[z.baum.baumart].fh : 0))); });
-    const gMitFH = summe(alle.filter((z) => fh[z.baum.baumart].fh != null).map((z) => z.w));
+    for (const a of jeArt) { a.hm = fh[a.art].hm; a.hmQuelle = fh[a.art].hmQuelle; a.fh = fh[a.art].fh; a.tarif = fh[a.art].tarif; a.vFH = a.fh != null && a.G != null ? a.G * a.fh : null; }
+    pe.forEach((x) => { x.vFH = x.G == null ? null : summe(x.zeilen.map((z) => (fh[z.baum.baumart].fh != null ? z.w * fh[z.baum.baumart].fh : 0))); });
+    const gMitFH = wNull ? 0 : summe(alle.filter((z) => fh[z.baum.baumart].fh != null).map((z) => z.w));
     const fhAnteil = wSum > 0 ? 100 * gMitFH / wSum : null;
+    const ober = oberhoehe(alle, m), merkmale = merkmaleAuswerten(alle, m);
+    const jeVerfahren = ["wzp", "sechs", "kreis"].map((vf) => {
+      const q = pe.filter((x) => x.verfahren === vf);
+      return q.length ? { verfahren: vf, punkte: q.length, G: statistik(q.map((x) => x.G)), N: statistik(q.map((x) => x.N)),
+        ks: [...new Set(q.map((x) => x.punkt.k))], ns: [...new Set(q.map((x) => nBaeume(x.punkt)))], kreise: [...new Set(q.map((x) => kreiseText(x.punkt.kreise)))].filter(Boolean) } : null;
+    }).filter(Boolean);
     st.VFH = gMitFH > 0 ? statistik(pe.map((x) => x.vFH)) : null;
 
     return {
-      punkteAnzahl: m, punkte: pe, st, dg, dm, hg, jeArt, stufen, kurven, gesamt, fhAnteil,
+      punkteAnzahl: m, punkte: pe, st, dg, dm, hg, ober, merkmale, jeArt, stufen, kurven, gesamt, fhAnteil, jeVerfahren,
+      zusatz: zusatz ? zusatzAuswerten(punkte, zusatz.verjuengung, zusatz.totholz) : null,
       unvollstaendigN: pe.filter((x) => x.N == null).length,
       unvollstaendigV: pe.filter((x) => x.V == null).length,
     };
@@ -2051,12 +2440,20 @@ const WZP = (function () {
     add("bestand", "", "dg_cm", erg.dg);
     add("bestand", "", "dm_cm", erg.dm);
     add("bestand", "", "Hg_m", erg.hg);
+    if (erg.ober) { add("bestand", "", "H100_m", erg.ober.h100); add("bestand", "", "D100_cm", erg.ober.d100); }
+    if (erg.merkmale) {
+      for (const x of erg.merkmale.merkmale) add("merkmal", x.key, "N_ha", x.N);
+      for (const x of erg.merkmale.kronenbruch) add("merkmal", "kronenbruch_" + x.code, "N_ha", x.N);
+      for (const x of erg.merkmale.guete) add("guete", x.guete, "N_ha", x.N);
+      for (const x of erg.merkmale.auszeichnen) { add("auszeichnen", x.key, "N_ha", x.N); add("auszeichnen", x.key, "G_ha", x.G); add("auszeichnen", x.key, "V_ha", x.V); }
+    }
     add("bestand", "", "G_gesamt", erg.gesamt ? erg.gesamt.G : null);
     add("bestand", "", "N_gesamt", erg.gesamt ? erg.gesamt.N : null);
     add("bestand", "", "V_gesamt", erg.gesamt ? erg.gesamt.V : null);
     for (const p of [...erg.punkte].sort((a, b) => a.punkt.punkt - b.punkt.punkt)) {
       const s = p.punkt.punkt;
       add("punkt", s, "k_wirksam", p.K); add("punkt", s, "zaehlung", p.zaehlung);
+      if (p.r6 != null) add("punkt", s, "r6_m", p.r6);
       add("punkt", s, "G_ha", p.G); add("punkt", s, "N_ha", p.N); add("punkt", s, "V_ha", p.V);
       add("punkt", s, "dg_cm", p.dg); add("punkt", s, "dm_cm", p.dm); add("punkt", s, "Hg_m", p.hg); add("punkt", s, "V_FH_ha", p.vFH);
     }
@@ -2073,6 +2470,32 @@ const WZP = (function () {
     if (erg.kurven.alle) {
       const k = erg.kurven.alle;
       add("hoehenkurve", "alle", "a", k.a); add("hoehenkurve", "alle", "b", k.b); add("hoehenkurve", "alle", "n", k.n);
+    }
+    // weitere Verfahren und Zusatzaufnahmen (neue Zeilen am Ende; reine WZP-Bestände ohne Zusätze schreiben nur die Zeile „verfahren wzp“)
+    for (const v of erg.jeVerfahren || []) {
+      add("verfahren", v.verfahren, "punkte_anzahl", v.punkte);
+      add("verfahren", v.verfahren, "G_ha", v.G ? v.G.mittel : null); add("verfahren", v.verfahren, "N_ha", v.N ? v.N.mittel : null);
+    }
+    const zs = erg.zusatz;
+    if (zs && zs.struktur) {
+      add("struktur", "", "bezugsbaeume", zs.struktur.n);
+      for (const f of ["M", "T", "W"]) add("struktur", "", f + "_mittel", zs.struktur[f] ? zs.struktur[f].mittel : null);
+    }
+    if (zs && zs.verjuengung) {
+      const v = zs.verjuengung;
+      add("verjuengung", "", "kreise_anzahl", v.n); add("verjuengung", "", "pflanzen_ha", v.proHa);
+      add("verjuengung", "", "pflanzen_ha_ki_unten", v.st ? v.st.ki_unten : null); add("verjuengung", "", "pflanzen_ha_ki_oben", v.st ? v.st.ki_oben : null);
+      add("verjuengung", "", "terminalverbiss_prozent", v.terminalProzent);
+      for (const art of Object.keys(v.jeArt).sort()) { const a = v.jeArt[art];
+        add("verjuengung", art, "pflanzen_ha", a.ha); add("verjuengung", art, "terminalverbiss_prozent", a.ha > 0 ? 100 * a.verbissHa / a.ha : null); }
+      for (const g of VJ_GROESSEN) if (v.jeGroesse[g.key] != null) add("verjuengung", "groesse_" + g.key, "pflanzen_ha", v.jeGroesse[g.key]);
+    }
+    if (zs && zs.totholz) {
+      const t = zs.totholz;
+      add("totholz", "", "punkte_anzahl", t.n); add("totholz", "", "V_ha", t.st ? t.st.mittel : null);
+      add("totholz", "", "V_ha_ki_unten", t.st ? t.st.ki_unten : null); add("totholz", "", "V_ha_ki_oben", t.st ? t.st.ki_oben : null);
+      add("totholz", "", "liegend_V_ha", t.liegend); add("totholz", "", "stehend_V_ha", t.stehend);
+      for (const z of [1, 2, 3, 4]) add("totholz", "zersetzung_" + z, "V_ha", t.jeZersetzung[z]);
     }
     return z;
   }
@@ -2120,6 +2543,8 @@ const WZP = (function () {
     ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, baumFm, rindenAbzugCm, rvrGruppe, fmOhneRinde, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
     wirksamerZaehlfaktor, tQuantil975, noetigePunkte, hoehenkurveAnpassen, hoeheAusKurve, hoehenkurven,
     hoeheFuer, punktAuswerten, statistik, bestandAuswerten, ergebnisZeilen, zaehlfaktorVorschlag,
+    verfahren, kreisFaktor, kreisIndex, sechsRadius, nBaeume, kreiseText, kreiseLesen, strukturWerte, STANDARDWINKEL, VJ_GROESSEN, VERBISS, VJ_MIN_1M,
+    verjuengungAuswerten, oberhoehe, OBERHOEHE_N, BAUM_MERKMALE, KRONENBRUCH, GUETE, AUSZEICHNEN, merkmaleAuswerten, TOTHOLZ_TYPEN, TOTHOLZ_GRUPPEN, ZERSETZUNG, totholzVolumen, totholzAuswerten, zusatzAuswerten,
   };
 })();
 
@@ -2921,13 +3346,13 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.22.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.23.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
 
   /* ----- Speicher ----- */
-  let daten = { schema_version: SCHEMA, punkte: [], baeume: [], bestaende: {}, formzahlen: {}, zuletzt: [] };
+  let daten = { schema_version: SCHEMA, punkte: [], baeume: [], verjuengung: [], totholz: [], bestaende: {}, formzahlen: {}, zuletzt: [] };
   let speicherOk = true;
 
   function neueId() {
@@ -3177,9 +3602,59 @@ const ORT = (() => {
     $("p-datum").value = heute();
     $("p-hang").value = ""; $("p-geraet").checked = false; $("p-notiz").value = "";
     kSetzen(letzter ? letzter.k : 4);
+    const vorbild = [...daten.punkte].reverse().find((p) => p.bestand === $("p-bestand").value) || letzter;   // Verfahren wie der letzte Punkt im Bestand
+    vfSetzen(vorbild || {});
     punktBearbeiten = null; $("p-speichern").textContent = "Punkt anlegen"; $("p-abbrechen").hidden = false;
     ["p-bestand", "p-punkt", "p-datum", "p-hang", "p-k-eigen"].forEach((id) => feldFehler($(id), ""));
     kVorschlagZeigen();
+  }
+  /* Verfahren am Punkt: WZP, n Bäume, Probekreis; dazu Zusatzaufnahmen */
+  const ZUSAETZE = ["struktur", "verjuengung", "totholz"];
+  const vfLesen = () => (pf.querySelector("input[name=vf]:checked") || {}).value || "wzp";
+  function vfZeigen() {
+    const vf = vfLesen();
+    $("p-vf-sechs").hidden = vf !== "sechs"; $("p-vf-kreis").hidden = vf !== "kreis"; $("p-k-feld").hidden = vf !== "wzp";
+    if (vf === "kreis" && !$("p-kreis-zeilen").children.length) kreiseZeigen([{ r: 12.62, ab: 7 }]);
+    kreisVorlageMarkieren();
+  }
+  function kreiseZeigen(kreise) {
+    const z = $("p-kreis-zeilen"); z.replaceChildren();
+    if (!kreise.length) return;
+    z.append(el("span"), el("span", { class: "hinweis", text: "Radius m" }), el("span", { class: "hinweis", text: "BHD ab cm" }), el("span"));
+    kreise.forEach((k, i) => {
+      const r = el("input", { type: "text", inputmode: "decimal", "aria-label": `Kreis ${i + 1}: Radius in m`, value: k.r == null ? "" : String(k.r).replace(".", ",") });
+      const ab = el("input", { type: "text", inputmode: "decimal", "aria-label": `Kreis ${i + 1}: BHD ab cm`, value: k.ab == null ? "" : String(k.ab).replace(".", ",") });
+      const weg = el("button", { type: "button", class: "kopf-knopf", "aria-label": `Kreis ${i + 1} entfernen`, title: "Entfernen" }, svgIcon("M6 6l12 12M18 6L6 18"));
+      weg.addEventListener("click", () => { const alle = kreiseRoh(); alle.splice(i, 1); kreiseZeigen(alle); kreisVorlageMarkieren(); });
+      [r, ab].forEach((x) => x.addEventListener("input", kreisVorlageMarkieren));
+      z.append(el("b", { text: `Kreis ${i + 1}` }), r, ab, kreise.length > 1 ? weg : el("span"));
+    });
+  }
+  function kreiseRoh() {
+    const inp = [...$("p-kreis-zeilen").querySelectorAll("input")], out = [];
+    for (let i = 0; i < inp.length; i += 2) out.push({ r: zahlLesen(inp[i].value), ab: zahlLesen(inp[i + 1].value) });
+    return out;
+  }
+  function kreisVorlageMarkieren() {
+    const t = WZP.kreiseText(kreiseRoh().filter((k) => k.r > 0 && k.ab != null));
+    $("p-kreis-vorlagen").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kreise ? b.dataset.kreise === t : !["12.62/7", "17.84/7"].includes(t))));
+  }
+  $("p-kreis-vorlagen").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.kreise) kreiseZeigen(WZP.kreiseLesen(b.dataset.kreise));
+    else { const k = kreiseRoh(); kreiseZeigen(k.length >= 2 ? k : [{ r: null, ab: 7 }, { r: null, ab: null }]); const leer = $("p-kreis-zeilen").querySelector("input"); if (leer) leer.focus(); }
+    kreisVorlageMarkieren();
+  });
+  $("p-kreis-plus").addEventListener("click", () => { kreiseZeigen([...kreiseRoh(), { r: null, ab: null }]); kreisVorlageMarkieren(); const i = [...$("p-kreis-zeilen").querySelectorAll("input")]; i[i.length - 2].focus(); });
+  pf.querySelectorAll("input[name=vf]").forEach((r) => r.addEventListener("change", vfZeigen));
+  function vfSetzen(p) {
+    const vf = WZP.verfahren(p);
+    pf.querySelectorAll("input[name=vf]").forEach((r) => { r.checked = r.value === vf; });
+    $("p-n").value = String(WZP.nBaeume(p));
+    kreiseZeigen(Array.isArray(p.kreise) && p.kreise.length ? p.kreise : vf === "kreis" ? [{ r: 12.62, ab: 7 }] : []);
+    for (const z of ZUSAETZE) $("p-z-" + z).checked = !!(p.zusatz && p.zusatz[z]);
+    feldFehler($("p-n"), ""); $("p-kreise-fehler").textContent = "";
+    vfZeigen();
   }
   /** gewählter Zählfaktor (1, 2, 4 oder der eigene Wert); null/NaN, wenn der eigene fehlt oder keine Zahl ist */
   function kLesen() {
@@ -3201,7 +3676,13 @@ const ORT = (() => {
     if (k) { $("p-k-eigen").value = kText(k); kVorschlagZeigen(); }
   }));
   $("p-k-eigen").addEventListener("input", kVorschlagZeigen);
-  $("p-bestand").addEventListener("change", () => { if (!punktBearbeiten) $("p-punkt").value = naechstePunktNr($("p-bestand").value.trim()); kVorschlagZeigen(); });
+  $("p-bestand").addEventListener("change", () => {
+    if (!punktBearbeiten) {
+      $("p-punkt").value = naechstePunktNr($("p-bestand").value.trim());
+      const vorbild = [...daten.punkte].reverse().find((p) => p.bestand === $("p-bestand").value.trim()); if (vorbild) vfSetzen(vorbild);
+    }
+    kVorschlagZeigen();
+  });
   $("p-bestand").addEventListener("input", kVorschlagZeigen);
   pf.querySelectorAll("input[name=k]").forEach((r) => r.addEventListener("change", kVorschlagZeigen));
   /** Zählfaktor-Vorschlag aus den bisherigen Punkten des Bestands (ab 2 Punkten mit gezählten Bäumen) */
@@ -3228,20 +3709,32 @@ const ORT = (() => {
     const bestand = $("p-bestand").value.trim();
     const punkt = zahlLesen($("p-punkt").value);
     const datum = $("p-datum").value;
-    const k = kLesen();
+    const vf = vfLesen();
+    const k = vf === "wzp" ? kLesen() : (kLesen() >= 0.25 && kLesen() <= 25 ? kLesen() : 4);
     const hang = zahlLesen($("p-hang").value);
+    const nB = zahlLesen($("p-n").value), kreise = kreiseRoh().filter((q) => q.r != null || q.ab != null).sort((a, b) => a.r - b.r);
     let ok = true;
     ok &= feldFehler($("p-k-eigen"), k >= 0.25 && k <= 25 ? "" : "Zählfaktor 0,25 bis 25 (Komma oder Punkt).");
+    ok &= feldFehler($("p-n"), vf !== "sechs" || (Number.isInteger(nB) && nB >= 3 && nB <= 20) ? "" : "Ganze Zahl 3 bis 20.");
+    const kreisFehler = vf !== "kreis" ? "" : !kreise.length ? "Mindestens einen Kreis angeben."
+      : kreise.some((q) => !(q.r > 0 && q.r <= 50) || !(q.ab >= 0 && q.ab <= 250)) ? "Radius 0,5 bis 50 m und BHD-Schwelle 0 bis 250 cm je Kreis."
+      : new Set(kreise.map((q) => q.r)).size < kreise.length ? "Zwei Kreise mit gleichem Radius." : "";
+    $("p-kreise-fehler").textContent = kreisFehler; if (kreisFehler) ok = false;
     ok &= feldFehler($("p-bestand"), bestand ? (bestand.length > 40 ? "höchstens 40 Zeichen" : "") : "Bitte Bestand angeben.");
     const doppelt = daten.punkte.some((p) => p.bestand === bestand && p.punkt === punkt && p.id !== punktBearbeiten);
     ok &= feldFehler($("p-punkt"), !Number.isInteger(punkt) || punkt < 1 || punkt > 99999 ? "Ganze Zahl von 1 bis 99999."
       : doppelt ? "Diese Punkt-Nr. gibt es in diesem Bestand schon." : "");
     ok &= feldFehler($("p-datum"), /^\d{4}-\d{2}-\d{2}$/.test(datum) ? "" : "Bitte Datum angeben.");
     ok &= feldFehler($("p-hang"), hang === null || (hang >= 0 && hang <= 60) ? "" : "0 bis 60 Grad oder leer.");
-    if (!ok) { pf.querySelector("[aria-invalid=true]").focus(); return; }
-    const werte = { ...ablage, bestand, punkt, datum, k, hang_grad: hang, hang_durch_geraet: $("p-geraet").checked, notiz: $("p-notiz").value.trim().slice(0, 200) };
+    if (!ok) { const f = pf.querySelector("[aria-invalid=true]") || $("p-kreis-zeilen").querySelector("input"); if (f) f.focus(); return; }
+    const zusatz = {}; for (const z of ZUSAETZE) if ($("p-z-" + z).checked) zusatz[z] = true;
+    const werte = { ...ablage, bestand, punkt, datum, k, hang_grad: hang, hang_durch_geraet: $("p-geraet").checked, notiz: $("p-notiz").value.trim().slice(0, 200),
+      verfahren: vf, n_baeume: vf === "sechs" ? nB : undefined, kreise: vf === "kreis" ? kreise : undefined, zusatz: Object.keys(zusatz).length ? zusatz : undefined };
+    for (const f of ["n_baeume", "kreise", "zusatz"]) if (werte[f] === undefined) delete werte[f];
     if (punktBearbeiten) {
-      Object.assign(daten.punkte.find((p) => p.id === punktBearbeiten), werte);
+      const alt = daten.punkte.find((p) => p.id === punktBearbeiten);
+      for (const f of ["n_baeume", "kreise", "zusatz"]) delete alt[f];
+      Object.assign(alt, werte);
       aktuellerPunkt = punktBearbeiten; melde("Punkt gespeichert.");
     } else {
       const p = { id: neueId(), ...werte };
@@ -3260,7 +3753,7 @@ const ORT = (() => {
     $("p-bestand").value = p.bestand; $("p-punkt").value = p.punkt; $("p-datum").value = p.datum;
     $("p-hang").value = p.hang_grad == null ? "" : String(p.hang_grad).replace(".", ",");
     $("p-geraet").checked = !!p.hang_durch_geraet; $("p-notiz").value = p.notiz || "";
-    kSetzen(p.k);
+    kSetzen(p.k); vfSetzen(p);
     punktBearbeiten = id; $("p-speichern").textContent = "Änderungen speichern"; $("p-abbrechen").hidden = false;
     blattAuf();
   }
@@ -3268,12 +3761,14 @@ const ORT = (() => {
     const p = daten.punkte.find((x) => x.id === id);
     const n = daten.baeume.filter((b) => b.punktId === id).length;
     if (!(await rueckfrage(`Punkt ${p.punkt} im Bestand „${p.bestand}“ mit ${n} Bäumen löschen?`))) return;
-    const altP = daten.punkte.slice(), altB = daten.baeume.slice();
+    const altP = daten.punkte.slice(), altB = daten.baeume.slice(), altV = daten.verjuengung.slice(), altT = daten.totholz.slice();
     daten.punkte = daten.punkte.filter((x) => x.id !== id);
     daten.baeume = daten.baeume.filter((b) => b.punktId !== id);
+    daten.verjuengung = daten.verjuengung.filter((b) => b.punktId !== id);
+    daten.totholz = daten.totholz.filter((b) => b.punktId !== id);
     if (aktuellerPunkt === id) aktuellerPunkt = null;
     speichern(); zeichneAlles();
-    melde("Punkt gelöscht.", "Rückgängig", () => { daten.punkte = altP; daten.baeume = altB; speichern(); zeichneAlles(); });
+    melde("Punkt gelöscht.", "Rückgängig", () => { daten.punkte = altP; daten.baeume = altB; daten.verjuengung = altV; daten.totholz = altT; speichern(); zeichneAlles(); });
   }
 
   /* ----- Bäume ----- */
@@ -3299,12 +3794,49 @@ const ORT = (() => {
     sel.value = alt;
     artKnopfZeigen();
   }
+  /* Merkmale am Baum: Schäden, Habitat, Zustand (an/aus), Kronenbruch, Güte, Auszeichnen */
+  const merk = { merkmale: new Set(), kronenbruch: 0, guete: null, auszeichnen: null };
+  function merkZeichnen() {
+    const an = (k) => (w) => { merk[k] = merk[k] === w ? null : w; merkZeichnen(); };
+    wahlKnoepfe($("b-auszeichnen"), WZP.AUSZEICHNEN.map(([k, t]) => [k, t]), merk.auszeichnen, an("auszeichnen"));
+    wahlKnoepfe($("b-guete"), WZP.GUETE.map((g) => [g, g]), merk.guete, an("guete"));
+    wahlKnoepfe($("b-kronenbruch"), WZP.KRONENBRUCH.map(([c, t]) => [c, t]), merk.kronenbruch, (w) => { merk.kronenbruch = w; merkZeichnen(); });
+    for (const g of ["schaden", "habitat", "zustand"]) {
+      const box = $("b-m-" + g);
+      box.replaceChildren(...WZP.BAUM_MERKMALE.filter((x) => x[2] === g).map(([k, t]) => {
+        const b = el("button", { type: "button", class: "klein", "aria-pressed": String(merk.merkmale.has(k)), text: t });
+        b.addEventListener("click", () => { if (merk.merkmale.has(k)) merk.merkmale.delete(k); else merk.merkmale.add(k); merkZeichnen(); });
+        return b;
+      }));
+    }
+    const n = merk.merkmale.size + (merk.kronenbruch > 0 ? 1 : 0);
+    $("b-merk-kurz").textContent = [merk.auszeichnen ? WZP.AUSZEICHNEN.find((x) => x[0] === merk.auszeichnen)[1] : "", merk.guete ? "Güte " + merk.guete : "",
+      n ? n + (n === 1 ? " Merkmal" : " Merkmale") : ""].filter(Boolean).join(" · ") || "freiwillig";
+  }
+  function merkSetzen(b) {
+    merk.merkmale = new Set((b && b.merkmale) || []); merk.kronenbruch = (b && b.kronenbruch) || 0;
+    merk.guete = (b && b.guete) || null; merk.auszeichnen = (b && b.auszeichnen) || null;
+    merkZeichnen();
+  }
+  function merkWerte() {
+    return { merkmale: merk.merkmale.size ? WZP.BAUM_MERKMALE.map((x) => x[0]).filter((k) => merk.merkmale.has(k)) : null,
+      kronenbruch: merk.kronenbruch || null, guete: merk.guete, auszeichnen: merk.auszeichnen };
+  }
+  /** kurzer Text der Merkmale eines Baums für Listen */
+  function merkText(b) {
+    return [b.auszeichnen ? WZP.AUSZEICHNEN.find((x) => x[0] === b.auszeichnen)[1] : "", b.guete ? "Güte " + b.guete : "",
+      b.kronenbruch ? WZP.KRONENBRUCH.find((x) => x[0] === b.kronenbruch)[1] : "",
+      ...(b.merkmale || []).map((k) => (WZP.BAUM_MERKMALE.find((x) => x[0] === k) || [k, k])[1])].filter(Boolean).join(" · ");
+  }
+  merkZeichnen();
   function baumFormLeeren(artBehalten) {
     if (!artBehalten) $("b-art").value = "";
     artKnopfZeigen();
-    $("b-bhd").value = ""; $("b-hoehe").value = "";
+    $("b-bhd").value = ""; $("b-hoehe").value = ""; $("b-abstand").value = ""; $("b-richtung").value = "";
     baumBearbeiten = null; $("b-abbrechen").hidden = true;
-    ["b-art", "b-bhd", "b-hoehe"].forEach((id) => feldFehler($(id), ""));
+    if (typeof wahlKnoepfe === "function") merkSetzen(null);
+    ["b-art", "b-bhd", "b-hoehe", "b-abstand", "b-richtung"].forEach((id) => feldFehler($(id), ""));
+    if (typeof aktPunkt === "function" && aktPunkt()) baumFormVerfahren(aktPunkt());
   }
   /* ----- Baumart wählen: Suche, grobe Filter, Blattbilder -----
      Blattbilder (blaetter/KÜRZEL.webp): Blatt und Frucht, KI-erzeugt, 160 × 160 px. Hauptbaumarten = Arten mit Formhöhen-Tarif (WZP.FH_ARTEN).
@@ -3347,6 +3879,7 @@ const ORT = (() => {
     }));
   }
   const aw = { ziel: "b", fokusZurueck: null };
+  const AW_SELECT = { b: "b-art", k: "k-art", vj: "vj-art" };
   function artwahlAuf(ziel) {
     aw.ziel = ziel; aw.fokusZurueck = document.activeElement;
     $("aw-suche").value = ""; $("artwahl").hidden = false; artwahlZeichnen();
@@ -3358,10 +3891,10 @@ const ORT = (() => {
     if (aw.fokusZurueck && document.contains(aw.fokusZurueck)) aw.fokusZurueck.focus({ preventScroll: true });
   }
   function artWaehlen(code) {
-    const sel = $(aw.ziel === "k" ? "k-art" : "b-art");
+    const sel = $(AW_SELECT[aw.ziel] || "b-art");
     if (![...sel.options].some((o) => o.value === code)) sel.append(el("option", { value: code, text: artName(code) }));
     sel.value = code;
-    if (aw.ziel === "k") artKnoepfe(); else { feldFehler($("b-art"), ""); artKnopfZeigen(); }
+    if (aw.ziel === "k") artKnoepfe(); else if (aw.ziel === "vj") vjZeichnen(); else { feldFehler($("b-art"), ""); artKnopfZeigen(); }
     artwahlZu();
     if (aw.ziel === "b") $("b-bhd").focus({ preventScroll: true });
   }
@@ -3369,7 +3902,7 @@ const ORT = (() => {
   const sortName = (a) => a.name.replace(/^[^A-Za-zÄÖÜäöü]+|\([^)]*\)\s*/g, "");    // „(Hybrid-) Forsythie“ unter F
   function artwahlZeichnen() {
     const filterId = ART_FILTER.some((f) => f.id === geraet.artfilter) ? geraet.artfilter : "haupt";
-    const q = ohneZeichen($("aw-suche").value.trim()), jetzt = $(aw.ziel === "k" ? "k-art" : "b-art").value;
+    const q = ohneZeichen($("aw-suche").value.trim()), jetzt = $(AW_SELECT[aw.ziel] || "b-art").value;
     const alle = [...ARTEN.values()].filter((a) => !a.strauch);
     $("aw-filter").replaceChildren(...ART_FILTER.map((f) => {
       const b = el("button", { type: "button", "aria-pressed": String(f.id === filterId && !q) }, f.text, el("small", { text: String(alle.filter(f.test).length) }));
@@ -3406,6 +3939,65 @@ const ORT = (() => {
   });
   $("artwahl").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); artwahlZu(); } });
 
+  /** Verfahren eines Punkts in Worten: „k = 4 (2,29°)“, „6-Baum-Stichprobe“, „Probekreis K1 6 m ab 7 cm · K2 12 m ab 30 cm“ */
+  function verfahrenText(p) {
+    const vf = WZP.verfahren(p);
+    if (vf === "sechs") return `${WZP.nBaeume(p)}-Baum-Stichprobe`;
+    if (vf === "kreis") return "Probekreis " + (p.kreise || []).map((k, i) => `${p.kreise.length > 1 ? "K" + (i + 1) + " " : ""}${fmt(k.r, k.r % 1 ? 2 : 0)} m ab ${fmt(k.ab, 0)} cm`).join(" · ");
+    return `k = ${kText(p.k)} (${fmt(WZP.visierwinkelGrad(p.k), 2)}°)`;
+  }
+  /** Baum eintragen: bei n Bäumen und Probekreis mit Abstand und Richtung, ein Knopf „Übernehmen“ */
+  function baumFormVerfahren(p) {
+    const vf = WZP.verfahren(p);
+    $("b-lage").hidden = vf === "wzp";
+    $("b-zaehlt").textContent = vf === "wzp" ? "Zählt (1)" : baumBearbeiten ? "Speichern" : "Übernehmen";
+    $("b-bhd-hinweis").textContent = vf === "wzp" ? "7–250" : "7–250, nötig";
+    $("b-abstand-hinweis").textContent = vf === "sechs" ? "nötig: Maßband oder Laser, vom Punkt" : "vom Punkt; leer = steht sicher im Kreis";
+    baumPruefen();
+  }
+  const mText = (m) => fmt(m, Math.abs(m % 1) > 1e-9 ? 2 : 0) + " m";
+  /** Wo ein Baum ohne gemessenen Abstand im Baumplot steht: WZP am Grenzkreis (BHD, k), Probekreis am Rand seines Kreises, sonst unbekannt */
+  function grenzAbstand(p, b) {
+    const vf = WZP.verfahren(p);
+    if (vf === "wzp") return b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, p.k) : null;
+    if (vf === "kreis") { const i = WZP.kreisIndex(p.kreise, b.bhd_cm); return i != null ? p.kreise[i].r : null; }
+    return null;
+  }
+  /** waagerechter Abstand zur Stammmitte aus dem Abstand bis zur Rinde (am Hang mit cos der Neigung) */
+  function abstandMitte(p, abRinde, bhd) {
+    if (abRinde == null) return null;
+    const c = p.hang_grad > 0 && !p.hang_durch_geraet ? Math.cos(p.hang_grad * Math.PI / 180) : 1;
+    return Math.round((abRinde * c + (bhd != null ? bhd / 200 : 0)) * 100) / 100;
+  }
+  /** Probekreis: gleich beim Tippen zeigen, in welchem Kreis der Baum zählt (oder warum nicht) */
+  function baumPruefen() {
+    const p = aktPunkt(), aus = $("b-pruef");
+    if (!p || WZP.verfahren(p) === "wzp") { aus.hidden = true; return null; }
+    const bhd = zahlLesen($("b-bhd").value), ab = zahlLesen($("b-abstand").value), vf = WZP.verfahren(p);
+    let text = "", nein = false;
+    if (vf === "kreis" && bhd > 0) {
+      const i = WZP.kreisIndex(p.kreise, bhd), k = i != null ? p.kreise[i] : null, mitte = abstandMitte(p, ab > 0 ? ab : null, bhd);
+      if (!k) { text = `${fmt(bhd, 0)} cm liegt unter der kleinsten Schwelle (${fmt(Math.min(...p.kreise.map((q) => q.ab)), 0)} cm): zählt nicht.`; nein = true; }
+      else if (mitte == null) text = `${fmt(bhd, 0)} cm → ${p.kreise.length > 1 ? "Kreis " + (i + 1) + " " : ""}(${mText(k.r)}). Abstand leer: zählt, wenn er sicher im Kreis steht.`;
+      else if (mitte > k.r) { text = `${fmt(bhd, 0)} cm → ${p.kreise.length > 1 ? "Kreis " + (i + 1) + " " : ""}(${mText(k.r)}). Abstand bis Mitte ${fmt(mitte, 2)} m > ${mText(k.r)}: zählt nicht.`; nein = true; }
+      else text = `${fmt(bhd, 0)} cm → ${p.kreise.length > 1 ? "Kreis " + (i + 1) + " " : ""}(${mText(k.r)}), Abstand bis Mitte ${fmt(mitte, 2)} m: zählt, steht für ${fmt(WZP.kreisFaktor(k.r), 1)} Stämme/ha.`;
+    } else if (vf === "sechs" && bhd > 0 && ab > 0) {
+      const mitte = abstandMitte(p, ab, bhd), n = WZP.nBaeume(p);
+      const andere = daten.baeume.filter((b) => b.punktId === p.id && b.id !== baumBearbeiten && b.abstand_h_m != null).map((b) => b.abstand_h_m);
+      const rang = andere.filter((a) => a < mitte).length + 1;
+      text = `Abstand bis Mitte ${fmt(mitte, 2)} m → ${rang}. nächster Baum` + (rang > n ? `: weiter weg als der ${n}. – zählt nicht.` : ".");
+      nein = rang > n;
+    }
+    aus.hidden = !text; aus.textContent = text; aus.classList.toggle("nein", nein);
+    return { nein };
+  }
+  ["b-bhd", "b-abstand"].forEach((id) => $(id).addEventListener("input", baumPruefen));
+  $("b-kompass").addEventListener("click", () => {
+    const r = typeof richtungJetzt === "function" ? richtungJetzt() : null;
+    if (r == null) { melde("Kein Kompass: Richtung von Hand eintragen (0 = Nord, 90 = Ost)."); return; }
+    $("b-richtung").value = String(r); feldFehler($("b-richtung"), "");
+  });
+
   /** Ausreißer beim Eintragen: Hinweise, Aufnahme nach Bestätigung trotzdem möglich */
   function baumWarnungen(punktId, art, bhd, h, ohneId) {
     const w = [], p = daten.punkte.find((q) => q.id === punktId); if (!p) return w;
@@ -3429,15 +4021,23 @@ const ORT = (() => {
     ev.preventDefault();
     if (!aktuellerPunkt) return;
     const knopf = ev.submitter || letzterAbsendeKnopf;
-    const zaehlung = Number(knopf ? knopf.dataset.zaehlung : 1);
+    const pA = aktPunkt(), vf = WZP.verfahren(pA);
+    const zaehlung = vf === "wzp" ? Number(knopf ? knopf.dataset.zaehlung : 1) : 1;
     const art = $("b-art").value;
     const bhd = zahlLesen($("b-bhd").value), h = zahlLesen($("b-hoehe").value);
+    const ab = vf === "wzp" ? null : zahlLesen($("b-abstand").value), ri = vf === "wzp" ? null : zahlLesen($("b-richtung").value);
     let ok = true;
     ok &= feldFehler($("b-art"), ARTEN.has(art) ? "" : "Bitte Baumart wählen.");
-    ok &= feldFehler($("b-bhd"), bhd === null || (bhd >= 7 && bhd <= 250) ? "" : "BHD 7 bis 250 cm (Komma oder Punkt) oder leer.");
+    ok &= feldFehler($("b-bhd"), bhd === null ? (vf === "wzp" ? "" : "BHD nötig (7 bis 250 cm).") : bhd >= 7 && bhd <= 250 ? "" : "BHD 7 bis 250 cm (Komma oder Punkt)" + (vf === "wzp" ? " oder leer." : "."));
     ok &= feldFehler($("b-hoehe"), h === null || (h >= 1.3 && h <= 70) ? "" : "Höhe 1,3 bis 70 m oder leer.");
+    if (vf !== "wzp") {
+      ok &= feldFehler($("b-abstand"), ab === null ? (vf === "sechs" ? "Abstand nötig." : "") : ab >= 0 && ab <= 60 ? "" : "Abstand 0 bis 60 m.");
+      ok &= feldFehler($("b-richtung"), ri === null || (ri >= 0 && ri < 360) ? "" : "Richtung 0 bis 359° oder leer.");
+    }
     if (!ok) { bf.querySelector("[aria-invalid=true]").focus(); return; }
-    const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h };
+    if (vf !== "wzp") { const pr = baumPruefen(); if (pr && pr.nein && !(await rueckfrage($("b-pruef").textContent + " Trotzdem eintragen?", "Trotzdem eintragen"))) return; }
+    const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h, ...merkWerte() };
+    if (vf !== "wzp") Object.assign(werte, { abstand_m: ab, abstand_h_m: abstandMitte(pA, ab, bhd), richtung_grad: ri });
     const warn = baumWarnungen(aktuellerPunkt, art, bhd, h, baumBearbeiten);
     if (warn.length && !(await warnFrage(warn))) return;
     werte.warnung = warn.length ? warn.join(" ") : null;          // bestätigter Ausreißer, steht im Export
@@ -3447,11 +4047,332 @@ const ORT = (() => {
     } else {
       const nr = daten.baeume.filter((b) => b.punktId === aktuellerPunkt).reduce((m, b) => Math.max(m, b.nr), 0) + 1;
       daten.baeume.push({ id: neueId(), punktId: aktuellerPunkt, nr, abstand_m: null, abstand_h_m: null, ...werte });
-      melde(`Baum ${nr} (${art}, ${zaehlung === 1 ? "zählt" : "Grenzbaum"}) eingetragen.`);
+      melde(`Baum ${nr} (${art}${vf === "wzp" ? ", " + (zaehlung === 1 ? "zählt" : "Grenzbaum") : ""}) eingetragen.`);
     }
     daten.zuletzt = [art, ...daten.zuletzt.filter((c) => c !== art)].slice(0, 6);
     speichern(); artenAuswahlFuellen(); baumFormLeeren(true); zeichneAlles();
     $("b-bhd").focus();
+  });
+  /* Zusatzaufnahmen am Punkt (Struktur, Verjüngung, Totholz): eigene Karten unter „Gezählte Bäume“, nur wenn beim Punkt angehakt */
+  const zPunkt = () => daten.punkte.find((x) => x.id === aktuellerPunkt) || null;
+  function zusatzZeichnen(p) {
+    const z = p.zusatz || {};
+    $("zk-struktur").hidden = !z.struktur; $("zk-verjuengung").hidden = !z.verjuengung; $("zk-totholz").hidden = !z.totholz;
+    if (z.struktur) stZeichnen(p);
+    if (z.verjuengung) vjZeichnen();
+    if (z.totholz) thZeichnen();
+  }
+  /** Knöpfe zum Antippen (aria-pressed), z. B. Größe, Verbiss, Typ */
+  function wahlKnoepfe(box, eintraege, jetzt, setzen) {
+    box.replaceChildren(...eintraege.map(([wert, text, titel]) => {
+      const b = el("button", { type: "button", class: "klein", "aria-pressed": String(wert === jetzt), text });
+      if (titel) b.title = titel;
+      b.addEventListener("click", () => setzen(wert));
+      return b;
+    }));
+  }
+  const zahlOderNull = (input, min, max) => {
+    const v = zahlLesen(input.value);
+    const ok = v == null || (isFinite(v) && v >= min && v <= max);
+    if (ok) input.removeAttribute("aria-invalid"); else input.setAttribute("aria-invalid", "true");
+    return ok ? v : undefined;
+  };
+
+  /* ----- Strukturstichprobe ----- */
+  const ST_ROLLEN = ["Bezug", "N1", "N2", "N3", "N4"];
+  (function stAufbauen() {
+    const box = $("st-zeilen");
+    box.append(...["", "Art", "BHD cm", "Abst. m", "Richt. °", ""].map((t) => el("span", { class: "kopf", text: t })));
+    ST_ROLLEN.forEach((rolle, i) => {
+      const art = el("select", { id: "st-art-" + i, "aria-label": `${rolle}: Baumart` });
+      const bhd = el("input", { type: "text", id: "st-bhd-" + i, inputmode: "decimal", "aria-label": `${rolle}: BHD cm` });
+      box.append(el("span", { class: "rolle", text: i ? String(i) : "B", title: i ? "Nachbar " + i : "Bezugsbaum" }), art, bhd);
+      if (!i) { box.append(el("span", { class: "kopf", text: "← Bezugsbaum", style: "grid-column: span 3" })); return; }
+      const ab = el("input", { type: "text", id: "st-ab-" + i, inputmode: "decimal", "aria-label": `${rolle}: Abstand m` });
+      const ri = el("input", { type: "text", id: "st-ri-" + i, inputmode: "numeric", "aria-label": `${rolle}: Richtung Grad` });
+      const ko = el("button", { type: "button", class: "klein", title: "Handy auf den Nachbarn richten", "aria-label": `${rolle}: Richtung vom Kompass`, text: "◎" });
+      ko.addEventListener("click", () => {
+        const r = richtungJetzt();
+        if (r == null) { melde("Kein Kompass: Richtung von Hand eintragen (0 = Nord, 90 = Ost)."); return; }
+        ri.value = String(r); stSpeichern();
+      });
+      box.append(ab, ri, ko);
+    });
+    box.addEventListener("change", stSpeichern);
+  })();
+  function stArtenFuellen(sel, wert) {
+    const p = zPunkt(), oben = schnellArten(8);
+    sel.replaceChildren(el("option", { value: "", text: "–" }));
+    if (oben.length) sel.append(el("optgroup", { label: "Im Bestand und zuletzt" }, ...oben.map((c) => el("option", { value: c, text: c }))));
+    sel.append(el("optgroup", { label: "Alle" }, ...[...ARTEN.values()].filter((a) => !a.strauch || a.code === wert)
+      .sort((a, b) => a.code.localeCompare(b.code)).map((a) => el("option", { value: a.code, text: a.code + " – " + a.name }))));
+    sel.value = wert || "";
+    void p;
+  }
+  function stSpeichern() {
+    const p = zPunkt(); if (!p) return;
+    const alt = p.struktur || {}, altN = alt.nachbarn || [];
+    const wert = (input, min, max, vorher) => { const v = zahlOderNull(input, min, max); return v === undefined ? (vorher ?? null) : v; };
+    const bezug = { baumart: $("st-art-0").value, bhd_cm: wert($("st-bhd-0"), 1, 250, alt.bezug && alt.bezug.bhd_cm) };
+    const nachbarn = [1, 2, 3, 4].map((i) => {
+      const v = altN[i - 1] || {};
+      const ri = wert($("st-ri-" + i), 0, 359.9, v.richtung_grad);
+      return { baumart: $("st-art-" + i).value, bhd_cm: wert($("st-bhd-" + i), 1, 250, v.bhd_cm),
+        abstand_m: wert($("st-ab-" + i), 0, 50, v.abstand_m), richtung_grad: ri == null ? null : Math.round(ri) % 360 };
+    });
+    p.struktur = { bezug, nachbarn };
+    speichern(); stAnzeige(p);
+  }
+  function stZeichnen(p) {
+    const s = p.struktur || {}, n = s.nachbarn || [];
+    const reihe = [s.bezug || {}, ...[0, 1, 2, 3].map((i) => n[i] || {})];
+    const aktiv = document.activeElement;
+    reihe.forEach((r, i) => {
+      const sel = $("st-art-" + i); if (sel !== aktiv) stArtenFuellen(sel, r.baumart);
+      const setz = (id, v, dez) => { const e = $(id); if (e && e !== aktiv) { e.value = v == null ? "" : fmt(v, dez).replace(/\./g, ""); e.removeAttribute("aria-invalid"); } };
+      setz("st-bhd-" + i, r.bhd_cm, r.bhd_cm != null && r.bhd_cm % 1 ? 1 : 0);
+      if (i) { setz("st-ab-" + i, r.abstand_m, 1); setz("st-ri-" + i, r.richtung_grad, 0); }
+    });
+    const naechster = stNaechster(p);
+    $("st-naechster").hidden = !naechster || (s.bezug && s.bezug.baumart === naechster.baumart && s.bezug.bhd_cm === naechster.bhd_cm);
+    if (naechster) $("st-naechster").textContent = `Nächsten Baum als Bezugsbaum: ${naechster.baumart}${naechster.bhd_cm != null ? " " + fmt(naechster.bhd_cm, 0) + " cm" : ""} (${fmt(naechster.abstand_h_m, 1)} m)`;
+    stAnzeige(p);
+  }
+  /** nächster gemessener Baum des Punkts (Abstand waagerecht bis Mitte) */
+  function stNaechster(p) {
+    return daten.baeume.filter((b) => b.punktId === p.id && b.abstand_h_m != null).sort((a, b) => a.abstand_h_m - b.abstand_h_m)[0] || null;
+  }
+  $("st-naechster").addEventListener("click", () => {
+    const p = zPunkt(), b = p && stNaechster(p); if (!b) return;
+    p.struktur = Object.assign({ nachbarn: [] }, p.struktur, { bezug: { baumart: b.baumart, bhd_cm: b.bhd_cm ?? null } });
+    speichern(); stZeichnen(p);
+  });
+  function stAnzeige(p) {
+    const s = p.struktur || {}, w = WZP.strukturWerte(s.bezug, s.nachbarn);
+    const n = (s.nachbarn || []).filter((x) => x && x.baumart);
+    const fehlt = !s.bezug || !s.bezug.baumart ? "Bezugsbaum fehlt" : n.length < 4 ? `noch ${4 - n.length} Nachbarn` : "";
+    const anteil = (x, wenn) => x == null ? "" : `${Math.round(x * 4)} von 4 ${wenn}`;
+    $("st-kacheln").replaceChildren(
+      kachel("Durchm. M", w ? fmt(w.M, 2) : "–", "", w ? anteil(w.M, "andere Art") : fehlt),
+      kachel("Differenz. T", w && w.T != null ? fmt(w.T, 2) : "–", "", w ? (w.T == null ? "BHD fehlt" : "1 − dünn/dick") : fehlt),
+      kachel("Winkelm. W", w && w.W != null ? fmt(w.W, 2) : "–", "", w ? (w.W == null ? "Richtung fehlt" : anteil(w.W, "unter 72°")) : fehlt));
+    stBild($("st-bild"), s, w);
+  }
+  function stBild(svg, s, w) {
+    const NS = "http://www.w3.org/2000/svg", c = 150;
+    const mk = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+    const n = (s.nachbarn || []).filter((x) => x && x.baumart);
+    const maxAb = Math.max(2, ...n.map((x) => x.abstand_m || 0)) * 1.15, sk = 120 / maxAb;
+    const tiefe = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#222";
+    const teile = [mk("text", { x: c, y: 14, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: tiefe }, "N"),
+      mk("path", { d: `M${c} 18l-5 9h10z`, fill: tiefe })];
+    const rs = n.filter((x) => x.richtung_grad != null).slice(0, 4).map((x) => ((x.richtung_grad % 360) + 360) % 360).sort((a, b) => a - b);
+    if (w && w.winkel) w.winkel.forEach((g, i) => {
+      const r = g.grad < WZP.STANDARDWINKEL ? 34 : 28, gap = ((rs[(i + 1) % 4] - g.von) + 360) % 360 || 360;
+      const a1 = g.von * Math.PI / 180, a2 = (g.von + gap) * Math.PI / 180, kurz = g.grad < WZP.STANDARDWINKEL;
+      teile.push(mk("path", { d: `M${c + Math.sin(a1) * r} ${c - Math.cos(a1) * r}A${r} ${r} 0 ${gap > 180 ? 1 : 0} 1 ${c + Math.sin(a2) * r} ${c - Math.cos(a2) * r}`,
+        fill: "none", stroke: kurz ? "#ff8a00" : "#888", "stroke-width": kurz ? 4 : 2 }));
+      const am = (g.von + gap / 2) * Math.PI / 180;
+      teile.push(mk("text", { x: c + Math.sin(am) * (r + 15), y: c - Math.cos(am) * (r + 15) + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: kurz ? "#b35f00" : "#777" }, Math.round(g.grad) + "°"));
+    });
+    const kreis = (x, y, b, rand) => mk("circle", { cx: x, cy: y, r: Math.min(22, Math.max(5, (b.bhd_cm || 20) / 100 * 5 / 2 * sk)), fill: artFarbe(b.baumart), stroke: rand || "#fff", "stroke-width": rand ? 3 : 1.5 });
+    n.forEach((b) => {
+      if (b.richtung_grad == null) return;
+      const a = b.richtung_grad * Math.PI / 180, ab = b.abstand_m != null ? b.abstand_m * sk : 100;
+      const x = c + Math.sin(a) * ab, y = c - Math.cos(a) * ab;
+      teile.push(mk("line", { x1: c, y1: c, x2: x, y2: y, stroke: "#666", "stroke-width": 1.2, "stroke-dasharray": b.abstand_m == null ? "4 3" : "none" }));
+      teile.push(kreis(x, y, b), mk("text", { x, y: y + Math.min(22, Math.max(5, (b.bhd_cm || 20) / 100 * 5 / 2 * sk)) + 12, "text-anchor": "middle", "font-size": 10, fill: tiefe },
+        b.baumart + (b.bhd_cm != null ? " " + fmt(b.bhd_cm, 0) : "")));
+    });
+    if (s.bezug && s.bezug.baumart) teile.push(kreis(c, c, s.bezug, "#ff8a00"));
+    svg.replaceChildren(...teile);
+    svg.hidden = !n.some((b) => b.richtung_grad != null) && !(s.bezug && s.bezug.baumart);
+  }
+
+  /* ----- Verjüngung ----- */
+  const vjWahl = { groesse: "20_50", verbiss: 0 };
+  function vjEintraege(p) { return daten.verjuengung.filter((v) => v.punktId === p.id); }
+  function vjZeichnen() {
+    const p = zPunkt(); if (!p) return;
+    const ein = vjEintraege(p), e = WZP.verjuengungAuswerten(ein, p.vj_r1);
+    const sel = $("vj-art");
+    const bestandIds = new Set(daten.punkte.filter((q) => q.bestand === p.bestand).map((q) => q.id));
+    const imBestand = [...new Set(daten.verjuengung.filter((v) => bestandIds.has(v.punktId)).map((v) => v.baumart))];
+    let arten = [...imBestand, ...schnellArten(6)].filter((c, i, a) => c && ARTEN.has(c) && a.indexOf(c) === i).slice(0, 7);
+    if (!sel.value || !ARTEN.has(sel.value)) sel.value = "";
+    if (!sel.value && arten.length) { sel.append(el("option", { value: arten[0], text: arten[0] })); sel.value = arten[0]; }
+    if (sel.value && !arten.includes(sel.value)) arten = [sel.value, ...arten].slice(0, 7);
+    const box = $("vj-arten");
+    box.replaceChildren(...arten.map((code) => {
+      const b = el("button", { type: "button", class: "klein", "aria-pressed": String(code === sel.value), "aria-label": artName(code) }, blattBild(code, "", 30), code);
+      b.addEventListener("click", () => { if (![...sel.options].some((o) => o.value === code)) sel.append(el("option", { value: code, text: code })); sel.value = code; vjZeichnen(); });
+      return b;
+    }), (() => { const b = el("button", { type: "button", class: "klein", text: "Andere …" }); b.addEventListener("click", () => artwahlAuf("vj")); return b; })());
+    wahlKnoepfe($("vj-groesse"), WZP.VJ_GROESSEN.map((g) => [g.key, g.text, g.lang + " – Kreis " + g.kreis + " m"]), vjWahl.groesse, (w) => { vjWahl.groesse = w; vjZeichnen(); });
+    wahlKnoepfe($("vj-verbiss"), WZP.VERBISS.map(([c, kurz, lang]) => [c, c + " " + kurz, lang]), vjWahl.verbiss, (w) => { vjWahl.verbiss = w; vjZeichnen(); });
+    const n1 = e.n1, n2 = e.pflanzen - e.n1;
+    const arten2 = Object.keys(e.jeArt);
+    $("vj-kacheln").replaceChildren(
+      kachel("Pflanzen", String(e.pflanzen), "", `1 m: ${n1} · 2 m: ${n2}`, true),
+      kachel("je ha", fmt(e.proHa, 0), "", p.vj_r1 === 2 ? "1-m-Kreis auf 2 m" : "", true),
+      kachel("Verbiss Terminal", e.terminalProzent == null ? "–" : fmt(e.terminalProzent, 0), "%", "Schlüssel 1 und 4, je ha"),
+      kachel("Arten", String(arten2.length), "", arten2.join(", ")));
+    $("vj-r1").checked = p.vj_r1 === 2;
+    const h = $("vj-r1-hinweis");
+    h.hidden = !(ein.length && n1 < WZP.VJ_MIN_1M && p.vj_r1 !== 2);
+    h.textContent = `Nur ${n1} Pflanzen 20–50 cm im 1-m-Kreis: laut Anweisung auf 2 m erweitern, dort zählen und den Haken setzen.`;
+    const art = sel.value, gleich = ein.find((v) => v.baumart === art && v.groesse === vjWahl.groesse && v.verbiss === vjWahl.verbiss);
+    const g = WZP.VJ_GROESSEN.find((x) => x.key === vjWahl.groesse);
+    $("vj-wahl").textContent = art ? `${art} · ${g.text} · Verbiss ${vjWahl.verbiss}: ${gleich ? gleich.anzahl : 0} gezählt` : "Erst eine Baumart wählen.";
+    const t = $("vj-tabelle"); t.parentElement.hidden = !ein.length;
+    const zeilen = arten2.sort((a, b) => e.jeArt[b].pflanzen - e.jeArt[a].pflanzen).map((a) => {
+      const z = (k) => summe(ein.filter((v) => v.baumart === a && v.groesse === k).map((v) => v.anzahl));
+      const verb = summe(ein.filter((v) => v.baumart === a && (v.verbiss === 1 || v.verbiss === 4)).map((v) => v.anzahl));
+      return el("tr", {}, el("th", { scope: "row", text: a }), ...WZP.VJ_GROESSEN.map((g2) => el("td", { text: z(g2.key) ? String(z(g2.key)) : "·" })), el("td", { text: verb ? String(verb) : "·" }));
+    });
+    t.replaceChildren(el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Art" }), ...WZP.VJ_GROESSEN.map((g2) => el("th", { scope: "col", text: g2.text.replace(" cm", "") })),
+      el("th", { scope: "col", text: "Termin.", title: "davon Terminalknospe verbissen (1 und 4)" }))), el("tbody", {}, ...zeilen));
+  }
+  const summe = (a) => a.reduce((s, x) => s + x, 0);
+  function vjAendern(plus) {
+    const p = zPunkt(), art = $("vj-art").value; if (!p) return;
+    if (!art) { melde("Erst eine Baumart wählen."); return; }
+    const i = daten.verjuengung.findIndex((v) => v.punktId === p.id && v.baumart === art && v.groesse === vjWahl.groesse && v.verbiss === vjWahl.verbiss);
+    if (plus) {
+      if (i >= 0) daten.verjuengung[i].anzahl += 1;
+      else daten.verjuengung.push({ id: neueId(), punktId: p.id, baumart: art, groesse: vjWahl.groesse, verbiss: vjWahl.verbiss, anzahl: 1 });
+      vib(15);
+    } else {
+      if (i < 0) { melde("So eine Pflanze ist hier noch nicht gezählt."); return; }
+      daten.verjuengung[i].anzahl -= 1;
+      if (daten.verjuengung[i].anzahl <= 0) daten.verjuengung.splice(i, 1);
+    }
+    speichern(); vjZeichnen(); zeichnePunktliste();
+  }
+  $("vj-plus").addEventListener("click", () => vjAendern(true));
+  $("vj-minus").addEventListener("click", () => vjAendern(false));
+  $("vj-r1").addEventListener("change", () => {
+    const p = zPunkt(); if (!p) return;
+    if ($("vj-r1").checked) p.vj_r1 = 2; else delete p.vj_r1;
+    speichern(); vjZeichnen();
+  });
+
+  /* ----- Totholz ----- */
+  const TH_START = { art: "kreis", r: 5, linien: [30, 150, 270], laenge: 7.3 };
+  const TH_SCHWELLE = { kreis: 10, stock: 20, linie: 7 };   // cm; Kreis/Stock: BWI 3 AuAn 5.9, Linie: Schirrmacher & Clerc 2023
+  const TH_KURZ = { 11: "liegend ganz", 12: "liegend, Stammstück", 13: "liegend ohne Wurzel", 2: "stehend ganz", 3: "Bruchstück ≥ 1,3 m", 4: "Stock", 5: "Abfuhrrest" };
+  const thWahl = { typ: 13, gruppe: 2, zersetzung: 2, linie: null };
+  const thAufbau = (p) => Object.assign({}, TH_START, p.totholz || {});
+  const thStuecke = (p) => daten.totholz.filter((t) => t.punktId === p.id).sort((a, b) => a.nr - b.nr);
+  function thZeichnen() {
+    const p = zPunkt(); if (!p) return;
+    const a = thAufbau(p), linie = a.art === "linie", st = thStuecke(p), aktiv = document.activeElement;
+    document.querySelectorAll('#th-art input').forEach((r) => { r.checked = r.value === a.art; });
+    $("th-linie-feld").hidden = !linie;
+    if ($("th-linien") !== aktiv) $("th-linien").value = a.linien.join(", ");
+    if ($("th-laenge") !== aktiv) $("th-laenge").value = fmt(a.laenge, 1);
+    $("th-info").textContent = linie
+      ? `Linie: ${a.linien.length} × ${fmt(a.laenge, 1)} m bei ${a.linien.map((x) => x + "°").join(", ")} · liegendes Totholz ab ${TH_SCHWELLE.linie} cm, Ø an der Kreuzung`
+      : `Kreis ${fmt(a.r, 0)} m · ab ${TH_SCHWELLE.kreis} cm am dickeren Ende, Stöcke ab ${TH_SCHWELLE.stock} cm`;
+    $("th-typ-feld").hidden = linie; $("th-linie-wahl-feld").hidden = !linie;
+    document.querySelectorAll(".th-kreis-feld").forEach((f) => { f.hidden = linie; });
+    $("th-d2").closest(".feld").hidden = linie || thWahl.typ === 4;
+    $("th-d1-label").textContent = linie ? "Ø an Kreuzung cm" : thWahl.typ === 4 ? "Ø Schnitt cm" : "Ø dick cm";
+    $("th-l-label").textContent = thWahl.typ === 4 ? "Höhe m" : "Länge m";
+    if (!a.linien.includes(thWahl.linie)) thWahl.linie = a.linien[0];
+    wahlKnoepfe($("th-typ"), WZP.TOTHOLZ_TYPEN.map(([c, t]) => [c, c + " " + (TH_KURZ[c] || t), t]), thWahl.typ, (w) => { thWahl.typ = w; thZeichnen(); });
+    wahlKnoepfe($("th-linie"), a.linien.map((x) => [x, x + "°"]), thWahl.linie, (w) => { thWahl.linie = w; thZeichnen(); });
+    wahlKnoepfe($("th-gruppe"), WZP.TOTHOLZ_GRUPPEN.map(([c, t]) => [c, c + " " + t]), thWahl.gruppe, (w) => { thWahl.gruppe = w; thZeichnen(); });
+    wahlKnoepfe($("th-zersetzung"), WZP.ZERSETZUNG.map(([c, t]) => [c, c + " " + t.split(",")[0], t]), thWahl.zersetzung, (w) => { thWahl.zersetzung = w; thZeichnen(); });
+    $("th-eintragen-titel").textContent = linie ? "Kreuzung eintragen" : "Stück eintragen";
+    $("th-plus").textContent = linie ? "Kreuzung eintragen" : "Stück eintragen";
+    const e = WZP.totholzAuswerten(a, st);
+    $("th-kacheln").replaceChildren(...(linie
+      ? [kachel("Kreuzungen", String(st.length), "", `auf ${fmt(a.linien.length * a.laenge, 1)} m`, true), kachel("Totholz liegend", e ? fmt(e.V, 1) : "–", "m³/ha", "", true)]
+      : [kachel("Stücke", String(st.length), "", "", true), kachel("Totholz", e ? fmt(e.V, 1) : "–", "m³/ha", e && e.V > 0 ? `liegend ${fmt(e.liegend, 1)} · stehend ${fmt(e.stehend, 1)}` : "", true)]));
+    const f = WZP.kreisFaktor(a.r);
+    $("th-liste").replaceChildren(...st.map((t) => {
+      const typ = WZP.TOTHOLZ_TYPEN.find((x) => x[0] === t.typ), gr = WZP.TOTHOLZ_GRUPPEN.find((x) => x[0] === t.gruppe);
+      const v = linie ? null : WZP.totholzVolumen(t.d1_cm, t.d2_cm, t.laenge_m);
+      const text = linie
+        ? [`Linie ${t.linie}°`, `Ø ${fmt(t.d1_cm, 0)} cm`, gr ? gr[1] : "", `Z${t.zersetzung}`]
+        : [typ ? typ[0] + " " + typ[1] : "", gr ? gr[1] : "", `Ø ${fmt(t.d1_cm, 0)}${t.d2_cm != null ? " / " + fmt(t.d2_cm, 0) : ""} cm`, `${fmt(t.laenge_m, 1)} m`, `Z${t.zersetzung}`,
+          v != null ? `${fmt(v, 3)} m³ → ${fmt(v * f, 1)} m³/ha` : ""];
+      const karte = el("div", { class: "baum" }, el("span", { class: "nr", text: String(t.nr) }),
+        el("div", { class: "info" }, el("span", { text: text.filter(Boolean).join(" · ") })),
+        el("button", { type: "button", class: "kopf-knopf", "aria-label": `Stück ${t.nr} löschen`, title: "Löschen", "data-th": t.id }, svgIcon("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13")));
+      wischLoeschen(karte, () => thLoeschen(t.id));
+      return el("li", {}, karte);
+    }));
+    $("th-quelle").textContent = linie
+      ? "V = π² · Σ d² / (8 · L), d in cm, L in m → m³/ha (Van Wagner 1968, Forest Science 14). Linien 3 × 7,3 m bei 30°, 150°, 270°, ab 7 cm: Schirrmacher & Clerc 2023 (AFZ-DerWald 11). Länge und Richtungen frei wählbar."
+      : "Kreis, Schwellen, Typen, Gruppen und Zersetzungsgrade: BWI 3, Aufnahmeanweisung 5.9. Volumen: Kegelstumpf (zwei Ø) bzw. Walze (ein Ø) × 10 000 / (π · 5²).";
+    thBild($("th-bild"), a, st);
+  }
+  function thBild(svg, a, st) {
+    svg.hidden = a.art !== "linie"; if (svg.hidden) return;
+    const NS = "http://www.w3.org/2000/svg", c = 150, sk = 120 / Math.max(a.laenge, 1);
+    const mk = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+    const tiefe = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#222";
+    const teile = [mk("text", { x: c, y: 14, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: tiefe }, "N"), mk("path", { d: `M${c} 18l-5 9h10z`, fill: tiefe })];
+    for (const r of a.linien) {
+      const w = r * Math.PI / 180, x = c + Math.sin(w) * a.laenge * sk, y = c - Math.cos(w) * a.laenge * sk, n = st.filter((t) => t.linie === r).length;
+      teile.push(mk("line", { x1: c, y1: c, x2: x, y2: y, stroke: "#ff8a00", "stroke-width": 4, "stroke-linecap": "round" }));
+      teile.push(mk("text", { x: c + Math.sin(w) * (a.laenge * sk * 0.6) + (Math.cos(w) * 14), y: c - Math.cos(w) * (a.laenge * sk * 0.6) + Math.sin(w) * 14 + 4,
+        "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: tiefe }, `${r}° · ${n}`));
+    }
+    teile.push(mk("circle", { cx: c, cy: c, r: 4, fill: tiefe }));
+    svg.replaceChildren(...teile);
+  }
+  function thLoeschen(id) {
+    const i = daten.totholz.findIndex((t) => t.id === id); if (i < 0) return;
+    const t = daten.totholz[i]; daten.totholz.splice(i, 1); speichern(); thZeichnen(); zeichnePunktliste();
+    melde(`Stück ${t.nr} gelöscht.`, "Rückgängig", () => { daten.totholz.splice(i, 0, t); speichern(); thZeichnen(); zeichnePunktliste(); });
+  }
+  $("th-liste").addEventListener("click", (ev) => { const b = ev.target.closest("[data-th]"); if (b) thLoeschen(b.dataset.th); });
+  $("th-art").addEventListener("change", (ev) => {
+    const p = zPunkt(); if (!p) return;
+    const neu = ev.target.value, a = thAufbau(p);
+    if (neu !== a.art && thStuecke(p).length) {
+      melde(`Hier sind schon ${thStuecke(p).length} Stücke als ${a.art === "linie" ? "Linie" : "Kreis"} eingetragen. Erst löschen, dann wechseln.`);
+      thZeichnen(); return;
+    }
+    p.totholz = Object.assign(a, { art: neu }); speichern(); thZeichnen();
+  });
+  $("th-linien").addEventListener("change", () => {
+    const p = zPunkt(); if (!p) return;
+    const t = $("th-linien").value.split(/[;,\s]+/).filter(Boolean).map((x) => zahlLesen(x));
+    const ok = t.length >= 1 && t.length <= 8 && t.every((x) => Number.isInteger(x) && x >= 0 && x < 360) && new Set(t).size === t.length;
+    if (!feldFehler($("th-linien"), ok ? "" : "1 bis 8 Richtungen 0–359, mit Komma")) return;
+    const a = thAufbau(p), weg = thStuecke(p).filter((s) => s.linie != null && !t.includes(s.linie));
+    if (weg.length) { feldFehler($("th-linien"), `An ${[...new Set(weg.map((s) => s.linie))].join(", ")}° sind schon Kreuzungen eingetragen.`); return; }
+    p.totholz = Object.assign(a, { linien: t }); speichern(); thZeichnen();
+  });
+  $("th-laenge").addEventListener("change", () => {
+    const p = zPunkt(); if (!p) return;
+    const v = zahlLesen($("th-laenge").value);
+    if (!feldFehler($("th-laenge"), v != null && isFinite(v) && v >= 1 && v <= 50 ? "" : "1–50 m")) return;
+    p.totholz = Object.assign(thAufbau(p), { laenge: v }); speichern(); thZeichnen();
+  });
+  $("th-plus").addEventListener("click", () => {
+    const p = zPunkt(); if (!p) return;
+    const a = thAufbau(p), linie = a.art === "linie";
+    const d1 = zahlLesen($("th-d1").value), d2 = linie || thWahl.typ === 4 ? null : zahlLesen($("th-d2").value), L = linie ? null : zahlLesen($("th-laenge-st").value);
+    const min = linie ? TH_SCHWELLE.linie : thWahl.typ === 4 ? TH_SCHWELLE.stock : TH_SCHWELLE.kreis;
+    let ok = feldFehler($("th-d1"), d1 == null ? "Durchmesser fehlt" : !(d1 >= min && d1 <= 300) ? `ab ${min} cm (Aufnahmeschwelle)` : "");
+    if (!linie) {
+      ok = feldFehler($("th-d2"), d2 == null || (d2 > 0 && d2 <= d1) ? "" : "0 bis Ø dick") && ok;
+      ok = feldFehler($("th-laenge-st"), L != null && L > 0 && L <= 60 ? "" : thWahl.typ === 4 ? "Höhe 0–1,3 m" : "0–60 m") && ok;
+      if (ok && thWahl.typ === 4 && L > 1.3) ok = feldFehler($("th-laenge-st"), "Stöcke unter 1,3 m");
+    }
+    if (!ok) return;
+    const nr = thStuecke(p).reduce((m, t) => Math.max(m, t.nr), 0) + 1;
+    daten.totholz.push({ id: neueId(), punktId: p.id, nr, typ: linie ? null : thWahl.typ, gruppe: thWahl.gruppe, d1_cm: d1, d2_cm: d2,
+      laenge_m: L, zersetzung: thWahl.zersetzung, linie: linie ? thWahl.linie : null });
+    if (!p.totholz) p.totholz = a;
+    $("th-d1").value = ""; $("th-d2").value = ""; $("th-laenge-st").value = "";
+    speichern(); thZeichnen(); zeichnePunktliste(); melde(`${linie ? "Kreuzung" : "Stück"} ${nr} eingetragen.`);
+    $("th-d1").focus({ preventScroll: true });
   });
   $("b-abbrechen").addEventListener("click", () => baumFormLeeren(false));
 
@@ -3461,8 +4382,12 @@ const ORT = (() => {
     $("b-art").value = b.baumart; artKnopfZeigen();
     $("b-bhd").value = b.bhd_cm == null ? "" : String(b.bhd_cm).replace(".", ",");
     $("b-hoehe").value = b.hoehe_m == null ? "" : String(b.hoehe_m).replace(".", ",");
+    $("b-abstand").value = b.abstand_m == null ? "" : String(b.abstand_m).replace(".", ",");
+    $("b-richtung").value = b.richtung_grad == null ? "" : String(Math.round(b.richtung_grad));
+    merkSetzen(b); if (merkText(b)) $("b-merk-auf").open = true;
     baumBearbeiten = id; $("b-abbrechen").hidden = false;
-    melde(`Baum ${b.nr} bearbeiten: Werte ändern, dann „Zählt (1)“ oder „Grenzbaum (½)“.`);
+    const vfB = WZP.verfahren(aktPunkt()); baumFormVerfahren(aktPunkt());
+    melde(vfB === "wzp" ? `Baum ${b.nr} bearbeiten: Werte ändern, dann „Zählt (1)“ oder „Grenzbaum (½)“.` : `Baum ${b.nr} bearbeiten: Werte ändern, dann „Speichern“.`);
     $("baum-form").scrollIntoView({ behavior: "smooth", block: "center" });
     $("b-bhd").focus({ preventScroll: true });
   }
@@ -3560,25 +4485,43 @@ const ORT = (() => {
       + "beim Punkt „Gerät korrigiert den Hang selbst“ anhaken – sonst rechnet die App zusätzlich k / cos(Hang).";
     const abl = ablageText(p);
     gpsZeigen(); plotZeichnen();
-    $("ap-info").textContent = `${abl ? abl + " · " : ""}${datumText(p.datum)} · k = ${kText(p.k)} (${fmt(WZP.visierwinkelGrad(p.k), 2)}°) · ${hang}${p.notiz ? " · " + p.notiz : ""}`;
+    const vf = WZP.verfahren(p); $("aktueller-punkt").dataset.vf = vf;
+    $("ap-info").textContent = `${abl ? abl + " · " : ""}${datumText(p.datum)} · ${verfahrenText(p)} · ${hang}${p.notiz ? " · " + p.notiz : ""}`;
     const bestandBaeume = baeumeDesBestands(p.bestand);
     const kurven = WZP.hoehenkurven(bestandBaeume);
     const eigene = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
     const e = WZP.punktAuswerten(p, eigene, kurven, formzahl);
-    $("ap-zaehlstand").textContent = `Zählung ${fmt(e.zaehlung, 1)} → G ${fmt(e.G, 1)} m²/ha`;
-    $("ap-kacheln").replaceChildren(
-      kachel("Zählung", fmt(e.zaehlung, 1), "", `${eigene.length} Bäume`, true),
-      kachel("Grundfläche G", fmt(e.G, 1), "m²/ha", e.K !== p.k ? `K = ${fmt(e.K, 3)} (Hang)` : `je Baum ${kText(e.K)} m²/ha`, true),
-      kachel("Stammzahl N", e.N == null ? "–" : fmt(e.N, 0), "/ha", e.N == null && eigene.length ? "BHD fehlt" : ""),
-      kachel("Hg", e.hg == null ? "–" : fmt(e.hg, 1), "m", e.hg == null && eigene.length ? "Höhe fehlt" : ""));
+    baumFormVerfahren(p); zusatzZeichnen(p);
+    if (vf === "wzp") {
+      $("ap-zaehlstand").textContent = `Zählung ${fmt(e.zaehlung, 1)} → G ${fmt(e.G, 1)} m²/ha`;
+      $("ap-kacheln").replaceChildren(
+        kachel("Zählung", fmt(e.zaehlung, 1), "", `${eigene.length} Bäume`, true),
+        kachel("Grundfläche G", fmt(e.G, 1), "m²/ha", e.K !== p.k ? `K = ${fmt(e.K, 3)} (Hang)` : `je Baum ${kText(e.K)} m²/ha`, true),
+        kachel("Stammzahl N", e.N == null ? "–" : fmt(e.N, 0), "/ha", e.N == null && eigene.length ? "BHD fehlt" : ""),
+        kachel("Hg", e.hg == null ? "–" : fmt(e.hg, 1), "m", e.hg == null && eigene.length ? "Höhe fehlt" : ""));
+    } else {
+      const n = WZP.nBaeume(p), mitAb = eigene.filter((b) => b.abstand_h_m != null).length;
+      const kz = vf === "kreis" ? (p.kreise || []).map((k, i) => `K${i + 1}: ${e.zeilen.filter((z) => z.zaehlt && z.kreis === i).length}`).join(" · ") : "";
+      $("ap-zaehlstand").textContent = `${e.zaehlung} Bäume → G ${e.G == null ? "noch offen" : fmt(e.G, 1) + " m²/ha"}`;
+      $("ap-kacheln").replaceChildren(
+        vf === "sechs" ? kachel("Bäume", `${Math.min(mitAb, n)} / ${n}`, "", mitAb >= n ? "fertig" : `noch ${n - mitAb} mit Abstand`, true)
+          : kachel("Bäume im Kreis", String(e.zaehlung), "", kz, true),
+        kachel("Stammzahl N", e.N == null ? "–" : fmt(e.N, 0), "/ha", vf === "sechs" && e.r6 != null ? `r${n === 6 ? "₆" : "ₙ"} = ${fmt(e.r6, 2)} m` : e.N == null && eigene.length ? "BHD fehlt" : "", true),
+        kachel("Grundfläche G", e.G == null ? "–" : fmt(e.G, 1), "m²/ha", e.G == null && eigene.length ? (vf === "sechs" && mitAb < n ? "erst ab " + n + " Bäumen" : "BHD fehlt") : ""),
+        kachel("Hg", e.hg == null ? "–" : fmt(e.hg, 1), "m", e.hg == null && eigene.length ? "Höhe fehlt" : ""));
+    }
     const offen = punktOffen(p, eigene);
     $("ap-offen").hidden = !offen.length; $("ap-offen").textContent = offen.length ? "Noch offen: " + offen.join(" · ") : "";
     genauHinweis(p);
     $("ap-nachtragen").hidden = !eigene.length;
     const liste = $("baum-liste"); liste.replaceChildren();
     if (!eigene.length) liste.append(el("li", { class: "leer", style: "background:none", text: "Noch kein Baum gezählt. Ein Punkt ohne Baum zählt mit 0." }));
+    const rang = vf === "sechs" ? new Map(eigene.filter((b) => b.abstand_h_m != null).sort((a, b) => a.abstand_h_m - b.abstand_h_m).map((b, i) => [b, i + 1])) : null;
     e.zeilen.forEach((z) => {
       const b = z.baum;
+      const marke = vf === "wzp" ? { t: b.zaehlung === 1 ? "1" : "½", gold: b.zaehlung !== 1, titel: "" }
+        : vf === "kreis" ? (z.kreis != null && z.zaehlt ? { t: "K" + (z.kreis + 1), gold: false, titel: `zählt in Kreis ${z.kreis + 1}` } : { t: "–", gold: true, titel: z.kreis == null ? "unter allen BHD-Schwellen" : "außerhalb des Kreises" })
+          : rang.has(b) ? { t: String(rang.get(b)), gold: rang.get(b) === WZP.nBaeume(p), titel: rang.get(b) > WZP.nBaeume(p) ? "weiter weg als der n-te Baum, zählt nicht" : `${rang.get(b)}. nächster Baum` } : { t: "?", gold: true, titel: "Abstand fehlt" };
       const hText = b.hoehe_m != null ? fmt(b.hoehe_m, 1) + " m" : (z.h != null ? "(" + fmt(z.h, 1) + " m)" : "");
       const fm = fmBaum(b, kurven);
       const fmText = fm ? `≈ ${fmt(fm.fm, 2)} fm` + (fm.fmOR != null ? ` · o. R. ${fmt(fm.fmOR, 2)}` : "") + " · " +
@@ -3589,10 +4532,10 @@ const ORT = (() => {
       const karte = el("div", { class: "baum" },
         el("span", { class: "nr", text: String(b.nr) }),
         el("div", { class: "info" },
-          el("strong", {}, el("span", { class: "marke" + (b.zaehlung === 1 ? "" : " gold"), text: b.zaehlung === 1 ? "1" : "½" }), b.baumart + " ", el("span", { class: "art-name", text: name })),
-          el("span", { text: teile.join(" · ") }),
-          fmText ? el("span", { class: "fm-text", text: fmText }) : null),
-        b.zaehlung === 0.5 && b.abstand_h_m == null ? el("button", { type: "button", class: "pruef", "data-aktion": "baum-grenz", "data-id": b.id,
+          el("strong", {}, el("span", { class: "marke" + (marke.gold ? " gold" : ""), text: marke.t, title: marke.titel }), b.baumart + " ", el("span", { class: "art-name", text: name })),
+          el("span", { text: teile.join(" · ") + (b.richtung_grad != null && vf !== "wzp" ? ` · ${fmt(b.richtung_grad, 0)}°` : "") + (marke.titel && vf !== "wzp" && !z.zaehlt ? " · " + marke.titel : "") }),
+          fmText ? el("span", { class: "fm-text", text: fmText }) : null, merkText(b) ? el("span", { class: "merk-text", text: merkText(b) }) : null),
+        vf === "wzp" && b.zaehlung === 0.5 && b.abstand_h_m == null ? el("button", { type: "button", class: "pruef", "data-aktion": "baum-grenz", "data-id": b.id,
           "aria-label": `Grenzbaum ${b.nr} mit dem Maßband prüfen`, text: "prüfen" }) : null,
         el("button", { type: "button", class: "kopf-knopf", "data-aktion": "baum-bearbeiten", "data-id": b.id, "aria-label": `Baum ${b.nr} bearbeiten`, title: "Bearbeiten" },
           svgIcon("M4 20h4L19 9l-4-4L4 16zM14 6l4 4")),
@@ -3603,8 +4546,9 @@ const ORT = (() => {
     });
     const dl = $("ap-werte"); dl.replaceChildren();
     const zeile = (dt, dd) => dl.append(el("dt", { text: dt }), el("dd", { text: dd }));
-    zeile("Wirksamer Zählfaktor", fmt(e.K, 3) + (e.K !== p.k ? " (Hang)" : ""));
-    zeile("Grundfläche G", fmt(e.G, 1) + " m²/ha");
+    if (vf === "wzp") zeile("Wirksamer Zählfaktor", fmt(e.K, 3) + (e.K !== p.k ? " (Hang)" : ""));
+    else zeile("Verfahren", verfahrenText(p) + (e.r6 != null ? ` · r = ${fmt(e.r6, 2)} m` : ""));
+    zeile("Grundfläche G", e.G == null ? "–" : fmt(e.G, 1) + " m²/ha");
     zeile("Stammzahl N", e.N == null ? "– (BHD fehlt)" : fmt(e.N, 0) + " /ha");
     zeile("dg", e.dg == null ? "–" : fmt(e.dg, 1) + " cm");
     zeile("mittlerer BHD (gewichtet)", e.dm == null ? "–" : fmt(e.dm, 1) + " cm");
@@ -3619,8 +4563,9 @@ const ORT = (() => {
     if (ohneBhd) t.push(`${ohneBhd} ${ohneBhd === 1 ? "Baum" : "Bäume"} ohne BHD`);
     const ohneH = [...new Set(eigene.map((b) => b.baumart))].filter((a) => !eigene.some((b) => b.baumart === a && b.hoehe_m != null));
     if (ohneH.length) t.push(`keine Höhe für ${ohneH.join(", ")}`);
-    const halb = eigene.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length;
+    const halb = WZP.verfahren(p) === "wzp" ? eigene.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length : 0;
     if (halb) t.push(`${halb} ${halb === 1 ? "Grenzbaum" : "Grenzbäume"} ungeprüft`);
+    if (WZP.verfahren(p) === "sechs") { const n = WZP.nBaeume(p), m = eigene.filter((b) => b.abstand_h_m != null).length; if (m < n) t.push(`noch ${n - m} ${n - m === 1 ? "Baum" : "Bäume"} mit Abstand`); }
     if (p.rundum != null && p.rundum < 100) t.push(`Rundblick ${p.rundum} %`);
     // Plausibilität: Höhe zu BHD (h/d in m/m) außerhalb 25–150 → Messung prüfen (z. B. ARCore-Abstand falsch)
     const hd = eigene.filter((b) => b.hoehe_m != null && b.bhd_cm > 0).map((b) => ({ b, hd: b.hoehe_m / (b.bhd_cm / 100) })).filter((x) => x.hd < 25 || x.hd > 150);
@@ -3692,12 +4637,13 @@ const ORT = (() => {
         const ul = el("ul", { class: "punkte" }); det.append(ul);
         for (const p of ps) {
           const bb = daten.baeume.filter((b) => b.punktId === p.id);
-          const z = bb.reduce((s, b) => s + b.zaehlung, 0);
-          const G = z * WZP.wirksamerZaehlfaktor(p);
+          const vfP = WZP.verfahren(p), eP = vfP === "wzp" ? null : WZP.punktAuswerten(p, bb, { jeArt: {}, alle: null }, () => 0.5);
+          const z = eP ? eP.zaehlung : bb.reduce((s, b) => s + b.zaehlung, 0);
+          const G = eP ? eP.G : z * WZP.wirksamerZaehlfaktor(p);
           ul.append(el("li", { class: "punkt-eintrag", ...(p.id === aktuellerPunkt ? { "aria-current": "true" } : {}) },
             el("button", { type: "button", class: "oeffnen", "data-aktion": "punkt-oeffnen", "data-id": p.id, "aria-label": `Punkt ${p.punkt} öffnen` },
               el("strong", { text: `Punkt ${p.punkt}` }),
-              el("small", { text: `${datumText(p.datum)} · k ${kText(p.k)} · ${fmt(z, z % 1 ? 1 : 0)} gezählt · G ${fmt(G, 1)}` })),
+              el("small", { text: `${datumText(p.datum)} · ${vfP === "wzp" ? "k " + kText(p.k) : vfP === "sechs" ? WZP.nBaeume(p) + " Bäume" : "Kreis"} · ${fmt(z, z % 1 ? 1 : 0)} ${vfP === "wzp" ? "gezählt" : "Bäume"} · G ${G == null ? "–" : fmt(G, 1)}` })),
             el("button", { type: "button", class: "kopf-knopf", "data-aktion": "punkt-bearbeiten", "data-id": p.id, "aria-label": `Punkt ${p.punkt} bearbeiten`, title: "Bearbeiten" },
               svgIcon("M4 20h4L19 9l-4-4L4 16zM14 6l4 4")),
             el("button", { type: "button", class: "kopf-knopf", "data-aktion": "punkt-loeschen", "data-id": p.id, "aria-label": `Punkt ${p.punkt} löschen`, title: "Löschen" },
@@ -3722,14 +4668,15 @@ const ORT = (() => {
   function bestandListe() { return [...new Set(daten.punkte.map((p) => p.bestand))].sort((a, b) => a.localeCompare(b, "de")); }
   function zeichneAlles() {
     const dl = $("bestand-liste"); dl.replaceChildren(...bestandListe().map((b) => el("option", { value: b })));
-    zeichneAktuellenPunkt(); zeichnePunktliste(); zeichneSicherung();
+    zeichneAktuellenPunkt(); zeichnePunktliste(); zeichneSicherung(); zusatzKnoepfe();
   }
 
   /* ----- Auswertung ----- */
   function bestandErgebnis(bestand) {
     const punkte = daten.punkte.filter((p) => p.bestand === bestand);
     const be = daten.bestaende[bestand] || {};
-    return WZP.bestandAuswerten(punkte, baeumeDesBestands(bestand), formzahl, be.flaeche_ha ?? null, be.hm_m ?? null);
+    return WZP.bestandAuswerten(punkte, baeumeDesBestands(bestand), formzahl, be.flaeche_ha ?? null, be.hm_m ?? null,
+      { verjuengung: daten.verjuengung, totholz: daten.totholz });
   }
   function tabelle(caption, kopf, zeilen, zahlSpalten, offen) {
     const t = el("table", {}, el("caption", { class: "nur-sr", text: caption }));
@@ -3946,10 +4893,12 @@ const ORT = (() => {
     const mitR = bs.filter((b) => b.richtung_grad != null);
     const lage = mitR.map((b) => {
       const ab = b.abstand_h_m ?? b.abstand_m ?? null;
-      const grenz = b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, p.k) : null;
-      return { b, ab, grenz };
+      return { b, ab, grenz: grenzAbstand(p, b) };
     });
-    const weit = Math.max(5, ...lage.map((l) => l.ab ?? l.grenz ?? 0));
+    const vfP = WZP.verfahren(p), eP = vfP === "wzp" ? null : WZP.punktAuswerten(p, bs, { jeArt: {}, alle: null }, () => 0.5);
+    const kreisR = vfP === "kreis" ? (p.kreise || []).map((k) => k.r) : vfP === "sechs" && eP.r6 != null ? [eP.r6] : [];
+    const zaehltNicht = new Set(eP ? eP.zeilen.filter((z) => !z.zaehlt).map((z) => z.baum) : []);
+    const weit = Math.max(5, ...lage.map((l) => l.ab ?? l.grenz ?? 0), ...kreisR);
     const ring = weit > 30 ? 10 : 5, rMax = Math.ceil(weit / ring) * ring;
     const s = (Math.min(w, h) / 2 - 28) / rMax, mx = w / 2, my = h / 2 + 6;
     const bild = (richtung, m) => { const v = ORT.baumLage(richtung, m); return { x: mx + v.x * s, y: my - v.y * s }; };
@@ -3957,9 +4906,16 @@ const ORT = (() => {
     ctx.strokeStyle = txt2; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.fillStyle = txt2; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left";
     for (let r = ring; r <= rMax; r += ring) { ctx.beginPath(); ctx.arc(mx, my, r * s, 0, 2 * Math.PI); ctx.stroke(); ctx.fillText(r + " m", mx + r * s * .72 + 3, my + r * s * .72 + 12); }
     ctx.setLineDash([]);
+    // Probekreise bzw. Kreis mit r des n-ten Baums (orange)
+    kreisR.forEach((r, i) => {
+      ctx.beginPath(); ctx.arc(mx, my, r * s, 0, 2 * Math.PI);
+      if (i === 0) { ctx.fillStyle = "rgba(255,138,0,.08)"; ctx.fill(); }
+      ctx.strokeStyle = ORANGE_K; ctx.lineWidth = 2; ctx.setLineDash(i ? [7, 5] : []); ctx.stroke(); ctx.setLineDash([]);
+    });
     // Bäume
     const zuletzt = [];
     for (const l of lage) {
+      if (zaehltNicht.has(l.b)) ctx.globalAlpha = .35;
       const d = l.ab ?? l.grenz ?? rMax * 0.9, q = bild(l.b.richtung_grad, d), fa = artFarbe(l.b.baumart);
       ctx.strokeStyle = l.ab != null ? txt : txt2; ctx.lineWidth = l.ab != null ? 1.6 : 1.1; ctx.setLineDash(l.ab != null ? [] : [5, 4]);
       ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.setLineDash([]);
@@ -3973,12 +4929,31 @@ const ORT = (() => {
         ctx.strokeStyle = ORANGE_K; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x - v.x, q.y + v.y); ctx.lineTo(q.x + v.x, q.y - v.y); ctx.stroke();
       }
       zuletzt.push({ q, r, nr: l.b.nr, richtung: l.b.richtung_grad });
+      ctx.globalAlpha = 1;
     }
     ctx.fillStyle = txt; ctx.font = "600 12px system-ui, sans-serif";
     for (const z of zuletzt) {           // Nummer außen neben den Baum
       const v = ORT.baumLage(z.richtung, 1); ctx.textAlign = v.x >= 0 ? "left" : "right";
       ctx.fillText(String(z.nr), z.q.x + v.x * (z.r + 4), z.q.y - v.y * (z.r + 4) + 4);
     }
+    // Beschriftung der Kreise zuletzt, in der Ecke mit dem meisten Platz, mit Hintergrund
+    const belegt = zuletzt.map((z) => z.q);
+    kreisR.forEach((r, i) => {
+      const text = vfP === "sechs" ? `r ${fmt(r, 2)} m` : (kreisR.length > 1 ? `K${i + 1} ` : "") + "ab " + fmt(p.kreise[i].ab, 0);
+      ctx.font = "700 11px system-ui, sans-serif";
+      const tw = ctx.measureText(text).width;
+      let best = null;
+      for (const g of [45, 315, 135, 225, 0, 90, 180, 270]) {
+        const v = ORT.baumLage(g, r * s), x = mx + v.x, y = my - v.y;
+        const lx = v.x >= 0 ? x + 4 : x - 4 - tw, ly = v.y >= 0 ? y - 4 : y + 13;
+        const frei = Math.min(...belegt.map((q) => Math.hypot(q.x - (lx + tw / 2), q.y - (ly - 4))), 1e9);
+        if (!best || frei > best.frei + 1) best = { lx, ly, frei };
+      }
+      ctx.fillStyle = hellErzwingen ? "rgba(255,255,255,.85)" : farbe("--fl-2", "#e4ecea");
+      ctx.globalAlpha = .85; ctx.fillRect(best.lx - 2, best.ly - 11, tw + 4, 14); ctx.globalAlpha = 1;
+      ctx.fillStyle = "#b35f00"; ctx.textAlign = "left"; ctx.fillText(text, best.lx, best.ly);
+      belegt.push({ x: best.lx + tw / 2, y: best.ly - 4 });
+    });
     // Mitte
     ctx.strokeStyle = ORANGE_K; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(mx - 9, my); ctx.lineTo(mx + 9, my); ctx.moveTo(mx, my - 9); ctx.lineTo(mx, my + 9); ctx.stroke();
     nordpfeil(ctx, w - 22, 8, txt);
@@ -3991,13 +4966,15 @@ const ORT = (() => {
     const gruppen = [...new Set(mitR.map((b) => (ARTEN.get(b.baumart) || {}).gruppe).filter(Boolean))];
     if (gruppen.length) teile.push(el("p", { class: "plot-legende" }, ...gruppen.map((g) => el("span", {},
       el("i", { style: `background:${GRUPPEN_FARBE[g] || "#888"}` }), document.createTextNode(GRUPPEN_NAME[g] || g + " ")))));
-    if (mitR.length) teile.push(el("p", { class: "hinweis", text: `Voller Kreis: Abstand gemessen, steht dort. Heller Kreis: Abstand unbekannt, der Baum steht irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k). Kreisgröße nach BHD, ${VERGR}-fach vergrößert.` +
+    if (vfP === "kreis") teile.push(el("p", { class: "hinweis", text: `Orange: ${kreisR.length > 1 ? "Kreise (voll K1, gestrichelt weitere) mit BHD-Schwelle" : "Probekreis"}. Blass: zählt nicht (außerhalb oder unter der Schwelle).` }));
+    if (vfP === "sechs") teile.push(el("p", { class: "hinweis", text: eP.r6 != null ? `Orange: Kreis bis zur Mitte des ${WZP.nBaeume(p)}. Baums (r = ${fmt(eP.r6, 2)} m). Blass: weiter weg, zählt nicht.` : `Kreis erscheint, sobald ${WZP.nBaeume(p)} Bäume mit Abstand eingetragen sind.` }));
+    if (mitR.length && vfP === "wzp") teile.push(el("p", { class: "hinweis", text: `Voller Kreis: Abstand gemessen, steht dort. Heller Kreis: Abstand unbekannt, der Baum steht irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k). Kreisgröße nach BHD, ${VERGR}-fach vergrößert.` +
       (mitR.some((b) => Array.isArray(b.bhd_blick)) ? " Orange Striche am Baum: mit ARCore gemessene Durchmesser (Kreuzkluppung)." : "") }));
     if (ohne) teile.push(el("p", { class: "hinweis", text: `${ohne} ${ohne === 1 ? "Baum" : "Bäume"} ohne Richtung (ohne Kompass oder von Hand eingetragen).` }));
     if (gemessen.length) teile.push(el("p", {}, el("strong", { text: "Wiederfinden: " }), document.createTextNode(gemessen.map((l) =>
       `Nr. ${l.b.nr} (${l.b.baumart}${l.b.bhd_cm != null ? ", BHD " + fmt(l.b.bhd_cm, 0) : ""}) ${fmt(l.ab, 1)} m in Richtung ${fmt(l.b.richtung_grad, 0)}°`).join(" · ") + ".")));
     const sp = el("button", { type: "button", class: "klein", text: "Als Bild speichern" });
-    sp.addEventListener("click", () => bildSpeichern(plotZeichnen, cv, `Baumplot · Bestand ${p.bestand} · Punkt ${p.punkt} · k = ${kText(p.k)} · ${datumText(p.datum)}`,
+    sp.addEventListener("click", () => bildSpeichern(plotZeichnen, cv, `Baumplot · Bestand ${p.bestand} · Punkt ${p.punkt} · ${vfP === "wzp" ? "k = " + kText(p.k) : verfahrenText(p)} · ${datumText(p.datum)}`,
       `wzp_baumplot_${dateiTeil(p.bestand)}_P${p.punkt}.png`, gruppen.map((g) => [GRUPPEN_FARBE[g] || "#888", GRUPPEN_NAME[g] || g])));
     teile.push(el("div", { class: "knopfzeile" }, sp));
     info.replaceChildren(...teile);
@@ -4027,9 +5004,10 @@ const ORT = (() => {
   function genauHinweis(p) {
     const k = $("ap-genau"), g = genauStand(p.bestand);
     k.hidden = !g.ok; if (!g.ok) return;
+    const sN = g.e.st.N, nTxt = sN && sN.se != null && sN.mittel > 0 ? ` (N ± ${fmt(100 * (sN.ki_oben - sN.mittel) / sN.mittel, 0)} %)` : "";
     k.textContent = g.noch > 0
-      ? `G ± ${fmt(g.jetzt, 0)} % bei ${g.e.punkteAnzahl} Punkten – für ± ${g.ziel} % etwa ${g.noetig} Punkte, noch ${g.noch}. Vorschlag ansehen ›`
-      : `G ± ${fmt(g.jetzt, 0)} % bei ${g.e.punkteAnzahl} Punkten – Ziel ± ${g.ziel} % erreicht ✓ ›`;
+      ? `G ± ${fmt(g.jetzt, 0)} %${nTxt} bei ${g.e.punkteAnzahl} Punkten – für ± ${g.ziel} % etwa ${g.noetig} Punkte, noch ${g.noch}. Vorschlag ansehen ›`
+      : `G ± ${fmt(g.jetzt, 0)} %${nTxt} bei ${g.e.punkteAnzahl} Punkten – Ziel ± ${g.ziel} % erreicht ✓ ›`;
   }
   $("ap-genau").addEventListener("click", () => { const p = aktPunkt(); if (!p) return; gv.bestand = p.bestand; gv.hin = null; genauZeichnen(); blattZeigen(blaetter.genau); requestAnimationFrame(genauMalen); });
   document.querySelectorAll('#gv-ziel input').forEach((i) => i.addEventListener("change", () => {
@@ -4135,12 +5113,15 @@ const ORT = (() => {
     const vKacheln = fhVoll ? [stKachel("Vorrat V (FH-Tarif)", e.st.VFH, 0, "m³/ha")]
       : [stKachel("Vorrat V (grob)", e.st.V, 0, "m³/ha")];
     const kopfKacheln = el("div", { class: "kacheln" }, stKachel("Grundfläche G", e.st.G, 1, "m²/ha"), stKachel("Stammzahl N", e.st.N, 0, "/ha"),
-      ...vKacheln, kachel("Hg", fmt(e.hg, 1), "m", `dg ${fmt(e.dg, 1)} cm`));
+      ...vKacheln, kachel("Hg", fmt(e.hg, 1), "m", `dg ${fmt(e.dg, 1)} cm` + (e.ober ? ` · H100 ${fmt(e.ober.h100, 1)} m` : "")));
     const g10 = e.st.G && e.st.G.punkte_15 != null ? `Für ±15 % bei G etwa ${e.st.G.punkte_15} Punkte nötig, für ±10 % etwa ${e.st.G.punkte_10}.` : "";
     const heftKnopf = el("button", { type: "button", class: "klein", text: "Bestandsheft (Drucken / PDF)" });
     heftKnopf.addEventListener("click", () => heftZeigen(bestand));
     ziel.append(el("div", { class: "karte punkt-karte" }, el("h3", { text: `Bestand ${bestand} · ${e.punkteAnzahl} ${e.punkteAnzahl === 1 ? "Punkt" : "Punkte"}` }),
       kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null, el("div", { class: "knopfzeile" }, heftKnopf)));
+    if (e.jeVerfahren.some((v) => v.verfahren !== "wzp")) ziel.append(verfahrenKarte(e));
+    zusatzKarten(e).forEach((k) => ziel.append(k));
+    if (e.merkmale) ziel.append(merkmalKarte(e, bestand));
     ziel.append(karteKarte(bestand));
     const stZeile = (name, s, dez, einheit) => s ? [name + " (" + einheit + ")", fmt(s.mittel, dez),
       s.se == null ? "–" : "± " + fmt(s.ki_oben - s.mittel, dez), s.vk == null ? "–" : fmt(s.vk, 0) + " %",
@@ -4150,10 +5131,12 @@ const ORT = (() => {
       ["Kennwert", "Mittel", "95-%-Bereich", "VK", "Punkte für ±10 %", "Punkte für ±15 %"],
       [stZeile("G", e.st.G, 1, "m²/ha"), stZeile("N", e.st.N, 0, "/ha"), stZeile("V nach FH-Tarif", e.st.VFH, 0, "m³/ha"), stZeile("V grob", e.st.V, 0, "m³/ha")], [1, 2, 3, 4, 5]));
     ziel.lastChild.querySelector("summary").textContent = "Genauigkeit und nötige Punktzahl";
-    const weitere = [["dg (cm)", fmt(e.dg, 1)], ["mittlerer BHD, gewichtet (cm)", fmt(e.dm, 1)], ["Hg (m)", fmt(e.hg, 1)]];
+    const weitere = [["dg (cm)", fmt(e.dg, 1)], ["mittlerer BHD, gewichtet (cm)", fmt(e.dm, 1)], ["Hg (m)", fmt(e.hg, 1)],
+      ["Oberhöhe H100 (m)", e.ober ? fmt(e.ober.h100, 1) : "–"], ["D100 (cm)", e.ober ? fmt(e.ober.d100, 1) : "–"]];
     if (e.gesamt) weitere.push(["G gesamt (m²)", fmt(e.gesamt.G, 1)], ["N gesamt", fmt(e.gesamt.N, 0)],
       ...(fhVoll ? [["V gesamt nach FH-Tarif (m³)", fmt(e.st.VFH.mittel * fl, 0)]] : []), ["V gesamt grob (m³)", fmt(e.gesamt.V, 0)]);
     ziel.append(tabelle("Mittelwerte aus allen Punkten", ["Kennwert", "Wert"], weitere, [1]));
+    ziel.append(el("p", { class: "hinweis", text: "H100 = mittlere Höhe der 100 stärksten Stämme je ha (Glossar der NW-FVA-Ertragstafeln, Albert et al. 2024): aus den aufgenommenen Bäumen, nach BHD absteigend bis 100 Stämme/ha; Höhe gemessen, sonst Höhenkurve. D100 = Kreisflächenmittel dieser Stämme." }));
     ziel.append(tabelle("Baumarten (je ha)", ["Baumart", "G (m²/ha)", "Anteil G", "N (/ha)", "V grob (m³/ha)"],
       e.jeArt.map((a) => [artZelle(a.art), fmt(a.G, 1), mitBalken(fmt(a.anteil, 0) + " %", a.anteil, 100), fmt(a.N, 0), fmt(a.V, 0)]), [1, 2, 3, 4], true));
     ziel.append(tabelle("Vorrat nach Formhöhen-Tarif: V = G · FH(hm)", ["Baumart", "Tarif", "hm (m)", "hm aus", "FH (m)", "V (m³/ha)"],
@@ -4172,10 +5155,91 @@ const ORT = (() => {
     if (e.kurven.alle) kz.push(["alle Baumarten (Ersatz)", fmt(e.kurven.alle.a, 3), fmt(e.kurven.alle.b, 3), String(e.kurven.alle.n)]);
     ziel.append(tabelle("Höhenkurven h = 1,3 + a · exp(−b / BHD)", ["Kurve", "a", "b", "Höhen"],
       kz.length ? kz : [["keine – je Kurve mind. " + WZP.HK_MIN_PAARE + " Höhen mit BHD nötig", "", "", ""]], [1, 2, 3]));
-    ziel.append(tabelle("Punkte", ["Punkt", "k wirksam", "Zählung", "G", "N", "V grob", "dg", "Hg"],
-      [...e.punkte].sort((a, b) => a.punkt.punkt - b.punkt.punkt).map((p) => [String(p.punkt.punkt), fmt(p.K, 3), fmt(p.zaehlung, 1),
+    const nurWzp = e.punkte.every((p) => p.verfahren === "wzp");
+    ziel.append(tabelle("Punkte", ["Punkt", nurWzp ? "k wirksam" : "Verfahren", nurWzp ? "Zählung" : "Zählung / Bäume", "G", "N", "V grob", "dg", "Hg"],
+      [...e.punkte].sort((a, b) => a.punkt.punkt - b.punkt.punkt).map((p) => [String(p.punkt.punkt),
+        p.verfahren === "wzp" ? (nurWzp ? "" : "k ") + fmt(p.K, 3) : p.verfahren === "sechs" ? `${WZP.nBaeume(p.punkt)} Bäume, r ${fmt(p.r6, 2)} m` : "Kreis " + WZP.kreiseText(p.punkt.kreise).replace(/\|/g, " · "),
+        fmt(p.zaehlung, p.verfahren === "wzp" ? 1 : 0),
         fmt(p.G, 1), fmt(p.N, 0), fmt(p.V, 0), fmt(p.dg, 1), fmt(p.hg, 1)]), [1, 2, 3, 4, 5, 6, 7]));
     ziel.append(el("p", { class: "hinweis", text: "„V grob“ = Grundfläche × Höhe × Formzahl (Formzahlen unter Einstellungen, Platzhalter)." }));
+  }
+  const VF_NAME = { wzp: "WZP", sechs: "n Bäume", kreis: "Probekreis" };
+  const VF_LANG = { wzp: "Winkelzählprobe", sechs: "n-Baum-Stichprobe", kreis: "Probekreise" };
+  /** Verfahren eines Bestands kurz: „WZP k 4“, „6 Bäume“, „Probekreis 6/7 · 12/30“ */
+  function vfKurz(v) {
+    return v.verfahren === "wzp" ? "WZP k " + v.ks.map((k) => kText(k)).join(" / ")
+      : v.verfahren === "sechs" ? v.ns.join(" / ") + " Bäume (Prodan)"
+        : "Probekreis " + v.kreise.map((t) => t.split("|").map((x) => { const [r, ab] = x.split("/"); return `${r.replace(".", ",")} m ab ${ab} cm`; }).join(" + ")).join(" / ");
+  }
+  const kiText = (s, dez) => s && s.se != null ? "± " + fmt(s.ki_oben - s.mittel, dez) : "–";
+  function verfahrenKarte(e) {
+    const t = el("div", { class: "karte" }, el("h3", { text: "Verfahren im Bestand" }),
+      el("div", { class: "tabelle-rahmen" }, el("table", { class: "vj-tabelle" },
+        el("thead", {}, el("tr", {}, ...["Verfahren", "Punkte", "G m²/ha", "95 %", "N /ha", "95 %"].map((k) => el("th", { scope: "col", text: k })))),
+        el("tbody", {}, ...e.jeVerfahren.map((v) => el("tr", {}, el("th", { scope: "row", text: vfKurz(v) }), el("td", { text: String(v.punkte) }),
+          el("td", { text: v.G ? fmt(v.G.mittel, 1) : "–" }), el("td", { text: kiText(v.G, 1) }), el("td", { text: v.N ? fmt(v.N.mittel, 0) : "–" }), el("td", { text: kiText(v.N, 0) })))))),
+      el("p", { class: "hinweis", text: "Oben stehen die Mittel über alle Punkte – jedes Verfahren schätzt dieselben Werte je ha. 6 Bäume: N = n · 10 000 / (π r²), r = Abstand bis Mitte des n-ten Baums (Prodan 1968). Probekreis: jeder Baum × 10 000 / (π r²) seines Kreises." }));
+    return t;
+  }
+  /** Auszeigeliste: alle ausgezeichneten Bäume des Bestands, nach Punkt */
+  function auszeigeZeilen(e) {
+    const kurven = e.kurven, z = [];
+    for (const x of [...e.punkte].sort((a, b) => a.punkt.punkt - b.punkt.punkt))
+      for (const r of x.zeilen) { const b = r.baum; if (!b.auszeichnen) continue;
+        const fm = fmBaum(b, kurven);
+        z.push({ punkt: x.punkt.punkt, b, fm, text: WZP.AUSZEICHNEN.find((q) => q[0] === b.auszeichnen)[1] }); }
+    return z;
+  }
+  function merkmalKarte(e) {
+    const mk = e.merkmale, k = el("div", { class: "karte" }, el("h3", { text: "Schäden, Habitat, Güte, Auszeichnung" }));
+    const nGes = e.st.N ? e.st.N.mittel : null, ant = (n) => (nGes > 0 ? fmt(100 * n / nGes, 0) + " %" : "–");
+    const tab = (kopf, zeilen) => el("div", { class: "tabelle-rahmen", style: "margin-top:.5rem" }, el("table", { class: "vj-tabelle" },
+      el("thead", {}, el("tr", {}, ...kopf.map((t) => el("th", { scope: "col", text: t })))), el("tbody", {}, ...zeilen.map((r) => el("tr", {}, el("th", { scope: "row", text: r[0] }), ...r.slice(1).map((t) => el("td", { text: t })))))));
+    if (mk.auszeichnen.length) k.append(el("p", { class: "hinweis", style: "margin:.2rem 0 0", text: "Auszeichnung je ha (Schätzung aus der Stichprobe)" }),
+      tab(["", "Bäume", "N /ha", "G m²/ha", "V grob m³/ha"], mk.auszeichnen.map((x) => [x.text, String(x.baeume), fmt(x.N, 0), fmt(x.G, 1), fmt(x.V, 0)])));
+    const zeilen = [...mk.merkmale.map((x) => [x.text, String(x.baeume), fmt(x.N, 0), ant(x.N)]),
+      ...mk.kronenbruch.map((x) => [WZP.KRONENBRUCH.find((q) => q[0] === x.code)[1], String(x.baeume), fmt(x.N, 0), ant(x.N)]),
+      ...mk.guete.map((x) => ["Güte " + x.guete, String(x.baeume), fmt(x.N, 0), ant(x.N)])];
+    if (zeilen.length) k.append(tab(["Merkmal", "Bäume", "N /ha", "Anteil N"], zeilen));
+    const az = auszeigeZeilen(e);
+    if (az.length) k.append(el("p", { class: "hinweis", style: "margin:.6rem 0 0", text: "Auszeigeliste" }),
+      tab(["Punkt / Baum", "Art", "BHD", "Höhe", "fm", "Güte", "Auszeichnung"], az.map((r) => [`P${r.punkt} / ${r.b.nr}`, r.b.baumart, fmt(r.b.bhd_cm, 0),
+        r.b.hoehe_m != null ? fmt(r.b.hoehe_m, 1) : "", r.fm ? fmt(r.fm.fm, 2) : "", r.b.guete || "", r.text])));
+    if (mk.ohneN) k.append(el("p", { class: "warnung", text: `${mk.ohneN} Bäume ohne BHD zählen in den Werten je ha nicht mit.` }));
+    k.append(el("p", { class: "hinweis", text: "Je ha = Summe der Stämme/ha der Bäume mit Merkmal, gemittelt über alle Punkte. Merkmale wie BWI 2022 (Aufnahmeanweisung 5.3.14), Güteklassen nach RVR (geschätzt)." }));
+    return k;
+  }
+  /** Auswertungskarten für Struktur, Verjüngung und Totholz (nur wenn aufgenommen) */
+  function zusatzKarten(e) {
+    const z = e.zusatz || {}, out = [];
+    if (z.struktur) {
+      const s = z.struktur, w = (x) => x ? fmt(x.mittel, 2) : "–", n = (x) => x ? `aus ${x.n} Bezugsbäumen` : "";
+      out.push(el("div", { class: "karte" }, el("h3", { text: `Struktur · ${s.n} ${s.n === 1 ? "Bezugsbaum" : "Bezugsbäume"}` }),
+        el("div", { class: "kacheln", style: "grid-template-columns:repeat(3,1fr)" }, kachel("Durchm. M", w(s.M), "", n(s.M)), kachel("Differenz. T", w(s.T), "", n(s.T)), kachel("Winkelm. W", w(s.W), "", n(s.W))),
+        el("p", { class: "hinweis", text: "Mittel der Anteile über die Bezugsbäume (je 4 Nachbarn). M: Gadow 1993 · T: Füldner 1995 · W mit Standardwinkel 72°: Hui & Gadow 2002." })));
+    }
+    if (z.verjuengung) {
+      const v = z.verjuengung, arten = Object.entries(v.jeArt).sort((a, b) => b[1].ha - a[1].ha);
+      const t = el("table", { class: "vj-tabelle" }, el("thead", {}, el("tr", {}, ...["Art", "je ha", "Anteil", "Terminal verbissen"].map((k) => el("th", { scope: "col", text: k })))),
+        el("tbody", {}, ...arten.map(([a, x]) => el("tr", {}, el("th", { scope: "row", text: a }), el("td", { text: fmt(x.ha, 0) }),
+          el("td", { text: v.proHa > 0 ? fmt(100 * x.ha / v.proHa, 0) + " %" : "–" }), el("td", { text: x.ha > 0 ? fmt(100 * x.verbissHa / x.ha, 0) + " %" : "–" })))));
+      const g = el("table", { class: "vj-tabelle" }, el("thead", {}, el("tr", {}, ...["Größe", "je ha"].map((k) => el("th", { scope: "col", text: k })))),
+        el("tbody", {}, ...WZP.VJ_GROESSEN.filter((x) => v.jeGroesse[x.key]).map((x) => el("tr", {}, el("th", { scope: "row", text: x.lang }), el("td", { text: fmt(v.jeGroesse[x.key], 0) })))));
+      out.push(el("div", { class: "karte" }, el("h3", { text: `Verjüngung · ${v.n} ${v.n === 1 ? "Kreis" : "Kreise"}` }),
+        el("div", { class: "kacheln" }, kachel("Pflanzen", fmt(v.proHa, 0), "/ha", v.st && v.st.se != null ? kiText(v.st, 0) + " (95 %)" : ""),
+          kachel("Verbiss Terminal", v.terminalProzent == null ? "–" : fmt(v.terminalProzent, 0), "%", "Schlüssel 1 und 4")),
+        arten.length ? el("div", { class: "tabelle-rahmen" }, t) : null, arten.length ? el("div", { class: "tabelle-rahmen", style: "margin-top:.5rem" }, g) : null,
+        el("p", { class: "hinweis", text: "Bundeswaldinventur 2022, Aufnahmeanweisung 5.4. Je ha = Pflanzen × 10 000 / (π r²) des Kreises, gemittelt über die Punkte mit Verjüngungsaufnahme." })));
+    }
+    if (z.totholz) {
+      const t = z.totholz, V = t.st ? t.st.mittel : null;
+      const zs = [1, 2, 3, 4].map((k) => `Z${k} ${V > 0 ? fmt(100 * t.jeZersetzung[k] / V, 0) : "–"} %`).join(" · ");
+      out.push(el("div", { class: "karte" }, el("h3", { text: `Totholz · ${t.n} ${t.n === 1 ? "Punkt" : "Punkte"}` }),
+        el("div", { class: "kacheln" }, kachel("Totholz", V == null ? "–" : fmt(V, 1), "m³/ha", t.st && t.st.se != null ? kiText(t.st, 1) + " (95 %)" : ""),
+          kachel("davon stehend", fmt(t.stehend, 1), "m³/ha", `liegend ${fmt(t.liegend, 1)}`)),
+        el("p", { class: "hinweis", text: "Zersetzung (Anteil am Volumen): " + zs + ". Kreis: BWI 3, Aufnahmeanweisung 5.9; Linie: Van Wagner 1968." })));
+    }
+    return out;
   }
   $("a-bestand").addEventListener("change", zeichneAuswertung);
   $("a-flaeche").addEventListener("change", () => {
@@ -4339,7 +5403,7 @@ const ORT = (() => {
     for (const q of pts) {
       q.r = 0;
       for (const z of q.pe.zeilen) {
-        const b = z.baum, ab = b.abstand_h_m ?? b.abstand_m ?? null, grenz = b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, q.pe.punkt.k) : null;
+        const b = z.baum, ab = b.abstand_h_m ?? b.abstand_m ?? null, grenz = grenzAbstand(q.pe.punkt, b);
         if (b.richtung_grad == null || (ab ?? grenz) == null) continue;
         const v = ORT.baumLage(b.richtung_grad, ab ?? grenz); baeume.push({ b, x: q.x + v.x, y: q.y + v.y, px: q.x, py: q.y, gemessen: ab != null });
         q.r = Math.max(q.r, ab ?? grenz);
@@ -4390,10 +5454,11 @@ const ORT = (() => {
   function heftBaumplots(e, farben) {
     const VERGR = 5, liste = [...e.punkte].sort((a, b) => a.punkt.punkt - b.punkt.punkt);
     const lage = (x) => x.zeilen.map((z) => z.baum).filter((b) => b.richtung_grad != null).map((b) => {
-      const ab = b.abstand_h_m ?? b.abstand_m ?? null, grenz = b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, x.punkt.k) : null;
+      const ab = b.abstand_h_m ?? b.abstand_m ?? null, grenz = grenzAbstand(x.punkt, b);
       return { b, ab, d: ab ?? grenz };
     });
-    const weit = Math.max(5, ...liste.flatMap((x) => lage(x).map((t) => t.d ?? 0)));
+    const kreise = (x) => x.verfahren === "kreis" ? (x.punkt.kreise || []).map((k) => k.r) : x.verfahren === "sechs" && x.r6 != null ? [x.r6] : [];
+    const weit = Math.max(5, ...liste.flatMap((x) => [...lage(x).map((t) => t.d ?? 0), ...kreise(x)]));
     const ring = weit > 30 ? 10 : 5, rMax = Math.ceil(weit / ring) * ring;
     const sp = liste.length > 12 ? 5 : 4, je = sp * 4, seiten = [];
     for (let i = 0; i < liste.length; i += je) {
@@ -4404,8 +5469,12 @@ const ORT = (() => {
         ctx.fillStyle = HEFT_TEXT; ctx.font = "600 11.5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(`Punkt ${x.punkt.punkt}`, mx, oy + 13);
         ctx.strokeStyle = "#c9cfca"; ctx.lineWidth = .8;
         for (let r = ring; r <= rMax; r += ring) { ctx.beginPath(); ctx.arc(mx, my, r * s, 0, 2 * Math.PI); ctx.stroke(); }
-        const ts = lage(x);
+        ctx.strokeStyle = "#ff8a00"; ctx.lineWidth = 1.3; ctx.setLineDash([5, 3]);
+        for (const r of kreise(x)) { ctx.beginPath(); ctx.arc(mx, my, r * s, 0, 2 * Math.PI); ctx.stroke(); }
+        ctx.setLineDash([]);
+        const ts = lage(x), zaehlt = new Set(x.zeilen.filter((z) => z.zaehlt !== false).map((z) => z.baum));
         for (const t of ts) {
+          if (!zaehlt.has(t.b)) ctx.globalAlpha = .35;
           const d = t.d ?? rMax * .9, v = ORT.baumLage(t.b.richtung_grad, d), qx = mx + v.x * s, qy = my - v.y * s, fa = farben.get(t.b.baumart);
           ctx.strokeStyle = t.ab != null ? "rgba(23,34,27,.55)" : "rgba(23,34,27,.3)"; ctx.lineWidth = .8; ctx.setLineDash(t.ab != null ? [] : [3, 3]);
           ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(qx, qy); ctx.stroke(); ctx.setLineDash([]);
@@ -4413,13 +5482,99 @@ const ORT = (() => {
           ctx.beginPath(); ctx.arc(qx, qy, r, 0, 2 * Math.PI);
           if (t.ab != null) { ctx.fillStyle = fa; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = .7; ctx.stroke(); }
           else { ctx.globalAlpha = .28; ctx.fillStyle = fa; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([2, 2]); ctx.strokeStyle = fa; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); }
+          ctx.globalAlpha = 1;
         }
         ctx.strokeStyle = HEFT_TEXT; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(mx - 5, my); ctx.lineTo(mx + 5, my); ctx.moveTo(mx, my - 5); ctx.lineTo(mx, my + 5); ctx.stroke();
         if (!ts.length) { ctx.fillStyle = HEFT_GRAU; ctx.font = "10.5px system-ui, sans-serif"; ctx.fillText("ohne Richtung", mx, my + 22); }
       });
       seiten.push(l);
     }
-    return { seiten, ring, VERGR };
+    return { seiten, ring, VERGR, mitKreis: liste.some((x) => x.verfahren !== "wzp") };
+  }
+  /** gestapelte Säulen: gruppen = [{ name, teile: [{ wert, farbe }] }] */
+  function heftSaeulen(gruppen, titel, breite = 460, hoehe = 200) {
+    const l = leinwand(breite, hoehe), { ctx } = l;
+    const max = Math.max(1e-9, ...gruppen.map((g) => g.teile.reduce((s, t) => s + t.wert, 0)));
+    const box = { x: 46, y: 22, w: breite - 58, h: hoehe - 58 };
+    const ticks = teilung(0, max, 4), oben = ticks[ticks.length - 1] >= max ? ticks[ticks.length - 1] : max;
+    const { Y } = diagramm(ctx, box, [0, gruppen.length], [0, oben], "", "", { xWerte: [], ny: 4 });
+    const bw = box.w / gruppen.length;
+    gruppen.forEach((g, i) => {
+      let y0 = 0;
+      for (const t of g.teile) { if (!(t.wert > 0)) continue; ctx.fillStyle = t.farbe; ctx.fillRect(box.x + i * bw + bw * .12, Y(y0 + t.wert), bw * .76, Y(y0) - Y(y0 + t.wert)); y0 += t.wert; }
+      ctx.fillStyle = HEFT_TEXT; ctx.font = "10.5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(g.name, box.x + (i + .5) * bw, box.y + box.h + 5);
+    });
+    ctx.fillStyle = HEFT_TEXT; ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(titel, box.x, 13);
+    return l;
+  }
+  /** Seite „Weitere Aufnahmen“: Verfahren, Struktur, Verjüngung, Totholz (nur was aufgenommen wurde) */
+  function heftWeitere(e) {
+    const z = e.zusatz || {}, inhalt = [];
+    const gemischt = e.jeVerfahren.some((v) => v.verfahren !== "wzp");
+    if (!gemischt && !z.struktur && !z.verjuengung && !z.totholz && !e.merkmale) return null;
+    const ki = (s, dez) => s && s.se != null ? fmt(s.ki_oben - s.mittel, dez) : "–";
+    const dgAus = (G, N) => G && N && N.mittel > 0 ? fmt(200 * Math.sqrt(G.mittel / (Math.PI * N.mittel)), 1) : "–";
+    if (gemischt) {
+      const zeilen = e.jeVerfahren.map((v) => [vfKurz(v), String(v.punkte), v.G ? fmt(v.G.mittel, 1) : "–", ki(v.G, 1), v.N ? fmt(v.N.mittel, 0) : "–", ki(v.N, 0), dgAus(v.G, v.N)]);
+      if (e.jeVerfahren.length > 1) zeilen.push(["Bestand (Mittel aller Punkte)", String(e.punkteAnzahl), e.st.G ? fmt(e.st.G.mittel, 1) : "–", ki(e.st.G, 1), e.st.N ? fmt(e.st.N.mittel, 0) : "–", ki(e.st.N, 0), fmt(e.dg, 1)]);
+      inhalt.push(el("h2", { text: "Stammzahl und Grundfläche je Verfahren" }),
+        heftTabelle(["Verfahren", "Punkte", "G m²/ha", "± 95 %", "N /ha", "± 95 %", "dg cm"], zeilen, [1, 2, 3, 4, 5, 6]),
+        el("p", { class: "heft-fuss", text: "Jeder Punkt liefert Werte je ha nach seinem Verfahren; der Bestand ist das Mittel der Punkte. 6 Bäume: N = n · 10 000 / (π r²), r bis Mitte des n-ten Baums (Prodan 1968). Probekreis: 10 000 / (π r²) je Baum seines Kreises." }));
+    }
+    if (z.struktur) {
+      const st = z.struktur, w = (x) => x ? fmt(x.mittel, 2) : "–";
+      const l = leinwand(700, 170), { ctx } = l, bw = 700 / 3;
+      [["M", st.M], ["T", st.T], ["W", st.W]].forEach(([n, x], i) => {
+        const zahl = [0, 0, 0, 0, 0]; (x ? x.werte : []).forEach((v) => { zahl[Math.min(4, Math.max(0, Math.round(v * 4)))] += 1; });
+        const box = { x: i * bw + 40, y: 24, w: bw - 56, h: 110 }, max = Math.max(1, ...zahl);
+        const { Y } = diagramm(ctx, box, [0, 5], [0, max], "", "", { xWerte: [], ny: Math.min(4, max) });
+        const sw = box.w / 5;
+        zahl.forEach((c, k) => { ctx.fillStyle = "#2f6b63"; ctx.fillRect(box.x + k * sw + sw * .1, Y(c), sw * .8, Y(0) - Y(c));
+          ctx.fillStyle = HEFT_GRAU; ctx.font = "10.5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(["0", "¼", "½", "¾", "1"][k], box.x + (k + .5) * sw, box.y + box.h + 4); });
+        ctx.fillStyle = HEFT_TEXT; ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText("Bezugsbäume nach " + n, box.x, 14);
+      });
+      inhalt.push(el("h2", { text: `Struktur (${st.n} ${st.n === 1 ? "Bezugsbaum" : "Bezugsbäume"} mit je 4 Nachbarn)` }),
+        el("div", { class: "heft-werte" }, ...[["Durchmischung M", w(st.M)], ["Differenzierung T", w(st.T)], ["Winkelmaß W", w(st.W)]].map(([a, b]) => el("span", {}, a, el("b", { text: b })))),
+        alsBild(l, "Verteilung der Bezugsbäume nach M, T und W"),
+        el("p", { class: "heft-fuss", text: "M = Anteil Nachbarn anderer Art (Gadow 1993) · T = mittleres 1 − dünn/dick (Füldner 1995; im Bild auf Stufen zu ¼ gerundet) · W = Anteil Winkel < 72° (Hui & Gadow 2002); W um 0,5 zufällig, darunter regelmäßig, darüber geklumpt." }));
+    }
+    if (z.verjuengung) {
+      const v = z.verjuengung, arten = Object.entries(v.jeArt).sort((a, b) => b[1].ha - a[1].ha), farben = heftFarben(arten.map(([a]) => a));
+      const bild = heftSaeulen(WZP.VJ_GROESSEN.map((g) => ({ name: g.text, teile: arten.map(([a, x]) => ({ wert: x.jeGroesse[g.key] || 0, farbe: farben.get(a) })) })), "Pflanzen je ha nach Größe und Art");
+      const zeilen = arten.map(([a, x]) => [a, fmt(x.ha, 0), x.ha > 0 ? fmt(100 * x.verbissHa / x.ha, 0) + " %" : "–"]);
+      zeilen.push(["alle", fmt(v.proHa, 0) + (v.st && v.st.se != null ? " ± " + ki(v.st, 0) : ""), v.terminalProzent == null ? "–" : fmt(v.terminalProzent, 0) + " %"]);
+      inhalt.push(el("h2", { text: `Verjüngung (${v.n} ${v.n === 1 ? "Kreis" : "Kreise"}, BWI-Klassen)` }),
+        el("div", { class: "heft-zwei" }, alsBild(bild, "Verjüngung je ha nach Größe und Art"), heftTabelle(["Art", "/ha", "Verbiss Terminal"], zeilen, [1, 2])),
+        heftLegende(arten.map(([a]) => a), farben, el("span", { text: "· Verbiss: Schlüssel 1 und 4 (Terminalknospe), letzte 12 Monate. Bundeswaldinventur 2022, Aufnahmeanweisung 5.4." })));
+    }
+    if (z.totholz) {
+      const t = z.totholz, V = t.st ? t.st.mittel : null;
+      const bild = heftSaeulen([1, 2, 3, 4].map((k) => ({ name: "Z" + k, teile: [{ wert: t.jeZersetzung[k] - t.jeZersetzungStehend[k], farbe: "#8b5a2b" }, { wert: t.jeZersetzungStehend[k], farbe: "#c9a27a" }] })), "m³/ha nach Zersetzungsgrad", 400);
+      const art = t.arten.length === 1 ? (t.arten[0] === "linie" ? "Linie" : "Kreis 5 m") : "Kreis und Linie";
+      inhalt.push(el("h2", { text: `Totholz (${t.n} ${t.n === 1 ? "Punkt" : "Punkte"}, ${art})` }),
+        el("div", { class: "heft-zwei" }, alsBild(bild, "Totholz nach Zersetzungsgrad"),
+          el("div", {}, el("div", { class: "heft-werte" }, el("span", {}, "Totholz gesamt", el("b", { text: V == null ? "–" : fmt(V, 1) + " m³/ha" }), t.st && t.st.se != null ? "± " + ki(t.st, 1) + " (95 %)" : ""),
+            el("span", {}, "liegend", el("b", { text: fmt(t.liegend, 1) })), el("span", {}, "stehend", el("b", { text: fmt(t.stehend, 1) }))),
+            el("p", { class: "heft-legende", style: "justify-content:flex-start" }, el("span", {}, el("i", { style: "background:#8b5a2b;border-radius:2px" }), document.createTextNode("liegend")),
+              el("span", {}, el("i", { style: "background:#c9a27a;border-radius:2px" }), document.createTextNode("stehend und Stöcke"))))),
+        el("p", { class: "heft-fuss", text: "Kreis: BWI 3, Aufnahmeanweisung 5.9 (Kegelstumpf bzw. Walze × 10 000 / (π r²)) · Linie: V = π² Σd² / (8 L), Van Wagner 1968." }));
+    }
+    if (e.merkmale) {
+      const mk = e.merkmale, nGes = e.st.N ? e.st.N.mittel : null, ant = (n) => (nGes > 0 ? fmt(100 * n / nGes, 0) : "–");
+      inhalt.push(el("h2", { text: "Schäden, Habitat, Güte und Auszeichnung" }));
+      if (mk.auszeichnen.length) inhalt.push(heftTabelle(["Auszeichnung", "Bäume", "N /ha", "G m²/ha", "V grob m³/ha"],
+        mk.auszeichnen.map((x) => [x.text, String(x.baeume), fmt(x.N, 0), fmt(x.G, 1), fmt(x.V, 0)]), [1, 2, 3, 4]));
+      const zl = [...mk.merkmale.map((x) => [x.text, String(x.baeume), fmt(x.N, 0), ant(x.N)]),
+        ...mk.kronenbruch.map((x) => [WZP.KRONENBRUCH.find((q) => q[0] === x.code)[1], String(x.baeume), fmt(x.N, 0), ant(x.N)]),
+        ...mk.guete.map((x) => ["Güte " + x.guete, String(x.baeume), fmt(x.N, 0), ant(x.N)])];
+      if (zl.length) inhalt.push(heftTabelle(["Merkmal", "Bäume", "N /ha", "Anteil N %"], zl, [1, 2, 3]));
+      const az = auszeigeZeilen(e);
+      if (az.length) inhalt.push(el("h2", { text: "Auszeigeliste" }), heftTabelle(["Punkt", "Baum", "Art", "BHD cm", "Höhe m", "fm", "Güte", "Auszeichnung", "Merkmale"],
+        az.map((r) => [String(r.punkt), String(r.b.nr), artName(r.b.baumart).replace(" – ", " "), fmt(r.b.bhd_cm, 0), r.b.hoehe_m != null ? fmt(r.b.hoehe_m, 1) : "",
+          r.fm ? fmt(r.fm.fm, 2) : "", r.b.guete || "", r.text, (r.b.merkmale || []).map((k) => (WZP.BAUM_MERKMALE.find((q) => q[0] === k) || [k, k])[1]).join(", ")]), [0, 1, 3, 4, 5]));
+      inhalt.push(el("p", { class: "heft-fuss", text: "Je ha: Stämme/ha der Bäume mit Merkmal, gemittelt über alle Punkte. Merkmale BWI 2022, Aufnahmeanweisung 5.3.14; Kronenbruch 5.3.12; Güteklassen RVR (am stehenden Baum geschätzt)." }));
+    }
+    return inhalt;
   }
   function heftBauen(bestand) {
     const e = bestandErgebnis(bestand), ps = daten.punkte.filter((p) => p.bestand === bestand), bs = baeumeDesBestands(bestand);
@@ -4428,26 +5583,29 @@ const ORT = (() => {
     const jeArt = [...e.jeArt].sort((a, b) => b.G - a.G);
     const eins = (f) => { const w = [...new Set(ps.map((p) => p[f] || ""))].filter(Boolean); return w.length === 1 ? w[0] : w.length ? "mehrere" : "–"; };
     const tage = [...new Set(ps.map((p) => p.datum).filter(Boolean))].sort();
-    const ks = [...new Set(ps.map((p) => p.k))];
+    const nurWzp = e.jeVerfahren.every((v) => v.verfahren === "wzp");
+    const ks = [...new Set(ps.filter((p) => WZP.verfahren(p) === "wzp").map((p) => p.k))];
     const seite = (titel, ...inhalt) => el("section", { class: "heft-seite" }, titel ? el("h2", { text: titel }) : null, ...inhalt);
     const kopf = el("dl", { class: "heft-kopf" }, ...[["Forstamt", eins("forstamt")], ["Revier", eins("revier")], ["Abteilung", eins("abteilung")],
       ["Aufnahme", tage.length ? datumText(tage[0]) + (tage.length > 1 ? " bis " + datumText(tage[tage.length - 1]) : "") : "–"],
-      ["Punkte", `${e.punkteAnzahl} (${ps.filter((p) => p.lat != null).length} mit GPS)`], ["Zählfaktor", ks.length === 1 ? kText(ks[0]) : ks.map(kText).join(", ")],
-      ["Fläche", fl ? fmt(fl, 2) + " ha" : "–"], ["gezählt", fmt(bs.reduce((s, b) => s + (b.zaehlung || 0), 0), 1) + " Bäume"], ["Baumarten", String(arten.length)]]
+      ["Punkte", `${e.punkteAnzahl} (${ps.filter((p) => p.lat != null).length} mit GPS)`],
+      nurWzp ? ["Zählfaktor", ks.length === 1 ? kText(ks[0]) : ks.map(kText).join(", ")] : ["Verfahren", e.jeVerfahren.map((v) => VF_NAME[v.verfahren]).join(", ")],
+      ["Fläche", fl ? fmt(fl, 2) + " ha" : "–"], ["gezählt", fmt(e.punkte.reduce((s, x) => s + (x.zaehlung || 0), 0), nurWzp ? 1 : 0) + " Bäume"], ["Baumarten", String(arten.length)]]
       .flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
     const stZ = (name, einh, s, dez) => [name, einh, s ? fmt(s.mittel, dez) : "–", s && s.se != null ? `${fmt(s.ki_unten, dez)} bis ${fmt(s.ki_oben, dez)}` : "–",
       s && s.vk != null ? fmt(s.vk, 0) : "–", s && s.punkte_10 != null ? String(s.punkte_10) : "–", s && s.punkte_15 != null ? String(s.punkte_15) : "–"];
     const kz = [stZ("Grundfläche G", "m²/ha", e.st.G, 1), stZ("Stammzahl N", "/ha", e.st.N, 0)];
     if (e.st.VFH) kz.push(stZ("Vorrat (Formhöhen-Tarif)", "m³/ha", e.st.VFH, 0));
     kz.push(stZ("Vorrat grob (Formzahl)", "m³/ha", e.st.V, 0));
-    const satz = [`Grundflächenmittelstamm dg ${fmt(e.dg, 1)} cm, mittlerer BHD ${fmt(e.dm, 1)} cm, Lorey-Höhe Hg ${fmt(e.hg, 1)} m.`];
+    const satz = [`Grundflächenmittelstamm dg ${fmt(e.dg, 1)} cm, mittlerer BHD ${fmt(e.dm, 1)} cm, Lorey-Höhe Hg ${fmt(e.hg, 1)} m` +
+      (e.ober ? `, Oberhöhe H100 ${fmt(e.ober.h100, 1)} m (100 stärkste Stämme/ha, D100 ${fmt(e.ober.d100, 1)} cm).` : ".")];
     if (e.gesamt) satz.push(`Auf ${fmt(fl, 2)} ha: G ${fmt(e.gesamt.G, 0)} m², N ${fmt(e.gesamt.N, 0)} Stämme` +
       (e.st.VFH ? `, V ${fmt(e.st.VFH.mittel * fl, 0)} m³ (Tarif)` : e.gesamt.V != null ? `, V ${fmt(e.gesamt.V, 0)} m³ (grob)` : "") + ".");
     if (e.fhAnteil != null && e.st.VFH) satz.push(`Der Formhöhen-Tarif deckt ${fmt(e.fhAnteil, 0)} % der Grundfläche ab.`);
     const streu = [["G (m²/ha)", e.punkte.map((x) => x.G), e.st.G], ["N (/ha)", e.punkte.map((x) => x.N), e.st.N],
       e.st.VFH ? ["V Tarif (m³/ha)", e.punkte.map((x) => x.vFH), e.st.VFH] : ["V grob (m³/ha)", e.punkte.map((x) => x.V), e.st.V]]
       .filter(([, w, s]) => s && s.se != null && w.every((v) => v != null));
-    const s1 = seite(null, el("h1", { text: `Bestand ${bestand}` }), el("p", { class: "heft-unter", text: "Winkelzählprobe – Übersicht" }), kopf,
+    const s1 = seite(null, el("h1", { text: `Bestand ${bestand}` }), el("p", { class: "heft-unter", text: (e.jeVerfahren.length === 1 ? VF_LANG[e.jeVerfahren[0].verfahren] : "Stichprobe (" + e.jeVerfahren.map((v) => VF_NAME[v.verfahren]).join(", ") + ")") + " – Übersicht" }), kopf,
       el("h2", { text: "Kennwerte des Bestands" }), heftTabelle(["Kennwert", "Einheit", "Mittel", "95-%-Bereich", "VK %", "Punkte ±10 %", "±15 %"], kz, [2, 3, 4, 5, 6]),
       el("p", { text: satz.join(" ") }), streu.length ? alsBild(heftStreuung(streu), "Streuung der Kennwerte über die Punkte") : null,
       el("h2", { text: "Baumarten" }),
@@ -4475,9 +5633,12 @@ const ORT = (() => {
     const bp = heftBaumplots(e, farben);
     const s4 = bp.seiten.map((l, i) => seite(i ? "Baumplots je Punkt (Fortsetzung)" : "Baumplots je Punkt", alsBild(l, "Baumplots je Punkt"),
       i === bp.seiten.length - 1 ? heftLegende(arten, farben) : null,
-      i === bp.seiten.length - 1 ? el("p", { class: "heft-fuss", text: `Norden oben · Ringe alle ${bp.ring} m · Kreisgröße nach BHD, ${bp.VERGR}-fach vergrößert · voll: Abstand gemessen · hell und gestrichelt: Abstand nicht gemessen, gezeichnet am Grenzkreis` }) : null,
+      i === bp.seiten.length - 1 ? el("p", { class: "heft-fuss", text: `Norden oben · Ringe alle ${bp.ring} m · Kreisgröße nach BHD, ${bp.VERGR}-fach vergrößert · voll: Abstand gemessen · hell und gestrichelt: Abstand nicht gemessen, gezeichnet am Grenzkreis` +
+        (bp.mitKreis ? " · orange gestrichelt: Probekreise bzw. Radius bis zum n-ten Baum · blass: gemessen, zählt nicht" : "") }) : null,
       i === bp.seiten.length - 1 ? el("p", { class: "heft-quelle", text: `${VERSION} · erstellt am ${datumText(heute())} · Werte wie in der Auswertung der App` }) : null));
-    return [s1, s2, s3, ...s4];
+    const weitere = heftWeitere(e);
+    const s5 = weitere ? [seite(null, el("h1", { text: `Bestand ${bestand} · Weitere Aufnahmen` }), ...weitere, el("p", { class: "heft-quelle", text: `${VERSION} · erstellt am ${datumText(heute())} · Werte wie in der Auswertung der App` }))] : [];
+    return [s1, s2, s3, ...s4, ...s5];
   }
   function heftZeigen(bestand) {
     const h = $("heft"), inhalt = $("heft-inhalt");
@@ -4504,8 +5665,67 @@ const ORT = (() => {
     "lat", "lon", "gps_genau_m", "gps_n"];
   const BAUM_KOPF = ["bestand", "punkt", "nr", "baumart", "zaehlung", "bhd_cm", "bhd_quelle", "abstand_m", "abstand_h_m", "hoehe_m", "formzahl"];
   function sortiertePunkte() { return [...daten.punkte].sort((a, b) => a.bestand.localeCompare(b.bestand, "de") || a.punkt - b.punkt); }
-  const csvPunkte = (plots) => CSV.schreiben([...PUNKT_KOPF, "baumplot_png"], sortiertePunkte().map((p) => ({
-      baumplot_png: plots && plots.has(p.id) ? plots.get(p.id) : "",
+  /* Weitere Verfahren und Zusatzaufnahmen: Spalten am Ende von wzp_punkte.csv, eigene Dateien für Struktur, Verjüngung, Totholz */
+  const ZUSATZ_FELDER = ["struktur", "verjuengung", "totholz"];
+  const PUNKT_VF_KOPF = ["verfahren", "n_baeume", "kreise", "r6_m", "zusatz", "vj_r1_m", "totholz_art", "totholz_r_m", "totholz_linien_grad", "totholz_linie_m",
+    "struktur_M", "struktur_T", "struktur_W"];
+  const thAufbauVon = (p) => (p.zusatz && p.zusatz.totholz ? Object.assign({}, TH_START, p.totholz || {}) : null);
+  function punktVfFelder(p, baeume) {
+    const vf = WZP.verfahren(p), a = thAufbauVon(p), z = p.zusatz || {};
+    const sr = vf === "sechs" ? WZP.sechsRadius(baeume.filter((b) => b.punktId === p.id), WZP.nBaeume(p)) : null;
+    const st = z.struktur && p.struktur ? WZP.strukturWerte(p.struktur.bezug, p.struktur.nachbarn) : null;
+    const r3 = (x) => (x == null ? "" : CSV.zahl(Math.round(x * 1000) / 1000));
+    return { verfahren: vf, n_baeume: vf === "sechs" ? CSV.zahl(WZP.nBaeume(p)) : "", kreise: vf === "kreis" ? WZP.kreiseText(p.kreise) : "",
+      r6_m: sr ? CSV.zahl(Math.round(sr.r6 * 100) / 100) : "", zusatz: ZUSATZ_FELDER.filter((f) => z[f]).join("|"),
+      vj_r1_m: z.verjuengung ? CSV.zahl(p.vj_r1 === 2 ? 2 : 1) : "", totholz_art: a ? a.art : "", totholz_r_m: a && a.art === "kreis" ? CSV.zahl(a.r) : "",
+      totholz_linien_grad: a && a.art === "linie" ? a.linien.join("|") : "", totholz_linie_m: a && a.art === "linie" ? CSV.zahl(a.laenge) : "",
+      struktur_M: st ? r3(st.M) : "", struktur_T: st ? r3(st.T) : "", struktur_W: st ? r3(st.W) : "" };
+  }
+  const STRUKTUR_KOPF = ["bestand", "punkt", "rolle", "baumart", "bhd_cm", "abstand_m", "richtung_grad"];
+  const VJ_KOPF = ["bestand", "punkt", "baumart", "groesse", "groesse_bwi", "verbiss", "anzahl", "kreis_r_m", "je_ha"];
+  const TH_KOPF = ["bestand", "punkt", "nr", "aufnahme", "typ", "gruppe", "d1_cm", "d2_cm", "laenge_m", "zersetzung", "linie_grad", "volumen_m3", "je_ha_m3"];
+  function strukturZeilen(punkte) {
+    const z = [];
+    for (const p of punkte) {
+      if (!p.zusatz || !p.zusatz.struktur || !p.struktur) continue;
+      const reihe = [["bezug", p.struktur.bezug || {}], ...(p.struktur.nachbarn || []).slice(0, 4).map((n, i) => ["n" + (i + 1), n || {}])];
+      for (const [rolle, b] of reihe) if (b.baumart || b.bhd_cm != null) z.push({ bestand: p.bestand, punkt: p.punkt, rolle, baumart: b.baumart || "",
+        bhd_cm: CSV.zahl(b.bhd_cm), abstand_m: CSV.zahl(b.abstand_m), richtung_grad: CSV.zahl(b.richtung_grad) });
+    }
+    return z;
+  }
+  function vjZeilen(punkte, eintraege) {
+    const z = [];
+    for (const p of punkte) {
+      if (!p.zusatz || !p.zusatz.verjuengung) continue;
+      for (const v of eintraege.filter((e) => e.punktId === p.id)) {
+        const g = WZP.VJ_GROESSEN.find((x) => x.key === v.groesse); if (!g) continue;
+        const r = g.kreis === 1 ? (p.vj_r1 === 2 ? 2 : 1) : 2;
+        z.push({ bestand: p.bestand, punkt: p.punkt, baumart: v.baumart, groesse: v.groesse, groesse_bwi: g.bwi == null ? "" : String(g.bwi), verbiss: String(v.verbiss),
+          anzahl: String(v.anzahl), kreis_r_m: CSV.zahl(r), je_ha: CSV.zahl(Math.round(WZP.kreisFaktor(r) * v.anzahl * 10) / 10) });
+      }
+    }
+    return z;
+  }
+  function thZeilen(punkte, stuecke) {
+    const z = [];
+    for (const p of punkte) {
+      const a = thAufbauVon(p); if (!a) continue;
+      for (const t of stuecke.filter((x) => x.punktId === p.id).sort((x, y) => x.nr - y.nr)) {
+        const v = a.art === "linie" ? null : WZP.totholzVolumen(t.d1_cm, t.d2_cm, t.laenge_m);
+        const ha = a.art === "linie" ? Math.PI ** 2 * t.d1_cm ** 2 / (8 * a.linien.length * a.laenge) : v == null ? null : v * WZP.kreisFaktor(a.r);
+        z.push({ bestand: p.bestand, punkt: p.punkt, nr: String(t.nr), aufnahme: a.art, typ: t.typ == null ? "" : String(t.typ), gruppe: CSV.zahl(t.gruppe),
+          d1_cm: CSV.zahl(t.d1_cm), d2_cm: CSV.zahl(t.d2_cm), laenge_m: CSV.zahl(t.laenge_m), zersetzung: CSV.zahl(t.zersetzung), linie_grad: CSV.zahl(t.linie),
+          volumen_m3: v == null ? "" : CSV.zahl(Math.round(v * 10000) / 10000), je_ha_m3: ha == null ? "" : CSV.zahl(Math.round(ha * 100) / 100) });
+      }
+    }
+    return z;
+  }
+  const csvStruktur = () => CSV.schreiben(STRUKTUR_KOPF, strukturZeilen(sortiertePunkte()));
+  const csvVerjuengung = () => CSV.schreiben(VJ_KOPF, vjZeilen(sortiertePunkte(), daten.verjuengung));
+  const csvTotholz = () => CSV.schreiben(TH_KOPF, thZeilen(sortiertePunkte(), daten.totholz));
+  const csvPunkte = (plots) => CSV.schreiben([...PUNKT_KOPF, "baumplot_png", ...PUNKT_VF_KOPF], sortiertePunkte().map((p) => ({
+      baumplot_png: plots && plots.has(p.id) ? plots.get(p.id) : "", ...punktVfFelder(p, daten.baeume),
       bestand: p.bestand, punkt: p.punkt, datum: p.datum, k: CSV.zahl(p.k), hang_grad: CSV.zahl(p.hang_grad),
       hang_durch_geraet: p.hang_durch_geraet ? "ja" : "nein",
       flaeche_ha: CSV.zahl(daten.bestaende[p.bestand] ? daten.bestaende[p.bestand].flaeche_ha : null),
@@ -4525,16 +5745,25 @@ const ORT = (() => {
   function csvBaeume() {
     const zeilen = [], kurve = kurvenCache();
     for (const p of sortiertePunkte()) {
-      daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr).forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))), warnung: b.warnung || "",
+      const eigene = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
+      const ze = new Map(WZP.punktAuswerten(p, eigene, kurve(p.bestand), formzahl).zeilen.map((z) => [z.baum, z]));
+      eigene.forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))), warnung: b.warnung || "",
+        merkmale: (b.merkmale || []).join("|"), kronenbruch: b.kronenbruch ? String(b.kronenbruch) : "", guete: b.guete || "", auszeichnen: b.auszeichnen || "",
+        kreis: ze.get(b) && ze.get(b).kreis != null ? String(ze.get(b).kreis + 1) : "", faktor_ha: ze.get(b) && ze.get(b).n != null ? CSV.zahl(Math.round(ze.get(b).n * 1000) / 1000) : "",
         bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung),
         bhd_cm: CSV.zahl(b.bhd_cm), bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m),
         abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m), formzahl: CSV.zahl(formzahl(b.baumart)),
         richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
       }));
     }
-    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF], zeilen);
+    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen"], zeilen);
   }
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
+  $("x-struktur").addEventListener("click", () => herunterladen("wzp_struktur.csv", csvStruktur()));
+  $("x-verjuengung").addEventListener("click", () => herunterladen("wzp_verjuengung.csv", csvVerjuengung()));
+  $("x-totholz").addEventListener("click", () => herunterladen("wzp_totholz.csv", csvTotholz()));
+  /** Knöpfe für Zusatz-Dateien nur zeigen, wenn es solche Aufnahmen gibt */
+  function zusatzKnoepfe() { for (const z of ZUSATZ_FELDER) $("x-" + z).hidden = !daten.punkte.some((p) => p.zusatz && p.zusatz[z]); }
   const csvErgebnisse = () => ergebnisCsv(bestandListe().flatMap((b) => WZP.ergebnisZeilen(b, bestandErgebnis(b))));
   $("x-ergebnisse").addEventListener("click", () => herunterladen("wzp_ergebnisse.csv", csvErgebnisse()));
   /* ----- Export für QGIS und QField: GeoJSON (WGS 84, Längengrad vor Breitengrad) ----- */
@@ -4554,7 +5783,7 @@ const ORT = (() => {
         const p = x.punkt; if (p.lat == null) continue;
         f.push({ type: "Feature", geometry: { type: "Point", coordinates: [rnd(p.lon, 7), rnd(p.lat, 7)] }, properties: {
           forstamt: p.forstamt || null, revier: p.revier || null, abteilung: p.abteilung || null, bestand: p.bestand, punkt: p.punkt, datum: p.datum,
-          k: p.k, hang_grad: p.hang_grad ?? null, baeume: daten.baeume.filter((t) => t.punktId === p.id).length, zaehlung: rnd(x.zaehlung, 1),
+          verfahren: x.verfahren, k: x.verfahren === "wzp" ? p.k : null, hang_grad: p.hang_grad ?? null, baeume: daten.baeume.filter((t) => t.punktId === p.id).length, zaehlung: rnd(x.zaehlung, 1),
           g_m2ha: rnd(x.G, 2), n_ha: rnd(x.N, 1), v_grob_m3ha: rnd(x.V, 1), dg_cm: rnd(x.dg, 1), hg_m: rnd(x.hg, 1),
           gps_genau_m: p.gps_genau_m ?? null, gps_n: p.gps_n ?? null, notiz: p.notiz || null } });
       }
@@ -4589,9 +5818,42 @@ const ORT = (() => {
       f.push({ type: "Feature", geometry: { type: "Point", coordinates: [rnd(o.lon, 7), rnd(o.lat, 7)] }, properties: {
         bestand: p.bestand, punkt: p.punkt, nr: t.nr, baumart: t.baumart, zaehlung: t.zaehlung, bhd_cm: t.bhd_cm ?? null, hoehe_m: t.hoehe_m ?? null,
         abstand_m: rnd(ab, 2), richtung_grad: rnd(t.richtung_grad, 0), ...(() => { const fm = fmBaum(t, kurve(p.bestand));
-          return { fm_mR: fm ? rnd(fm.fm, 3) : null, fm_oR: fm && fm.fmOR != null ? rnd(fm.fmOR, 3) : null, fm_quelle: fm ? fm.quelle : null, fm_hoehe: fm ? fm.hoehe : null, warnung: t.warnung || null }; })() } });
+          return { fm_mR: fm ? rnd(fm.fm, 3) : null, fm_oR: fm && fm.fmOR != null ? rnd(fm.fmOR, 3) : null, fm_quelle: fm ? fm.quelle : null, fm_hoehe: fm ? fm.hoehe : null, warnung: t.warnung || null,
+          merkmale: (t.merkmale || []).join("|") || null, guete: t.guete || null, auszeichnen: t.auszeichnen || null }; })() } });
     }
     return sammlung("wzp_baeume", f);
+  }
+  /** Kreise am Punkt als Flächen (Probekreise, Radius des n-ten Baums, Verjüngungskreise 5 m nördlich, Totholzkreis) */
+  function kreisRing(lat, lon, r, dx = 0, dy = 0) {
+    const ring = [];
+    for (let i = 0; i <= 48; i++) { const w = 2 * Math.PI * (i % 48) / 48, o = ORT.versetzt(lat, lon, { x: dx + r * Math.sin(w), y: dy + r * Math.cos(w) }); ring.push([rnd(o.lon, 7), rnd(o.lat, 7)]); }
+    return ring;
+  }
+  function geoKreise() {
+    const f = [];
+    for (const p of sortiertePunkte()) {
+      if (p.lat == null) continue;
+      const vf = WZP.verfahren(p), kr = [];
+      if (vf === "kreis") (p.kreise || []).forEach((k, i) => kr.push({ art: "probekreis", nr: i + 1, r: k.r, ab_cm: k.ab }));
+      if (vf === "sechs") { const sr = WZP.sechsRadius(daten.baeume.filter((b) => b.punktId === p.id), WZP.nBaeume(p)); if (sr) kr.push({ art: "n_baeume", nr: WZP.nBaeume(p), r: rnd(sr.r6, 2), ab_cm: null }); }
+      if (p.zusatz && p.zusatz.verjuengung) { kr.push({ art: "verjuengung", nr: 1, r: p.vj_r1 === 2 ? 2 : 1, ab_cm: null, dy: 5 }, { art: "verjuengung", nr: 2, r: 2, ab_cm: null, dy: 5 }); }
+      const a = thAufbauVon(p); if (a && a.art === "kreis") kr.push({ art: "totholz", nr: 1, r: a.r, ab_cm: TH_SCHWELLE.kreis });
+      for (const k of kr) f.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [kreisRing(p.lat, p.lon, k.r, 0, k.dy || 0)] },
+        properties: { bestand: p.bestand, punkt: p.punkt, art: k.art, nr: k.nr, r_m: k.r, ab_cm: k.ab_cm } });
+    }
+    return sammlung("wzp_kreise", f);
+  }
+  function geoLinien() {
+    const f = [];
+    for (const p of sortiertePunkte()) {
+      const a = thAufbauVon(p); if (p.lat == null || !a || a.art !== "linie") continue;
+      for (const r of a.linien) {
+        const o = ORT.versetzt(p.lat, p.lon, ORT.baumLage(r, a.laenge)), n = daten.totholz.filter((t) => t.punktId === p.id && t.linie === r);
+        f.push({ type: "Feature", geometry: { type: "LineString", coordinates: [[rnd(p.lon, 7), rnd(p.lat, 7)], [rnd(o.lon, 7), rnd(o.lat, 7)]] },
+          properties: { bestand: p.bestand, punkt: p.punkt, art: "totholz_linie", richtung_grad: r, laenge_m: a.laenge, kreuzungen: n.length } });
+      }
+    }
+    return sammlung("wzp_linien", f);
   }
   function geoExport(name, fn) {
     const g = fn();
@@ -4607,7 +5869,9 @@ const ORT = (() => {
      Je Punkt eine Prüfzahl über Punkt und Bäume; nach einer Sicherung merkt sich die App die Prüfzahlen.
      Weicht eine ab (oder fehlt), gilt der Punkt als noch nicht gesichert. */
   function punktSig(p) {
-    const s = JSON.stringify([p, daten.baeume.filter((b) => b.punktId === p.id)]);
+    const von = (arr) => (arr || []).filter((b) => b.punktId === p.id);
+    const z = [von(daten.verjuengung), von(daten.totholz)];
+    const s = JSON.stringify([p, von(daten.baeume), ...(z[0].length || z[1].length ? z : [])]);
     let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
     return (h >>> 0).toString(36);
   }
@@ -4634,11 +5898,12 @@ const ORT = (() => {
     return "{\n" + [
       ...["format", "app", "erstellt"].map((k) => ` ${JSON.stringify(k)}: ${JSON.stringify(stand[k])}`),
       ' "daten": {\n  "punkte": ' + liste(d.punkte) + ',\n  "baeume": ' + liste(d.baeume) +
+        ',\n  "verjuengung": ' + liste(d.verjuengung || []) + ',\n  "totholz": ' + liste(d.totholz || []) +
         ',\n  "bestaende": ' + JSON.stringify(d.bestaende) + ',\n  "formzahlen": ' + JSON.stringify(d.formzahlen) + "\n }",
       ' "geraet": ' + JSON.stringify(stand.geraet)].join(",\n") + "\n}\n";
   }
   const sicherungStand = () => ({ format: "wzp-sicherung-1", app: VERSION, erstellt: new Date().toISOString(),
-    daten: { punkte: daten.punkte, baeume: daten.baeume, bestaende: daten.bestaende, formzahlen: daten.formzahlen },
+    daten: { punkte: daten.punkte, baeume: daten.baeume, verjuengung: daten.verjuengung, totholz: daten.totholz, bestaende: daten.bestaende, formzahlen: daten.formzahlen },
     geraet: { kamera: geraet.kamera || null, fadenkreuz: geraet.fadenkreuz || null } });
   function alsGesichertMerken() {
     const sig = {}; for (const q of daten.punkte) sig[q.id] = punktSig(q);
@@ -4693,8 +5958,11 @@ const ORT = (() => {
       { name: "wzp_punkte.csv", text: BOM + csvPunkte(plots) }, { name: "wzp_baeume.csv", text: BOM + csvBaeume() },
       { name: "wzp_ergebnisse.csv", text: BOM + csvErgebnisse() }];
     if (lernsatz.beispiele.length) f.push({ name: "wzp_rinde.csv", text: BOM + rindeCsv(lernsatz.beispiele, false) });
+    if (strukturZeilen(daten.punkte).length) f.push({ name: "wzp_struktur.csv", text: BOM + csvStruktur() });
+    if (daten.punkte.some((p) => p.zusatz && p.zusatz.verjuengung)) f.push({ name: "wzp_verjuengung.csv", text: BOM + csvVerjuengung() });
+    if (daten.punkte.some((p) => p.zusatz && p.zusatz.totholz)) f.push({ name: "wzp_totholz.csv", text: BOM + csvTotholz() });
     if (geraet.kamera || geraet.fadenkreuz) f.push({ name: "wzp_geraet.csv", text: BOM + geraetCsv({ name: "", kamera: geraet.kamera, fadenkreuz: geraet.fadenkreuz }) });
-    for (const [n, fn] of [["wzp_punkte", geoPunkte], ["wzp_bestaende", geoBestaende], ["wzp_baeume", geoBaeume]]) {
+    for (const [n, fn] of [["wzp_punkte", geoPunkte], ["wzp_bestaende", geoBestaende], ["wzp_baeume", geoBaeume], ["wzp_kreise", geoKreise], ["wzp_linien", geoLinien]]) {
       const g = fn(); if (g.features.length) f.push({ name: n + ".geojson", text: JSON.stringify(g, null, 1) });
     }
     f.push({ name: `wzp_sicherung_${d}.json`, text: sicherungText(sicherungStand()) }, ...bilder);
@@ -4717,6 +5985,7 @@ const ORT = (() => {
       `${dd()}<layer class="${cls}" enabled="1" locked="0" pass="0">${opts(o)}${dd(p)}</layer></symbol>`;
     const marker = (name, o, p) => symbol("marker", name, "SimpleMarker", { angle: 0, horizontal_anchor_point: 1, vertical_anchor_point: 1, joinstyle: "bevel",
       scale_method: "diameter", offset: "0,0", offset_unit: "MM", outline_style: "solid", outline_width_unit: "MM", size_unit: "MM", ...o }, p);
+    const linie = (name, o) => symbol("line", name, "SimpleLine", { line_style: "solid", joinstyle: "bevel", capstyle: "round", offset: "0,0", offset_unit: "MM", line_width_unit: "MM", ...o });
     const fill = (name, o) => symbol("fill", name, "SimpleFill", { style: "solid", joinstyle: "bevel", offset: "0,0", offset_unit: "MM", outline_width_unit: "MM", ...o });
     const kopf = (typ, attr) => `<renderer-v2 type="${typ}" ${attr} symbollevels="0" forceraster="0" enableorderby="0" referencescale="-1">`;
     const renderer = {
@@ -4754,7 +6023,7 @@ const ORT = (() => {
     const srs = (epsg) => `<srs>${crsXml(epsg)}</srs>`;
     const lid = (k) => "wzp_ebene_" + k;                     // QGIS nimmt eine Ebenen-ID erst ab 11 Zeichen an
     function ebene(l) {
-      const geo = l.geom ? `geometry="${l.geom}" wkbType="${l.geom}"` : `geometry="No geometry" wkbType="NoGeometry"`;
+      const geo = l.geom ? `geometry="${l.geom === "LineString" ? "Line" : l.geom}" wkbType="${l.geom}"` : `geometry="No geometry" wkbType="NoGeometry"`;
       const anh = Object.entries(l.anhang || {});
       return `<maplayer type="vector" ${geo} labelsEnabled="${l.label ? 1 : 0}" readOnly="0" hasScaleBasedVisibilityFlag="0" minScale="100000000" maxScale="0" styleCategories="AllStyleCategories">` +
         `<id>${lid(l.id)}</id><datasource>./${x(l.datei)}</datasource><layername>${x(l.name)}</layername>${srs(4326)}<provider encoding="UTF-8">ogr</provider>` +
@@ -4798,12 +6067,13 @@ const ORT = (() => {
       return [500000 + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120),
         k0 * (M + N * Math.tan(p) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720))];
     }
-    return { projekt, renderer, marker, fill, rgba, utm };
+    return { projekt, renderer, marker, fill, linie, rgba, utm };
   })();
 
   /** CSV der App → Zeilen mit Zahlen (Dezimalkomma) als Zahl; Schlüssel- und Textspalten bleiben Text */
   const TEXT_SPALTEN = new Set(["bestand", "forstamt", "revier", "abteilung", "id", "datum", "notiz", "baumart", "quelle", "bhd_quelle", "kanten_hinweis",
-    "bhd_blick_grad", "fm_quelle", "fm_hoehe", "warnung", "baumplot_png", "name", "kennwert", "schluessel", "bereich", "einheit"]);
+    "bhd_blick_grad", "fm_quelle", "fm_hoehe", "warnung", "baumplot_png", "name", "kennwert", "schluessel", "bereich", "einheit",
+    "verfahren", "kreise", "zusatz", "totholz_art", "totholz_linien_grad", "rolle", "groesse", "aufnahme", "merkmale", "guete", "auszeichnen"]);
   function csvAlsZeilen(text) {
     const { kopf, zeilen } = CSV.lesen(text);
     const zahl = new Set(kopf.filter((k) => !TEXT_SPALTEN.has(k) && zeilen.some((z) => (z[k] ?? "") !== "")
@@ -4866,6 +6136,15 @@ const ORT = (() => {
     if (gb.features.length) oben.push({ id: "baeume", name: "Bäume", geom: "Point", datei: datei("baeume", gb), alias: ALIAS_BAUM, anzeige: ANZEIGE_BAUM, tipp: TIPP_BAUM,
       renderer: QGS.renderer.kategorien("baumart", kat(artenIn(gb), (n, c) => QGS.marker(n, { name: "circle", color: QGS.rgba(c, 150), outline_color: QGS.rgba(c),
         outline_width: 0.8, size: 2, size_unit: "MapUnit" }, { size: `coalesce("bhd_cm", 20) / 100` }))) });
+    const gl = geoLinien(), gk = geoKreise();
+    if (gl.features.length) oben.push({ id: "linien", name: "Totholz-Linien", geom: "LineString", datei: datei("linien", gl), anzeige: `'Linie ' || "richtung_grad" || '°'`,
+      renderer: QGS.renderer.einfach(QGS.linie("0", { line_color: "255,138,0,255", line_width: 0.8 })),
+      tipp: `<b>Totholz-Linie [% "richtung_grad" %]°</b><br>Punkt [% "punkt" %] · [% "laenge_m" %] m · [% "kreuzungen" %] Kreuzungen` });
+    if (gk.features.length) oben.push({ id: "kreise", name: "Kreise am Punkt", geom: "Polygon", datei: datei("kreise", gk), anzeige: `"art" || ' ' || "r_m" || ' m'`,
+      renderer: QGS.renderer.kategorien("art", [["probekreis", "Probekreis", "255,138,0,255"], ["n_baeume", "Radius n-ter Baum", "255,138,0,255"],
+        ["verjuengung", "Verjüngungskreis", "124,179,66,255"], ["totholz", "Totholzkreis", "139,90,43,255"]].map(([wert, text, c]) => ({ wert, text,
+        sym: (n) => QGS.fill(n, { style: "no", color: "0,0,0,0", outline_color: c, outline_width: 0.5, outline_style: wert === "n_baeume" ? "dash" : "solid" }) }))),
+      tipp: `<b>[% "art" %]</b> · Punkt [% "punkt" %]<br>r = [% "r_m" %] m[% CASE WHEN "ab_cm" IS NOT NULL THEN ', ab ' || "ab_cm" || ' cm' END %]` });
     if (gs.features.length) oben.push({ id: "bestaende", name: "Bestände", geom: "Polygon", datei: datei("bestaende", gs),
       renderer: QGS.renderer.einfach(QGS.fill("0", { color: "241,248,233,90", outline_color: "124,179,66,255", outline_width: 0.6, outline_style: "dash" })),
       label: [`"bestand" || '\\nG ' || replace(format_number("g_m2ha", 1), '.', ',') || ' m²/ha'`, 10],
@@ -4876,6 +6155,9 @@ const ORT = (() => {
     tab("baeume_alle_tabelle", "Bäume (alle, Tabelle)", csvAlsZeilen(csvBaeume()), { alias: ALIAS_BAUM, anzeige: ANZEIGE_BAUM, tipp: TIPP_BAUM });
     tab("punkte_tabelle", "Punkte (Tabelle)", csvAlsZeilen(csvPunkte(plots)));
     tab("rindenmuster_lernsatz", "Rindenmuster (Lernsatz)", rindeZeilen, { anzeige: `"id"` });
+    tab("struktur", "Struktur (Bezugsbaum und Nachbarn)", csvAlsZeilen(csvStruktur()), { anzeige: `"rolle" || ' ' || "baumart"` });
+    tab("verjuengung", "Verjüngung", csvAlsZeilen(csvVerjuengung()), { anzeige: `"baumart" || ' ' || "groesse" || ' × ' || "anzahl"` });
+    tab("totholz", "Totholz", csvAlsZeilen(csvTotholz()), { anzeige: `'Stück ' || "nr"` });
     if (geraet.kamera || geraet.fadenkreuz) tab("geraet_kalibrierung", "Gerät (Kalibrierung)",
       csvAlsZeilen(geraetCsv({ name: "", kamera: geraet.kamera, fadenkreuz: geraet.fadenkreuz })), { anzeige: "" });
     // Verknüpfungen wie im Auswertungsprojekt
@@ -4885,6 +6167,9 @@ const ORT = (() => {
     verknuepfen("punkte", "rindenmuster_lernsatz", ["bestand", "punkt"], "Rindenmuster des Punkts");
     verknuepfen("baeume", "rindenmuster_lernsatz", ["bestand", "punkt", "nr"], "Rindenmuster des Baums");
     verknuepfen("bestaende", "ergebnisse_lang", ["bestand"], "Ergebnisse des Bestands");
+    verknuepfen("punkte", "struktur", ["bestand", "punkt"], "Struktur am Punkt");
+    verknuepfen("punkte", "verjuengung", ["bestand", "punkt"], "Verjüngung am Punkt");
+    verknuepfen("punkte", "totholz", ["bestand", "punkt"], "Totholz am Punkt");
     // Ausschnitt: alle Punkte mit GPS, 15 % Rand; UTM-Zone nach mittlerer Länge (32 West, 33 Ost)
     const ll = daten.punkte.filter((p) => p.lat != null);
     const lonM = ll.length ? ll.reduce((s, p) => s + p.lon, 0) / ll.length : 10, zone = Math.min(33, Math.max(31, Math.floor((lonM + 180) / 6) + 1));
@@ -4937,14 +6222,15 @@ const ORT = (() => {
       hang_durch_geraet: q.hang_durch_geraet ? "ja" : "nein", flaeche_ha: CSV.zahl(best[q.bestand] ? best[q.bestand].flaeche_ha : null),
       hm_m: CSV.zahl(best[q.bestand] ? best[q.bestand].hm_m : null), notiz: q.notiz || "", rundum: CSV.zahl(q.rundum),
       forstamt: q.forstamt || "", revier: q.revier || "", abteilung: q.abteilung || "",
-      lat: CSV.zahl(q.lat), lon: CSV.zahl(q.lon), gps_genau_m: CSV.zahl(q.gps_genau_m), gps_n: CSV.zahl(q.gps_n) }));
+      lat: CSV.zahl(q.lat), lon: CSV.zahl(q.lon), gps_genau_m: CSV.zahl(q.gps_genau_m), gps_n: CSV.zahl(q.gps_n), ...punktVfFelder(q, d.baeume) }));
     const baeume = d.baeume.filter((b) => vonId.has(b.punktId)).map((b) => { const q = vonId.get(b.punktId); return {
       bestand: q.bestand, punkt: CSV.zahl(q.punkt), nr: CSV.zahl(b.nr), baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung), bhd_cm: CSV.zahl(b.bhd_cm),
       bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m), abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m),
-      richtung_grad: b.richtung_grad == null ? null : CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick), warnung: b.warnung || "" }; });
+      richtung_grad: b.richtung_grad == null ? null : CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick), warnung: b.warnung || "",
+      merkmale: (b.merkmale || []).join("|"), kronenbruch: b.kronenbruch ? String(b.kronenbruch) : "", guete: b.guete || "", auszeichnen: b.auszeichnen || "" }; });
     const formzahlen = {};
     for (const [c, f] of Object.entries(d.formzahlen || {})) if (ARTEN.has(c) && typeof f === "number" && f > 0.2 && f < 0.9) formzahlen[c] = f;
-    return { punkte, baeume, formzahlen, kamera: s.geraet && s.geraet.kamera || null, fadenkreuz: s.geraet && s.geraet.fadenkreuz || null };
+    return { punkte, baeume, formzahlen, struktur: strukturZeilen(d.punkte), verjuengung: vjZeilen(d.punkte, d.verjuengung || []), totholz: thZeilen(d.punkte, d.totholz || []), kamera: s.geraet && s.geraet.kamera || null, fadenkreuz: s.geraet && s.geraet.fadenkreuz || null };
   }
 
   /* ----- Import ----- */
@@ -4953,6 +6239,7 @@ const ORT = (() => {
     const dateien = [...ev.target.files]; ev.target.value = "";
     if (!dateien.length) return;
     const fehler = []; let punkteRoh = null, baeumeRoh = null;
+    const zusatzRoh = {};                              // struktur, verjuengung, totholz: { name, zeilen }
     const angebot = { name: "", teile: null };
     let sicherung = null;
     for (const f of dateien) {
@@ -4962,6 +6249,7 @@ const ORT = (() => {
           sicherung = sicherungLesen(text);
           punkteRoh = { name: f.name, zeilen: sicherung.punkte, kopf: [...PUNKT_KOPF] };
           baeumeRoh = { name: f.name, zeilen: sicherung.baeume, kopf: [...BAUM_KOPF] };
+          for (const z of ZUSATZ_FELDER) zusatzRoh[z] = { name: f.name, zeilen: sicherung[z] };
           if (sicherung.kamera && !geraet.kamera) { angebot.name = "Sicherung"; angebot.kamera = sicherung.kamera; if (sicherung.fadenkreuz && !geraet.fadenkreuz) angebot.fadenkreuz = sicherung.fadenkreuz; }
         } catch (e) { fehler.push(`${f.name}: ${e.message}`); }
         continue;
@@ -4976,12 +6264,16 @@ const ORT = (() => {
         if (r.fehler) fehler.push(`${f.name}: ${r.fehler}`); else angebot.rinde = (angebot.rinde || []).concat(r.beispiele);
         continue;
       }
+      if (kopf.includes("rolle") && kopf.includes("baumart")) { zusatzRoh.struktur = { name: f.name, zeilen }; continue; }
+      if (kopf.includes("groesse") && kopf.includes("verbiss")) { zusatzRoh.verjuengung = { name: f.name, zeilen }; continue; }
+      if (kopf.includes("zersetzung") && kopf.includes("d1_cm")) { zusatzRoh.totholz = { name: f.name, zeilen }; continue; }
       if (kopf.includes("zaehlung")) baeumeRoh = { name: f.name, zeilen, kopf };
       else if (kopf.includes("hang_durch_geraet") || (kopf.includes("datum") && kopf.includes("k"))) punkteRoh = { name: f.name, zeilen, kopf };
       else fehler.push(`${f.name}: weder Punkte- noch Bäume-Datei (Kopfzeile prüfen).`);
     }
     if (angebot.kamera || angebot.fadenkreuz || angebot.rinde) nehmenZeigen(angebot);
-    if (!punkteRoh && !baeumeRoh) {
+    const mitZusatz = Object.keys(zusatzRoh).length > 0;
+    if (!punkteRoh && !baeumeRoh && !mitZusatz) {
       if (fehler.length) bericht.append(el("div", { class: "fehler-liste", role: "alert" }, el("strong", { text: "Nicht importiert:" }),
         el("ul", {}, ...fehler.slice(0, 20).map((t) => el("li", { text: t })))));
       return;
@@ -5005,10 +6297,30 @@ const ORT = (() => {
         } else fehler.push(`${zeile}: lat/lon außerhalb der Erde.`);
       }
       const rundum = zahl(r.rundum); if (rundum >= 0 && rundum <= 100 && rundum !== null) p.rundum = rundum;
+      const vf = (r.verfahren || "wzp").trim();
+      if (!["wzp", "sechs", "kreis"].includes(vf)) fehler.push(`${zeile}: verfahren muss wzp, sechs oder kreis sein.`);
+      p.verfahren = vf;
+      if (vf !== "wzp" && !(p.k >= 0.25 && p.k <= 25)) p.k = 4;      // Zählfaktor nur für die WZP nötig
+      if (vf === "sechs") { const n = zahl(r.n_baeume) ?? 6; if (Number.isInteger(n) && n >= 3 && n <= 20) p.n_baeume = n; else fehler.push(`${zeile}: n_baeume 3 bis 20.`); }
+      if (vf === "kreis") { const k = WZP.kreiseLesen(r.kreise); if (k) p.kreise = k; else fehler.push(`${zeile}: kreise wie „12.62/7“ oder „6/7|12/30“ (Radius m / ab BHD cm).`); }
+      const zs = String(r.zusatz || "").split("|").map((x) => x.trim()).filter(Boolean);
+      if (zs.some((x) => !ZUSATZ_FELDER.includes(x))) fehler.push(`${zeile}: zusatz nur struktur, verjuengung, totholz (mit |).`);
+      if (zs.length) p.zusatz = Object.fromEntries(zs.filter((x) => ZUSATZ_FELDER.includes(x)).map((x) => [x, true]));
+      if (zahl(r.vj_r1_m) === 2) p.vj_r1 = 2;
+      if (zs.includes("totholz")) {
+        const art = r.totholz_art || "kreis", t = { ...TH_START, art };
+        if (art === "linie") {
+          const l = String(r.totholz_linien_grad || "").split("|").map((x) => zahl(x)), L = zahl(r.totholz_linie_m);
+          if (l.length && l.every((x) => Number.isInteger(x) && x >= 0 && x < 360)) t.linien = l; else fehler.push(`${zeile}: totholz_linien_grad wie „30|150|270“.`);
+          if (L != null) { if (L >= 1 && L <= 50) t.laenge = L; else fehler.push(`${zeile}: totholz_linie_m 1 bis 50.`); }
+        } else if (art === "kreis") { const rr = zahl(r.totholz_r_m); if (rr != null) { if (rr > 0 && rr <= 50) t.r = rr; else fehler.push(`${zeile}: totholz_r_m 0 bis 50.`); } }
+        else fehler.push(`${zeile}: totholz_art kreis oder linie.`);
+        p.totholz = t;
+      }
       if (!p.bestand || p.bestand.length > 40) fehler.push(`${zeile}: Bestand fehlt oder zu lang.`);
       if (!Number.isInteger(p.punkt) || p.punkt < 1) fehler.push(`${zeile}: Punkt-Nr. ungültig.`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(p.datum || "")) fehler.push(`${zeile}: Datum nicht JJJJ-MM-TT.`);
-      if (!(p.k >= 0.25 && p.k <= 25)) fehler.push(`${zeile}: Zählfaktor muss zwischen 0,25 und 25 liegen.`);
+      if ((r.verfahren || "wzp").trim() === "wzp" && !(p.k >= 0.25 && p.k <= 25)) fehler.push(`${zeile}: Zählfaktor muss zwischen 0,25 und 25 liegen.`);
       if (p.hang_grad !== null && !(p.hang_grad >= 0 && p.hang_grad <= 60)) fehler.push(`${zeile}: Hangneigung 0–60 oder leer.`);
       const fl = zahl(r.flaeche_ha);
       if (fl !== null && !(fl > 0)) fehler.push(`${zeile}: Fläche ungültig.`); else if (fl !== null) flaechen[p.bestand] = { ...(flaechen[p.bestand] || {}), flaeche_ha: fl };
@@ -5024,6 +6336,11 @@ const ORT = (() => {
         richtung_grad: r.richtung_grad == null ? null : zahl(r.richtung_grad) };
       const blick = blickLesen(r.bhd_blick_grad); if (blick) b.bhd_blick = blick;
       if (r.warnung) b.warnung = String(r.warnung);
+      const mk = String(r.merkmale || "").split("|").map((x) => x.trim()).filter(Boolean);
+      if (mk.some((k) => !WZP.BAUM_MERKMALE.some((x) => x[0] === k))) fehler.push(`${zeile}: merkmale unbekannt (${mk.join(", ")}).`); else if (mk.length) b.merkmale = mk;
+      const kb = zahl(r.kronenbruch); if (kb != null) { if ([0, 1, 2].includes(kb)) { if (kb) b.kronenbruch = kb; } else fehler.push(`${zeile}: kronenbruch 0, 1 oder 2.`); }
+      if (r.guete) { if (WZP.GUETE.includes(r.guete)) b.guete = r.guete; else fehler.push(`${zeile}: guete A, B, C oder D.`); }
+      if (r.auszeichnen) { if (WZP.AUSZEICHNEN.some((x) => x[0] === r.auszeichnen)) b.auszeichnen = r.auszeichnen; else fehler.push(`${zeile}: auszeichnen z, entnahme oder habitat.`); }
       if (["breiter", "grenz", "schmaler", "keine"].includes(r.kanten_hinweis)) { b.kanten_hinweis = r.kanten_hinweis; const kv = zahl(r.kanten_v); b.kanten_v = kv > 0 ? kv : null; }
       if (!ARTEN.has(b.baumart)) fehler.push(`${zeile}: Baumart „${b.baumart}“ unbekannt.`);
       if (![1, 0.5].includes(b.zaehlung)) fehler.push(`${zeile}: Zählung muss 1 oder 0,5 sein.`);
@@ -5038,6 +6355,36 @@ const ORT = (() => {
       if (!gibtPunkt) fehler.push(`${zeile}: Punkt ${r.punkt} im Bestand „${r.bestand}“ gibt es nicht.`);
       neuB.push(b);
     });
+    const neuZ = { struktur: [], verjuengung: [], totholz: [] };
+    const punktDa = (b, n) => neuP.some((p) => p.bestand === b && p.punkt === n) || (!punkteRoh && daten.punkte.some((p) => p.bestand === b && p.punkt === n));
+    if (!fehler.length) for (const [art, roh] of Object.entries(zusatzRoh)) roh.zeilen.forEach((r, i) => {
+      const zeile = `${roh.name}, ${art === "struktur" ? "Struktur" : art === "verjuengung" ? "Verjüngung" : "Totholz"} Zeile ${i + 2}`;
+      const b = r.bestand, n = zahl(r.punkt);
+      if (!punktDa(b, n)) { fehler.push(`${zeile}: Punkt ${r.punkt} im Bestand „${b}“ gibt es nicht.`); return; }
+      if (art === "struktur") {
+        const x = { bestand: b, punkt: n, rolle: r.rolle, baumart: r.baumart || "", bhd_cm: zahl(r.bhd_cm), abstand_m: zahl(r.abstand_m), richtung_grad: zahl(r.richtung_grad) };
+        if (!/^(bezug|n[1-4])$/.test(x.rolle || "")) fehler.push(`${zeile}: rolle bezug oder n1 bis n4.`);
+        if (x.baumart && !ARTEN.has(x.baumart)) fehler.push(`${zeile}: Baumart „${x.baumart}“ unbekannt.`);
+        if (x.richtung_grad != null && !(x.richtung_grad >= 0 && x.richtung_grad < 360)) fehler.push(`${zeile}: richtung_grad 0 bis 359.`);
+        neuZ.struktur.push(x);
+      } else if (art === "verjuengung") {
+        const x = { bestand: b, punkt: n, baumart: r.baumart, groesse: r.groesse, verbiss: zahl(r.verbiss), anzahl: zahl(r.anzahl) };
+        if (!ARTEN.has(x.baumart)) fehler.push(`${zeile}: Baumart „${x.baumart}“ unbekannt.`);
+        if (!WZP.VJ_GROESSEN.some((g) => g.key === x.groesse)) fehler.push(`${zeile}: groesse ${WZP.VJ_GROESSEN.map((g) => g.key).join(", ")}.`);
+        if (!WZP.VERBISS.some((v) => v[0] === x.verbiss)) fehler.push(`${zeile}: verbiss 0, 1, 3 oder 4.`);
+        if (!(Number.isInteger(x.anzahl) && x.anzahl > 0)) fehler.push(`${zeile}: anzahl ganze Zahl ab 1.`);
+        neuZ.verjuengung.push(x);
+      } else {
+        const x = { bestand: b, punkt: n, nr: zahl(r.nr), typ: zahl(r.typ), gruppe: zahl(r.gruppe), d1_cm: zahl(r.d1_cm), d2_cm: zahl(r.d2_cm), laenge_m: zahl(r.laenge_m),
+          zersetzung: zahl(r.zersetzung), linie: zahl(r.linie_grad) };
+        if (!(Number.isInteger(x.nr) && x.nr > 0)) fehler.push(`${zeile}: nr ungültig.`);
+        if (x.typ != null && !WZP.TOTHOLZ_TYPEN.some((t) => t[0] === x.typ)) fehler.push(`${zeile}: typ ${WZP.TOTHOLZ_TYPEN.map((t) => t[0]).join(", ")} oder leer.`);
+        if (x.gruppe != null && !WZP.TOTHOLZ_GRUPPEN.some((t) => t[0] === x.gruppe)) fehler.push(`${zeile}: gruppe 1, 2 oder 3.`);
+        if (!WZP.ZERSETZUNG.some((t) => t[0] === x.zersetzung)) fehler.push(`${zeile}: zersetzung 1 bis 4.`);
+        if (!(x.d1_cm > 0 && x.d1_cm <= 300)) fehler.push(`${zeile}: d1_cm ungültig.`);
+        neuZ.totholz.push(x);
+      }
+    });
     if (fehler.length) {
       bericht.append(el("p", { class: "warnung", text: `Nichts importiert – ${fehler.length} Fehler:` }),
         el("ul", {}, ...fehler.slice(0, 15).map((f) => el("li", { text: f }))));
@@ -5047,7 +6394,8 @@ const ORT = (() => {
     const schluessel = (b, p) => b + "\u0000" + p;
     const betroffen = new Set((punkteRoh ? neuP : neuB).map((x) => schluessel(x.bestand, x.punkt)));
     const idVon = {};
-    for (const p of daten.punkte) if (betroffen.has(schluessel(p.bestand, p.punkt))) idVon[schluessel(p.bestand, p.punkt)] = p.id;
+    for (const p of daten.punkte) idVon[schluessel(p.bestand, p.punkt)] = p.id;
+    for (const k of Object.keys(idVon)) if (!betroffen.has(k) && punkteRoh) delete idVon[k];
     if (punkteRoh) {
       daten.punkte = daten.punkte.filter((p) => !betroffen.has(schluessel(p.bestand, p.punkt)));
       for (const p of neuP) { const k = schluessel(p.bestand, p.punkt); const id = idVon[k] || neueId(); idVon[k] = id; daten.punkte.push({ id, ...p }); }
@@ -5058,6 +6406,28 @@ const ORT = (() => {
       const { bestand, punkt, ...rest } = b;
       daten.baeume.push({ id: neueId(), punktId: idVon[schluessel(bestand, punkt)], ...rest });
     }
+    // Zusatzaufnahmen: die Punkte der Datei bekommen genau die Einträge aus der Datei
+    let zusatzN = 0;
+    for (const [art, roh] of Object.entries(zusatzRoh)) {
+      void roh;
+      const ids = new Set([...(punkteRoh ? neuP : neuZ[art]).map((x) => idVon[schluessel(x.bestand, x.punkt)])].filter(Boolean));
+      if (art === "struktur") {
+        for (const p of daten.punkte) if (ids.has(p.id)) delete p.struktur;
+        for (const x of neuZ.struktur) {
+          const p = daten.punkte.find((q) => q.id === idVon[schluessel(x.bestand, x.punkt)]); if (!p) continue;
+          const st = p.struktur = p.struktur || { bezug: {}, nachbarn: [{}, {}, {}, {}] };
+          const b = { baumart: x.baumart, bhd_cm: x.bhd_cm };
+          if (x.rolle === "bezug") st.bezug = b; else st.nachbarn[Number(x.rolle.slice(1)) - 1] = { ...b, abstand_m: x.abstand_m, richtung_grad: x.richtung_grad };
+          zusatzN++;
+        }
+      } else {
+        daten[art] = daten[art].filter((v) => !ids.has(v.punktId));
+        for (const x of neuZ[art]) {
+          const { bestand, punkt, ...rest } = x, pid = idVon[schluessel(bestand, punkt)]; if (!pid) continue;
+          daten[art].push({ id: neueId(), punktId: pid, ...rest }); zusatzN++;
+        }
+      }
+    }
     for (const [b, f] of Object.entries(flaechen)) daten.bestaende[b] = { flaeche_ha: null, hm_m: null, ...f };
     if (sicherung) {                                   // aus einer Sicherung: Formzahlen mitnehmen, Punkte gelten als gesichert
       Object.assign(daten.formzahlen, sicherung.formzahlen);
@@ -5066,12 +6436,12 @@ const ORT = (() => {
       daten.sicherung = { zeit: daten.sicherung ? daten.sicherung.zeit : null, sig };
     }
     speichern(); artenAuswahlFuellen(); zeichneAlles();
-    bericht.append(el("p", { text: `Importiert: ${neuP.length} Punkte, ${neuB.length} Bäume.` + (punkteRoh && !baeumeRoh ? " Hinweis: Ohne Bäume-Datei haben die ersetzten Punkte jetzt keine Bäume." : "") }));
+    bericht.append(el("p", { text: `Importiert: ${neuP.length} Punkte, ${neuB.length} Bäume` + (zusatzN ? `, ${zusatzN} Zusatz-Einträge` : "") + "." + (punkteRoh && !baeumeRoh ? " Hinweis: Ohne Bäume-Datei haben die ersetzten Punkte jetzt keine Bäume." : "") }));
   });
 
   $("x-alles-loeschen").addEventListener("click", async () => {
     if (!(await rueckfrage("Alle Punkte, Bäume und Formzahlen dieses Geräts löschen? Die Kamera-Kalibrierung bleibt. Das lässt sich nicht rückgängig machen."))) return;
-    daten = { schema_version: SCHEMA, punkte: [], baeume: [], bestaende: {}, formzahlen: {}, zuletzt: [] };
+    daten = { schema_version: SCHEMA, punkte: [], baeume: [], verjuengung: [], totholz: [], bestaende: {}, formzahlen: {}, zuletzt: [] };
     aktuellerPunkt = null; speicherOk = true; $("speicherwarnung").hidden = true;
     try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ }
     speichern(); artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); melde("Alle Daten gelöscht.");
@@ -5525,10 +6895,20 @@ const ORT = (() => {
       : "Messung 2: jetzt etwa 15 m von der Wand, gleich vorgehen.";
     zeichneOverlay();
   }
+  /** Stichprobenfehler live: G ± (95 %) des Bestands mit dem Punkt, wie er gerade gezählt ist – nur neu gerechnet, wenn sich die Bäume ändern */
+  const fehlerLive = { schluessel: "", text: "" };
+  function fehlerLiveText(p) {
+    const n = daten.baeume.filter((b) => b.punktId === p.id).length, sch = `${p.id}|${n}|${daten.punkte.length}|${daten.baeume.length}`;
+    if (sch !== fehlerLive.schluessel) {
+      const g = genauStand(p.bestand);
+      fehlerLive.schluessel = sch; fehlerLive.text = g.ok ? ` · Bestand G ± ${fmt(g.jetzt, 0)} %` : "";
+    }
+    return fehlerLive.text;
+  }
   function zaehlText() {
     const p = aktPunkt(); if (!p) return "";
     const bs = daten.baeume.filter((b) => b.punktId === p.id), ohne = bs.filter((b) => b.bhd_cm == null).length;
-    return `${bs.length} ${bs.length === 1 ? "Baum" : "Bäume"}` + (ohne ? `, ${ohne} ohne BHD` : "") +
+    return `${bs.length} ${bs.length === 1 ? "Baum" : "Bäume"}` + (ohne ? `, ${ohne} ohne BHD` : "") + fehlerLiveText(p) +
       (kam.richtung != null && kam.modus === "zaehlen" ? ` · rundum ${fmt(MESSUNG.rundumAnteil([...kam.besucht].map((f) => f * 10)) * 100, 0)} %` : "") +
       (gpsLauf.watch != null && gpsLauf.punktId === p.id ? (() => { const m = ORT.gpsMitteln(gpsLauf.fixes); return m ? ` · GPS ± ${fmt(m.genau_m, 0)} m` : " · GPS sucht"; })() : "");
   }

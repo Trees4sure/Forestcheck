@@ -210,3 +210,88 @@ test("Rindenabzug nach RVR und fm ohne Rinde", { skip: !WZP.rindenAbzugCm && "er
   nahe(WZP.fmOhneRinde(2, 40, "fichte"), 2 * (38 / 40) ** 2, 1e-12, "Fichte 40 cm: 2 cm Abzug");
   assert.equal(WZP.fmOhneRinde(2, 40, null), null);
 });
+
+/* ----- weitere Verfahren und Zusatzaufnahmen ----- */
+test("6-Baum-Stichprobe (Prodan): r6 = Abstand bis Rinde + d6/2, N = 6 · 10 000 / (π r6²)", () => {
+  const p = { id: "p", punkt: 1, k: 4, verfahren: "sechs" };
+  const roh = [["RBU", 38, 2.1], ["GFI", 26, 3.4], ["RBU", 44, 4.0], ["BAH", 31, 4.8], ["RBU", 35, 5.5], ["GFI", 29, 6.6], ["RBU", 40, 8.0]];
+  const b = roh.map(([art, d, a]) => ({ punktId: "p", baumart: art, zaehlung: 1, bhd_cm: d, hoehe_m: null, abstand_h_m: a + d / 200 }));
+  const e = WZP.punktAuswerten(p, b, WZP.hoehenkurven(b), () => 0.5);
+  nahe(e.r6, 6.745, 1e-9, "r6");
+  nahe(e.N, 6 * 10000 / (Math.PI * 6.745 ** 2), 1e-6, "N");
+  const sd2 = [38, 26, 44, 31, 35, 29].reduce((s, d) => s + (d / 100) ** 2, 0);
+  nahe(e.G, 2500 / 6.745 ** 2 * sd2, 1e-6, "G nach Prodan");
+  assert.strictEqual(e.zaehlung, 6, "der 7. Baum zählt nicht");
+  const fuenf = WZP.punktAuswerten(p, b.slice(0, 5), WZP.hoehenkurven(b), () => 0.5);
+  assert.strictEqual(fuenf.G, null, "unter 6 Bäumen kein G");
+});
+
+test("Konzentrische Probekreise: Baum zählt im größten Kreis, dessen Schwelle er erreicht", () => {
+  const p = { id: "p", punkt: 1, k: 4, verfahren: "kreis", kreise: [{ r: 6, ab: 7 }, { r: 12, ab: 30 }] };
+  const b = [{ d: 18, a: 3.2 }, { d: 34, a: 9.8 }, { d: 24, a: 7.5 }, { d: 10, a: null }]
+    .map((x) => ({ punktId: "p", baumart: "RBU", zaehlung: 1, bhd_cm: x.d, hoehe_m: null, abstand_h_m: x.a }));
+  const e = WZP.punktAuswerten(p, b, WZP.hoehenkurven(b), () => 0.5);
+  const f1 = 10000 / (Math.PI * 36), f2 = 10000 / (Math.PI * 144);
+  assert.deepStrictEqual(e.zeilen.map((z) => z.kreis), [0, 1, 0, 0]);
+  assert.deepStrictEqual(e.zeilen.map((z) => z.zaehlt), [true, true, false, true], "24 cm in 7,5 m liegt außerhalb von 6 m; ohne Abstand zählt");
+  nahe(e.N, 2 * f1 + f2, 1e-6, "N");
+  nahe(e.G, f1 * Math.PI / 4 * (0.18 ** 2 + 0.10 ** 2) + f2 * Math.PI / 4 * 0.34 ** 2, 1e-9, "G");
+  assert.strictEqual(WZP.kreiseText(p.kreise), "6/7|12/30");
+  assert.deepStrictEqual(WZP.kreiseLesen("12/30|6/7"), [{ r: 6, ab: 7 }, { r: 12, ab: 30 }]);
+});
+
+test("Struktur: Durchmischung, Differenzierung, Winkelmaß (72°)", () => {
+  const s = WZP.strukturWerte({ baumart: "RBU", bhd_cm: 42 }, [["RBU", 36, 20], ["GFI", 30, 75], ["RBU", 18, 170], ["BAH", 26, 300]]
+    .map(([baumart, bhd_cm, richtung_grad]) => ({ baumart, bhd_cm, richtung_grad })));
+  nahe(s.M, 0.5, 1e-9, "M: 2 von 4 andere Art");
+  nahe(s.T, (6 / 42 + 12 / 42 + 24 / 42 + 16 / 42) / 4, 1e-9, "T");
+  assert.deepStrictEqual(s.winkel.map((w) => w.grad), [55, 95, 130, 80]);
+  nahe(s.W, 0.25, 1e-9, "W: ein Winkel unter 72°");
+  const weit = WZP.strukturWerte({ baumart: "RBU" }, [0, 10, 20, 200].map((r) => ({ baumart: "RBU", richtung_grad: r })));
+  assert.deepStrictEqual(weit.winkel.map((w) => w.grad), [10, 10, 180, 160], "Lücke über 180° zählt als 360° minus Lücke");
+});
+
+test("Verjüngung: 1-m- und 2-m-Kreis, Terminalverbiss je ha", () => {
+  const e = WZP.verjuengungAuswerten([{ baumart: "RBU", groesse: "20_50", verbiss: 0, anzahl: 4 }, { baumart: "RBU", groesse: "50_130", verbiss: 1, anzahl: 2 },
+    { baumart: "BAH", groesse: "ueber130", verbiss: 4, anzahl: 1 }], 1);
+  const f1 = 10000 / Math.PI, f2 = 10000 / (4 * Math.PI);
+  nahe(e.proHa, 4 * f1 + 3 * f2, 1e-6, "Pflanzen/ha");
+  nahe(e.terminalProzent, 100 * 3 * f2 / (4 * f1 + 3 * f2), 1e-9, "Terminalverbiss");
+  nahe(WZP.verjuengungAuswerten([{ baumart: "RBU", groesse: "20_50", verbiss: 0, anzahl: 3 }], 2).proHa, 3 * f2, 1e-6, "1-m-Kreis auf 2 m vergrößert");
+});
+
+test("Totholz: Kreis 5 m (Kegelstumpf/Walze) und Linie (Van Wagner)", () => {
+  nahe(WZP.totholzVolumen(24, 14, 6.2), Math.PI * 6.2 / 12 * (0.24 ** 2 + 0.24 * 0.14 + 0.14 ** 2), 1e-12, "Kegelstumpf");
+  nahe(WZP.totholzVolumen(38, null, 0.4), Math.PI / 4 * 0.38 ** 2 * 0.4, 1e-12, "Walze");
+  const k = WZP.totholzAuswerten({ art: "kreis", r: 5 }, [{ typ: 13, d1_cm: 24, d2_cm: 14, laenge_m: 6.2, zersetzung: 2 }, { typ: 3, d1_cm: 31, laenge_m: 2.5, zersetzung: 1 }]);
+  const f = 10000 / (Math.PI * 25);
+  nahe(k.V, f * (WZP.totholzVolumen(24, 14, 6.2) + WZP.totholzVolumen(31, null, 2.5)), 1e-9, "V/ha Kreis");
+  nahe(k.stehend, f * WZP.totholzVolumen(31, null, 2.5), 1e-9, "stehend");
+  const l = WZP.totholzAuswerten({ art: "linie", linien: [30, 150, 270], laenge: 7.3 }, [12, 9, 18, 11].map((d) => ({ d1_cm: d, zersetzung: 2 })));
+  nahe(l.V, Math.PI ** 2 * (144 + 81 + 324 + 121) / (8 * 21.9), 1e-9, "V/ha Linie");
+});
+
+test("Oberhöhe H100: stärkste Stämme bis 100/ha", () => {
+  const z = (bhd_cm, h, n) => ({ baum: { bhd_cm }, h, n });
+  // ein 100-m²-Kreis: jeder Baum steht für 100/ha → nur der stärkste zählt
+  nahe(WZP.oberhoehe([z(30, 25, 100), z(40, 30, 100)], 1).h100, 30, 1e-9, "stärkster Baum");
+  // zwei Punkte: je Baum 50/ha → die zwei stärksten
+  nahe(WZP.oberhoehe([z(40, 30, 100), z(20, 18, 100), z(36, 28, 100)], 2).h100, 29, 1e-9, "zwei stärkste");
+  // letzter Baum anteilig: 60/ha + 40 von 80/ha
+  nahe(WZP.oberhoehe([z(50, 32, 60), z(30, 24, 80)], 1).h100, (60 * 32 + 40 * 24) / 100, 1e-9, "anteilig");
+  // unter 100/ha: Mittel aller
+  nahe(WZP.oberhoehe([z(50, 32, 30), z(30, 24, 30)], 1).h100, 28, 1e-9, "unter 100/ha");
+  assert.strictEqual(WZP.oberhoehe([z(50, null, 100)], 1), null, "Höhe fehlt");
+  assert.strictEqual(WZP.oberhoehe([z(50, 30, 100), z(20, null, 100)], 1).h100, 30, "fehlende Höhe weiter unten stört nicht");
+});
+
+test("Merkmale und Auszeichnung je ha", () => {
+  const z = (n, w, v, b) => ({ n, w, v, baum: b });
+  const e = WZP.merkmaleAuswerten([z(100, 4, 40, { merkmale: ["pilz", "hoehle"], auszeichnen: "entnahme", guete: "C" }),
+    z(50, 4, 50, { merkmale: ["hoehle"], auszeichnen: "habitat", kronenbruch: 2 }), z(20, 4, 60, {})], 2);
+  assert.deepStrictEqual(e.merkmale.map((x) => [x.key, x.N]), [["pilz", 50], ["hoehle", 75]]);
+  assert.deepStrictEqual(e.auszeichnen.map((x) => [x.key, x.N, x.G, x.V]), [["entnahme", 50, 2, 20], ["habitat", 25, 2, 25]]);
+  assert.deepStrictEqual(e.guete.map((x) => [x.guete, x.N]), [["C", 50]]);
+  assert.deepStrictEqual(e.kronenbruch.map((x) => [x.code, x.N]), [[2, 25]]);
+  assert.strictEqual(WZP.merkmaleAuswerten([z(10, 1, 1, {})], 1), null);
+});
