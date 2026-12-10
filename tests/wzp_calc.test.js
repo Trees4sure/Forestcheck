@@ -1,0 +1,122 @@
+/* Rechentests der WZP-App.
+   Liest den Rechenteil (zwischen den Marken <wzp-calc> und </wzp-calc>) direkt aus der HTML-Datei.
+   Aufruf:  node --test tests/wzp_calc.test.js                          (prüft wzp.html)
+            WZP_DATEI=wzp-167.html node --test tests/wzp_calc.test.js   (prüft eine andere Datei) */
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const datei = path.join(__dirname, "..", process.env.WZP_DATEI || "wzp.html");
+const html = fs.readFileSync(datei, "utf8");
+const m = /^\/\* <wzp-calc> \*\/\r?\n([\s\S]*?)^\/\* <\/wzp-calc> \*\//m.exec(html);
+if (!m) throw new Error("Marken <wzp-calc> nicht gefunden in " + datei);
+const { WZP, MESSUNG, CSV } = new Function(m[1] + "\n;return { WZP, MESSUNG, CSV };")();
+const nahe = (ist, soll, tol, text) => assert.ok(Math.abs(ist - soll) <= tol, `${text || ""} ist ${ist}, soll ${soll} ± ${tol}`);
+
+test("Visierwinkel und Grenzkreis", () => {
+  nahe(WZP.visierwinkelGrad(1), 1.146, 0.001, "k = 1");
+  nahe(WZP.visierwinkelGrad(4), 2.292, 0.001, "k = 4");
+  nahe(WZP.grenzkreisRadius(30, 4), 7.5, 1e-9, "BHD 30, k = 4");      // R = 50 · d / √k
+  nahe(WZP.grenzkreisRadius(30, 1), 15, 1e-9, "BHD 30, k = 1");
+});
+
+test("Ein Punkt von Hand nachgerechnet: BHD 40, 30, 20 bei k = 4", () => {
+  const p = { id: "p", punkt: 1, k: 4, hang_grad: null };
+  const b = [40, 30, 20].map((d) => ({ punktId: "p", baumart: "GFI", zaehlung: 1, bhd_cm: d, hoehe_m: null }));
+  const e = WZP.punktAuswerten(p, b, WZP.hoehenkurven(b), () => 0.48);
+  nahe(e.G, 12, 1e-9, "G");                 // 3 Bäume × 4 m²/ha
+  nahe(e.N, 215.7, 0.05, "N");              // 4/0,1257 + 4/0,0707 + 4/0,0314
+  nahe(e.dg, 26.6, 0.05, "dg");
+  nahe(e.dm, 25.6, 0.05, "dm");
+});
+
+test("Grenzbaum zählt halb", () => {
+  const p = { id: "p", punkt: 1, k: 2, hang_grad: null };
+  const b = [{ punktId: "p", baumart: "RBU", zaehlung: 1, bhd_cm: 30, hoehe_m: null }, { punktId: "p", baumart: "RBU", zaehlung: 0.5, bhd_cm: 30, hoehe_m: null }];
+  nahe(WZP.punktAuswerten(p, b, WZP.hoehenkurven(b), () => 0.5).G, 3, 1e-9, "G");
+});
+
+test("Formhöhen-Tarif: Lärche bei 26 m Mittelhöhe", () => {
+  nahe(WZP.fhWert("ELA", 26), 11.5, 1e-9, "FH");
+});
+
+test("Höhe aus Fuß, 2-m-Marke und Spitze (Neigungssensor)", () => {
+  const e = MESSUNG.hoeheAusMarke(-5, 2, 50, 2);   // Fuß −5°, Marke +2°, Spitze +50°, Marke in 2 m Höhe
+  nahe(e.abstand, 16.34, 0.01, "Abstand");            // 2 / (tan 2° − tan −5°)
+  nahe(e.h, 20.9, 0.05, "Höhe");
+});
+
+test("Statistik aus vier Punkten", () => {
+  const s = WZP.statistik([28, 36, 32, 36]);
+  nahe(s.mittel, 33, 1e-9, "Mittel");
+  nahe(s.s, 3.83, 0.005, "Standardabweichung");
+  nahe(s.t, 3.182, 0.001, "t-Wert für 3 Freiheitsgrade");
+  nahe(s.vk, 11.6, 0.05, "Variationskoeffizient in %");
+});
+
+test("Eigener Zählfaktor aus Plättchen und Schnur", { skip: !WZP.zaehlfaktorAusPlaettchen }, () => {
+  nahe(WZP.zaehlfaktorAusPlaettchen(10, 50), 1, 0.001, "10 mm an 50 cm");
+  nahe(WZP.zaehlfaktorAusPlaettchen(25, 50), 6.25, 0.01, "25 mm an 50 cm");
+  nahe(WZP.zaehlfaktorAusPlaettchen(20, 50), 4, 0.005, "20 mm an 50 cm");
+});
+
+test("Bilanz der Kantenerkennung", { skip: !WZP.kantenBilanz }, () => {
+  const kb = WZP.kantenBilanz([
+    { zaehlung: 1, kanten_hinweis: "breiter" }, { zaehlung: 1, kanten_hinweis: "grenz" }, { zaehlung: 0.5, kanten_hinweis: "grenz" },
+    { zaehlung: 1, kanten_hinweis: "keine" }, { zaehlung: 1 }]);
+  assert.deepStrictEqual([kb.n, kb.mitKante, kb.gleich], [4, 3, 2]);
+});
+
+test("CSV: schreiben und wieder lesen", () => {
+  const text = CSV.schreiben(["a", "b"], [{ a: "x;y", b: CSV.zahl(1.5) }, { a: 'mit "Anführung"', b: "" }]);
+  const { kopf, zeilen } = CSV.lesen(text);
+  assert.deepStrictEqual(kopf, ["a", "b"]);
+  assert.deepStrictEqual(zeilen.map((z) => [z.a, z.b]), [["x;y", "1,5"], ['mit "Anführung"', ""]]);
+});
+
+test("Abstand ohne Marke aus der Kamerahöhe", { skip: !MESSUNG.abstandAusKamerahoehe }, () => {
+  nahe(MESSUNG.abstandAusKamerahoehe(-Math.atan(0.16) * 180 / Math.PI, 1.6), 10, 1e-6, "Abstand");   // 1,6 m Kamerahöhe, Fuß 9,09° abwärts
+  assert.strictEqual(MESSUNG.abstandAusKamerahoehe(3, 1.6), null);                                    // Blick aufwärts: kein Fuß
+});
+
+test("BHD aus Abstand und Sehwinkel", { skip: !MESSUNG.bhdAusAbstand }, () => {
+  // Stamm mit Radius 0,2 m, Rinde 9,8 m entfernt (Mitte 10 m): Sehwinkel = 2 · asin(0,2 / 10)
+  const e = MESSUNG.bhdAusAbstand(9.8, 0, 2 * Math.asin(0.02));
+  nahe(e.bhd_cm, 40, 0.01, "BHD");
+  nahe(e.mitte_m, 10, 0.001, "Abstand zur Stammmitte");
+});
+
+test("Zwei Peilungen: Baum 10 m voraus, zweiter Standpunkt 1 m rechts", { skip: !MESSUNG.zweiPeilungen }, () => {
+  const e = MESSUNG.zweiPeilungen([0, 0], [0, -1], [1, 0], [-1, -10]);
+  nahe(e.x, 0, 1e-9, "x"); nahe(e.z, -10, 1e-9, "z");
+  nahe(e.d1, 10, 1e-9, "Abstand vom ersten Standpunkt");
+  nahe(e.basis, 1, 1e-9, "Basis");
+  nahe(e.winkelGrad, 5.71, 0.01, "Schnittwinkel");
+  assert.strictEqual(MESSUNG.zweiPeilungen([0, 0], [0, -1], [0.1, 0], [0, -1]), null);     // parallel
+  assert.strictEqual(MESSUNG.zweiPeilungen([0, 0], [0, -1], [1, 0], [1, -10]), null);      // laufen auseinander
+  nahe(MESSUNG.peilFehler(10, 5.71, 0.3), 0.74, 0.01, "Unsicherheit bei 0,3° Richtungsfehler");
+});
+
+test("Höhe ohne Marke: Kamera 1,6 m hoch, Baum 10 m entfernt und 25 m hoch", { skip: !MESSUNG.hoeheAusKamerahoehe }, () => {
+  const g = 180 / Math.PI, e = MESSUNG.hoeheAusKamerahoehe(-Math.atan(1.6 / 10) * g, Math.atan(23.4 / 10) * g, 1.6);
+  nahe(e.abstand, 10, 1e-6, "Abstand");
+  nahe(e.h, 25, 1e-6, "Höhe");
+});
+
+test("Höhe im Standbild wie die Kerben am Flaschenöffner", { skip: !MESSUNG.hoeheAusBild && "erst ab 1.8.0" }, () => {
+  // ohne Kalibrierung als Anteil: Marke bei 8 % der Baumlänge → 2 m / 0,08 = 25 m
+  nahe(MESSUNG.hoeheAusBild(400, 352, -200, 2).h, 25, 1e-9, "Anteil");
+  // mit Brennweite 1000 px, Handy waagerecht: Baum 25 m in 20 m Abstand, Kamera 1,6 m über dem Fuß
+  const y = (h) => 1000 * Math.tan(-Math.atan((h - 1.6) / 20));
+  const e = MESSUNG.hoeheAusBild(y(0), y(2), y(25), 2, 1000, 0);
+  nahe(e.h, 25, 1e-6, "Höhe über Winkel"); nahe(e.abstand, 20, 1e-6, "Abstand");
+  // gleiches Bild, aber Handy 10° nach oben geneigt: Zeilen verschieben sich, Höhe bleibt
+  const y10 = (h) => 1000 * Math.tan(10 * Math.PI / 180 - Math.atan((h - 1.6) / 20));
+  nahe(MESSUNG.hoeheAusBild(y10(0), y10(2), y10(25), 2, 1000, 10).h, 25, 1e-6, "geneigt");
+  assert.equal(MESSUNG.hoeheAusBild(100, 200, -50, 2), null, "Marke unter dem Fuß");
+  // Meter-Skala: Fuß bei −4,57° (1,6 m tiefer in 20 m), 2-m-Marke → Winkel und zurück
+  const fuss = -Math.atan(1.6 / 20) * 180 / Math.PI;
+  nahe(MESSUNG.hoeheBeiWinkel(fuss, 20, MESSUNG.winkelBeiHoehe(fuss, 20, 26.1)), 26.1, 1e-9, "Skala hin und zurück");
+});

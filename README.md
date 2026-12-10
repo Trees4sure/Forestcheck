@@ -1,0 +1,54 @@
+# WZP-App – Winkelzählprobe mit dem Handy
+
+Eine einzige HTML-Datei (`wzp.html`), mit der man Winkelzählproben im Bestand erfasst und auswertet: G, N, V je ha,
+dg, mittlerer BHD, Hg, Baumartenanteile, Durchmesserverteilung, mit Genauigkeit und nötiger Punktzahl. Läuft offline,
+ohne Server, ohne GPS. Daten als CSV.
+
+Stand: Version 1.8.2 – Baumarten-Auswahl ohne Sträucher, mit 23 fremdländischen Gehölzen und Blatt-und-Frucht-Bildern. 1.8.0: Ablage nach Forstamt, Revier und Abteilung, Baumarten-Auswahl mit Suche, groben Filtern und Blattbildern, Höhe wie mit den Kerben am Flaschenöffner (Standbild mit Linien an Fuß, Spitze und Marke; Meter-Skala beim Peilen). Davor: Erfassen, Auswerten, Kamera-Relaskop (Stufe 3), Laser am Handy (Stufe 4), Rindenmuster als Versuch (Stufe 6), neue Oberfläche, Teilen per QR-Code und Datei, Kalibrieren mit DIN-A4-Blatt (ohne Maßband mit ARCore), ARCore am Baum (Abstand, BHD, Höhe), Richtungsleiste, Zählfaktor-Vorschlag, Hilfe als rechte Leiste mit Versionsanzeige, Spalt prüfen mit Zollstock, Schnellknöpfe für Baumarten, ARCore mit Prüfungen und Spalt-Probe, Höhe mit dem Neigungssensor, Vorrat nach Formhöhen-Tarif, Kompass geglättet mit Hinweis „schon gezählt“, Bild hell oder invers, Stammkanten im Spalt erkennen (Versuch).
+
+## Schnellstart
+
+- **Laptop:** `wzp.html` doppelklicken.
+- **Handy im WLAN:** im Ordner `python -m http.server 8000` starten, am Handy `http://<IP des Laptops>:8000/wzp.html`.
+- **Kamera-Relaskop:** nur über `https://` oder `http://localhost` – also z. B. den Server auf dem Handy selbst
+  (Android: Termux, `python -m http.server 8000`, dann `http://localhost:8000/wzp.html`). Über die WLAN-IP gibt der
+  Browser die Kamera nicht frei.
+
+Bedienung in der App unter **Hilfe**. Die App selbst veröffentlicht nichts. Damit ein geteilter QR-Code auf anderen Handys die App öffnet, muss sie über
+`https://` erreichbar sein (z. B. GitHub Pages – das ist öffentlich lesbar; die Messdaten bleiben trotzdem auf den Geräten).
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `wzp.html` | die App (HTML, CSS, JavaScript in einer Datei) |
+| `index.html` | leitet auf `wzp.html` weiter |
+| `wzp-167.html` | vorige Fassung 1.6.7 als Rückfall |
+| `sw.js`, `manifest.webmanifest` | Offline-Vorrat und Installation (nur über localhost oder HTTPS) |
+| `icons/` | App-Symbol und Logo in mehreren Größen (fertige Bilder; das Ausgangsbild und das Skript dazu liegen nicht im Repo) |
+| `blaetter/` | Blatt und Frucht je Baumart für die Auswahl (66 Arten, 160 × 160 px). Die Zeichnungen sind KI-erzeugt. |
+| `jsqr.min.js` | QR-Leser [jsQR 1.4.0](https://github.com/cozmo/jsQR) (Apache-Lizenz 2.0), nur geladen, wenn das Handy keinen eigenen hat |
+| `daten/fh_*.csv`, `tools/fh_tarif.R` | Formhöhen-Tarif: abgelesene Werte, Zuordnung der Baumarten, Rechnung aus Ertragstafeln (`Rscript tools/fh_tarif.R` schreibt den Tarif auch in `wzp.html`) |
+| `ar-test.html` | Versuch: liest aus, was ARCore (WebXR, Chrome auf Android) über Kamera und Entfernung meldet; ändert nichts an der App |
+
+Die Formeln stehen als Kommentare im Rechenteil von `wzp.html` (zwischen `<wzp-calc>`-Marken).
+
+## Nachbauen
+
+| Teil | Befehl | Quelle |
+|---|---|---|
+| Formhöhen-Tarif (`FH_TARIF`, `FH_ARTEN`) | `Rscript tools/fh_tarif.R` | `daten/fh_*.csv` |
+| Rechentests | `node --test tests/wzp_calc.test.js` | – |
+
+Die Baumarten-Liste (`BAUMARTEN`, `FREMD`) und die Blattbilder werden außerhalb dieses Repos gepflegt.
+
+## Pflege
+
+Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleibt am Handy die alte Fassung im Vorrat.
+
+## Fassungen und Rechentests
+
+- `wzp.html` ist die laufende Fassung (1.8.2, Testphase). `wzp-167.html` ist die Fassung 1.6.7 als Rückfall: Sie liest dieselben gespeicherten Punkte und dieselbe Kamera-Kalibrierung. Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
+- Punkte-CSV hat seit 1.8.0 am Ende die Spalten `forstamt`, `revier`, `abteilung` (dürfen leer sein oder fehlen).
+- `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
+- Rechentests: `node --test tests/wzp_calc.test.js` prüft den Rechenteil von `wzp.html`. Beispiel: BHD 40, 30, 20 bei k = 4 ergibt G = 12 m²/ha und N = 215,7 je ha; Höhe im Standbild: 2-m-Marke bei 8 % ergibt 25 m.

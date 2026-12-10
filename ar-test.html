@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WZP – ARCore-Test</title>
+<link rel="icon" href="icons/favicon-48.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #111; color: #eee; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.3rem; margin: .2rem 0 .6rem; }
+  h2 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+  p, li { margin: .3rem 0; }
+  button { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 10px; border: 1px solid #8fd19e;
+    background: #1a211c; color: #fff; }
+  button.haupt { background: #8fd19e; color: #0c140e; font-weight: 600; }
+  button:disabled { opacity: .45; }
+  pre { white-space: pre-wrap; background: #000; padding: .6rem; border-radius: 8px; font-size: .85rem; }
+  .warn { background: #2a1a00; color: #ffd8b0; padding: .5rem .7rem; border-radius: 8px; }
+  .zeile { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  /* Überlagerung während der AR-Sitzung (dom-overlay) */
+  #ueber { position: fixed; inset: 0; display: none; }
+  #ueber.an { display: block; }
+  #zeichen { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #werte { position: absolute; left: .5rem; right: .5rem; top: .5rem; margin: 0; background: rgba(0,0,0,.7);
+    padding: .4rem .6rem; border-radius: 8px; font-size: .85rem; white-space: pre-wrap; }
+  #knoepfe { position: absolute; left: .5rem; right: .5rem; bottom: 1rem; }
+  #knoepfe button { background: rgba(0,0,0,.75); }
+  #knoepfe button[aria-pressed="true"] { background: #8fd19e; color: #0c140e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ARCore-Test für die WZP-App</h1>
+  <p>Diese Seite liest nur aus, was das Handy über WebXR (ARCore) zur Kamera und zu Entfernungen meldet. Sie speichert
+    nichts und ändert nichts an der App.</p>
+  <h2>So testen</h2>
+  <ol>
+    <li>DIN-A4-Blatt quer an eine Wand kleben (wie beim Kalibrieren).</li>
+    <li>„AR starten“, das Handy langsam etwas hin und her bewegen, bis ARCore die Wand erkennt (Entfernung erscheint).</li>
+    <li>Kreuz auf das Blatt richten. Die <strong>grünen Linien</strong> zeigen, wo die Blattkanten bei der gemessenen
+      Entfernung liegen müssten. Liegen sie in 1, 2 und 3 m genau auf den Kanten, stimmen ARCores Kamerawerte und Entfernung.</li>
+    <li>„Werte merken“ bei jedem Abstand, am Ende „Beenden“ und „Ergebnis kopieren“ – den Text bitte schicken.</li>
+  </ol>
+  <h2>Blatt automatisch messen</h2>
+  <p>Ist das Kamerabild zugänglich („camera-access“), sucht die Seite das helle Blatt unter dem Kreuz selbst, wie die App
+    beim Kalibrieren (alle vier Kanten, dunkler Grund nötig). Oben stehen dann:</p>
+  <ul>
+    <li><strong>Abstand aus A4-Größe:</strong> aus der bekannten Blattgröße und ARCores Brennweite – ohne Maßband.
+      Daneben ARCores eigene Entfernung und die Abweichung in Prozent. Stimmt beides, ist die Abweichung nahe 0 %.</li>
+    <li><strong>Blatt aus ARCore:</strong> Größe in cm aus ARCores Entfernung und Brennweite. Stimmt beides, kommt aus
+      jedem Abstand 29,7 × 21,0 cm heraus.</li>
+    <li><strong>Brennweite gegen Maßband:</strong> nur wenn „Linien: 1,00 m (Maßband)“ usw. gewählt ist – prüft ARCores
+      Brennweite allein (das, was fürs Zählen zählt).</li>
+    <li><strong>Schräglage</strong> aus Breite : Höhe; gerechnet wird mit der unverkürzten Seite, über 20° gar nicht.</li>
+  </ul>
+  <h2>Brennweite prüfen (Abstand vom Maßband)</h2>
+  <ol>
+    <li>Blatt quer an die Wand, Handy auf einen Stuhl oder Stapel genau <strong>1,00 m</strong> davor (Maßband),
+      Rückseite parallel zur Wand.</li>
+    <li>„Linien: …“ so oft drücken, bis „Linien: 1,00 m (Maßband)“ steht. Die grünen Linien rechnen dann nur mit
+      ARCores Brennweite und deinem Abstand – nicht mit ARCores Entfernung.</li>
+    <li>Liegen die Linien genau auf den Blattkanten, stimmt die Brennweite. Wenn nicht: innen oder außen, wie viele mm?
+      „Werte merken“. Dasselbe bei 2,00 m.</li>
+  </ol>
+  <h2>Strecke messen (z. B. Schrankhöhe)</h2>
+  <ol>
+    <li>Kreuz auf die Unterkante der Schrankfront richten, „Punkt setzen“.</li>
+    <li>Kreuz auf die Oberkante (auf der Front, knapp darunter), „Punkt setzen“. Oben steht die Strecke
+      (gerade Linie im Raum) und der senkrechte Unterschied.</li>
+    <li>Ein dritter „Punkt setzen“ beginnt eine neue Strecke. Jede Strecke kommt in den Bericht – bitte die echte
+      Höhe mit dem Maßband dazuschreiben.</li>
+  </ol>
+  <p id="status">Prüfe …</p>
+  <div class="zeile">
+    <button type="button" id="start" class="haupt" disabled>AR starten</button>
+    <button type="button" id="kopieren" disabled>Ergebnis kopieren</button>
+    <a href="wzp.html" style="color:#8fd19e">zurück zur App</a>
+  </div>
+  <h2>Ergebnis</h2>
+  <pre id="ergebnis">noch nichts gemessen</pre>
+</main>
+
+<div id="ueber">
+  <canvas id="zeichen"></canvas>
+  <canvas id="vorschau" width="108" height="240" style="position:absolute;right:.5rem;top:9rem;border:1px solid #fff;display:none"></canvas>
+  <p id="werte"></p>
+  <div id="knoepfe" class="zeile">
+    <button type="button" id="blatt" aria-pressed="false">Blatt: quer 29,7 cm</button>
+    <button type="button" id="handabstand" aria-pressed="false">Linien: Abstand ARCore</button>
+    <button type="button" id="merken">Werte merken</button>
+    <button type="button" id="punkt">Punkt setzen</button>
+    <button type="button" id="vorschauKnopf" aria-pressed="false">Kamerabild zeigen</button>
+    <button type="button" id="ende">Beenden</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Gemessen wird nichts erfunden: jede Zahl kommt aus WebXR (projectionMatrix, Viewport, Hit-Test) oder aus der
+   App-Kalibrierung im Speicher dieses Browsers (wzp.geraet.v1).
+   Lochkamera: Brennweite in Viewport-Pixeln fx = P[0] · Breite / 2, fy = P[5] · Höhe / 2; Bildmitte
+   cx = (1 − P[8]) · Breite / 2, cy = (1 + P[9]) · Höhe / 2 (y nach unten). Ein Punkt X neben der Achse in Tiefe Z
+   liegt bei x = fx · X / Z. */
+const $ = (id) => document.getElementById(id);
+/* ---- aus wzp.html (MESSUNG) unverändert übernommen ---- */
+function hellKanten(profil, start) {
+  const n = profil.length, i0 = Math.round(start);
+  if (!(i0 >= 8 && i0 <= n - 9)) return { grund: "Bildmitte fehlt" };
+  const umg = Array.from(profil.slice(i0 - 8, i0 + 9)).sort((u, v) => u - v);
+  const hell = umg[8], schwelle = 0.8 * hell;
+  if (hell < 25) return { grund: `in der Bildmitte ist nichts Helles – Helligkeit ${Math.round(hell)} von 255`, hell };
+  const g = (i) => (profil[i + 1] - profil[i - 1]) / 2;
+  const suche = (r) => {
+    let i = i0;
+    while (i > 1 && i < n - 2 && profil[i] >= schwelle) i += r;
+    if (i <= 1 || i >= n - 2) return null;
+    let best = -1, bw = 0;
+    for (let k = i - 6; k <= i + 6; k++) { if (k < 2 || k > n - 3) continue; const w = -r * g(k); if (w > bw) { bw = w; best = k; } }
+    if (best < 0) return null;
+    // Feinlage: wo das Profil die Mitte zwischen innen (Blatt) und außen (Grund) kreuzt, linear zwischen zwei Pixeln
+    const median = (von, bis) => { const v = []; for (let k = von; k <= bis; k++) if (k >= 0 && k < n) v.push(profil[k]); v.sort((u, w) => u - w); return v[v.length >> 1]; };
+    const innen = r < 0 ? median(best + 4, best + 12) : median(best - 12, best - 4);
+    const aussen = r < 0 ? median(best - 12, best - 4) : median(best + 4, best + 12);
+    const mitte = (innen + aussen) / 2;
+    let pos = best;
+    for (let k = best - 4 * r; Math.abs(k - best) <= 4; k += r) {
+      if (k < 0 || k + r < 0 || k >= n || k + r >= n) break;
+      if (profil[k] >= mitte && profil[k + r] < mitte) { pos = k + r * (profil[k] - mitte) / (profil[k] - profil[k + r]); break; }
+    }
+    return { pos, steil: bw, kontrast: innen - aussen };
+  };
+  const l = suche(-1), r = suche(1);
+  if (!l || !r) return { grund: "Rand nicht gefunden – Gegenstand ganz ins Bild, vor dunklen Grund", hell };
+  // Schwellen relativ zur Blatthelligkeit: auch ein dunkel belichtetes Bild (Blatt 40, Grund 10) geht
+  const kontrast = Math.min(l.kontrast, r.kontrast);
+  if (kontrast < Math.max(12, 0.25 * hell) || Math.min(l.steil, r.steil) < Math.max(1, 0.04 * kontrast))
+    return { grund: "zu wenig Kontrast zum Hintergrund – dunklen Grund wählen", hell };
+  return { links: l.pos, rechts: r.pos };
+}  function winkelZwischen(x1, x2, f) { return Math.atan(x2 / f) - Math.atan(x1 / f); }
+
+/** BHD aus Laserabstand a (m, zur Rinde) und Winkelbreite w (rad) des Stamms:
+    β = w/2, r = a · sin β / (1 − sin β), Abstand zur Stammmitte = a + r. */
+function bhdAusLaser(a, breiteRad) {
+  if (!(a > 0) || !(breiteRad > 0) || breiteRad >= Math.PI) return null;
+  const sb = Math.sin(breiteRad / 2);
+  const r = a * sb / (1 - sb);
+  return { bhd_cm: 200 * r, mitte_m: a + r };
+}  function brennweiteAusKanten(x1, x2, objektBreiteM, abstandM) {
+  const soll = 2 * Math.atan(objektBreiteM / 2 / abstandM);
+  const lo = Math.min(x1, x2), hi = Math.max(x1, x2);
+  if (!(hi > lo) || !(soll > 0)) return null;
+  let a = 1, b = 1e6;
+  for (let i = 0; i < 100; i++) {
+    const m = (a + b) / 2;
+    if (winkelZwischen(lo, hi, m) > soll) a = m; else b = m;
+  }
+  return (a + b) / 2;
+}/* ---- Ende Übernahme ---- */
+
+const fmt = (x, n) => (x == null || !isFinite(x)) ? "–" : x.toFixed(n).replace(".", ",");
+const grad = (r) => r * 180 / Math.PI;
+const info = {
+  geraet: navigator.userAgent, bildschirm: `${screen.width} × ${screen.height} CSS-px, dpr ${window.devicePixelRatio}`,
+  app: null, merkungen: [], letzte: null, funktionen: [], strecken: [],
+};
+try {
+  const g = JSON.parse(localStorage.getItem("wzp.geraet.v1") || "null");
+  if (g && g.kamera) info.app = g.kamera;
+} catch (e) { /* keine App-Kalibrierung */ }
+
+const HANDABSTAENDE = [null, 1, 2, 3];   // null = ARCores Entfernung
+let handabstand = null;
+let punkte = [];
+let bindung = null, kam = null, vorschauAn = false, zuletztBlatt = 0;   // Kamerabild (camera-access)                 // gesetzte Punkte im Raum (Bezugsraum „local“, y nach oben), Meter
+let sitzung = null, gl = null, raum = null, betrachter = null, treffer = null, quer = true, zuletztText = 0;
+
+async function pruefen() {
+  if (!window.isSecureContext) { $("status").textContent = "Nur über https:// möglich."; return; }
+  if (!navigator.xr) { $("status").textContent = "Dieser Browser kennt WebXR nicht (z. B. iPhone/Safari, Firefox). Nötig: Chrome auf Android."; return; }
+  let ok = false;
+  try { ok = await navigator.xr.isSessionSupported("immersive-ar"); } catch (e) { /* nein */ }
+  if (!ok) { $("status").textContent = "AR wird hier nicht unterstützt. Nötig: Chrome auf Android und „Google Play-Dienste für AR“ (ARCore)."; return; }
+  $("status").textContent = "AR wird unterstützt. „AR starten“ drücken.";
+  $("start").disabled = false;
+}
+
+async function starten() {
+  try {
+    sitzung = await navigator.xr.requestSession("immersive-ar", {
+      requiredFeatures: ["local"], optionalFeatures: ["hit-test", "dom-overlay", "camera-access"],
+      domOverlay: { root: $("ueber") },
+    });
+  } catch (e) { $("status").textContent = "AR konnte nicht starten: " + (e && e.message || e); return; }
+  info.funktionen = sitzung.enabledFeatures ? [...sitzung.enabledFeatures] : ["(unbekannt)"];
+  $("ueber").classList.add("an");
+  const leinwand = document.createElement("canvas");
+  gl = leinwand.getContext("webgl", { xrCompatible: true, alpha: true });
+  await gl.makeXRCompatible();
+  sitzung.updateRenderState({ baseLayer: new XRWebGLLayer(sitzung, gl) });
+  if (info.funktionen.includes("camera-access") && window.XRWebGLBinding) {
+    try { bindung = new XRWebGLBinding(sitzung, gl); kamProgramm(); } catch (e) { bindung = null; info.kamFehler = String(e && e.message || e); }
+  }
+  raum = await sitzung.requestReferenceSpace("local");
+  betrachter = await sitzung.requestReferenceSpace("viewer");
+  try { treffer = await sitzung.requestHitTestSource({ space: betrachter }); } catch (e) { treffer = null; }
+  sitzung.addEventListener("end", beendet);
+  // Tippen auf die Knöpfe soll keine AR-Auswahl auslösen
+  $("ueber").addEventListener("beforexrselect", (ev) => ev.preventDefault());
+  sitzung.requestAnimationFrame(bild);
+}
+
+function bild(zeit, frame) {
+  if (!sitzung) return;
+  sitzung.requestAnimationFrame(bild);
+  const schicht = sitzung.renderState.baseLayer;
+  const pose = frame.getViewerPose(raum);
+  let blatt = null;
+  if (pose && pose.views.length && bindung && pose.views[0].camera && zeit - zuletztBlatt > 250) {
+    zuletztBlatt = zeit;
+    try { blatt = blattMessen(pose.views[0]); } catch (e) { info.kamFehler = String(e && e.message || e); }
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, schicht.framebuffer);
+  gl.viewport(0, 0, schicht.framebufferWidth, schicht.framebufferHeight);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!pose || !pose.views.length) return;
+  const sicht = pose.views[0], vp = schicht.getViewport(sicht), P = sicht.projectionMatrix;
+  const w = {
+    vpB: vp.width, vpH: vp.height, vpX: vp.x, vpY: vp.y,
+    fx: P[0] * vp.width / 2, fy: P[5] * vp.height / 2,
+    cx: (1 - P[8]) * vp.width / 2, cy: (1 + P[9]) * vp.height / 2, schief: P[4] * vp.width / 2,
+    winkelB: grad(Math.atan((1 - P[8]) / P[0]) + Math.atan((1 + P[8]) / P[0])),
+    winkelH: grad(Math.atan((1 - P[9]) / P[5]) + Math.atan((1 + P[9]) / P[5])),
+    kamera: sicht.camera ? `${sicht.camera.width} × ${sicht.camera.height}` : "–",
+    z: null, abstand: null, ort: null,
+  };
+  if (treffer) {
+    const t = frame.getHitTestResults(treffer);
+    if (t.length) {
+      const p = t[0].getPose(betrachter);
+      if (p) { const q = p.transform.position; w.z = -q.z; w.abstand = Math.hypot(q.x, q.y, q.z); }
+      const o = t[0].getPose(raum);
+      if (o) { const q = o.transform.position; w.ort = { x: q.x, y: q.y, z: q.z }; }
+    }
+  }
+  if (blatt) {
+    info.blatt = blattAuswerten(blatt, w);
+    const z = info.suche || (info.suche = { gefunden: 0, nicht: 0, gruende: {} });
+    if (blatt.ok) z.gefunden++; else { z.nicht++; z.gruende[blatt.grund] = (z.gruende[blatt.grund] || 0) + 1; }
+  }
+  w.blatt = info.blatt || null;
+  info.letzte = w;
+  zeichnen(w);
+  if (zeit - zuletztText > 200) { zuletztText = zeit; werteZeigen(w); }
+}
+
+function zeichnen(w) {
+  const c = $("zeichen"), dpr = window.devicePixelRatio || 1;
+  const B = c.clientWidth, H = c.clientHeight;
+  if (c.width !== Math.round(B * dpr)) { c.width = Math.round(B * dpr); c.height = Math.round(H * dpr); }
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, B, H);
+  const s = B / w.vpB;                       // CSS-px je Viewport-Pixel (Ansicht füllt den Bildschirm)
+  const mx = (w.cx + w.vpX) * s, my = (w.cy) * s;
+  const linie = (x1, y1, x2, y2, farbe, br) => {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = br + 2.5; ctx.stroke(); ctx.strokeStyle = farbe; ctx.lineWidth = br; ctx.stroke();
+  };
+  linie(mx - 25, my, mx + 25, my, "#ffd400", 1.5); linie(mx, my - 25, mx, my + 25, "#ffd400", 1.5);
+  const b = w.blatt;
+  if (b && b.ok) {                                   // gefundene Kanten (Kamerabild → Bildschirm)
+    const k = B / b.kamB;
+    for (const x of [b.x1, b.x2]) linie(mx + x * k, my - 40, mx + x * k, my + 40, "#ff4d4d", 1);
+    for (const y of [b.y1, b.y2]) if (y != null) linie(mx - 40, my + y * k, mx + 40, my + y * k, "#ff4d4d", 1);
+  }
+  // Spalt für k = 4 (2,29°) nur aus ARCores Brennweite
+  const halbK4 = w.fx * Math.tan(Math.asin(0.02)) * s;
+  linie(mx - halbK4, my - 60, mx - halbK4, my - 30, "#ffd400", 2); linie(mx + halbK4, my - 60, mx + halbK4, my - 30, "#ffd400", 2);
+  const z = handabstand || w.z;
+  if (z > 0.2) {
+    const halbBlatt = (quer ? 0.1485 : 0.105) * w.fx / z * s, halbHoch = (quer ? 0.105 : 0.1485) * w.fy / z * s;
+    linie(mx - halbBlatt, my - halbHoch - 20, mx - halbBlatt, my + halbHoch + 20, "#3dff6e", 2);
+    linie(mx + halbBlatt, my - halbHoch - 20, mx + halbBlatt, my + halbHoch + 20, "#3dff6e", 2);
+    linie(mx - halbBlatt - 20, my - halbHoch, mx + halbBlatt + 20, my - halbHoch, "#3dff6e", 1);
+    linie(mx - halbBlatt - 20, my + halbHoch, mx + halbBlatt + 20, my + halbHoch, "#3dff6e", 1);
+  }
+}
+
+function werteZeigen(w) {
+  $("werte").textContent =
+    `Entfernung zur Fläche: ${w.z == null ? "noch keine – Handy bewegen" : fmt(w.z, 3) + " m"}\n` +
+    `Grüne Linien für: ${handabstand ? fmt(handabstand, 2) + " m (Maßband)" : "ARCores Entfernung"}` +
+    ` – Blatt soll ${fmt((quer ? 0.297 : 0.21) * w.fx / (handabstand || w.z), 0)} px breit sein\n` +
+    `Bildwinkel der Ansicht: ${fmt(w.winkelB, 2)}° breit × ${fmt(w.winkelH, 2)}° hoch\n` +
+    `Brennweite: fx ${fmt(w.fx, 1)} / fy ${fmt(w.fy, 1)} px bei ${w.vpB} × ${w.vpH} px\n` +
+    blattText(w.blatt) + `\nGemerkt: ${info.merkungen.length}` + streckeText(w);
+}
+const strecke = (a, b) => ({ raum: Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), senkrecht: Math.abs(b.y - a.y) });
+function streckeText(w) {
+  const t = info.strecken.length ? `\nLetzte Strecke: ${fmt(info.strecken.at(-1).raum, 3)} m (senkrecht ${fmt(info.strecken.at(-1).senkrecht, 3)} m)` : "";
+  if (punkte.length !== 1) return t;
+  if (!w.ort) return t + "\nPunkt 1 gesetzt – Fläche anpeilen";
+  const s = strecke(punkte[0], w.ort);
+  return t + `\nPunkt 1 → Kreuz: ${fmt(s.raum, 3)} m (senkrecht ${fmt(s.senkrecht, 3)} m)`;
+}
+function punktSetzen() {
+  const w = info.letzte;
+  if (!w || !w.ort) { $("werte").textContent += "\nKeine Fläche unter dem Kreuz – Handy etwas bewegen."; return; }
+  if (punkte.length >= 2) punkte = [];
+  punkte.push({ ...w.ort, tiefe: w.z });
+  if (punkte.length === 2) {
+    const [a, b] = punkte, s = strecke(a, b);
+    info.strecken.push({ ...s, tiefe1: a.tiefe, tiefe2: b.tiefe });
+  }
+  werteZeigen(w);
+}
+
+function merken() {
+  const w = info.letzte; if (!w) return;
+  info.merkungen.push({ ...w, blatt: w.blatt ? { ...w.blatt } : null, lage: quer ? "quer" : "hochkant", hand: handabstand, zeit: new Date().toISOString() });
+  werteZeigen(w);
+}
+
+function beendet() {
+  sitzung = null; treffer = null;
+  $("ueber").classList.remove("an");
+  $("ergebnis").textContent = bericht();
+  $("kopieren").disabled = false;
+  $("status").textContent = "AR beendet.";
+}
+
+/* ---- Kamerabild lesen: Kameratextur in eine eigene Textur zeichnen, dann Zeilen/Spalten mit readPixels ---- */
+function kamProgramm() {
+  const sh = (typ, q) => { const o = gl.createShader(typ); gl.shaderSource(o, q); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p; varying vec2 uv; void main(){ uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float; uniform sampler2D t; varying vec2 uv; void main(){ gl_FragColor = texture2D(t, uv); }"));
+  gl.linkProgram(pr);
+  const puffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, puffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  kam = { pr, puffer, ort: gl.getAttribLocation(pr, "p"), tex: null, fb: null, B: 0, H: 0, klein: null };
+}
+function ziel(B, H) {                                // eigene Textur + Framebuffer der Größe B × H
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, B, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return { tex, fb };
+}
+function kamZeichnen(kamTex, fb, B, H) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, B, H);
+  gl.useProgram(kam.pr); gl.bindBuffer(gl.ARRAY_BUFFER, kam.puffer);
+  gl.enableVertexAttribArray(kam.ort); gl.vertexAttribPointer(kam.ort, 2, gl.FLOAT, false, 0, 0);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, kamTex);
+  gl.uniform1i(gl.getUniformLocation(kam.pr, "t"), 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+const grau = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+/** Blatt unter dem Kreuz im Kamerabild: Kanten in Pixeln relativ zur Bildmitte (Zeile/Spalte durch die Mitte, je 17 breit). */
+function blattMessen(sicht) {
+  const c = sicht.camera, B = c.width, H = c.height;
+  const kamTex = bindung.getCameraImage(c);
+  if (!kamTex) return null;
+  if (kam.B !== B || kam.H !== H) { Object.assign(kam, ziel(B, H), { B, H }); kam.klein = ziel(108, 240); }
+  kamZeichnen(kamTex, kam.fb, B, H);
+  const zeile = new Uint8Array(B * 17 * 4);
+  gl.readPixels(0, Math.round(H / 2) - 8, B, 17, gl.RGBA, gl.UNSIGNED_BYTE, zeile);
+  const pz = new Float64Array(B);
+  for (let y = 0; y < 17; y++) for (let x = 0; x < B; x++) pz[x] += grau(zeile, (y * B + x) * 4) / 17;
+  const e = hellKanten(pz, B / 2);
+  const erg = { kamB: B, kamH: H, ok: !e.grund, grund: e.grund || "", hell: e.hell };
+  if (e.grund) return erg;
+  erg.x1 = e.links + 0.5 - B / 2; erg.x2 = e.rechts + 0.5 - B / 2;
+  const xm = Math.round((e.links + e.rechts) / 2 + 0.5);
+  const spalte = new Uint8Array(17 * H * 4);
+  gl.readPixels(xm - 8, 0, 17, H, gl.RGBA, gl.UNSIGNED_BYTE, spalte);
+  const ps = new Float64Array(H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < 17; x++) ps[y] += grau(spalte, (y * 17 + x) * 4) / 17;
+  const s = hellKanten(ps, H / 2);
+  // readPixels zählt von unten; für die Höhe ist die Richtung egal, für die Anzeige drehen
+  if (!s.grund) { erg.y1 = H / 2 - (s.rechts + 0.5); erg.y2 = H / 2 - (s.links + 0.5); }
+  if (vorschauAn) {                                  // kleines Bild zur Kontrolle der Ausrichtung
+    kamZeichnen(kamTex, kam.klein.fb, 108, 240);
+    const d = new Uint8Array(108 * 240 * 4); gl.readPixels(0, 0, 108, 240, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    const bild = new ImageData(108, 240);
+    for (let y = 0; y < 240; y++) bild.data.set(d.subarray((239 - y) * 108 * 4, (240 - y) * 108 * 4), y * 108 * 4);
+    $("vorschau").getContext("2d").putImageData(bild, 0, 0);
+  }
+  return erg;
+}
+/** Kanten + ARCore-Werte → Blattgröße aus ARCore-Entfernung, Brennweite gegen Maßband, Schräglage */
+function blattAuswerten(b, w) {
+  if (!b.ok) return b;
+  const fk = w.fx * b.kamB / w.vpB;                  // ARCores Brennweite in Kamerabild-Pixeln
+  const W = quer ? 0.297 : 0.21, Hb = quer ? 0.21 : 0.297;
+  const r = { ...b, fk, breitePx: b.x2 - b.x1, hoehePx: b.y1 != null ? b.y2 - b.y1 : null };
+  // Größe in m bei Tiefe Z: Z · (tan(x2/f) − tan(x1/f)) = Z · (x2 − x1) / f (Ebene senkrecht zur Achse)
+  if (w.z > 0.2) { r.breiteM = w.z * r.breitePx / fk; if (r.hoehePx) r.hoeheM = w.z * r.hoehePx / fk; }
+  // Abstand allein aus der bekannten A4-Größe (ohne Maßband): Z = f · Breite / Pixel. Eine verkürzte (schräge) Seite
+  // ergäbe einen zu großen Abstand – genommen wird der kleinere aus Breite und Höhe.
+  const zB = fk * W / r.breitePx, zH = r.hoehePx ? fk * Hb / r.hoehePx : Infinity;
+  r.zA4 = Math.min(zB, zH);
+  r.schraegA4 = r.hoehePx ? Math.acos(Math.min(zB, zH) / Math.max(zB, zH)) * 180 / Math.PI : null;
+  if (w.z > 0.2) r.zAbw = w.z / r.zA4 - 1;
+  const d = handabstand;
+  if (d) {
+    const fB = brennweiteAusKanten(b.x1, b.x2, W, d), fH = r.hoehePx ? brennweiteAusKanten(b.y1, b.y2, Hb, d) : null;
+    r.fB = fB; r.fH = fH;
+    const f = fH ? Math.max(fB, fH) : fB;
+    r.schraeg = fH ? Math.acos(Math.min(fB, fH) / f) * 180 / Math.PI : null;
+    r.fGemessen = f; r.fAbw = f / fk - 1;
+  }
+  return r;
+}
+function blattText(b) {
+  if (!bindung) return "\nKamerabild nicht zugänglich" + (info.kamFehler ? " (" + info.kamFehler + ")" : "");
+  if (!b) return "\nBlatt: suche …";
+  if (!b.ok) return `\nBlatt nicht gefunden: ${b.grund}`;
+  let t = `\nBlatt: ${fmt(b.breitePx, 1)} × ${b.hoehePx ? fmt(b.hoehePx, 1) : "–"} px (Kamerabild ${b.kamB}×${b.kamH})`;
+  t += `\nAbstand aus A4-Größe: ${fmt(b.zA4, 3)} m` + (b.zAbw != null ? ` · ARCore ${fmt(b.zA4 * (1 + b.zAbw), 3)} m → ` +
+    `${b.zAbw >= 0 ? "+" : "−"}${fmt(Math.abs(b.zAbw) * 100, 1)} %` : " · ARCore: keine Fläche") +
+    (b.schraegA4 != null ? (b.schraegA4 < 5 ? " · Blatt gerade" : ` · Blatt ${fmt(b.schraegA4, 0)}° schräg`) : "");
+  if (b.breiteM) t += `\nBlatt aus ARCore: ${fmt(b.breiteM * 100, 1)} × ${b.hoeheM ? fmt(b.hoeheM * 100, 1) : "–"} cm (soll ${quer ? "29,7 × 21,0" : "21,0 × 29,7"})`;
+  if (b.fGemessen) t += `\nBrennweite bei ${fmt(handabstand, 2)} m Maßband: ${fmt(b.fGemessen, 1)} px, ARCore ${fmt(b.fk, 1)} px → ` +
+    `${b.fAbw >= 0 ? "+" : "−"}${fmt(Math.abs(b.fAbw) * 100, 2)} %` +
+    (b.schraeg != null ? (b.schraeg < 5 ? " · gerade" : ` · schräg ${fmt(b.schraeg, 0)}°${b.schraeg > 20 ? " – zu schräg, gerade davorstellen" : ""}`) : "");
+  return t;
+}
+
+function bericht() {
+  const z = [];
+  z.push("WZP ARCore-Test", "Gerät: " + info.geraet, "Bildschirm: " + info.bildschirm,
+    "WebXR-Funktionen: " + (info.funktionen.join(", ") || "–"));
+  if (info.app) {
+    const a = info.app;
+    z.push(`App-Kalibrierung (Video ${a.lang} × ${a.kurz}): f/L ${fmt(a.f_lang, 4)}, Bildwinkel lange Seite ${fmt(a.bildwinkel_grad, 2)}°, ` +
+      `Datum ${a.datum}` + (a.abweichung != null ? `, Abweichung ${fmt(a.abweichung * 100, 1)} %` : ""));
+  } else z.push("App-Kalibrierung: keine in diesem Browser");
+  const zeile = (w) => `Viewport ${w.vpB}×${w.vpH} (x ${w.vpX}, y ${w.vpY}); fx ${fmt(w.fx, 2)}; fy ${fmt(w.fy, 2)}; cx ${fmt(w.cx, 1)}; ` +
+    `cy ${fmt(w.cy, 1)}; schief ${fmt(w.schief, 3)}; Winkel ${fmt(w.winkelB, 3)}° × ${fmt(w.winkelH, 3)}°; Kamerabild ${w.kamera}; ` +
+    `Tiefe ${fmt(w.z, 3)} m; Abstand ${fmt(w.abstand, 3)} m` + (w.blatt ? "\n    " + blattText(w.blatt).trim().replace(/\n/g, "; ") : "");
+  if (info.kamFehler) z.push("Kamerabild-Fehler: " + info.kamFehler);
+  z.push("Kamerabild: " + (bindung ? "zugänglich" : "nicht zugänglich"));
+  if (info.suche) z.push(`Blattsuche (4 je Sekunde): ${info.suche.gefunden}× gefunden, ${info.suche.nicht}× nicht` +
+    Object.entries(info.suche.gruende).map(([g, n]) => `; ${n}× „${g}“`).join(""));
+  if (info.letzte) z.push("Zuletzt: " + zeile(info.letzte));
+  info.merkungen.forEach((m, i) => z.push(`Gemerkt ${i + 1} (Blatt ${m.lage}, Linien für ${m.hand ? fmt(m.hand, 2) + " m Maßband" : "ARCore-Entfernung"}): ` + zeile(m)));
+  info.strecken.forEach((s, i) => z.push(`Strecke ${i + 1}: im Raum ${fmt(s.raum, 3)} m; senkrecht ${fmt(s.senkrecht, 3)} m; ` +
+    `Entfernung bei Punkt 1 ${fmt(s.tiefe1, 3)} m, bei Punkt 2 ${fmt(s.tiefe2, 3)} m`));
+  return z.join("\n");
+}
+
+$("start").addEventListener("click", starten);
+$("ende").addEventListener("click", () => { if (sitzung) sitzung.end(); });
+$("merken").addEventListener("click", merken);
+$("handabstand").addEventListener("click", () => {
+  handabstand = HANDABSTAENDE[(HANDABSTAENDE.indexOf(handabstand) + 1) % HANDABSTAENDE.length];
+  $("handabstand").textContent = handabstand ? `Linien: ${fmt(handabstand, 2)} m (Maßband)` : "Linien: Abstand ARCore";
+  $("handabstand").setAttribute("aria-pressed", String(!!handabstand));
+  if (info.letzte) werteZeigen(info.letzte);
+});
+$("punkt").addEventListener("click", punktSetzen);
+$("vorschauKnopf").addEventListener("click", () => {
+  vorschauAn = !vorschauAn; $("vorschau").style.display = vorschauAn ? "block" : "none";
+  $("vorschauKnopf").setAttribute("aria-pressed", String(vorschauAn));
+});
+$("blatt").addEventListener("click", () => {
+  quer = !quer;
+  $("blatt").textContent = quer ? "Blatt: quer 29,7 cm" : "Blatt: hochkant 21,0 cm";
+  $("blatt").setAttribute("aria-pressed", String(!quer));
+});
+$("kopieren").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(bericht()); $("status").textContent = "Ergebnis kopiert – bitte in den Chat einfügen."; }
+  catch (e) { $("status").textContent = "Kopieren ging nicht – Text unten markieren und kopieren."; }
+});
+pruefen();
+</script>
+</body>
+</html>
