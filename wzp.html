@@ -2901,7 +2901,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.19.1" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.20.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3743,6 +3743,13 @@ const ORT = (() => {
   const artFarbe = (code) => GRUPPEN_FARBE[(ARTEN.get(code) || {}).gruppe] || "#888";
   /** Zeichnung als PNG speichern: weißer Grund, Titel oben, helle Farben */
   function bildSpeichern(zeichnen, cv, titel, name, legende) {
+    bildErzeugen(zeichnen, cv, titel, legende).toBlob((blob) => {
+      const a = el("a", { href: URL.createObjectURL(blob), download: name });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, "image/png");
+  }
+  /** Bild mit Titel und Legende auf weißem Grund (Canvas) */
+  function bildErzeugen(zeichnen, cv, titel, legende) {
     const alt = [cv.style.width, cv.style.height];
     cv.style.width = "760px"; cv.style.height = "700px";          // groß zeichnen, unabhängig vom Bildschirm
     hellErzwingen = true; zeichnen();
@@ -3760,11 +3767,21 @@ const ORT = (() => {
     }
     cv.style.width = alt[0]; cv.style.height = alt[1];
     hellErzwingen = false; zeichnen();
-    out.toBlob((blob) => {
-      const a = el("a", { href: URL.createObjectURL(blob), download: name });
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    }, "image/png");
+    return out;
   }
+  /** Baumplot eines Punkts als PNG-Bytes (für die ZIP); null ohne Baum mit Richtung */
+  async function baumplotPng(p) {
+    if (!daten.baeume.some((b) => b.punktId === p.id && b.richtung_grad != null)) return null;
+    const cv = el("canvas", { style: "position:fixed;left:-10000px;top:0;width:760px;height:700px;visibility:hidden" });
+    document.body.append(cv);
+    const titel = `Baumplot · Bestand ${p.bestand} · Punkt ${p.punkt} · k = ${kText(p.k)} · ${datumText(p.datum)}`;
+    const gruppen = [...new Set(daten.baeume.filter((b) => b.punktId === p.id && b.richtung_grad != null).map((b) => (ARTEN.get(b.baumart) || {}).gruppe).filter(Boolean))];
+    const mitLeg = bildErzeugen(() => plotZeichnen(p, cv), cv, titel, gruppen.map((g) => [GRUPPEN_FARBE[g] || "#888", GRUPPEN_NAME[g] || g]));
+    cv.remove();
+    const blob = await new Promise((ok) => mitLeg.toBlob(ok, "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+  const plotDateiname = (p) => `baumplots/baumplot_${String(p.bestand).replace(/[^A-Za-z0-9_-]/g, "_")}_${Number(p.punkt)}.png`;
   const dateiTeil = (s) => String(s).replace(/[^\p{L}\p{N}_-]+/gu, "_");
   /** Zeichenfläche in Gerätepixeln vorbereiten; gibt Kontext und Größe in CSS-Pixeln */
   function malflaeche(cv) {
@@ -3896,9 +3913,11 @@ const ORT = (() => {
   }
 
   /** Baumplot: gezählte Bäume von oben. Richtung vom Kompass beim Zählen; Abstand nur, wo gemessen – sonst Linie bis zum Grenzabstand. */
-  function plotZeichnen() {
-    const p = aktPunkt(), cv = $("ap-plot"), info = $("ap-plot-info");
-    if (!p || !$("ap-plot-karte").open) return;
+  /** Baumplot des offenen Punkts; mit (pFest, cvFest) nur Zeichnung auf eine eigene Fläche (Export), gibt die Gruppen zurück */
+  function plotZeichnen(pFest, cvFest) {
+    const nurBild = !!cvFest && !(pFest instanceof Event);
+    const p = nurBild ? pFest : aktPunkt(), cv = nurBild ? cvFest : $("ap-plot"), info = $("ap-plot-info");
+    if (!p || (!nurBild && !$("ap-plot-karte").open)) return;
     const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
     const txt = farbe("--text", "#17221b"), txt2 = farbe("--text-2", "#4d5a51"), braun = "#6b4a2f";
     if (hellErzwingen) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
@@ -3945,6 +3964,7 @@ const ORT = (() => {
     nordpfeil(ctx, w - 22, 8, txt);
     if (!mitR.length) { ctx.fillStyle = txt2; ctx.font = "13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Noch kein Baum mit Richtung.", mx, h - 14); }
     // Text darunter
+    if (nurBild) return [...new Set(mitR.map((b) => (ARTEN.get(b.baumart) || {}).gruppe).filter(Boolean))];
     const gemessen = lage.filter((l) => l.ab != null).sort((a, b) => a.ab - b.ab);
     const ohne = bs.length - mitR.length;
     const teile = [el("p", {}, el("strong", { text: "Mitte: " }), document.createTextNode(p.lat != null ? gpsOrtText(p) : "noch kein GPS"))];
@@ -4464,7 +4484,8 @@ const ORT = (() => {
     "lat", "lon", "gps_genau_m", "gps_n"];
   const BAUM_KOPF = ["bestand", "punkt", "nr", "baumart", "zaehlung", "bhd_cm", "bhd_quelle", "abstand_m", "abstand_h_m", "hoehe_m", "formzahl"];
   function sortiertePunkte() { return [...daten.punkte].sort((a, b) => a.bestand.localeCompare(b.bestand, "de") || a.punkt - b.punkt); }
-  const csvPunkte = () => CSV.schreiben(PUNKT_KOPF, sortiertePunkte().map((p) => ({
+  const csvPunkte = (plots) => CSV.schreiben([...PUNKT_KOPF, "baumplot_png"], sortiertePunkte().map((p) => ({
+      baumplot_png: plots && plots.has(p.id) ? plots.get(p.id) : "",
       bestand: p.bestand, punkt: p.punkt, datum: p.datum, k: CSV.zahl(p.k), hang_grad: CSV.zahl(p.hang_grad),
       hang_durch_geraet: p.hang_durch_geraet ? "ja" : "nein",
       flaeche_ha: CSV.zahl(daten.bestaende[p.bestand] ? daten.bestaende[p.bestand].flaeche_ha : null),
@@ -4623,8 +4644,8 @@ const ORT = (() => {
     const zeit = (jetzt.getHours() << 11) | (jetzt.getMinutes() << 5) | (jetzt.getSeconds() >> 1);
     const tag = ((jetzt.getFullYear() - 1980) << 9) | ((jetzt.getMonth() + 1) << 5) | jetzt.getDate();
     let pos = 0;
-    for (const { name, text } of dateien) {
-      const n = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+    for (const { name, text, bytes } of dateien) {
+      const n = enc.encode(name), d = bytes || enc.encode(text), crc = crc32(d);
       const kopf = (sig, extra) => { const h = new DataView(new ArrayBuffer(extra)); h.setUint32(0, sig, true); return h; };
       const l = kopf(0x04034b50, 30);
       l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint16(8, 0, true); l.setUint16(10, zeit, true); l.setUint16(12, tag, true);
@@ -4639,17 +4660,24 @@ const ORT = (() => {
     e.setUint32(12, groesse, true); e.setUint32(16, pos, true);
     return new Blob([...teile, ...zentral, e], { type: "application/zip" });
   }
-  $("x-zip").addEventListener("click", () => {
+  $("x-zip").addEventListener("click", async () => {
     if (!daten.punkte.length) { melde("Noch keine Punkte."); return; }
+    const knopf = $("x-zip"); knopf.disabled = true; melde("ZIP wird gebaut …");
+    const plots = new Map(), bilder = [];
+    for (const p of sortiertePunkte()) {
+      const png = await baumplotPng(p);
+      if (png) { const n = plotDateiname(p); plots.set(p.id, n); bilder.push({ name: n, bytes: png }); }
+    }
+    knopf.disabled = false;
     const BOM = "\ufeff", d = heute(), f = [
-      { name: "wzp_punkte.csv", text: BOM + csvPunkte() }, { name: "wzp_baeume.csv", text: BOM + csvBaeume() },
+      { name: "wzp_punkte.csv", text: BOM + csvPunkte(plots) }, { name: "wzp_baeume.csv", text: BOM + csvBaeume() },
       { name: "wzp_ergebnisse.csv", text: BOM + csvErgebnisse() }];
     if (lernsatz.beispiele.length) f.push({ name: "wzp_rinde.csv", text: BOM + rindeCsv(lernsatz.beispiele, false) });
     if (geraet.kamera || geraet.fadenkreuz) f.push({ name: "wzp_geraet.csv", text: BOM + geraetCsv({ name: "", kamera: geraet.kamera, fadenkreuz: geraet.fadenkreuz }) });
     for (const [n, fn] of [["wzp_punkte", geoPunkte], ["wzp_bestaende", geoBestaende], ["wzp_baeume", geoBaeume]]) {
       const g = fn(); if (g.features.length) f.push({ name: n + ".geojson", text: JSON.stringify(g, null, 1) });
     }
-    f.push({ name: `wzp_sicherung_${d}.json`, text: sicherungText(sicherungStand()) });
+    f.push({ name: `wzp_sicherung_${d}.json`, text: sicherungText(sicherungStand()) }, ...bilder);
     const name = `wzp_export_${d}.zip`;
     blobLaden(name, zipBauen(f));
     alsGesichertMerken();
