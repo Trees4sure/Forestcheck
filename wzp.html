@@ -747,6 +747,7 @@
         <button type="button" id="x-punkte">Punkte (wzp_punkte.csv)</button>
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
         <button type="button" id="x-ergebnisse">Ergebnisse (wzp_ergebnisse.csv)</button>
+        <button type="button" id="x-rinde">Rindenmuster (wzp_rinde.csv)</button>
       </div>
     </div>
     <div class="karte">
@@ -2896,7 +2897,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.17.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.18.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3415,6 +3416,7 @@ const ORT = (() => {
     const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h };
     const warn = baumWarnungen(aktuellerPunkt, art, bhd, h, baumBearbeiten);
     if (warn.length && !(await warnFrage(warn))) return;
+    werte.warnung = warn.length ? warn.join(" ") : null;          // bestätigter Ausreißer, steht im Export
     if (baumBearbeiten) {
       Object.assign(daten.baeume.find((b) => b.id === baumBearbeiten), werte);
       melde("Baum gespeichert.");
@@ -4471,14 +4473,14 @@ const ORT = (() => {
   const blickText = (v) => Array.isArray(v) ? v.map((r) => (r == null ? "" : String(Math.round(r)))).join("|") : "";
   const blickLesen = (t) => { const v = String(t || "").split("|").map((x) => (x.trim() === "" ? null : Number(x)));
     return v.length >= 1 && v.some((x) => x != null) && v.every((x) => x == null || (isFinite(x) && x >= 0 && x <= 360)) ? v : null; };
-  const FM_KOPF = ["fm_mR", "fm_oR", "fm_quelle", "fm_hoehe"];
+  const FM_KOPF = ["fm_mR", "fm_oR", "fm_quelle", "fm_hoehe", "warnung"];
   const kurvenCache = () => { const m = new Map(); return (bestand) => { if (!m.has(bestand)) m.set(bestand, WZP.hoehenkurven(baeumeDesBestands(bestand))); return m.get(bestand); }; };
   const fmFelder = (fm) => ({ fm_mR: fm ? CSV.zahl(Math.round(fm.fm * 1000) / 1000) : "", fm_oR: fm && fm.fmOR != null ? CSV.zahl(Math.round(fm.fmOR * 1000) / 1000) : "",
     fm_quelle: fm ? fm.quelle : "", fm_hoehe: fm ? fm.hoehe : "" });
   function csvBaeume() {
     const zeilen = [], kurve = kurvenCache();
     for (const p of sortiertePunkte()) {
-      daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr).forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))),
+      daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr).forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))), warnung: b.warnung || "",
         bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung),
         bhd_cm: CSV.zahl(b.bhd_cm), bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m),
         abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m), formzahl: CSV.zahl(formzahl(b.baumart)),
@@ -4542,7 +4544,7 @@ const ORT = (() => {
       f.push({ type: "Feature", geometry: { type: "Point", coordinates: [rnd(o.lon, 7), rnd(o.lat, 7)] }, properties: {
         bestand: p.bestand, punkt: p.punkt, nr: t.nr, baumart: t.baumart, zaehlung: t.zaehlung, bhd_cm: t.bhd_cm ?? null, hoehe_m: t.hoehe_m ?? null,
         abstand_m: rnd(ab, 2), richtung_grad: rnd(t.richtung_grad, 0), ...(() => { const fm = fmBaum(t, kurve(p.bestand));
-          return { fm_mR: fm ? rnd(fm.fm, 3) : null, fm_oR: fm && fm.fmOR != null ? rnd(fm.fmOR, 3) : null, fm_quelle: fm ? fm.quelle : null, fm_hoehe: fm ? fm.hoehe : null }; })() } });
+          return { fm_mR: fm ? rnd(fm.fm, 3) : null, fm_oR: fm && fm.fmOR != null ? rnd(fm.fmOR, 3) : null, fm_quelle: fm ? fm.quelle : null, fm_hoehe: fm ? fm.hoehe : null, warnung: t.warnung || null }; })() } });
     }
     return sammlung("wzp_baeume", f);
   }
@@ -4625,7 +4627,7 @@ const ORT = (() => {
     const baeume = d.baeume.filter((b) => vonId.has(b.punktId)).map((b) => { const q = vonId.get(b.punktId); return {
       bestand: q.bestand, punkt: CSV.zahl(q.punkt), nr: CSV.zahl(b.nr), baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung), bhd_cm: CSV.zahl(b.bhd_cm),
       bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m), abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m),
-      richtung_grad: b.richtung_grad == null ? null : CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick) }; });
+      richtung_grad: b.richtung_grad == null ? null : CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick), warnung: b.warnung || "" }; });
     const formzahlen = {};
     for (const [c, f] of Object.entries(d.formzahlen || {})) if (ARTEN.has(c) && typeof f === "number" && f > 0.2 && f < 0.9) formzahlen[c] = f;
     return { punkte, baeume, formzahlen, kamera: s.geraet && s.geraet.kamera || null, fadenkreuz: s.geraet && s.geraet.fadenkreuz || null };
@@ -4707,6 +4709,7 @@ const ORT = (() => {
         bhd_cm: zahl(r.bhd_cm), bhd_quelle: r.bhd_quelle || "", abstand_m: zahl(r.abstand_m), abstand_h_m: zahl(r.abstand_h_m), hoehe_m: zahl(r.hoehe_m),
         richtung_grad: r.richtung_grad == null ? null : zahl(r.richtung_grad) };
       const blick = blickLesen(r.bhd_blick_grad); if (blick) b.bhd_blick = blick;
+      if (r.warnung) b.warnung = String(r.warnung);
       if (["breiter", "grenz", "schmaler", "keine"].includes(r.kanten_hinweis)) { b.kanten_hinweis = r.kanten_hinweis; const kv = zahl(r.kanten_v); b.kanten_v = kv > 0 ? kv : null; }
       if (!ARTEN.has(b.baumart)) fehler.push(`${zeile}: Baumart „${b.baumart}“ unbekannt.`);
       if (![1, 0.5].includes(b.zaehlung)) fehler.push(`${zeile}: Zählung muss 1 oder 0,5 sein.`);
@@ -5692,7 +5695,7 @@ const ORT = (() => {
     let rinde = "";
     if (geraet.rinde_sammeln && hm.bild && hm.erg.bhd != null) {
       const ri = rindeImHoehenbild();
-      rinde = ri && ri.m ? rindeMerken(b.baumart, ri.m, ri.mmPx, hm.erg.abstand ?? null, hm.erg.bhd) : ri ? ` Kein Rindenmuster: ${ri.grund}.` : "";
+      rinde = ri && ri.m ? rindeMerken(b.baumart, ri.m, ri.mmPx, hm.erg.abstand ?? null, hm.erg.bhd, b.nr, "bild") : ri ? ` Kein Rindenmuster: ${ri.grund}.` : "";
     }
     speichern(); zeichneAlles();
     melde(`Höhe ${fmt(b.hoehe_m, 1)} m${dazu} für Baum ${b.nr} übernommen.${rinde}`);
@@ -5772,6 +5775,7 @@ const ORT = (() => {
     if ((bhd !== b.bhd_cm || h !== b.hoehe_m)) {
       const warn = baumWarnungen(b.punktId, b.baumart, bhd, h, b.id);
       if (warn.length && !(await warnFrage(warn))) return false;
+      b.warnung = warn.length ? warn.join(" ") : null;
     }
     if (bhd !== b.bhd_cm) { b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : "kluppe"; delete b.bhd_blick; }
     b.hoehe_m = h;
@@ -5908,12 +5912,12 @@ const ORT = (() => {
     const brauchtArt = e.zaehlt || geraet.rinde_sammeln;   // für „zählt nicht“ ohne Rindenmuster ist die Art egal
     const w = brauchtArt ? artUndBhd() : null; if (brauchtArt && !w) return;
     kam.angesehen++;
-    const rinde = geraet.rinde_sammeln ? rindeSammeln(w.art, e) : "";
     if (e.zaehlt) {
       const b = baumHinzufuegen({ baumart: w.art, zaehlung: 1, bhd_cm: Math.round(e.bhd * 10) / 10, bhd_quelle: e.quelle,
         abstand_m: e.a, abstand_h_m: Math.round(e.ah * 100) / 100, richtung_grad: richtungJetzt() });
+      const rinde = geraet.rinde_sammeln ? rindeSammeln(w.art, e, b.nr) : "";
       melde(`Baum ${b.nr} (${w.art}, zählt) mit Laser eingetragen.` + rinde);
-    } else melde("Nicht gezählt (außerhalb des Grenzkreises)." + rinde);
+    } else melde("Nicht gezählt (außerhalb des Grenzkreises)." + (geraet.rinde_sammeln ? rindeSammeln(w.art, e, null) : ""));
     $("k-bhd").value = ""; $("k-abstand").value = "";
     anhalten(false);
   });
@@ -6714,23 +6718,23 @@ const ORT = (() => {
     c.width = c.height = 0;                                       // Bildspeicher sofort freigeben
     return m ? { m } : { grund: "Ausschnitt zu klein" };
   }
-  function rindeMerken(art, m, mmPx, abstand_m, bhd_cm) {
+  function rindeMerken(art, m, mmPx, abstand_m, bhd_cm, nr, quelle) {
     const p = aktPunkt();
-    lernsatz.beispiele.push({ id: neueId(), baumart: art, datum: heute(), bestand: p ? p.bestand : "", punkt: p ? p.punkt : null,
+    lernsatz.beispiele.push({ id: neueId(), baumart: art, datum: heute(), bestand: p ? p.bestand : "", punkt: p ? p.punkt : null, nr: nr ?? null, quelle,
       abstand_m: abstand_m == null ? null : Math.round(abstand_m * 100) / 100, bhd_cm: bhd_cm == null ? null : Math.round(bhd_cm * 10) / 10,
       mm_px: Math.round(mmPx * 1000) / 1000, merkmale: m.map((x) => Math.round(x * 1e6) / 1e6) });
     rindePruefung = null; rindeGuete = undefined;
     if (!lernsatzSpeichern()) { lernsatz.beispiele.pop(); return ""; }
     return ` Rindenmuster gespeichert (${art}: ${lernsatz.beispiele.filter((x) => x.baumart === art).length}).`;
   }
-  function rindeSammeln(art, e) {
+  function rindeSammeln(art, e, nr) {
     if (kam.taps.length !== 2 || !fPx()) return " Kein Rindenmuster: beide Stammkanten antippen.";
     const [t1, t2] = [...kam.taps].sort((u, v) => u[0] - v[0]);
     const vw = video.videoWidth, vh = video.videoHeight;
     const a = RINDE.ausschnitt(t1[0] + vw / 2, t2[0] + vw / 2, (t1[1] + t2[1]) / 2 + vh / 2, e.a, fPx());
     const r = rindeMerkmale(a);
     if (!r.m) return " Kein Rindenmuster: " + r.grund + ".";
-    return rindeMerken(art, r.m, a.mmPx, e.a, e.bhd);
+    return rindeMerken(art, r.m, a.mmPx, e.a, e.bhd, nr, "laser");
   }
   /** Standbild der Höhe: Ausschnitt zwischen den blauen BHD-Linien, Maßstab aus der Marke (r m zwischen Fuß und Marke) */
   function rindeImHoehenbild() {
@@ -6783,6 +6787,10 @@ const ORT = (() => {
   const RINDE_KOPF = ["id", "baumart", "datum", "bestand", "punkt", "abstand_m", "bhd_cm", "mm_px",
     ...Array.from({ length: RINDE.N_MERKMALE }, (_, i) => "m" + String(i + 1).padStart(2, "0"))];
   $("rinde-export").addEventListener("click", () => herunterladen("wzp_rinde.csv", rindeCsv(lernsatz.beispiele, false)));
+  $("x-rinde").addEventListener("click", () => {
+    if (!lernsatz.beispiele.length) { melde("Noch keine Rindenmuster gesammelt (Einstellungen → Rindenmuster sammeln)."); return; }
+    herunterladen("wzp_rinde.csv", rindeCsv(lernsatz.beispiele, false));
+  });
   /** Rinden-CSV → { beispiele } oder { fehler } (ohne Abgleich mit dem eigenen Lernsatz) */
   function rindeAusCsv(kopf, zeilen) {
     const fehlt = RINDE_KOPF.filter((k) => !kopf.includes(k));
@@ -6792,13 +6800,15 @@ const ORT = (() => {
       const m = RINDE_KOPF.slice(8).map((k) => zahlLesen(r[k]));
       if (!ARTEN.has(r.baumart) || !r.id || m.some((x) => x === null || !isFinite(x))) { fehler.push(i + 2); return; }
       beispiele.push({ id: r.id, baumart: r.baumart, datum: r.datum, bestand: r.bestand || "", punkt: zahlLesen(r.punkt),
+        nr: zahlLesen(r.nr ?? ""), quelle: ["laser", "bild"].includes(r.quelle) ? r.quelle : undefined,
         abstand_m: zahlLesen(r.abstand_m), bhd_cm: zahlLesen(r.bhd_cm), mm_px: zahlLesen(r.mm_px), merkmale: m });
     });
     return fehler.length ? { fehler: `fehlerhafte Zeilen ${fehler.slice(0, 10).join(", ")}` } : { beispiele };
   }
   function rindeCsv(beispiele, ohneOrt) {
-    return CSV.schreiben(RINDE_KOPF, beispiele.map((e) => {
+    return CSV.schreiben([...RINDE_KOPF, "nr", "quelle"], beispiele.map((e) => {
       const z = { id: e.id, baumart: e.baumart, datum: e.datum, bestand: ohneOrt ? "" : e.bestand, punkt: ohneOrt ? "" : e.punkt ?? "",
+        nr: ohneOrt ? "" : e.nr ?? "", quelle: e.quelle || "",
         abstand_m: CSV.zahl(e.abstand_m), bhd_cm: CSV.zahl(e.bhd_cm), mm_px: CSV.zahl(e.mm_px) };
       e.merkmale.forEach((x, i) => { z[RINDE_KOPF[8 + i]] = CSV.zahl(x); });
       return z;
