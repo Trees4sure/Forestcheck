@@ -1713,6 +1713,7 @@
     <p class="k-ergebnis" id="k-nach-text" aria-live="polite"></p>
     <div class="k-zeile">
       <button type="button" class="k-wert" id="k-nach-bhd" aria-pressed="true">BHD<strong>–</strong>cm</button>
+      <button type="button" class="k-wert" id="k-nach-umfang" aria-pressed="false" title="Umfang in 1,3 m mit dem Maßband – die App rechnet BHD = Umfang : π">Umfang<strong>–</strong>cm</button>
       <button type="button" class="k-wert" id="k-nach-hoehe" aria-pressed="false">Höhe<strong>–</strong>m</button>
     </div>
     <div class="k-tasten" id="k-nach-tasten"></div>
@@ -3352,7 +3353,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.30.2" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.31.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -4787,7 +4788,7 @@ const ORT = (() => {
       const fm = fmBaum(b, kurven);
       const fmText = fm ? `≈ ${fmt(fm.fm, 2)} fm` + (fm.fmOR != null ? ` · o. R. ${fmt(fm.fmOR, 2)}` : "") + " · " +
         (fm.quelle === "bdat" ? `BDAT f ${fmt(fm.f, 2)}` : `eigene Formzahl ${fmt(fm.f, 2)}`) : "";
-      const teile = [b.bhd_cm != null ? `BHD ${fmt(b.bhd_cm, 1)} cm${b.bhd_quelle === "berechnet" ? " (Laser)" : b.bhd_quelle === "arcore" ? " (ARCore)" : b.bhd_quelle === "neigung" ? " (Neigung)" : b.bhd_quelle === "bild" ? " (Bild)" : ""}` : "BHD fehlt", hText,
+      const teile = [b.bhd_cm != null ? `BHD ${fmt(b.bhd_cm, 1)} cm${b.bhd_quelle === "berechnet" ? " (Laser)" : b.bhd_quelle === "arcore" ? " (ARCore)" : b.bhd_quelle === "neigung" ? " (Neigung)" : b.bhd_quelle === "bild" ? " (Bild)" : b.bhd_quelle === "umfang" ? " (Umfang)" : ""}` : "BHD fehlt", hText,
         b.abstand_h_m != null ? `${fmt(b.abstand_h_m, 2)} m` : ""].filter(Boolean);
       const name = ARTEN.get(b.baumart) ? ARTEN.get(b.baumart).name : "";
       const karte = el("div", { class: "baum" },
@@ -6745,7 +6746,7 @@ const ORT = (() => {
       if (!Number.isInteger(b.nr) || b.nr < 1) fehler.push(`${zeile}: Nr. ungültig.`);
       if (b.bhd_cm !== null && !(b.bhd_cm >= 7 && b.bhd_cm <= 250)) fehler.push(`${zeile}: BHD 7–250 oder leer.`);
       if (b.hoehe_m !== null && !(b.hoehe_m >= 1.3 && b.hoehe_m <= 70)) fehler.push(`${zeile}: Höhe 1,3–70 oder leer.`);
-      if (!["", "kluppe", "berechnet", "arcore", "neigung", "bild"].includes(b.bhd_quelle)) fehler.push(`${zeile}: bhd_quelle muss kluppe, berechnet, arcore, neigung, bild oder leer sein.`);
+      if (!["", "kluppe", "umfang", "berechnet", "arcore", "neigung", "bild"].includes(b.bhd_quelle)) fehler.push(`${zeile}: bhd_quelle muss kluppe, umfang, berechnet, arcore, neigung, bild oder leer sein.`);
       if (b.richtung_grad !== null && !(b.richtung_grad >= 0 && b.richtung_grad < 360)) fehler.push(`${zeile}: richtung_grad 0 bis 359 oder leer.`);
       for (const f of ["abstand_m", "abstand_h_m"]) if (b[f] !== null && !(b[f] > 0)) fehler.push(`${zeile}: ${f} ungültig.`);
       const gibtPunkt = neuP.some((p) => p.bestand === b.bestand && p.punkt === b.punkt)
@@ -7842,8 +7843,8 @@ const ORT = (() => {
     const b = daten.baeume.find((x) => x.id === $("k-hoehe-baum").value); if (!b || !hm.erg) return;
     b.hoehe_m = Math.round(hm.erg.h * 10) / 10;
     let dazu = "";
-    if (hm.bhd && (b.bhd_cm == null || b.bhd_quelle !== "kluppe")) { b.bhd_cm = hm.bhd.bhd_cm; b.bhd_quelle = "neigung"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm`; }
-    if (hm.bild && hm.erg.bhd != null && (b.bhd_cm == null || b.bhd_quelle !== "kluppe")) { b.bhd_cm = Math.round(hm.erg.bhd); b.bhd_quelle = "bild"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm (Bild)`; }
+    if (hm.bhd && (b.bhd_cm == null || (b.bhd_quelle !== "kluppe" && b.bhd_quelle !== "umfang"))) { b.bhd_cm = hm.bhd.bhd_cm; b.bhd_quelle = "neigung"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm`; }
+    if (hm.bild && hm.erg.bhd != null && (b.bhd_cm == null || (b.bhd_quelle !== "kluppe" && b.bhd_quelle !== "umfang"))) { b.bhd_cm = Math.round(hm.erg.bhd); b.bhd_quelle = "bild"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm (Bild)`; }
     if (b.bhd_cm != null && hm.erg.abstand != null) b.abstand_h_m = Math.round((hm.erg.abstand + b.bhd_cm / 200) * 100) / 100;
     let rinde = "";
     if (geraet.rinde_sammeln && hm.bild && hm.erg.bhd != null) {
@@ -7888,7 +7889,7 @@ const ORT = (() => {
     const b = daten.baeume.find((x) => x.id === nach.id);
     nach.bhd = b && b.bhd_cm != null ? String(b.bhd_cm).replace(".", ",") : "";
     nach.hoehe = b && b.hoehe_m != null ? String(b.hoehe_m).replace(".", ",") : "";
-    nach.frisch = { bhd: true, hoehe: true };
+    nach.frisch = { bhd: true, hoehe: true, umfang: true }; nach.umfang = "";
   }
   function nachStart(direkt, zielId) {
     const p = aktPunkt(); if (!p) return false;
@@ -7915,7 +7916,7 @@ const ORT = (() => {
     if (b.id === nach.vorn) return;                    // erst ein neu angepeilter Baum springt (sonst nähme „Weiter“ nichts an)
     nach.vorn = b.id;
     const i = nach.liste.indexOf(b.id);
-    if (i >= 0 && i !== nach.i && nach.frisch.bhd && nach.frisch.hoehe) { nachGehe(i); vib(10); }
+    if (i >= 0 && i !== nach.i && nach.frisch.bhd && nach.frisch.hoehe && nach.frisch.umfang) { nachGehe(i); vib(10); }
   }
   /** Nachtragen für einen bestimmten Baum öffnen (Tipp auf seine Nummer im Kamerabild) */
   async function nachZu(id) {
@@ -7929,6 +7930,7 @@ const ORT = (() => {
   function nachText() {
     const b = daten.baeume.find((x) => x.id === nach.id), p = aktPunkt(), n = nach.liste.length;
     feldZeigen("k-nach-bhd", nach.bhd, nach.feld === "bhd"); feldZeigen("k-nach-hoehe", nach.hoehe, nach.feld === "hoehe");
+    feldZeigen("k-nach-umfang", nach.umfang, nach.feld === "umfang");
     let t;
     if (!b) {
       const offen = p ? punktOffen(p, daten.baeume.filter((x) => x.punktId === p.id)) : [];
@@ -7957,14 +7959,20 @@ const ORT = (() => {
       if (warn.length && !(await warnFrage(warn))) return false;
       b.warnung = warn.length ? warn.join(" ") : null;
     }
-    if (bhd !== b.bhd_cm) { b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : "kluppe"; delete b.bhd_blick; }
+    if (bhd !== b.bhd_cm) { b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : zahlLesen(nach.umfang) > 0 ? "umfang" : "kluppe"; delete b.bhd_blick; }
     b.hoehe_m = h;
     speichern(); zeichneAlles();
     return true;
   }
   tastenfeld($("k-nach-tasten"), (t) => {
-    nach[nach.feld] = tippen(nach[nach.feld], t, nach.frisch[nach.feld]); nach.frisch[nach.feld] = false; nachText();
+    nach[nach.feld] = tippen(nach[nach.feld], t, nach.frisch[nach.feld]); nach.frisch[nach.feld] = false;
+    if (nach.feld === "umfang") {                      // Umfang mit dem Maßband: BHD = U / π (z. B. 33 cm → 10,5 cm)
+      const u = zahlLesen(nach.umfang);
+      nach.bhd = u > 0 ? String(Math.round(u / Math.PI * 10) / 10).replace(".", ",") : ""; nach.frisch.bhd = false;
+    } else if (nach.feld === "bhd") nach.umfang = "";
+    nachText();
   });
+  $("k-nach-umfang").addEventListener("click", () => { nach.feld = "umfang"; nachText(); });
   $("k-nach-bhd").addEventListener("click", () => { nach.feld = "bhd"; nachText(); });
   $("k-nach-hoehe").addEventListener("click", () => { nach.feld = "hoehe"; nachText(); });
   $("k-nach-weiter").addEventListener("click", async () => { if (await nachSpeichern()) { vib(20); nachGehe(nach.i + 1); nachText(); zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); } });
@@ -8408,7 +8416,8 @@ const ORT = (() => {
      BHD: ARCore-Kamerabild anhalten, Stammkanten ziehen → Winkelbreite → MESSUNG.bhdAusLaser.
      Höhe: Fuß und Spitze anpeilen; Neigung und waagerechter Abstand aus ARCores Lage (Raum „local“, y senkrecht).
      Brennweite in der Überlagerung aus ARCores Projektionsmatrix, also ohne Kalibrierung der App. */
-  const am = { laeuft: false, erg: null, wert: null, ziel: null };   // ziel: id eines schon gezählten Baums (BHD nachtragen)
+  const am = { laeuft: false, erg: null, wert: null, ziel: null };
+  const KREUZ_MAX_VERHAELTNIS = 1.25;     // Kreuzkluppung: größere Messung höchstens 25 % über der kleineren, sonst ist eine falsch   // ziel: id eines schon gezählten Baums (BHD nachtragen)
   async function amSitzung(k, kluppe, opt = {}) {
     const kreuz = !!opt.kreuz;          // BHD nachtragen: Kreuzkluppung aus zwei Richtungen, Messhöhe 1,3 m über dem angetippten Fuß
     const root = $("ar-mess"), lw = $("am-leinwand");
@@ -8630,6 +8639,14 @@ const ORT = (() => {
         if (!(aMed >= 0.5 && aMed <= 40)) { st.meldung = `Abstand ${fmt(aMed, 1)} m unplausibel (0,5–40 m) – neu zielen.`; text(); return; }
         if (schw > 0.05) { st.meldung = `Abstand schwankt um ${fmt(schw * 100, 0)} % – Handy ruhig halten, neu messen.`; text(); return; }
         if (nUneinig > f.length / 2) { st.meldung = "Treffer und Tiefenkarte uneinig (über 10 %) – Kreuz auf eine Stelle mit Rindenstruktur, neu messen."; text(); return; }
+        if (kreuz && st.p13) {
+          // Gegenprobe mit dem festen Punkt 1,3 m über dem Fuß: bei dünnen Stämmen trifft die Tiefenkarte oft den Hintergrund hinter dem Stamm
+          const d13 = Math.hypot(st.p13.x - w.kam.x, st.p13.y - w.kam.y, st.p13.z - w.kam.z);
+          if (Math.abs(aMed - d13) > Math.max(0.25, 0.15 * d13)) {
+            st.meldung = `Abstand ${fmt(aMed, 1)} m, bis zur 1,3-m-Linie sind es aber ${fmt(d13, 1)} m – das Kreuz traf wohl neben oder hinter den Stamm. Näher ran (1,5–2 m), Kreuz genau auf den Stamm, neu messen.`;
+            text(); return;
+          }
+        }
         const dx = w.x - w.kam.x, dz = w.z - w.kam.z, dh = Math.hypot(dx, dz);
         const tiefen = f.map((v) => v.tiefe).filter((t) => t > 0);
         st.mess = { a: aMed, x: w.x, y: w.y, z: w.z, dh, u: dh > 0 ? [dx / dh, dz / dh] : [0, 0], quelle: w.quelle, kam: { ...w.kam },
@@ -8785,8 +8802,17 @@ const ORT = (() => {
       if (!e.mit13 && bhd != null) teile.push("ohne 1,3-m-Linie");
       if (e.hoehe != null) teile.push(`Höhe ${fmt(e.hoehe, 1)} m`);
       aus.textContent = teile.join(" · ") + ".";
-      if (z && z.bhd_cm != null && bhd != null && z.bhd_quelle === "kluppe" && Math.abs(bhd / z.bhd_cm - 1) > 0.15) {
+      if (z && z.bhd_cm != null && bhd != null && (z.bhd_quelle === "kluppe" || z.bhd_quelle === "umfang") && Math.abs(bhd / z.bhd_cm - 1) > 0.15) {
         warn.textContent = `Weicht über 15 % von der Kluppe (${fmt(z.bhd_cm, 1)} cm) ab – die Kluppe bleibt, wenn du nicht übernimmst.`; warn.hidden = false;
+      }
+      if (kr.length >= 2) {
+        const lo = Math.min(...kr.map((m) => m.bhd)), hi = Math.max(...kr.map((m) => m.bhd));
+        if (hi / lo > KREUZ_MAX_VERHAELTNIS) {     // so unrund ist kaum ein Stamm: eine Messung ist falsch, kein Mittel daraus
+          warn.textContent = `Die zwei Messungen (${fmt(kr[0].bhd, 1)} und ${fmt(kr[1].bhd, 1)} cm) passen nicht zusammen – eine ist falsch. „Neu messen“ oder BHD tippen (Umfang : 3,14).`;
+          warn.hidden = false;
+          if (e.hoehe == null) return;
+          bhd = null;
+        }
       }
       if (!z || (bhd == null && e.hoehe == null)) return;
       am.wert = { bhd, quelle: "arcore", hoehe: e.hoehe, blick: kr.length ? kr.map((m) => m.blick == null ? null : Math.round(m.blick)) : null };
@@ -8876,11 +8902,14 @@ const ORT = (() => {
   $("k-am-neu").addEventListener("click", amStart);
   $("k-am-ende").addEventListener("click", amEnde);
   $("k-bhd").addEventListener("input", amRechnen);
-  $("k-am-uebernehmen").addEventListener("click", () => {
+  $("k-am-uebernehmen").addEventListener("click", async () => {
     const v = am.wert; if (!v) return;
     if (am.ziel) {                                     // vorhandenen Baum ergänzen, keinen neuen anlegen
       const z = daten.baeume.find((x) => x.id === am.ziel);
       if (z) {
+        const warn = baumWarnungen(z.punktId, z.baumart, v.bhd != null ? v.bhd : z.bhd_cm, v.hoehe != null ? v.hoehe : z.hoehe_m, z.id);
+        if (warn.length && !(await warnFrage(warn))) return;
+        if (warn.length) z.warnung = warn.join(" ");
         if (v.bhd != null) { z.bhd_cm = Math.round(v.bhd * 10) / 10; z.bhd_quelle = "arcore"; if (v.blick && v.blick.some((r) => r != null)) z.bhd_blick = v.blick; else delete z.bhd_blick; }
         if (v.hoehe != null) z.hoehe_m = Math.round(v.hoehe * 10) / 10;
         speichern(); zeichneAlles(); vib(30);

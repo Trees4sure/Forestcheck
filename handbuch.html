@@ -83,13 +83,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>WZP-App 1.30.2</small></h1>
+  <h1>Handbuch <small>WZP-App 1.31.0</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.30.2</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.31.0</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -267,12 +267,14 @@
       Antippen (oder die Nummer in der Richtungsleiste) öffnet BHD und Höhe genau für diesen Baum.</li>
     <li>„BHD nachtragen“ beginnt mit dem Baum, auf den das Handy zeigt, sonst mit dem ersten ohne BHD, und geht dann der Reihe nach durch; die Leiste zeigt türkis, wo der Baum steht.
       Richtest du das Handy auf einen anderen Baum, springt die Eingabe zu ihm (nur solange nichts getippt ist); Nummer antippen geht auch. BHD mit dem Zahlenfeld tippen,
-      Höhe nur wo gemessen. Am Punkt steht unter „Noch offen“, was fehlt.</li>
+      Höhe nur wo gemessen. Mit dem Maßband: „Umfang“ wählen und den Umfang in 1,3 m tippen, die App rechnet BHD = Umfang : π (33 cm → 10,5 cm). Am Punkt steht unter „Noch offen“, was fehlt.</li>
     <li>Baum gelöscht (in der Liste wischen): Die folgenden Bäume rücken nach, die Nummern bleiben 1, 2, 3 … ohne Lücke. „Rückgängig“ stellt die alten Nummern wieder her.</li>
     <li><strong>BHD mit ARCore (Kreuzkluppung):</strong> Baum wählen, „BHD mit ARCore“. 2–3 m vor den Baum (näher ist genauer).
       Kreuz auf den Stammfuß (Bergseite), „Fuß hier“: 1,3 m darüber steht eine orange Linie am Stamm. Messung 1 mit Blick Nord oder Süd
       („Abstand messen“, Kanten ziehen, „Kanten fertig“), ein Viertel um den Baum gehen, Messung 2 mit Blick Ost oder West. BHD = Mittel der zwei Messungen.
-      Im Baumplot zeigen zwei orange Striche die gemessenen Durchmesser.</li>
+      Im Baumplot zeigen zwei orange Striche die gemessenen Durchmesser.
+      Prüfungen: Weicht der gemessene Abstand von der 1,3-m-Linie ab (mehr als 15 %, mind. 25 cm), hat das Kreuz wohl hinter den Stamm getroffen – das passiert bei dünnen Stämmen,
+      dann näher ran (1,5–2 m) und neu messen. Liegen die zwei Messungen mehr als 25 % auseinander, nimmt die App kein Mittel. Passt der BHD nicht zu Höhe oder Bestand, fragt sie vor dem Übernehmen nach.</li>
   </ul>
 
   <h3 id="grenzbaum">Grenzbaum und Spalt prüfen</h3>
