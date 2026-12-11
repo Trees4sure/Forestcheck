@@ -3263,7 +3263,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.26.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.26.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -6007,6 +6007,10 @@ const ORT = (() => {
   const CRC_TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_TAB[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
   function zipBauen(dateien) {
+    // Ordner als eigene Einträge vor den Dateien: manche Entpacker (z. B. beim Projekt-Import am Handy) legen Unterordner sonst nicht an
+    const ordner = [];
+    for (const { name } of dateien) { const t = name.split("/"); for (let i = 1; i < t.length; i++) { const o = t.slice(0, i).join("/") + "/"; if (!ordner.includes(o)) ordner.push(o); } }
+    dateien = [...ordner.map((o) => ({ name: o, bytes: new Uint8Array(0) })), ...dateien];
     const enc = new TextEncoder(), teile = [], zentral = [], jetzt = new Date();
     const zeit = (jetzt.getHours() << 11) | (jetzt.getMinutes() << 5) | (jetzt.getSeconds() >> 1);
     const tag = ((jetzt.getFullYear() - 1980) << 9) | ((jetzt.getMonth() + 1) << 5) | jetzt.getDate();
@@ -6019,7 +6023,7 @@ const ORT = (() => {
       l.setUint32(14, crc, true); l.setUint32(18, d.length, true); l.setUint32(22, d.length, true); l.setUint16(26, n.length, true); l.setUint16(28, 0, true);
       const z = kopf(0x02014b50, 46);
       z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, 0, true); z.setUint16(12, zeit, true); z.setUint16(14, tag, true);
-      z.setUint32(16, crc, true); z.setUint32(20, d.length, true); z.setUint32(24, d.length, true); z.setUint16(28, n.length, true); z.setUint32(42, pos, true);
+      z.setUint32(16, crc, true); z.setUint32(20, d.length, true); z.setUint32(24, d.length, true); z.setUint16(28, n.length, true); z.setUint32(38, name.endsWith("/") ? 0x10 : 0, true); z.setUint32(42, pos, true);
       teile.push(l, n, d); zentral.push(z, n); pos += 30 + n.length + d.length;
     }
     const groesse = zentral.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
