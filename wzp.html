@@ -3263,7 +3263,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.25.1" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.26.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -5159,8 +5159,10 @@ const ORT = (() => {
     const g10 = e.st.G && e.st.G.punkte_15 != null ? `Für ±15 % bei G etwa ${e.st.G.punkte_15} Punkte nötig, für ±10 % etwa ${e.st.G.punkte_10}.` : "";
     const heftKnopf = el("button", { type: "button", class: "klein", text: "Bestandsheft (Drucken / PDF)" });
     heftKnopf.addEventListener("click", () => heftZeigen(bestand));
+    const alleKnopf = liste.length > 1 ? el("button", { type: "button", class: "klein", text: `Alle ${liste.length} Bestände als ein Heft` }) : null;
+    if (alleKnopf) alleKnopf.addEventListener("click", () => heftZeigen(null));
     ziel.append(el("div", { class: "karte punkt-karte" }, el("h3", { text: `Bestand ${bestand} · ${e.punkteAnzahl} ${e.punkteAnzahl === 1 ? "Punkt" : "Punkte"}` }),
-      kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null, el("div", { class: "knopfzeile" }, heftKnopf)));
+      kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null, el("div", { class: "knopfzeile" }, heftKnopf, alleKnopf)));
     if (e.jeVerfahren.some((v) => v.verfahren !== "wzp")) ziel.append(verfahrenKarte(e));
     zusatzKarten(e).forEach((k) => ziel.append(k));
     if (e.merkmale) ziel.append(merkmalKarte(e, bestand));
@@ -5682,16 +5684,54 @@ const ORT = (() => {
     const s5 = weitere ? [seite(null, el("h1", { text: `Bestand ${bestand} · Weitere Aufnahmen` }), ...weitere, el("p", { class: "heft-quelle", text: `${VERSION} · erstellt am ${datumText(heute())} · Werte wie in der Auswertung der App` }))] : [];
     return [s1, s2, s3, ...s4, ...s5];
   }
+  /** Gesamtbericht: Überblick über alle Bestände, danach das Heft jedes Bestands */
+  function gesamtheftBauen() {
+    const liste = bestandListe(), ps = daten.punkte;
+    const eins = (f) => { const w = [...new Set(ps.map((p) => p[f] || ""))].filter(Boolean); return w.length === 1 ? w[0] : w.length ? "mehrere" : "–"; };
+    const tage = [...new Set(ps.map((p) => p.datum).filter(Boolean))].sort();
+    const ee = liste.map((b) => [b, bestandErgebnis(b), (daten.bestaende[b] || {}).flaeche_ha ?? null]);
+    const vfText = (b, e) => {
+      if (e.jeVerfahren.every((v) => v.verfahren === "wzp")) {
+        const ks = [...new Set(ps.filter((p) => p.bestand === b).map((p) => p.k))];
+        return "WZP k = " + ks.map(kText).join(", ");
+      }
+      return e.jeVerfahren.map((v) => VF_NAME[v.verfahren]).join(", ");
+    };
+    const pm = (s, d) => s ? fmt(s.mittel, d) + (s.se != null ? ` ± ${fmt(s.ki_oben - s.mittel, d)}` : "") : "–";
+    const vWert = (e) => e.st.VFH ? fmt(e.st.VFH.mittel, 0) + " T" : e.st.V ? fmt(e.st.V.mittel, 0) + " g" : "–";
+    const kopf = el("dl", { class: "heft-kopf" }, ...[["Forstamt", eins("forstamt")], ["Revier", eins("revier")],
+      ["Aufnahme", tage.length ? datumText(tage[0]) + (tage.length > 1 ? " bis " + datumText(tage[tage.length - 1]) : "") : "–"],
+      ["Bestände", String(liste.length)], ["Punkte", String(ps.length)], ["Bäume", String(daten.baeume.length)]]
+      .flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+    const ueber = heftTabelle(["Bestand", "Verfahren", "Punkte", "G m²/ha (95 %)", "N /ha (95 %)", "V m³/ha", "Hg m", "H100 m"],
+      ee.map(([b, e]) => [b, vfText(b, e), String(e.punkteAnzahl), pm(e.st.G, 1), pm(e.st.N, 0), vWert(e), fmt(e.hg, 1), e.ober ? fmt(e.ober.h100, 1) : "–"]), [2, 3, 4, 5, 6, 7]);
+    const mitFl = ee.filter(([, e, fl]) => fl && e.gesamt);
+    const vGes = (e, fl) => e.st.VFH ? e.st.VFH.mittel * fl : e.gesamt.V;
+    const summe = (f) => mitFl.reduce((x, [, e, fl]) => x + (f(e, fl) || 0), 0);
+    const flTab = mitFl.length ? heftTabelle(["Bestand", "Fläche ha", "G m²", "N Stämme", "V m³"],
+      [...mitFl.map(([b, e, fl]) => [b, fmt(fl, 2), fmt(e.gesamt.G, 0), fmt(e.gesamt.N, 0), fmt(vGes(e, fl), 0)]),
+        ["Zusammen", fmt(summe((e, fl) => fl), 2), fmt(summe((e) => e.gesamt.G), 0), fmt(summe((e) => e.gesamt.N), 0), fmt(summe(vGes), 0)]], [1, 2, 3, 4]) : null;
+    const ohneFl = ee.filter(([, , fl]) => !fl).map(([b]) => b);
+    const deck = el("section", { class: "heft-seite" }, el("h1", { text: "Gesamtbericht" }),
+      el("p", { class: "heft-unter", text: `${liste.length} Bestände · ${ps.length} Punkte` }), kopf,
+      el("h2", { text: "Bestände im Überblick" }), ueber,
+      el("p", { class: "heft-fuss", text: "± = halber 95-%-Vertrauensbereich · V: T = Formhöhen-Tarif, g = grob (G × Höhe × Formzahl) · H100: mittlere Höhe der 100 stärksten Stämme/ha" }),
+      flTab ? el("h2", { text: "Auf der Fläche" }) : null, flTab,
+      ohneFl.length ? el("p", { class: "heft-fuss", text: `Ohne Fläche (nicht in der Summe): ${ohneFl.join(", ")}. Fläche in der Auswertung je Bestand eintragen.` }) : null,
+      el("h2", { text: "Inhalt" }), el("ol", {}, ...liste.map((b) => el("li", { text: `Bestand ${b} – ${vfText(b, ee.find((x) => x[0] === b)[1])}` }))),
+      el("p", { class: "heft-quelle", text: `${VERSION} · erstellt am ${datumText(heute())} · danach folgt das Bestandsheft jedes Bestands` }));
+    return [deck, ...liste.flatMap((b) => heftBauen(b))];
+  }
   function heftZeigen(bestand) {
     const h = $("heft"), inhalt = $("heft-inhalt");
-    try { inhalt.replaceChildren(...heftBauen(bestand)); }
+    try { inhalt.replaceChildren(...(bestand == null ? gesamtheftBauen() : heftBauen(bestand)).filter(Boolean)); }
     catch (err) { console.error(err); melde("Bestandsheft konnte nicht erstellt werden."); return; }
-    h.dataset.bestand = bestand; h.hidden = false; document.body.classList.add("heft-offen"); h.scrollTop = 0; $("heft-drucken").focus();
+    h.dataset.bestand = bestand == null ? "alle" : bestand; h.hidden = false; document.body.classList.add("heft-offen"); h.scrollTop = 0; $("heft-drucken").focus();
   }
   function heftZu() { $("heft").hidden = true; document.body.classList.remove("heft-offen"); $("heft-inhalt").replaceChildren(); }
   $("heft-zu").addEventListener("click", heftZu);
   $("heft-drucken").addEventListener("click", () => {
-    const alt = document.title; document.title = "Bestandsheft_" + dateiTeil($("heft").dataset.bestand || "");   // Vorschlag für den PDF-Namen
+    const alt = document.title; document.title = $("heft").dataset.bestand === "alle" ? "Gesamtbericht" : "Bestandsheft_" + dateiTeil($("heft").dataset.bestand || "");   // Vorschlag für den PDF-Namen
     window.addEventListener("afterprint", () => { document.title = alt; }, { once: true });
     window.print();
   });
