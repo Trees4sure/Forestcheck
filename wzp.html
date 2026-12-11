@@ -128,6 +128,9 @@
   .punkt-liste details.gruppe[open] > summary::before { content: "▾"; }
   .punkt-liste details.gruppe > summary small { font-weight: 400; color: var(--text-2); }
   .punkt-liste ul.punkte { list-style: none; margin: 0; padding: 0; }
+  .punkt-liste .bestand-kopf { display: flex; align-items: center; gap: .2rem; }
+  .punkt-liste .bestand-kopf h3 { flex: 1 1 auto; }
+  .punkt-liste .bestand-kopf .kopf-knopf { color: var(--text-2); }
   .punkt-eintrag { display: flex; align-items: center; gap: .3rem; border-radius: 12px; }
   .punkt-eintrag[aria-current="true"] { background: var(--fl-2); box-shadow: inset 3px 0 0 var(--gold); }
   .punkt-eintrag .oeffnen { flex: 1 1 auto; text-align: left; border: 0; background: transparent; padding: .45rem .6rem; min-height: 52px; border-radius: 12px; }
@@ -876,6 +879,8 @@
         <div class="feld">
           <label for="a-bestand">Bestand</label>
           <select id="a-bestand"></select>
+          <p class="hinweis" id="a-ablage"></p>
+          <button type="button" class="klein" id="a-bestand-bearbeiten" style="margin-top:.3rem">Bestand bearbeiten …</button>
         </div>
         <div class="feld">
           <label for="a-flaeche">Fläche des Bestands in ha (freiwillig)</label>
@@ -1198,6 +1203,65 @@
       <button type="button" class="haupt" id="nehmen-ok">Übernehmen</button>
       <button type="button" data-blatt-zu>Verwerfen</button>
     </div>
+  </div>
+</div>
+
+<!-- ================= BLATT: BESTAND BEARBEITEN ================= -->
+<div class="blatt" id="blatt-bestand" role="dialog" aria-modal="true" aria-labelledby="blatt-bestand-titel" hidden>
+  <div class="blatt-griff" aria-hidden="true"><span></span></div>
+  <div class="blatt-kopf">
+    <h2 id="blatt-bestand-titel">Bestand bearbeiten</h2>
+    <button type="button" class="kopf-knopf" data-blatt-zu aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="blatt-inhalt">
+    <form id="bb-form" novalidate>
+      <p id="bb-wer"></p>
+      <div class="feld">
+        <label for="bb-name">Name des Bestands</label>
+        <input type="text" id="bb-name" maxlength="40" autocomplete="off" required aria-describedby="bb-name-hinweis bb-name-fehler">
+        <p class="hinweis" id="bb-name-hinweis">Umbenennen gilt für alle Punkte. Leer = Abteilung.</p>
+        <p class="fehlertext" id="bb-name-fehler"></p>
+      </div>
+      <fieldset class="ablage" style="margin-top:.8rem">
+        <legend>Ablage <span class="hinweis">(freiwillig, für alle Punkte)</span></legend>
+        <div class="raster">
+          <div class="feld">
+            <label for="bb-forstamt">Forstamt</label>
+            <input type="text" id="bb-forstamt" list="bb-forstamt-liste" maxlength="40" autocomplete="off">
+            <datalist id="bb-forstamt-liste"></datalist>
+          </div>
+          <div class="feld">
+            <label for="bb-revier">Revier</label>
+            <input type="text" id="bb-revier" list="bb-revier-liste" maxlength="40" autocomplete="off">
+            <datalist id="bb-revier-liste"></datalist>
+          </div>
+          <div class="feld">
+            <label for="bb-abteilung">Abteilung</label>
+            <input type="text" id="bb-abteilung" list="bb-abteilung-liste" maxlength="40" autocomplete="off">
+            <datalist id="bb-abteilung-liste"></datalist>
+          </div>
+        </div>
+        <p class="hinweis" id="bb-gemischt" hidden></p>
+      </fieldset>
+      <div class="raster zwei" style="margin-top:.8rem">
+        <div class="feld">
+          <label for="bb-flaeche">Fläche in ha (freiwillig)</label>
+          <input type="text" id="bb-flaeche" inputmode="decimal" aria-describedby="bb-flaeche-hinweis bb-flaeche-fehler">
+          <p class="hinweis" id="bb-flaeche-hinweis">für Gesamtwerte (Vorrat in m³ usw.)</p>
+          <p class="fehlertext" id="bb-flaeche-fehler"></p>
+        </div>
+        <div class="feld">
+          <label for="bb-hm">Mittelhöhe in m (freiwillig)</label>
+          <input type="text" id="bb-hm" inputmode="decimal" aria-describedby="bb-hm-hinweis bb-hm-fehler">
+          <p class="hinweis" id="bb-hm-hinweis">für den Formhöhen-Tarif; gemessene Höhen haben Vorrang</p>
+          <p class="fehlertext" id="bb-hm-fehler"></p>
+        </div>
+      </div>
+      <div class="knopfzeile" style="margin-top:.8rem">
+        <button type="submit" class="haupt" id="bb-ok">Speichern</button>
+        <button type="button" data-blatt-zu>Abbrechen</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -3263,7 +3327,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.26.1" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.27.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -3427,6 +3491,7 @@ const ORT = (() => {
         || (p && WZP.verfahren(p) !== "wzp" ? "kamera-messen" : "relaskop");
     }
     if (!$("blatt-genau").hidden) return "kennwerte";
+    if (!$("blatt-bestand").hidden) return "bestand";
     if (blattOffen()) return "start";
     if (aktiveSeite === "b-auswertung") return "auswertung";
     if (aktiveSeite === "b-daten") return "daten";
@@ -3519,12 +3584,16 @@ const ORT = (() => {
   function werteVon(feld, filter) {
     return [...new Set(daten.punkte.filter(filter).map((p) => (p[feld] || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
   }
+  /** Auswahl für Forstamt/Revier/Abteilung aus den benutzten Werten; Revier nur des Forstamts, Abteilung nur des Reviers */
+  function ablageVorschlaege(feld, fa, rv) {
+    if (feld === "forstamt") return werteVon("forstamt", () => true);
+    if (feld === "revier") return werteVon("revier", (p) => !fa || (p.forstamt || "") === fa);
+    return werteVon("abteilung", (p) => (!fa || (p.forstamt || "") === fa) && (!rv || (p.revier || "") === rv));
+  }
   function ablageListen() {
     const fa = $("p-forstamt").value.trim(), rv = $("p-revier").value.trim();
     const setze = (id, werte) => $(id).replaceChildren(...werte.map((w) => el("option", { value: w })));
-    setze("forstamt-liste", werteVon("forstamt", () => true));
-    setze("revier-liste", werteVon("revier", (p) => !fa || (p.forstamt || "") === fa));
-    setze("abteilung-liste", werteVon("abteilung", (p) => (!fa || (p.forstamt || "") === fa) && (!rv || (p.revier || "") === rv)));
+    for (const f of ABLAGE) setze(f + "-liste", ablageVorschlaege(f, fa, rv));
   }
   ABLAGE.forEach((f) => $("p-" + f).addEventListener("input", ablageListen));
   $("p-abteilung").addEventListener("change", () => {     // neue Abteilung: Bestand vorschlagen, wenn er noch zur alten passte
@@ -4675,7 +4744,9 @@ const ORT = (() => {
         const ps = punkte.filter((p) => p.bestand === bestand).sort((a, b) => a.punkt - b.punkt);
         const abt = [...new Set(ps.map((p) => p.abteilung).filter(Boolean))];
         const zusatz = abt.length && !(abt.length === 1 && abt[0] === bestand) ? " · Abt. " + abt.join(", ") : "";
-        det.append(el("h3", { text: `${bestand}${zusatz} · ${ps.length} ${ps.length === 1 ? "Punkt" : "Punkte"}` }));
+        det.append(el("div", { class: "bestand-kopf" }, el("h3", { text: `${bestand}${zusatz} · ${ps.length} ${ps.length === 1 ? "Punkt" : "Punkte"}` }),
+          el("button", { type: "button", class: "kopf-knopf", "data-aktion": "bestand-bearbeiten", "data-bestand": bestand, "aria-label": `Bestand ${bestand} bearbeiten`, title: "Bestand bearbeiten" },
+            svgIcon("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"))));
         const ul = el("ul", { class: "punkte" }); det.append(ul);
         for (const p of ps) {
           const bb = daten.baeume.filter((b) => b.punktId === p.id);
@@ -4701,6 +4772,7 @@ const ORT = (() => {
     switch (b.dataset.aktion) {
       case "punkt-oeffnen": aktuellerPunkt = id; speichern(); baumFormLeeren(true); zeichneAlles(); leisteZu(); zeigeSeite("b-punkt"); $("b-punkt").scrollTo({ top: 0 }); $("b-art").focus({ preventScroll: true }); break;
       case "punkt-bearbeiten": punktZumBearbeiten(id); break;
+      case "bestand-bearbeiten": bestandBearbeiten(b.dataset.bestand); break;
       case "punkt-loeschen": punktLoeschen(id); break;
       case "baum-bearbeiten": baumZumBearbeiten(id); break;
       case "baum-loeschen": baumLoeschen(id); break;
@@ -5142,6 +5214,7 @@ const ORT = (() => {
     $("a-flaeche").value = fl == null ? "" : String(fl).replace(".", ",");
     const hmB = daten.bestaende[bestand] ? daten.bestaende[bestand].hm_m : null;
     $("a-hm").value = hmB == null ? "" : String(hmB).replace(".", ",");
+    $("a-ablage").textContent = ablageVonBestand(bestand).text;
     const e = bestandErgebnis(bestand);
 
     if (e.punkteAnzahl < 2) ziel.append(el("p", { class: "warnung", text: "Für Streuung und Vertrauensbereich sind mindestens 2 Punkte nötig." }));
@@ -5297,6 +5370,77 @@ const ORT = (() => {
     if (!feldFehler($("a-hm"), h === null || (h >= 5 && h <= 60) ? "" : "Mittelhöhe 5 bis 60 m oder leer.")) return;
     const b = $("a-bestand").value; if (!b) return;
     daten.bestaende[b] = { ...(daten.bestaende[b] || {}), hm_m: h }; speichern(); zeichneAuswertung();
+  });
+
+  /* ----- Bestand nachträglich bearbeiten: Name, Ablage, Fläche, Mittelhöhe – gilt für alle Punkte des Bestands ----- */
+  const ABLAGE_NAME = { forstamt: "Forstamt", revier: "Revier", abteilung: "Abteilung" };
+  /** Ablage eines Bestands: je Feld der gemeinsame Wert, "" wenn überall leer, null wenn die Punkte verschiedene Werte haben */
+  function ablageVonBestand(bestand) {
+    const ps = daten.punkte.filter((p) => p.bestand === bestand), w = {};
+    for (const f of ABLAGE) { const v = [...new Set(ps.map((p) => (p[f] || "").trim()))]; w[f] = v.length === 1 ? v[0] : null; }
+    const teile = ABLAGE.map((f) => w[f] == null ? `${ABLAGE_NAME[f]} verschieden` : w[f] && (f === "forstamt" ? "FA " : f === "revier" ? "Rev. " : "Abt. ") + w[f]).filter(Boolean);
+    return { ...w, n: ps.length, text: teile.join(" › ") };
+  }
+  let bbAlt = null;   // Name des Bestands, der gerade bearbeitet wird
+  function bestandBearbeiten(bestand) {
+    if (!bestand || !daten.punkte.some((p) => p.bestand === bestand)) return;
+    bbAlt = bestand;
+    const a = ablageVonBestand(bestand), bi = daten.bestaende[bestand] || {};
+    $("bb-wer").textContent = `Gilt für alle ${a.n} ${a.n === 1 ? "Punkt" : "Punkte"} von „${bestand}“.`;
+    $("bb-name").value = bestand;
+    const gemischt = [];
+    for (const f of ABLAGE) {
+      const inp = $("bb-" + f); inp.value = a[f] ?? ""; inp.placeholder = a[f] == null ? "verschieden – leer lassen" : "";
+      if (a[f] == null) gemischt.push(ABLAGE_NAME[f]);
+    }
+    bbListen();
+    $("bb-gemischt").hidden = !gemischt.length;
+    $("bb-gemischt").textContent = gemischt.length ? `${gemischt.join(", ")}: an den Punkten verschieden. Leer lassen = bleibt je Punkt, wie es ist; ein Eintrag gilt für alle.` : "";
+    $("bb-flaeche").value = bi.flaeche_ha == null ? "" : String(bi.flaeche_ha).replace(".", ",");
+    $("bb-hm").value = bi.hm_m == null ? "" : String(bi.hm_m).replace(".", ",");
+    ["bb-name", "bb-flaeche", "bb-hm"].forEach((id) => feldFehler($(id), ""));
+    blattZeigen(blaetter.bestand);
+  }
+  function bbListen() {
+    const fa = $("bb-forstamt").value.trim(), rv = $("bb-revier").value.trim();
+    for (const f of ABLAGE) $(`bb-${f}-liste`).replaceChildren(...ablageVorschlaege(f, fa, rv).map((w) => el("option", { value: w })));
+  }
+  ABLAGE.forEach((f) => $("bb-" + f).addEventListener("input", bbListen));
+  $("a-bestand-bearbeiten").addEventListener("click", () => bestandBearbeiten($("a-bestand").value));
+  $("bb-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const alt = bbAlt; if (!alt) return;
+    const ps = daten.punkte.filter((p) => p.bestand === alt);
+    const a = ablageVonBestand(alt);
+    const neuAbl = {}; for (const f of ABLAGE) neuAbl[f] = $("bb-" + f).value.trim();
+    let name = $("bb-name").value.trim() || neuAbl.abteilung || (a.abteilung ?? "");
+    const fl = zahlLesen($("bb-flaeche").value), hm = zahlLesen($("bb-hm").value);
+    let ok = feldFehler($("bb-name"), name ? "" : "Name fehlt (oder Abteilung eintragen).");
+    ok = feldFehler($("bb-flaeche"), fl === null || fl > 0 ? "" : "Fläche größer 0 oder leer.") && ok;
+    ok = feldFehler($("bb-hm"), hm === null || (hm >= 5 && hm <= 60) ? "" : "Mittelhöhe 5 bis 60 m oder leer.") && ok;
+    if (!ok) return;
+    if (name !== alt && daten.punkte.some((p) => p.bestand === name)) {
+      const da = new Set(daten.punkte.filter((p) => p.bestand === name).map((p) => p.punkt));
+      const doppelt = ps.filter((p) => da.has(p.punkt)).map((p) => p.punkt).sort((x, y) => x - y);
+      if (doppelt.length) { feldFehler($("bb-name"), `„${name}“ gibt es schon, mit Punkt ${doppelt.join(", ")}. Erst dort oder hier die Punkt-Nr. ändern.`); return; }
+      if (!(await rueckfrage(`„${name}“ gibt es schon. Die ${ps.length} Punkte von „${alt}“ dorthin legen (zusammenlegen)?`, "Zusammenlegen"))) return;
+    }
+    for (const p of ps) {
+      p.bestand = name;
+      for (const f of ABLAGE) if (neuAbl[f] || a[f] != null) { if (neuAbl[f]) p[f] = neuAbl[f]; else delete p[f]; }
+    }
+    const bi = { ...(daten.bestaende[name] || {}), ...(daten.bestaende[alt] || {}), flaeche_ha: fl, hm_m: hm };
+    if (name !== alt) {
+      delete daten.bestaende[alt];
+      if (lernsatz.beispiele.some((e) => e.bestand === alt)) { lernsatz.beispiele.forEach((e) => { if (e.bestand === alt) e.bestand = name; }); lernsatzSpeichern(); }
+      if (gv.bestand === alt) gv.bestand = name;
+    }
+    daten.bestaende[name] = bi;
+    speichern();
+    blattVerbergen(blaetter.bestand); bbAlt = null;
+    $("a-bestand").replaceChildren(el("option", { value: name, text: name })); $("a-bestand").value = name;
+    zeichneAlles(); zeichneAuswertung();
+    melde(name === alt ? `Bestand „${name}“ gespeichert.` : `Bestand „${alt}“ heißt jetzt „${name}“ (${ps.length} Punkte).`);
   });
 
   /* ----- Bestandsheft: alle Werte eines Bestands auf vier Druckseiten (Drucken oder „Als PDF speichern“ im Browser) ----- */
@@ -8773,7 +8917,7 @@ const ORT = (() => {
   $("e-bhd-berechnen").addEventListener("change", () => { geraet.bhd_berechnen = $("e-bhd-berechnen").checked; geraetSpeichern(); zeichneGeraet(); });
 
   /* ----- Teilen: QR-Code, Datei, Scanner, Übernehmen ----- */
-  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau") };
+  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau"), bestand: $("blatt-bestand") };
   function blattZeigen(b) {
     leisteZu(); b.hidden = false; b.classList.add("zu"); schleier.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("zu")));
