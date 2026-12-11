@@ -932,9 +932,13 @@
       <h3>Für QField und QGIS</h3>
       <div class="knopfzeile">
         <button type="button" class="haupt" id="x-qfield">QField-Paket (ZIP)</button>
+        <button type="button" id="x-qfield-daten">Nur Daten (ZIP ohne Projektdatei)</button>
       </div>
       <p class="hinweis">Fertiges Projekt mit Karte, Farben nach Baumart, Formularen, Baumplot je Punkt und Bestandsheft je Bestand.
         QField: „Projekt aus ZIP importieren“ oder entpackt in den Ordner von QField legen. QGIS: entpacken und <code>wzp_auswertung.qgs</code> öffnen.</p>
+      <p class="hinweis"><strong>Nur Daten:</strong> zum Aktualisieren eines Projekts, in das du eigene Karten gelegt hast. In QField im Projektordner
+        „Projekt aus ZIP-Ordner aktualisieren“: Punkte, Bäume, Baumplots und Hefte werden ersetzt, die Projektdatei mit deinen Karten bleibt.
+        Kommt eine neue Ebene dazu (z. B. erstes Totholz), einmal das ganze Paket nehmen.</p>
       <p class="hinweis">Einzelne Ebenen (GeoJSON, WGS 84, nur Punkte mit GPS):</p>
       <div class="knopfzeile">
         <button type="button" id="g-punkte">Punkte (wzp_punkte.geojson)</button>
@@ -3327,7 +3331,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.28.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.29.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -6347,7 +6351,9 @@ const ORT = (() => {
     for (const p of daten.punkte) if (plots.has(p.id)) plotVon.set(p.bestand + "|" + p.punkt, plots.get(p.id));
     const heftVon = (b) => (hefte.has(b) ? heftDatei(b) : null);
     const datei = (id, g) => { const n = `daten/${id}.geojson`; f.push({ name: n, text: JSON.stringify(g) }); return n; };
-    const kat = (arten, sym) => arten.map((a) => ({ wert: a, text: a + " " + ((ARTEN.get(a) || {}).name || ""), sym: (n) => sym(n, artFarbe(a)) }));
+    // dazu „alle anderen Werte“ (leerer Wert): neue Baumarten bleiben sichtbar, wenn später nur die Daten ausgetauscht werden
+    const kat = (arten, sym) => [...arten.map((a) => ({ wert: a, text: a + " " + ((ARTEN.get(a) || {}).name || ""), sym: (n) => sym(n, artFarbe(a)) })),
+      { wert: "", text: "andere Baumarten", sym: (n) => sym(n, "#888888") }];
     const artenIn = (g) => [...new Set(g.features.map((q) => q.properties.baumart).filter(Boolean))].sort();
     // Karte (oben zuerst)
     const gp = geoPunkte(), gb = geoBaeume(), gs = geoBestaende();
@@ -6369,7 +6375,8 @@ const ORT = (() => {
       const g = gp.features.map((q) => q.properties.g_m2ha).filter((v) => v != null), lo = Math.min(...g), hi = Math.max(...g);
       const farben = ["#FFF3E0", "#FFCC80", "#FFA726", "#F57C00", "#BF360C"], st = (i) => lo + (hi - lo) * i / 5;
       oben.push({ id: "punkte", name: "Punkte", geom: "Point", datei: datei("punkte", gp), label: [`"punkt"`, 8],
-        renderer: QGS.renderer.stufen("g_m2ha", farben.map((c, i) => ({ von: st(i), bis: st(i + 1), text: `${Math.round(st(i))} - ${Math.round(st(i + 1))} m²/ha`,
+        renderer: QGS.renderer.stufen("g_m2ha", farben.map((c, i) => ({ von: i ? st(i) : 0, bis: i === 4 ? 100000 : st(i + 1),   // offene Ränder: neue Werte nach „Nur Daten“ bleiben sichtbar
+          text: i === 4 ? `ab ${Math.round(st(i))} m²/ha` : `${Math.round(i ? st(i) : 0)} - ${Math.round(st(i + 1))} m²/ha`,
           sym: (n) => QGS.marker(n, { name: "square", color: QGS.rgba(c), outline_color: "29,37,32,255", outline_width: 0.3, size: 2.6 }) }))),
         anhang: { baumplot: "bild", heft: "link" }, alias: { baumplot: "Baumplot", heft: "Bestandsheft" }, anzeige: `'Punkt ' || "punkt" || ' (' || "bestand" || ')'`,
         tipp: `<b>Punkt [% "punkt" %]</b> · [% "bestand" %]<br>G [% format_number("g_m2ha", 1) %] m²/ha<br>${BILD_PLOT}<br>${LINK_HEFT}` });
@@ -6426,9 +6433,10 @@ const ORT = (() => {
     f.unshift({ name: "wzp_auswertung.qgs", text: QGS.projekt({ oben, tabellen, beziehungen: bez, epsg: 25800 + zone, ausschnitt: aus, dop }) });
     return f;
   }
-  $("x-qfield").addEventListener("click", async () => {
+  /** QField-Paket; nurDaten: ohne Projektdatei, zum Aktualisieren eines Projekts, in dem eigene Karten bleiben sollen */
+  async function qfieldBauen(nurDaten) {
     if (!daten.punkte.length) { melde("Noch keine Punkte."); return; }
-    const knopf = $("x-qfield"); knopf.disabled = true; melde("QField-Paket wird gebaut …");
+    const knopf = $(nurDaten ? "x-qfield-daten" : "x-qfield"); knopf.disabled = true; melde("QField-Paket wird gebaut …");
     try {
       const plots = new Map(), bilder = [], hefte = new Set(), heftDateien = [];
       for (const p of sortiertePunkte()) {
@@ -6438,13 +6446,15 @@ const ORT = (() => {
       for (const b of bestandListe()) {
         try { heftDateien.push({ name: heftDatei(b), text: heftHtml(b) }); hefte.add(b); } catch (e) { console.error(e); }
       }
-      const f = [...qfieldDateien(plots, hefte), ...bilder, ...heftDateien];
-      const name = `wzp_qfield_${heute()}.zip`;
+      const f = [...qfieldDateien(plots, hefte), ...bilder, ...heftDateien].filter((d) => !nurDaten || !d.name.endsWith(".qgs"));
+      const name = `wzp_qfield_${nurDaten ? "daten_" : ""}${heute()}.zip`;
       blobLaden(name, zipBauen(f));
       melde(`${name} gespeichert (${f.length} Dateien, Ordner „Downloads“).`);
     } catch (e) { console.error(e); melde("QField-Paket konnte nicht gebaut werden."); }
     finally { knopf.disabled = false; }
-  });
+  }
+  $("x-qfield").addEventListener("click", () => qfieldBauen(false));
+  $("x-qfield-daten").addEventListener("click", () => qfieldBauen(true));
 
   function speicherSchuetzen() {
     if (!(navigator.storage && navigator.storage.persist)) return;
