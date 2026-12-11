@@ -575,6 +575,7 @@
   .gv-liste li { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
   .hin-text { font-size: 1.1rem; font-weight: 700; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; background: var(--gold-hell); }
   .hin-text[hidden] { display: none; }
+  .hin-bild { display: block; width: min(70vw, 280px); aspect-ratio: 1; margin: .4rem auto; }
   .baum-liste .baum .pruef { min-height: 36px; padding: 0 .6rem; font-size: .85rem; flex: none; white-space: nowrap; }
   [data-versuch][hidden] { display: none; }
   /* Bestandsheft: Druckseiten im Vollbild, beim Drucken nur das Heft */
@@ -676,6 +677,7 @@
           <span id="ap-gps-text" aria-live="polite"></span>
           <span class="gps-knoepfe">
             <button type="button" class="klein" id="ap-gps-messen">GPS messen</button>
+            <button type="button" class="klein" id="ap-gps-hin" hidden>Hin</button>
             <button type="button" class="klein" id="ap-gps-maps" hidden>In Maps</button>
           </span>
         </div>
@@ -1189,6 +1191,25 @@
     <p class="hin-text" id="gv-hin" aria-live="polite" hidden></p>
     <ol class="gv-liste" id="gv-liste"></ol>
     <p class="hinweis">Nur ein Vorschlag: Raster nach Nord und Ost, Abstand wie bisher (oder aus der Fläche des Bestands). Die Auswertung rechnet immer mit den Punkten, die du aufnimmst.</p>
+  </div>
+</div>
+
+<!-- ================= BLATT: HIN ZU PUNKT ================= -->
+<div class="blatt" id="blatt-hin" role="dialog" aria-modal="true" aria-labelledby="blatt-hin-titel" hidden>
+  <div class="blatt-griff" aria-hidden="true"><span></span></div>
+  <div class="blatt-kopf">
+    <h2 id="blatt-hin-titel">Hin zu Punkt</h2>
+    <button type="button" class="kopf-knopf" data-blatt-zu aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="blatt-inhalt">
+    <canvas class="hin-bild" id="hin-bild" role="img" aria-label="Pfeil zum Punkt"></canvas>
+    <p class="hin-text" id="hin-text" aria-live="polite">Warte auf GPS …</p>
+    <p class="hinweis" id="hin-hinweis"></p>
+    <div class="knopfzeile">
+      <button type="button" class="haupt" id="hin-oeffnen">Punkt öffnen</button>
+      <button type="button" id="hin-maps">In Maps</button>
+      <button type="button" data-blatt-zu>Stopp</button>
+    </div>
   </div>
 </div>
 
@@ -3331,7 +3352,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.29.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.30.0" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -4566,7 +4587,7 @@ const ORT = (() => {
       : p.lat != null ? `GPS ${gpsOrtText(p)} (${p.gps_n || 1} ${(p.gps_n || 1) === 1 ? "Wert" : "Werte"})` : "Noch kein GPS – misst beim Zählen in der Kamera mit.";
     $("ap-gps-messen").textContent = laeuft ? "Fertig" : p.lat != null ? "Neu messen" : "GPS messen";
     $("ap-gps-messen").hidden = !gpsAn();
-    $("ap-gps-maps").hidden = p.lat == null;
+    $("ap-gps-maps").hidden = p.lat == null; $("ap-gps-hin").hidden = p.lat == null;
     if (kam.offen) $("k-stand-text").textContent = zaehlText();
   }
   /** Punkt in der Karten-App des Handys zeigen (Android: geo:, sonst OpenStreetMap im Browser) */
@@ -4582,6 +4603,74 @@ const ORT = (() => {
     if (gpsLauf.watch != null && gpsLauf.punktId === p.id) gpsStoppen(); else gpsStarten(p.id, "knopf");
   });
   $("ap-gps-maps").addEventListener("click", () => inMaps(aktPunkt()));
+  $("ap-gps-hin").addEventListener("click", () => hinZu(aktPunkt()));
+
+  /* ----- Hin zu einem vorhandenen Punkt: Meter und Richtung per GPS, Pfeil nach Kompass (sonst Norden oben) ----- */
+  const hin = { p: null, watch: null, pos: null, kurs: null, kursT: 0 };
+  function hinZu(p) {
+    if (!p || p.lat == null) return;
+    hin.p = p; hin.pos = null;
+    $("blatt-hin-titel").textContent = `Hin zu Punkt ${p.punkt} · ${p.bestand}`;
+    $("hin-hinweis").textContent = (p.gps_genau_m != null ? `Der Punkt selbst ist auf ± ${fmt(p.gps_genau_m, 0)} m genau eingemessen. ` : "") +
+      "Handy flach halten oder aufrecht nach vorn – mit Kompass zeigt der Pfeil dann zum Punkt, sonst ist Norden oben.";
+    blattZeigen(blaetter.hin);
+    if (!navigator.geolocation) { $("hin-text").textContent = "Dieses Gerät hat kein GPS."; return; }
+    if (hin.watch == null) hin.watch = navigator.geolocation.watchPosition((pos) => { hin.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy }; hinZeigen(); },
+      (err) => { $("hin-text").textContent = err.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000 });
+    hinZeigen();
+  }
+  function hinStopp() {
+    if (hin.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(hin.watch);
+    hin.watch = null; hin.p = null; hin.pos = null;
+  }
+  /** Blickrichtung fürs Hinlaufen: aufrecht = Rückkamera, flach = Oberkante (360° − α); geglättet */
+  function hinKompass(ev) {
+    if (!hin.p || !ev.absolute || ev.alpha == null || ev.beta == null || ev.gamma == null) return;
+    let r = MESSUNG.richtungAusLage(ev.alpha, ev.beta, ev.gamma);
+    if (r == null) r = (360 - ev.alpha) % 360;
+    const g = r * Math.PI / 180, jetzt = performance.now();
+    if (!hin.kurs || jetzt - hin.kursT > 2000) hin.kurs = { s: Math.sin(g), c: Math.cos(g) };
+    else { const a = 1 - Math.exp(-(jetzt - hin.kursT) / 400); hin.kurs = { s: hin.kurs.s + a * (Math.sin(g) - hin.kurs.s), c: hin.kurs.c + a * (Math.cos(g) - hin.kurs.c) }; }
+    hin.kursT = jetzt;
+    hinMalen();
+  }
+  window.addEventListener("deviceorientationabsolute", hinKompass);
+  function hinWeg() {
+    if (!hin.p || !hin.pos) return null;
+    const w = ORT.lokal(hin.pos.lat, hin.pos.lon, hin.p.lat, hin.p.lon);
+    return { m: Math.hypot(w.x, w.y), r: (Math.atan2(w.x, w.y) * 180 / Math.PI + 360) % 360 };
+  }
+  function hinZeigen() {
+    const p = hin.p, w = hinWeg(), t = $("hin-text"); if (!p) return;
+    if (!w) t.textContent = `Punkt ${p.punkt}: warte auf GPS …`;
+    else t.textContent = w.m <= Math.max(5, hin.pos.genau || 0)
+      ? `Punkt ${p.punkt}: angekommen (GPS ± ${fmt(hin.pos.genau, 0)} m). Mitte nach Markierung oder Baumplot suchen.`
+      : `Punkt ${p.punkt}: noch ${fmt(w.m, 0)} m nach ${ORT.himmel(w.r)} (${fmt(w.r, 0)}°) · GPS ± ${fmt(hin.pos.genau, 0)} m`;
+    hinMalen();
+  }
+  function hinMalen() {
+    const cv = $("hin-bild"); if (blaetter.hin.hidden) return;
+    const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
+    const txt = farbe("--text", "#17221b"), gold = farbe("--gold", "#ff8a00"), mx = w / 2, my = h / 2 - 6, R = Math.min(w, h) / 2 - 30;
+    const weg = hinWeg(), kurs = hin.kurs && performance.now() - hin.kursT < 3000 ? (Math.atan2(hin.kurs.s, hin.kurs.c) * 180 / Math.PI + 360) % 360 : null;
+    const oben = kurs ?? 0;                        // mit Kompass: Blickrichtung oben, sonst Norden oben
+    ctx.strokeStyle = txt; ctx.globalAlpha = 0.25; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, R, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+    const nW = (-oben) * Math.PI / 180;            // Norden auf dem Kreis
+    ctx.fillStyle = txt; ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("N", mx + Math.sin(nW) * (R - 2), my - Math.cos(nW) * (R - 2));
+    if (!weg) return;
+    const a = (weg.r - oben) * Math.PI / 180, L = R * 0.78;
+    ctx.save(); ctx.translate(mx, my); ctx.rotate(a);
+    ctx.fillStyle = gold; ctx.strokeStyle = txt; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -L); ctx.lineTo(L * 0.32, -L * 0.35); ctx.lineTo(L * 0.11, -L * 0.35); ctx.lineTo(L * 0.11, L * 0.6);
+    ctx.lineTo(-L * 0.11, L * 0.6); ctx.lineTo(-L * 0.11, -L * 0.35); ctx.lineTo(-L * 0.32, -L * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = txt; ctx.font = "700 22px system-ui, sans-serif"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(weg.m >= 1000 ? fmt(weg.m / 1000, 1) + " km" : fmt(weg.m, 0) + " m", mx, h - 4);
+    ctx.font = "12px system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.fillText(kurs != null ? "oben = Blickrichtung" : "oben = Norden", mx, 2);
+  }
+  $("hin-oeffnen").addEventListener("click", () => { const p = hin.p; if (!p) return; blattVerbergen(blaetter.hin); punktZeigen(p.id); });
+  $("hin-maps").addEventListener("click", () => inMaps(hin.p));
 
   function zeichneAktuellenPunkt() {
     const karte = $("aktueller-punkt");
@@ -4937,13 +5026,13 @@ const ORT = (() => {
 
     function infoZeigen() {
       const p = mit.find((q) => q.id === karteZustand.wahl);
-      if (!p) { info.replaceChildren(el("p", { class: "hinweis", text: "Punkt antippen: Werte, Punkt öffnen, Baumplot, In Maps." })); return; }
+      if (!p) { info.replaceChildren(el("p", { class: "hinweis", text: "Punkt antippen: Werte, Punkt öffnen, Baumplot, Hin per GPS, In Maps." })); return; }
       const w = werte.get(p.id) || {};
       const knopf = (text, f) => { const b = el("button", { type: "button", class: "klein", text }); b.addEventListener("click", f); return b; };
       info.replaceChildren(el("div", { class: "ort-wahl" },
         el("strong", { text: `Punkt ${p.punkt}` + (karteZustand.alle ? ` · Bestand ${p.bestand}` : "") }),
         el("span", { text: ` · G ${fmt(w.G, 1)} m²/ha · N ${w.N == null ? "–" : fmt(w.N, 0)} /ha · ${w.n} ${w.n === 1 ? "Baum" : "Bäume"} · GPS ± ${fmt(p.gps_genau_m, 0)} m` }),
-        el("div", { class: "knopfzeile" }, knopf("Punkt öffnen", () => punktZeigen(p.id)), knopf("Baumplot", () => punktZeigen(p.id, true)), knopf("In Maps", () => inMaps(p)))));
+        el("div", { class: "knopfzeile" }, knopf("Punkt öffnen", () => punktZeigen(p.id)), knopf("Baumplot", () => punktZeigen(p.id, true)), knopf(`Hin zu P${p.punkt}`, () => hinZu(p)), knopf("In Maps", () => inMaps(p)))));
     }
     function malen() {
       const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
@@ -8940,7 +9029,7 @@ const ORT = (() => {
   $("e-bhd-berechnen").addEventListener("change", () => { geraet.bhd_berechnen = $("e-bhd-berechnen").checked; geraetSpeichern(); zeichneGeraet(); });
 
   /* ----- Teilen: QR-Code, Datei, Scanner, Übernehmen ----- */
-  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau"), bestand: $("blatt-bestand") };
+  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau"), bestand: $("blatt-bestand"), hin: $("blatt-hin") };
   function blattZeigen(b) {
     leisteZu(); b.hidden = false; b.classList.add("zu"); schleier.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("zu")));
@@ -8951,6 +9040,7 @@ const ORT = (() => {
     b.classList.add("zu"); setTimeout(() => { b.hidden = true; b.classList.remove("zu"); }, 220);
     if (b === blaetter.qr) qrStopp();
     if (b === blaetter.genau) genauHinStopp();
+    if (b === blaetter.hin) hinStopp();
     if (!blattOffen() && !Object.values(blaetter).some((x) => x !== b && !x.hidden) && !leiste.classList.contains("offen")) schleier.hidden = true;
   }
   document.querySelectorAll("[data-blatt-zu]").forEach((k) => k.addEventListener("click", () => blattVerbergen(k.closest(".blatt"))));
