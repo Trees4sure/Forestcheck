@@ -1210,6 +1210,9 @@
       <button type="button" id="hin-maps">In Maps</button>
       <button type="button" data-blatt-zu>Stopp</button>
     </div>
+    <h3 style="margin-top:1rem">Baumplot von Punkt <span id="hin-plot-nr"></span></h3>
+    <canvas class="ort-bild plot-bild" id="hin-plot" role="img" aria-label="Baumplot des Zielpunkts: Bäume von oben, Norden oben"></canvas>
+    <p class="hinweis" id="hin-plot-hinweis">Norden oben. Die Bäume helfen, die Mitte des Punkts wiederzufinden.</p>
   </div>
 </div>
 
@@ -3352,7 +3355,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.30.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.30.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -4614,6 +4617,11 @@ const ORT = (() => {
     $("hin-hinweis").textContent = (p.gps_genau_m != null ? `Der Punkt selbst ist auf ± ${fmt(p.gps_genau_m, 0)} m genau eingemessen. ` : "") +
       "Handy flach halten oder aufrecht nach vorn – mit Kompass zeigt der Pfeil dann zum Punkt, sonst ist Norden oben.";
     blattZeigen(blaetter.hin);
+    const mitPlot = daten.baeume.some((b) => b.punktId === p.id && b.richtung_grad != null);
+    $("hin-plot-nr").textContent = p.punkt; $("hin-plot").hidden = !mitPlot;
+    $("hin-plot-hinweis").textContent = mitPlot ? "Norden oben. Die Bäume helfen, die Mitte des Punkts wiederzufinden."
+      : "Kein Baumplot: An diesem Punkt hat kein Baum eine Richtung.";
+    if (mitPlot) setTimeout(() => plotZeichnen(p, $("hin-plot")), 260);       // nach dem Aufklappen, sonst ist die Fläche 0
     if (!navigator.geolocation) { $("hin-text").textContent = "Dieses Gerät hat kein GPS."; return; }
     if (hin.watch == null) hin.watch = navigator.geolocation.watchPosition((pos) => { hin.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy }; hinZeigen(); },
       (err) => { $("hin-text").textContent = err.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000 });
