@@ -3263,7 +3263,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.25.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.25.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -6618,7 +6618,7 @@ const ORT = (() => {
       }
     });
     if ((kam.modus === "zaehlen" || kam.modus === "nach") && kam.richtung != null && p) zeichneRichtung(ctx, box, p);
-    if (kam.modus === "zaehlen" && kantenAn() && !kam.angehalten && kam.stream && f) {
+    if (kam.modus === "zaehlen" && kantenAn() && !kam.angehalten && kam.stream && f && (!p || WZP.verfahren(p) === "wzp")) {
       const k = kam.kanten, farbe = k ? SPALT_FARBE[k.zustand] : "#ccc";
       if (k) { const [xl] = aufSchirm(k.l, 0), [xr] = aufSchirm(k.r, 0); linie(xl, my - 40, xl, my + 40, "#00e5ff", 2); linie(xr, my - 40, xr, my + 40, "#00e5ff", 2); }
       const txt = !k ? "keine klare Stammkante" : k.zustand === "breiter" ? "BREITER → Zählt" : k.zustand === "grenz" ? "GLEICH → Grenzbaum" : "schmaler";
