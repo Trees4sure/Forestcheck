@@ -83,13 +83,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>WZP-App 1.31.0</small></h1>
+  <h1>Handbuch <small>WZP-App 1.32.0</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.31.0</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.32.0</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -122,6 +122,10 @@
   <p><strong>Hin zu einem Punkt</strong> (z. B. für weitere Aufnahmen): am Punkt „Hin“ oder in der Karte „Hin zu P…“. Die App zeigt den Baumplot des Punkts mit deinem Standort (blau, „du“):
     der große orange Pfeil zeigt zur Mitte, der kleine zu Baum 1. Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden („N“ am Rand).
     Darunter Meter und Himmelsrichtung zur Mitte und zu Baum 1. Geht ohne Netz. Angekommen heißt: näher als die GPS-Genauigkeit (mind. 5 m).</p>
+  <p><strong>Bäume am Punkt wiederfinden:</strong> Unter dem Baumplot stehen die Bäume im Uhrzeigersinn ab Nord mit Art, BHD, Richtung und Abstand.
+    „≤ … m“ heißt: Abstand nicht gemessen, der Baum steht höchstens bis zum Grenzkreis entfernt. ⚠ zeigt eine bestätigte Warnung (fragliche Messung).
+    Baum antippen: der kleine Pfeil zeigt zu ihm. „Nr. … im Kamerabild suchen“ öffnet das Kamera-Relaskop am Punkt: unten steht, wie weit du dich nach links oder rechts drehen musst,
+    und „vor dir“, sobald das Handy auf ihn zeigt (antippen: BHD und Höhe nachtragen). Zeigst du auf einen anderen gezählten Baum, stehen Nummer, Art, BHD und Abstand im Bild.</p>
   <h3 id="sichern">Sichern nicht vergessen</h3>
   <p>Unter <a href="#daten">Daten</a> nach jedem Waldgang „Sicherung jetzt …“ drücken. Die Daten liegen sonst nur in diesem Browser.</p>
 </section>
@@ -402,7 +406,7 @@
     <li>Je Bestand G, N, V, dg, Hg mit 95-%-Bereich über die Punkte, Variationskoeffizient und nötige Punktzahl; Baumarten mit Anteil.</li>
     <li><strong>Stichprobenfehler live:</strong> am Punkt und beim Zählen „G ± … %“ des Bestands mit dem aktuellen Punkt.</li>
     <li><strong>Weitere Punkte:</strong> Ab 2 Punkten steht am Punkt, wie genau G schon ist und wie viele Punkte für das Ziel (± 10, 15 oder 20 %) nötig sind.
-      Antippen zeigt eine Karte mit Vorschlagspunkten und „Hin zu P…“ per GPS. Nur ein Vorschlag.</li>
+      Antippen zeigt eine Karte mit Vorschlagspunkten und „Hin zu P…“ per GPS. Nur ein Vorschlag. Schon ab dem ersten Punkt mit GPS steht dort „Nächster Punkt“: bis zum zweiten Punkt schlägt die App ein 50-m-Raster vor (Startwert), danach rechnet sie Abstand und Punktzahl aus der Genauigkeit.</li>
     <li>Gemischte Verfahren: eigene Tabelle je Verfahren (Punkte, G, N, dg).</li>
   </ul>
   <h3 id="hoehenkurve">Höhenkurve</h3>
