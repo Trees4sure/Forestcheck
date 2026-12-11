@@ -83,13 +83,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>WZP-App 1.30.1</small></h1>
+  <h1>Handbuch <small>WZP-App 1.30.2</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.30.1</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.30.2</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -119,9 +119,9 @@
   <h3 id="gps">GPS am Punkt</h3>
   <p>Beim Zählen in der Kamera misst GPS mit und mittelt (je länger, desto besser). Ohne Kamera am Punkt „GPS messen“ und nach etwa einer Minute „Fertig“.
     Die App zeigt, wie genau das Handy misst (im Wald oft ± 5–15 m). „In Maps“ öffnet den Punkt in der Karten-App.</p>
-  <p><strong>Hin zu einem Punkt</strong> (z. B. für weitere Aufnahmen): am Punkt „Hin“ oder in der Karte „Hin zu P…“. Die App zeigt Meter, Himmelsrichtung und einen Pfeil –
-    mit Kompass in Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden oben. Geht ohne Netz. Angekommen heißt: näher als die GPS-Genauigkeit (mind. 5 m).
-    Darunter steht der Baumplot des Punkts (Norden oben) – damit findest du die Mitte über die Bäume wieder.</p>
+  <p><strong>Hin zu einem Punkt</strong> (z. B. für weitere Aufnahmen): am Punkt „Hin“ oder in der Karte „Hin zu P…“. Die App zeigt den Baumplot des Punkts mit deinem Standort (blau, „du“):
+    der große orange Pfeil zeigt zur Mitte, der kleine zu Baum 1. Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden („N“ am Rand).
+    Darunter Meter und Himmelsrichtung zur Mitte und zu Baum 1. Geht ohne Netz. Angekommen heißt: näher als die GPS-Genauigkeit (mind. 5 m).</p>
   <h3 id="sichern">Sichern nicht vergessen</h3>
   <p>Unter <a href="#daten">Daten</a> nach jedem Waldgang „Sicherung jetzt …“ drücken. Die Daten liegen sonst nur in diesem Browser.</p>
 </section>
@@ -263,8 +263,12 @@
 
   <h3 id="nachtragen">BHD und Höhen nachtragen</h3>
   <ul>
-    <li>„BHD nachtragen“ geht die Bäume ohne BHD der Reihe nach durch; die Leiste zeigt türkis, wo der Baum steht. BHD mit dem Zahlenfeld tippen,
+    <li>Direkt im Kamera-Relaskop: Zeigt das Handy auf einen gezählten Baum, steht unten „Nr. … schon gezählt – antippen: nachtragen“.
+      Antippen (oder die Nummer in der Richtungsleiste) öffnet BHD und Höhe genau für diesen Baum.</li>
+    <li>„BHD nachtragen“ beginnt mit dem Baum, auf den das Handy zeigt, sonst mit dem ersten ohne BHD, und geht dann der Reihe nach durch; die Leiste zeigt türkis, wo der Baum steht.
+      Richtest du das Handy auf einen anderen Baum, springt die Eingabe zu ihm (nur solange nichts getippt ist); Nummer antippen geht auch. BHD mit dem Zahlenfeld tippen,
       Höhe nur wo gemessen. Am Punkt steht unter „Noch offen“, was fehlt.</li>
+    <li>Baum gelöscht (in der Liste wischen): Die folgenden Bäume rücken nach, die Nummern bleiben 1, 2, 3 … ohne Lücke. „Rückgängig“ stellt die alten Nummern wieder her.</li>
     <li><strong>BHD mit ARCore (Kreuzkluppung):</strong> Baum wählen, „BHD mit ARCore“. 2–3 m vor den Baum (näher ist genauer).
       Kreuz auf den Stammfuß (Bergseite), „Fuß hier“: 1,3 m darüber steht eine orange Linie am Stamm. Messung 1 mit Blick Nord oder Süd
       („Abstand messen“, Kanten ziehen, „Kanten fertig“), ein Viertel um den Baum gehen, Messung 2 mit Blick Ost oder West. BHD = Mittel der zwei Messungen.

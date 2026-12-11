@@ -575,7 +575,7 @@
   .gv-liste li { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
   .hin-text { font-size: 1.1rem; font-weight: 700; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; background: var(--gold-hell); }
   .hin-text[hidden] { display: none; }
-  .hin-bild { display: block; width: min(70vw, 280px); aspect-ratio: 1; margin: .4rem auto; }
+  .hin-bild { display: block; width: min(100%, 440px); aspect-ratio: 1; margin: .2rem auto; border-radius: 10px; background: var(--fl-2); }
   .baum-liste .baum .pruef { min-height: 36px; padding: 0 .6rem; font-size: .85rem; flex: none; white-space: nowrap; }
   [data-versuch][hidden] { display: none; }
   /* Bestandsheft: Druckseiten im Vollbild, beim Drucken nur das Heft */
@@ -1202,7 +1202,7 @@
     <button type="button" class="kopf-knopf" data-blatt-zu aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="blatt-inhalt">
-    <canvas class="hin-bild" id="hin-bild" role="img" aria-label="Pfeil zum Punkt"></canvas>
+    <canvas class="hin-bild" id="hin-bild" role="img" aria-label="Baumplot des Zielpunkts mit deinem Standort, Pfeil zur Mitte und zu Baum 1"></canvas>
     <p class="hin-text" id="hin-text" aria-live="polite">Warte auf GPS …</p>
     <p class="hinweis" id="hin-hinweis"></p>
     <div class="knopfzeile">
@@ -1210,9 +1210,6 @@
       <button type="button" id="hin-maps">In Maps</button>
       <button type="button" data-blatt-zu>Stopp</button>
     </div>
-    <h3 style="margin-top:1rem">Baumplot von Punkt <span id="hin-plot-nr"></span></h3>
-    <canvas class="ort-bild plot-bild" id="hin-plot" role="img" aria-label="Baumplot des Zielpunkts: Bäume von oben, Norden oben"></canvas>
-    <p class="hinweis" id="hin-plot-hinweis">Norden oben. Die Bäume helfen, die Mitte des Punkts wiederzufinden.</p>
   </div>
 </div>
 
@@ -3355,7 +3352,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.30.1" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.30.2" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -4530,11 +4527,27 @@ const ORT = (() => {
     $("baum-form").scrollIntoView({ behavior: "smooth", block: "center" });
     $("b-bhd").focus({ preventScroll: true });
   }
+  /* Baum löschen: die folgenden Bäume des Punkts rücken nach (lückenlos ab 1); Verweise aus Struktur und Rindenmustern ziehen mit */
   function baumLoeschen(id) {
     const i = daten.baeume.findIndex((x) => x.id === id);
-    const b = daten.baeume[i];
-    daten.baeume.splice(i, 1); speichern(); zeichneAlles();
-    melde(`Baum ${b.nr} gelöscht.`, "Rückgängig", () => { daten.baeume.splice(i, 0, b); speichern(); zeichneAlles(); });
+    const b = daten.baeume[i], p = daten.punkte.find((q) => q.id === b.punktId);
+    const vorher = { nr: new Map(daten.baeume.filter((x) => x.punktId === b.punktId).map((x) => [x.id, x.nr])),
+      struktur: p && p.struktur ? JSON.stringify(p.struktur) : null,
+      rinde: new Map(lernsatz.beispiele.filter((e) => p && e.bestand === p.bestand && e.punkt === p.punkt).map((e) => [e.id, e.nr])) };
+    const neuNr = (nr) => (nr == null ? nr : nr === b.nr ? null : nr > b.nr ? nr - 1 : nr);
+    daten.baeume.splice(i, 1);
+    daten.baeume.forEach((x) => { if (x.punktId === b.punktId && x.nr > b.nr) x.nr -= 1; });
+    if (p && p.struktur) [p.struktur.bezug, ...(p.struktur.nachbarn || [])].forEach((z) => { if (z && z.nr != null) z.nr = neuNr(z.nr); });
+    let rindeGeaendert = false;
+    lernsatz.beispiele.forEach((e) => { if (vorher.rinde.has(e.id) && e.nr != null) { e.nr = neuNr(e.nr); rindeGeaendert = true; } });
+    speichern(); if (rindeGeaendert) lernsatzSpeichern(); zeichneAlles();
+    melde(`Baum ${b.nr} gelöscht, die folgenden rücken nach.`, "Rückgängig", () => {
+      daten.baeume.splice(i, 0, b);
+      daten.baeume.forEach((x) => { if (vorher.nr.has(x.id)) x.nr = vorher.nr.get(x.id); });
+      if (p && vorher.struktur) p.struktur = JSON.parse(vorher.struktur);
+      lernsatz.beispiele.forEach((e) => { if (vorher.rinde.has(e.id)) e.nr = vorher.rinde.get(e.id); });
+      speichern(); if (rindeGeaendert) lernsatzSpeichern(); zeichneAlles();
+    });
   }
 
   /* ----- Zeichnen: Punkt ----- */
@@ -4615,13 +4628,9 @@ const ORT = (() => {
     hin.p = p; hin.pos = null;
     $("blatt-hin-titel").textContent = `Hin zu Punkt ${p.punkt} · ${p.bestand}`;
     $("hin-hinweis").textContent = (p.gps_genau_m != null ? `Der Punkt selbst ist auf ± ${fmt(p.gps_genau_m, 0)} m genau eingemessen. ` : "") +
-      "Handy flach halten oder aufrecht nach vorn – mit Kompass zeigt der Pfeil dann zum Punkt, sonst ist Norden oben.";
+      "Großer Pfeil: zur Mitte, kleiner Pfeil: zu Baum 1. Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden.";
     blattZeigen(blaetter.hin);
-    const mitPlot = daten.baeume.some((b) => b.punktId === p.id && b.richtung_grad != null);
-    $("hin-plot-nr").textContent = p.punkt; $("hin-plot").hidden = !mitPlot;
-    $("hin-plot-hinweis").textContent = mitPlot ? "Norden oben. Die Bäume helfen, die Mitte des Punkts wiederzufinden."
-      : "Kein Baumplot: An diesem Punkt hat kein Baum eine Richtung.";
-    if (mitPlot) setTimeout(() => plotZeichnen(p, $("hin-plot")), 260);       // nach dem Aufklappen, sonst ist die Fläche 0
+    setTimeout(hinMalen, 260);                    // nach dem Aufklappen, sonst ist die Fläche 0
     if (!navigator.geolocation) { $("hin-text").textContent = "Dieses Gerät hat kein GPS."; return; }
     if (hin.watch == null) hin.watch = navigator.geolocation.watchPosition((pos) => { hin.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy }; hinZeigen(); },
       (err) => { $("hin-text").textContent = err.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000 });
@@ -4648,34 +4657,73 @@ const ORT = (() => {
     const w = ORT.lokal(hin.pos.lat, hin.pos.lon, hin.p.lat, hin.p.lon);
     return { m: Math.hypot(w.x, w.y), r: (Math.atan2(w.x, w.y) * 180 / Math.PI + 360) % 360 };
   }
+  /** Weg von dir zu Baum 1 (kleinste Nummer mit Richtung) */
+  function hinBaum1Text(da) {
+    const p = hin.p, b = daten.baeume.filter((x) => x.punktId === p.id && x.richtung_grad != null).sort((a, c) => a.nr - c.nr)[0];
+    if (!b || !hin.pos) return "";
+    const ab = b.abstand_h_m ?? b.abstand_m ?? grenzAbstand(p, b); if (ab == null) return "";
+    if (da) return ` Baum ${b.nr} steht von der Mitte ${fmt(ab, 1)} m nach ${ORT.himmel(b.richtung_grad)} (${fmt(b.richtung_grad, 0)}°).`;
+    const t = ORT.baumLage(b.richtung_grad, ab), ich = ORT.lokal(p.lat, p.lon, hin.pos.lat, hin.pos.lon), dx = t.x - ich.x, dy = t.y - ich.y;
+    const r = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    return ` · Baum ${b.nr}: ${fmt(Math.hypot(dx, dy), 0)} m nach ${ORT.himmel(r)}`;
+  }
   function hinZeigen() {
     const p = hin.p, w = hinWeg(), t = $("hin-text"); if (!p) return;
     if (!w) t.textContent = `Punkt ${p.punkt}: warte auf GPS …`;
     else t.textContent = w.m <= Math.max(5, hin.pos.genau || 0)
-      ? `Punkt ${p.punkt}: angekommen (GPS ± ${fmt(hin.pos.genau, 0)} m). Mitte nach Markierung oder Baumplot suchen.`
-      : `Punkt ${p.punkt}: noch ${fmt(w.m, 0)} m nach ${ORT.himmel(w.r)} (${fmt(w.r, 0)}°) · GPS ± ${fmt(hin.pos.genau, 0)} m`;
+      ? `Punkt ${p.punkt}: angekommen (GPS ± ${fmt(hin.pos.genau, 0)} m). Mitte nach Markierung oder Baumplot suchen.` + hinBaum1Text(true)
+      : `Mitte: noch ${fmt(w.m, 0)} m nach ${ORT.himmel(w.r)} (${fmt(w.r, 0)}°) · GPS ± ${fmt(hin.pos.genau, 0)} m` + hinBaum1Text();
     hinMalen();
   }
+  /** Baumplot des Zielpunkts mit dir darin: großer Pfeil von dir zur Mitte, kleiner zu Baum 1; oben = Blickrichtung (Kompass), sonst Norden */
   function hinMalen() {
-    const cv = $("hin-bild"); if (blaetter.hin.hidden) return;
+    const cv = $("hin-bild"), p = hin.p; if (blaetter.hin.hidden || !p) return;
     const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
-    const txt = farbe("--text", "#17221b"), gold = farbe("--gold", "#ff8a00"), mx = w / 2, my = h / 2 - 6, R = Math.min(w, h) / 2 - 30;
-    const weg = hinWeg(), kurs = hin.kurs && performance.now() - hin.kursT < 3000 ? (Math.atan2(hin.kurs.s, hin.kurs.c) * 180 / Math.PI + 360) % 360 : null;
-    const oben = kurs ?? 0;                        // mit Kompass: Blickrichtung oben, sonst Norden oben
-    ctx.strokeStyle = txt; ctx.globalAlpha = 0.25; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, R, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
-    const nW = (-oben) * Math.PI / 180;            // Norden auf dem Kreis
-    ctx.fillStyle = txt; ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("N", mx + Math.sin(nW) * (R - 2), my - Math.cos(nW) * (R - 2));
-    if (!weg) return;
-    const a = (weg.r - oben) * Math.PI / 180, L = R * 0.78;
-    ctx.save(); ctx.translate(mx, my); ctx.rotate(a);
-    ctx.fillStyle = gold; ctx.strokeStyle = txt; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0, -L); ctx.lineTo(L * 0.32, -L * 0.35); ctx.lineTo(L * 0.11, -L * 0.35); ctx.lineTo(L * 0.11, L * 0.6);
-    ctx.lineTo(-L * 0.11, L * 0.6); ctx.lineTo(-L * 0.11, -L * 0.35); ctx.lineTo(-L * 0.32, -L * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = txt; ctx.font = "700 22px system-ui, sans-serif"; ctx.textBaseline = "alphabetic";
-    ctx.fillText(weg.m >= 1000 ? fmt(weg.m / 1000, 1) + " km" : fmt(weg.m, 0) + " m", mx, h - 4);
-    ctx.font = "12px system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.fillText(kurs != null ? "oben = Blickrichtung" : "oben = Norden", mx, 2);
+    const txt = farbe("--text", "#17221b"), txt2 = farbe("--text-2", "#4d5a51"), gold = farbe("--gold", "#ff8a00"), blau = "#1e88e5";
+    const kurs = hin.kurs && performance.now() - hin.kursT < 3000 ? (Math.atan2(hin.kurs.s, hin.kurs.c) * 180 / Math.PI + 360) % 360 : null;
+    const o = (kurs ?? 0) * Math.PI / 180, co = Math.cos(o), so = Math.sin(o);
+    // Bäume (Lage aus Richtung und Abstand; ohne Abstand am Grenzkreis wie im Baumplot)
+    const bs = daten.baeume.filter((b) => b.punktId === p.id && b.richtung_grad != null).sort((a, b) => a.nr - b.nr);
+    const lage = bs.map((b) => { const ab = b.abstand_h_m ?? b.abstand_m ?? null, d = ab ?? grenzAbstand(p, b); return { b, ab, ...ORT.baumLage(b.richtung_grad, d ?? 5) }; });
+    const rBaum = Math.max(5, ...lage.map((l) => Math.hypot(l.x, l.y)));
+    const ich = hin.pos ? ORT.lokal(p.lat, p.lon, hin.pos.lat, hin.pos.lon) : null, dIch = ich ? Math.hypot(ich.x, ich.y) : null;
+    const V = Math.min(Math.max(rBaum * 1.15, dIch != null ? dIch * 1.12 : 0), Math.max(40, rBaum * 2.5));   // Sichtweite in m
+    const mx = w / 2, my = h / 2, R = Math.min(w, h) / 2 - 22, sk = R / V;
+    const B = (x, y) => ({ x: mx + (x * co - y * so) * sk, y: my - (y * co + x * so) * sk });     // Ost/Nord (m) → Bild, gedreht
+    // Ringe alle 5 bzw. 10 m
+    const ring = V > 40 ? 20 : V > 20 ? 10 : 5;
+    ctx.strokeStyle = txt2; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.globalAlpha = .6;
+    for (let r = ring; r <= V; r += ring) { ctx.beginPath(); ctx.arc(mx, my, r * sk, 0, 2 * Math.PI); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // Norden am Rand
+    const n = B(0, V * 0.97); ctx.fillStyle = txt; ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("N", n.x, n.y);
+    // Bäume mit Nummer (Schrift bleibt aufrecht)
+    for (const l of lage) {
+      const q = B(l.x, l.y), r = l.b.bhd_cm != null ? Math.max(4, l.b.bhd_cm / 200 * sk * 5) : 5, fa = artFarbe(l.b.baumart);
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI);
+      if (l.ab != null) { ctx.fillStyle = fa; ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 1; ctx.stroke(); }
+      else { ctx.globalAlpha = .3; ctx.fillStyle = fa; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([3, 2]); ctx.strokeStyle = fa; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
+      ctx.fillStyle = txt; ctx.font = "600 12px system-ui, sans-serif"; ctx.fillText(String(l.b.nr), q.x, q.y - r - 8);
+    }
+    // Mitte
+    ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(mx - 10, my); ctx.lineTo(mx + 10, my); ctx.moveTo(mx, my - 10); ctx.lineTo(mx, my + 10); ctx.stroke();
+    ctx.fillStyle = txt; ctx.font = "12px system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.fillText(kurs != null ? "oben = Blickrichtung" : "oben = Norden", mx, 4);
+    ctx.textBaseline = "alphabetic";
+    if (!ich) { ctx.font = "13px system-ui, sans-serif"; ctx.fillText("Warte auf GPS …", mx, h - 8); return; }
+    // du: am Rand, wenn weiter weg als die Sichtweite
+    const weit = dIch > V * 0.97, f = weit ? V * 0.97 / dIch : 1, du = B(ich.x * f, ich.y * f);
+    const pfeil = (von, nach, breit, farbeP, kurzM) => {
+      const dx = nach.x - von.x, dy = nach.y - von.y, L = Math.hypot(dx, dy); if (L < 14) return;
+      const ux = dx / L, uy = dy / L, ende = Math.min(L - (kurzM || 0), Math.max(L * 0.8, L - 18)), ex = von.x + ux * ende, ey = von.y + uy * ende, k = breit * 2.4;
+      ctx.strokeStyle = farbeP; ctx.lineWidth = breit; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(von.x + ux * 10, von.y + uy * 10); ctx.lineTo(ex - ux * k * 0.6, ey - uy * k * 0.6); ctx.stroke();
+      ctx.fillStyle = farbeP; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux * k * 1.4 - uy * k, ey - uy * k * 1.4 + ux * k); ctx.lineTo(ex - ux * k * 1.4 + uy * k, ey - uy * k * 1.4 - ux * k); ctx.closePath(); ctx.fill();
+      ctx.lineCap = "butt";
+    };
+    const erster = lage[0];
+    if (erster) pfeil(du, B(erster.x, erster.y), 3, txt, 10);       // klein: zu Baum 1
+    pfeil(du, { x: mx, y: my }, 8, gold, 8);                        // groß: zur Mitte
+    ctx.beginPath(); ctx.arc(du.x, du.y, 9, 0, 2 * Math.PI); ctx.fillStyle = blau; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.fillStyle = txt; ctx.font = "700 13px system-ui, sans-serif"; ctx.fillText(weit ? `du (${fmt(dIch, 0)} m)` : "du", du.x, du.y + (du.y > my ? 24 : -16));
   }
   $("hin-oeffnen").addEventListener("click", () => { const p = hin.p; if (!p) return; blattVerbergen(blaetter.hin); punktZeigen(p.id); });
   $("hin-maps").addEventListener("click", () => inMaps(hin.p));
@@ -7082,8 +7130,12 @@ const ORT = (() => {
     const nahe = gezaehlt.map((t) => ({ t, d: MESSUNG.richtungsAbstand(t.richtung_grad, mitte) }))
       .filter((x) => x.d < SCHON_GEZAEHLT_GRAD).sort((a, c) => a.d - c.d);
     if (nahe.length && !suchen) {
-      const txt = nahe.slice(0, 2).map((x) => `Nr. ${x.t.nr} ${x.t.baumart}`).join(", ") + " schon gezählt";
       ctx.font = "700 16px system-ui, sans-serif"; ctx.textBaseline = "bottom";
+      // nächster Baum zuerst; Antippen trägt ihn nach. Passt der Text nicht, wird er kürzer
+      const n0 = nahe[0].t, n1 = nahe[1] ? nahe[1].t : null;
+      const txt = [`Nr. ${n0.nr} ${n0.baumart} schon gezählt` + (n1 ? ` (daneben Nr. ${n1.nr})` : "") + " – antippen: nachtragen",
+        `Nr. ${n0.nr} ${n0.baumart} schon gezählt – antippen: nachtragen`, `Nr. ${n0.nr} gezählt – antippen: nachtragen`]
+        .find((t, i, l) => i === l.length - 1 || ctx.measureText(t).width <= b - 16);
       const tw = ctx.measureText(txt).width, tx = Math.max(x0, x0 + b / 2 - tw / 2);
       ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.fillRect(tx - 8, y - 36, tw + 16, 26);
       ctx.fillStyle = "#fff"; ctx.fillText(txt, tx, y - 14);
@@ -7121,7 +7173,7 @@ const ORT = (() => {
     r = kam.richtung;
     if (!kam.offen || !(kam.modus === "zaehlen" || kam.modus === "nach") || !kam.stream) return;
     if (kam.modus === "zaehlen") kam.besucht.add(Math.floor(r / 10) % 36);
-    const neu = () => { kam.richtungZeit = performance.now(); kam.richtungTimer = 0; zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); if (kam.modus === "nach") nachText(); else messText(); };
+    const neu = () => { kam.richtungZeit = performance.now(); kam.richtungTimer = 0; zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); if (kam.modus === "nach") { nachFolgen(); nachText(); } else messText(); };
     if (performance.now() - kam.richtungZeit > 80) neu();
     else if (!kam.richtungTimer) kam.richtungTimer = setTimeout(neu, 90);   // letzte Lage auf jeden Fall zeichnen
   }
@@ -7500,20 +7552,19 @@ const ORT = (() => {
     return Math.hypot(ox - ax - t * (bx - ax), oy - ay - t * (by - ay));
   }
   overlay.addEventListener("pointerdown", (ev) => {
-    if (!kam.angehalten && kam.modus === "zaehlen" && kam.richtung != null && kam.geo && aktPunkt()) {   // Tipp auf die Richtungsleiste
+    if (!kam.angehalten && (kam.modus === "zaehlen" || kam.modus === "nach") && kam.richtung != null && kam.geo && aktPunkt()) {
+      // Tipp auf eine Nummer in der Richtungsleiste oder auf „Nr. … schon gezählt“: diesen Baum nachtragen (BHD, Höhe)
       const rect = overlay.getBoundingClientRect(), box = kam.geo.box, ox = ev.clientX - rect.left, oy = ev.clientY - rect.top;
-      const x0 = 8, b = box.width - 16, h = LEISTE_H, y = box.height - h - 8;
-      if (oy >= y - 12 && oy <= y + h + 8) {
-        const r = (kam.richtung + (ox - x0 - b / 2) / b * 360 + 360) % 360, p = aktPunkt();
-        const t = daten.baeume.filter((x) => x.punktId === p.id && x.richtung_grad != null)
+      const x0 = 8, b = box.width - 16, h = LEISTE_H, y = box.height - h - 8, p = aktPunkt();
+      let t = null;
+      if (oy >= y - 4 && oy <= y + h + 8) {
+        const r = (kam.richtung + (ox - x0 - b / 2) / b * 360 + 360) % 360;
+        const n = daten.baeume.filter((x) => x.punktId === p.id && x.richtung_grad != null)
           .map((x) => ({ x, d: MESSUNG.richtungsAbstand(x.richtung_grad, r) })).sort((a, c) => a.d - c.d)[0];
-        if (t && t.d < 15) {
-          const um = ((t.x.richtung_grad - kam.richtung) % 360 + 540) % 360 - 180;
-          melde(`Nr. ${t.x.nr} · ${t.x.baumart} · ${t.x.zaehlung === 1 ? "zählt" : "Grenzbaum"} · ${t.x.richtung_grad}° – ` +
-            (Math.abs(um) < 2 ? "genau vor dir." : `${fmt(Math.abs(um), 0)}° nach ${um > 0 ? "rechts" : "links"} drehen.`));
-        }
-        return;
-      }
+        if (n && n.d < 15) t = n.x;
+      } else if (kam.modus === "zaehlen" && oy >= y - 40 && oy < y - 4 && Math.abs(ox - box.width / 2) < box.width * 0.45) t = baumVorDir(p, SCHON_GEZAEHLT_GRAD);
+      if (t) { ev.preventDefault(); vib(15); nachZu(t.id); return; }
+      if (oy >= y - 4 && oy <= y + h + 8) return;
     }
     if (!kam.angehalten || !kam.geo) return;
     const bedarf = tapBedarf(); if (!bedarf) return;
@@ -7831,7 +7882,7 @@ const ORT = (() => {
   const feldZeigen = (id, text, aktiv) => { $(id).querySelector("strong").textContent = text || "–"; $(id).setAttribute("aria-pressed", String(aktiv)); };
 
   /* ----- BHD und Höhe nachtragen: gezählte Bäume der Reihe nach ----- */
-  const nach = { liste: [], i: 0, id: null, feld: "bhd", bhd: "", hoehe: "", frisch: {}, direkt: false };
+  const nach = { liste: [], i: 0, id: null, feld: "bhd", bhd: "", hoehe: "", frisch: {}, direkt: false, vorn: null };
   function nachGehe(i) {
     nach.i = Math.max(0, Math.min(i, nach.liste.length)); nach.id = nach.liste[nach.i] || null; nach.feld = "bhd";
     const b = daten.baeume.find((x) => x.id === nach.id);
@@ -7839,14 +7890,41 @@ const ORT = (() => {
     nach.hoehe = b && b.hoehe_m != null ? String(b.hoehe_m).replace(".", ",") : "";
     nach.frisch = { bhd: true, hoehe: true };
   }
-  function nachStart(direkt) {
+  function nachStart(direkt, zielId) {
     const p = aktPunkt(); if (!p) return false;
     const bs = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
     if (!bs.length) { melde("Erst Bäume zählen, dann BHD nachtragen."); return false; }
     nach.liste = bs.map((b) => b.id); nach.direkt = !!direkt;
-    const erster = bs.findIndex((b) => b.bhd_cm == null);
-    nachGehe(erster >= 0 ? erster : 0);
+    const vorn = zielId || (baumVorDir(p, SCHON_GEZAEHLT_GRAD) || {}).id;      // Baum, auf den das Handy zeigt (Nummer im Kamerabild)
+    const erster = vorn ? bs.findIndex((b) => b.id === vorn) : bs.findIndex((b) => b.bhd_cm == null);
+    nachGehe(erster >= 0 ? erster : 0); nach.vorn = vorn || null;
     return true;
+  }
+  /** gezählter Baum des Punkts, auf den das Handy gerade zeigt (Kompass, höchstens grad Grad daneben) */
+  function baumVorDir(p, grad) {
+    if (!p || kam.richtung == null) return null;
+    const t = daten.baeume.filter((b) => b.punktId === p.id && b.richtung_grad != null)
+      .map((b) => ({ b, d: MESSUNG.richtungsAbstand(b.richtung_grad, kam.richtung) })).sort((a, c) => a.d - c.d)[0];
+    return t && t.d < grad ? t.b : null;
+  }
+  /** Nachtragen: zeigt das Handy auf einen anderen gezählten Baum, springt die Eingabe zu ihm (nur ohne getippte, ungespeicherte Werte) */
+  function nachFolgen() {
+    if (kam.modus !== "nach") return;
+    const p = aktPunkt(), b = baumVorDir(p, 5);
+    if (!b) { if (!baumVorDir(p, SCHON_GEZAEHLT_GRAD)) nach.vorn = null; return; }
+    if (b.id === nach.vorn) return;                    // erst ein neu angepeilter Baum springt (sonst nähme „Weiter“ nichts an)
+    nach.vorn = b.id;
+    const i = nach.liste.indexOf(b.id);
+    if (i >= 0 && i !== nach.i && nach.frisch.bhd && nach.frisch.hoehe) { nachGehe(i); vib(10); }
+  }
+  /** Nachtragen für einen bestimmten Baum öffnen (Tipp auf seine Nummer im Kamerabild) */
+  async function nachZu(id) {
+    if (kam.modus === "nach") {
+      if (!(await nachSpeichern())) return;
+      const i = nach.liste.indexOf(id); if (i >= 0) nachGehe(i);
+      nachText(); zeichneOverlay(); return;
+    }
+    if (kam.modus === "zaehlen" && nachStart(false, id)) { kam.modus = "nach"; anhalten(false); }
   }
   function nachText() {
     const b = daten.baeume.find((x) => x.id === nach.id), p = aktPunkt(), n = nach.liste.length;
@@ -7861,7 +7939,7 @@ const ORT = (() => {
         const um = ((b.richtung_grad - kam.richtung) % 360 + 540) % 360 - 180;
         t += Math.abs(um) < 5 ? " · vor dir" : ` · ${fmt(Math.abs(um), 0)}° nach ${um > 0 ? "rechts" : "links"}`;
       }
-      t += ". BHD in cm tippen, Höhe nur wo gemessen.";
+      t += ". BHD in cm tippen, Höhe nur wo gemessen. Anderer Baum: Handy auf ihn richten oder seine Nummer unten antippen.";
     }
     $("k-nach-text").textContent = t;
     $("k-nach-weiter").disabled = !b; $("k-nach-weiter").textContent = b && nach.i === n - 1 ? "Speichern ✓" : "Weiter ›";
