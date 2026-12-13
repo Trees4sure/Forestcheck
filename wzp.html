@@ -3552,7 +3552,7 @@ const MEHRBILD = (() => {
   const SCHLUESSEL = "wzp.test.mb.v1";
   const SCHEMA = 1;
   const VERSIONSNUMMER = "1.32.2_FC";
-  const VERSION = "ForestCheck Test MB1 · " + VERSIONSNUMMER;
+  const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -9753,8 +9753,7 @@ $("kopf-verfahren").textContent = !p ? "" :
   document.querySelectorAll('[data-tabelle="zaehlung"]').forEach((tb) => tb.replaceChildren(...[10, 20, 30, 40].map((g) =>
     el("tr", {}, el("th", { scope: "row", text: String(g) }),
       ...WZP.ZAEHLFAKTOREN.map((k) => el("td", { class: "zahl", text: "≈ " + fmt(g / k, Number.isInteger(g / k) ? 0 : 1) }))))));
-  $("kopf-version").textContent = VERSIONSNUMMER;
-  $("mb-version-mobil").textContent = VERSIONSNUMMER;
+  $("kopf-version").textContent = VERSIONSNUMMER;  
   $("hilfe-auf").setAttribute("aria-label", "Handbuch öffnen – " + VERSION);
   function netz() { $("netzstatus").textContent = navigator.onLine ? "" : "offline"; }
   window.addEventListener("online", netz); window.addEventListener("offline", netz); netz();
