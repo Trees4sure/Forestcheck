@@ -1,7 +1,8 @@
+
 {
-  "name": "ForestCheck – WZP Test MB1 · 1.32.2_FC",
-  "short_name": "WZP Test",
-  "description": "Winkelzählprobe mit experimenteller Mehrbildmessung und separatem Testspeicher",
+  "name": "ForestCheck",
+  "short_name": "ForestCheck",
+  "description": "Forstliche Stichprobenverfahren",
   "lang": "de",
   "start_url": "./wzp.html",
   "scope": "./",
