@@ -4976,6 +4976,11 @@ const MEHRBILD = (() => {
   function zeichneAktuellenPunkt() {
     const karte = $("aktueller-punkt");
     const p = daten.punkte.find((x) => x.id === aktuellerPunkt);
+    const vfKopf = WZP.verfahren(p);
+$("kopf-verfahren").textContent = !p ? "" :
+  vfKopf === "sechs" ? `${WZP.nBaeume(p)}-Baum` :
+  vfKopf === "kreis" ? "Probekreis" :
+  "WZP";
     $("leer-punkt").hidden = !!p;
     $("kopf-punkt").hidden = !p;
     if (!p) { karte.hidden = true; return; }
