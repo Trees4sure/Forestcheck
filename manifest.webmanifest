@@ -1,7 +1,7 @@
 {
-  "name": "WZP – Winkelzählprobe",
-  "short_name": "WZP",
-  "description": "Winkelzählprobe im Bestand erfassen und auswerten",
+  "name": "ForestCheck – WZP Test MB1 · 1.32.0_FC",
+  "short_name": "WZP Test",
+  "description": "Winkelzählprobe mit experimenteller Mehrbildmessung und separatem Testspeicher",
   "lang": "de",
   "start_url": "./wzp.html",
   "scope": "./",

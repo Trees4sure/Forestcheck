@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handbuch – WZP-App</title>
+<title>Handbuch – WZP Test · 1.32.0_FC</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -83,13 +83,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>WZP-App 1.32.0</small></h1>
+  <h1>Handbuch <small>WZP Test · 1.32.0_FC</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.32.0</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP Test · 1.32.0_FC</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -266,6 +266,10 @@
   <p>„BHD nachtragen“ und „Höhe“ gehen wie bei der WZP.</p>
 
   <h3 id="nachtragen">BHD und Höhen nachtragen</h3>
+  <p><strong>Test MB1</strong> ergänzt bei der Winkelzählprobe das Feld „Rinde“. Miss vom Probepunkt bis zur vorderen Stammoberfläche auf 1,30 m Höhe.
+    Trage die <strong>waagerechte</strong> Strecke in Metern ein. Bei geneigtem Strahl verwende den Horizontalwert des Messgeräts oder rechne die Strecke vorab um.
+    Der optische BHD erscheint als Vorschlag, sofern beim Zählen ein stabiler Winkel vorlag. Gib unter „BHD“ den Kluppwert ein oder lasse das Feld leer.
+    „Weiter“ oder „Fertig“ speichert beide Angaben getrennt. Die Entfernung kann auch allein gespeichert werden.</p>
   <ul>
     <li>Direkt im Kamera-Relaskop: Zeigt das Handy auf einen gezählten Baum, steht unten „Nr. … schon gezählt – antippen: nachtragen“.
       Antippen (oder die Nummer in der Richtungsleiste) öffnet BHD und Höhe genau für diesen Baum.</li>
@@ -324,9 +328,17 @@
     <li>Bei n Bäumen und Probekreis den Laser-Abstand einfach ins Feld „Abstand bis Rinde“ tippen.</li>
   </ul>
 
-  <h3 id="kanten">Kanten erkennen (Versuch)</h3>
-  <p>Die App sucht auf Höhe des Kreuzes die nächsten Stammkanten (türkise Striche) und färbt den Spalt: orange = breiter, gelb gestrichelt = etwa gleich, grau = schmaler,
-    dazu das Verhältnis (z. B. 1,32×). Nur ein Hinweis – gezählt wird mit den Knöpfen. Abschalten: Einstellungen → Versuche.</p>
+  <h3 id="kanten">Stammkanten über mehrere Bilder erkennen</h3>
+  <p>Kalibriere die Kamera für dieses Gerät. Wähle eine Winkelzählprobe und visiere die Stammmitte auf 1,30 m Höhe an.
+    Bleibe am Probepunkt und halte das Telefon etwa eine Sekunde ruhig. Die gelben Spaltmarken geben den gewählten Zählfaktor vor.
+    Türkise Striche kennzeichnen die geschätzten Ränder. Liegen beide wirklich auf der Außenrinde, lies das Verhältnis ab.
+    1,32× bedeutet, dass der Stamm unter einem um 32 % größeren Winkel erscheint als der Spalt. „4 B.“ steht für vier passende Bilder.</p>
+  <p>Der Spalt wird orange bei einem Verhältnis über 1,05, grau unter 0,95 und gelb gestrichelt dazwischen. Die Entscheidung bleibt bei dir.
+    Bei „Zählt“ oder „Grenzbaum“ speichert die App die Messwerte oder den Grund für eine fehlende Schätzung. Die App speichert dafür keine Fotos.
+    Ein stabiler Wert kann auch an zwei Ästen entstehen. Prüfe deshalb die Striche am Stamm. Abschalten kannst du die Erkennung unter „Einstellungen“ und „Versuche“.</p>
+  <p>Unter „Daten“ findest du die Offline-Prüfung und die Baum-CSV mit den Zusatzspalten <code>mb_</code>.
+    Die Testfassung besitzt einen eigenen lokalen Speicher. Sicherungen aus anderen Fassungen können unter „Importieren“ eingelesen werden.
+    Bei gleicher Kombination aus Bestand und Punktnummer werden Testdaten ersetzt. Vorher sichern.</p>
 </section>
 <section class="kapitel" id="zusaetze">
   <h2>4 Zusätze am Punkt</h2>
@@ -410,6 +422,9 @@
     <li>Gemischte Verfahren: eigene Tabelle je Verfahren (Punkte, G, N, dg).</li>
   </ul>
   <h3 id="hoehenkurve">Höhenkurve</h3>
+  <p>Die Grafik im Bestandsheft zeichnet jede Kurve im Durchmesserbereich ihrer Messpaare. Für die Berechnung einer fehlenden Höhe bleiben
+    gültige Schätzungen auch außerhalb dieses Bereichs möglich. Bei Schätzungen über 70 m, bis 1,30 m oder ohne endlichen Zahlenwert prüft die App
+    die gemeinsame Kurve. Ohne gültige Höhe bleiben die betroffenen Kennwerte offen.</p>
   <p>Je Baumart <span class="formel">h = 1,3 + a · exp(−b / BHD)</span> (<a href="#lit-michailoff">Michailoff</a>) aus den gemessenen Höhen; ohne genug Höhen die Kurve aller Arten.</p>
   <h3 id="oberhoehe">Oberhöhe H100</h3>
   <p>Mittlere Höhe der 100 stärksten Stämme je ha (<a href="#lit-albert">Albert et al. 2024</a>), aus den aufgenommenen Bäumen: nach BHD absteigend, je Baum mit seinen Stämmen/ha,

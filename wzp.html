@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>WZP – Winkelzählprobe</title>
+<title>ForestCheck · WZP Test MB1 · 1.32.0_FC</title>
 <!--
   WZP-App – eine einzige Datei mit HTML, CSS und JavaScript.
 
@@ -47,7 +47,7 @@
     --abstand: 1rem;
     --rund: 16px;
     --kopf-h: 56px;
-    --nav-h: 64px;
+    --nav-h: calc(64px + env(safe-area-inset-bottom, 0px));
     --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: light dark;
   }
@@ -82,7 +82,7 @@
   html { font-size: 106.25%; height: 100%; overflow: hidden; }   /* sonst machen breite Tabellen die ganze Seite am Handy breiter als den Bildschirm */
   body {
     margin: 0; font-family: var(--schrift); background: var(--bg); color: var(--text); line-height: 1.45;
-    height: 100%; display: flex; flex-direction: column; overflow: hidden;
+    height: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
   }
   .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
@@ -95,7 +95,17 @@
   header.kopf h1 img { width: 34px; height: 34px; border-radius: 50%; background: #fff; }
   .kopf-zusatz { font-weight: 400; opacity: .85; }
   .kopf-logo { width: 34px; height: 34px; border-radius: 50%; flex: none; margin-left: -.2rem; }
-  @media (max-width: 420px) { .kopf-zusatz { display: none; } }
+  @media (max-width: 670px) { .kopf-zusatz { display: none; } }
+  #mb-version-mobil { display: none; }
+  @media (max-width: 480px) {
+    #mb-version-mobil { display: block; font-size: .64rem; }
+    header.kopf .test-marke { text-align: center; line-height: 1.15; border-radius: 9px; }
+    header.kopf { gap: .28rem; }
+    header.kopf .chip { min-width: 0; padding-inline: .45rem; }
+    header.kopf .kopf-hilfe { padding-inline: .4rem; min-width: 42px; justify-content: center; }
+    #kopf-version { display: none; }
+  }
+  @media (max-width: 360px) { .kopf-logo { display: none; } }
   .kopf-knopf { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .kopf-knopf:hover { background: rgba(255,255,255,.12); }
@@ -187,11 +197,17 @@
   /* Navigation unten */
   nav.unten {
     flex: none; height: var(--nav-h); display: flex; background: var(--fl); border-top: 1px solid var(--rand);
-    padding-bottom: env(safe-area-inset-bottom); z-index: 6;
+    margin-top: auto; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 6;
   }
   nav.unten button {
     flex: 1 1 0; min-width: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-2); padding: .3rem .1rem;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; cursor: pointer;
+  }
+  /* Unveränderte Bereichssymbole aus main, auch bei schmalen Android-Displays unten. */
+  @media (max-width: 380px) {
+    nav.unten button { font-size: clamp(.62rem, 3.1vw, .7rem); }
+    header.kopf h1 { gap: .15rem; }
+    header.kopf .test-marke { font-size: .68rem; margin-left: .1rem; padding: .12rem .32rem; }
   }
   nav.unten button .ic { width: 26px; height: 26px; padding: 2px 14px; box-sizing: content-box; border-radius: 999px; transition: background .15s; }
   nav.unten button[aria-current="page"] { color: var(--akzent); font-weight: 700; }
@@ -479,6 +495,17 @@
   .kamera button.k-wert { flex: 1 1 8rem; min-height: 52px; font-size: 1rem; text-align: left; padding: .2rem .7rem; background: #000; border-color: #666; }
   .kamera button.k-wert strong { font-size: 1.45rem; margin: 0 .25rem; font-variant-numeric: tabular-nums; }
   .kamera button.k-wert[aria-pressed="true"] { background: #000; color: #fff; border: 2.5px solid #ffd400; }
+  .kamera #k-nach .k-wert { padding: .2rem .38rem; font-size: .86rem; }
+  .kamera #k-nach .k-wert strong { font-size: 1.12rem; }
+  #k-nach .k-wert[hidden] { display: none; }
+  #k-nach .k-messfelder { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  @media (min-width: 680px) { #k-nach .k-messfelder { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  #k-nach-mb { color: #9cecff; font-size: .86rem; }
+  @media (max-height: 780px) {
+    .kamera #k-nach .k-tasten button { min-height: 44px; padding-block: .2rem; }
+    .kamera #k-nach .k-wert { min-height: 44px; }
+    .kamera #k-nach { gap: .32rem; }
+  }
   .kamera .haken { color: #ddd; min-height: 40px; font-size: .9rem; }
   .haken[hidden], .feld[hidden] { display: none; }
   .zusatz-haken { align-items: flex-start; margin: .35rem 0; }
@@ -627,7 +654,7 @@
 </style>
 <script>
   /* Hell oder dunkel nach Wahl auf diesem Gerät (sonst wie das Handy), vor dem ersten Zeichnen */
-  try { const m = (JSON.parse(localStorage.getItem("wzp.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
+  try { const m = (JSON.parse(localStorage.getItem("wzp.test.mb.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
 </script>
 </head>
 <body>
@@ -637,7 +664,7 @@
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
   <img class="kopf-logo" src="icons/logo-96.png" alt="" width="34" height="34" onerror="this.remove()">
-  <h1>WZP <span class="kopf-zusatz">Winkelzählprobe</span><span class="test-marke" id="test-marke" hidden>Test</span></h1>
+  <h1>WZP <span class="kopf-zusatz">Winkelzählprobe</span><span class="test-marke" id="test-marke">Test MB1<small id="mb-version-mobil"></small></span></h1>
   <button type="button" class="chip" id="kopf-punkt" aria-controls="seitenleiste" hidden></button>
   <span class="status" id="netzstatus" aria-live="polite"></span>
   <button type="button" class="kopf-hilfe" id="hilfe-auf" aria-controls="handbuch" aria-expanded="false" aria-label="Handbuch">
@@ -917,8 +944,11 @@
     <h2 id="h-daten">Daten sichern und laden</h2>
     <div class="karte">
       <h3>Sicherung (eine Datei)</h3>
+      <p class="hinweis"><strong>Test MB1 · 1.32.0_FC</strong> hat einen eigenen Speicher. Eine vorhandene JSON-Sicherung lässt sich unter „Importieren“ einlesen.
+        Dabei werden gleichnamige Bestände mit gleicher Punktnummer im Testspeicher ersetzt.</p>
+      <p id="mb-offline" class="hinweis" role="status">Die Offline-Fassung wird geprüft …</p>
       <p id="s-stand" aria-live="polite"></p>
-      <p class="hinweis">Alles in einer Datei (<code>wzp_sicherung_….json</code>). Zurückholen unter „Importieren“.</p>
+      <p class="hinweis">Alles in einer Datei (<code>wzp_test_mb1_sicherung_….json</code>). Zurückholen unter „Importieren“.</p>
       <div class="knopfzeile">
         <button type="button" class="haupt" id="s-sichern">Sicherung jetzt …</button>
       </div>
@@ -1042,7 +1072,7 @@
       </div>
       <h3 style="margin-top:1.2rem">Versuche</h3>
       <p class="hinweis">Was hier aus ist, erscheint weder im Kamera-Relaskop noch in der Hilfe.</p>
-      <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten im Spalt erkennen (färbt den Spalt)</label>
+      <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen (MB1)</label>
       <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
       <label class="haken"><input type="checkbox" id="e-laser"> Laser am Handy verwenden</label>
       <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
@@ -1052,7 +1082,11 @@
       </div>
     </div>
     <div class="karte" data-versuch="kanten">
-      <h3>Kantenerkennung prüfen (Versuch)</h3>
+      <h3>Mehrbildmessung prüfen</h3>
+      <p class="hinweis">Vom Probepunkt auf 1,30 m zielen und das Handy kurz ruhig halten. Türkise Linien zeigen die erkannten Ränder.
+        Die Zahl hinter dem Breitenverhältnis gibt die stabilen Bilder an. Du entscheidest, ob der Baum zählt.</p>
+      <p class="hinweis">Unter „BHD nachtragen“ kannst du die waagerechte Entfernung bis zur Rinde ergänzen.
+        Die optische Schätzung bleibt getrennt vom Kluppwert und erscheint in der Baum-CSV unter <code>mb_bhd_cm</code>.</p>
       <p class="hinweis">Bei jedem Druck auf „Zählt“ oder „Grenzbaum“ im Kamera-Relaskop merkt sich die App, was die Kantenerkennung
         in diesem Moment meinte (nur Zahlen, kein Bild). Hier steht, wie oft Hinweis und Knopf übereinstimmten.</p>
       <p id="kb-text" aria-live="polite"></p>
@@ -1658,7 +1692,9 @@
     <p class="k-hinweis" id="k-hinweis" aria-live="polite"></p>
     <div class="k-frage-bild" id="k-frage-bild" hidden>
       <ul id="k-frage-wzp">
-        <li>Stamm in 1,3 m Höhe in die Bildmitte, zwischen die zwei Linien (Spalt).</li>
+        <li>Am Probepunkt bleiben, die Stammmitte in 1,30 m Höhe anpeilen und kurz ruhig halten.</li>
+        <li>Test MB1 zeigt bei stabiler Messung zwei türkise Stammränder. Beim Zählen wird der Winkel gespeichert.
+          Unter „BHD nachtragen“ kannst du die waagerechte Entfernung bis zur Rinde ergänzen.</li>
         <li><strong>Breiter</strong> als der Spalt → „Zählt (1)“.</li>
         <li><strong>Genau gleich</strong> breit → „Grenzbaum (½)“, danach am besten „Grenzbaum prüfen“ (Maßband).</li>
         <li><strong>Schmaler</strong> → nichts drücken, weiterdrehen.</li>
@@ -1728,11 +1764,13 @@
   </div>
   <div class="k-feld" id="k-nach" hidden>
     <p class="k-ergebnis" id="k-nach-text" aria-live="polite"></p>
-    <div class="k-zeile">
+    <div class="k-zeile k-messfelder">
       <button type="button" class="k-wert" id="k-nach-bhd" aria-pressed="true">BHD<strong>–</strong>cm</button>
       <button type="button" class="k-wert" id="k-nach-umfang" aria-pressed="false" title="Umfang in 1,3 m mit dem Maßband – die App rechnet BHD = Umfang : π">Umfang<strong>–</strong>cm</button>
       <button type="button" class="k-wert" id="k-nach-hoehe" aria-pressed="false">Höhe<strong>–</strong>m</button>
+      <button type="button" class="k-wert" id="k-nach-rinde" aria-pressed="false" aria-describedby="k-nach-mb" hidden>Rinde<strong>–</strong>m</button>
     </div>
+    <p class="k-ergebnis" id="k-nach-mb" aria-live="polite"></p>
     <div class="k-tasten" id="k-nach-tasten"></div>
     <div class="k-zeile">
       <button type="button" id="k-nach-zurueck" class="klein">‹ Zurück</button>
@@ -2060,17 +2098,23 @@ const WZP = (function () {
   /** Höhenkurve nach Michailoff: h = 1,3 + a · exp(−b / d), d in cm.
       Linear lösbar: ln(h − 1,3) = ln a − b · (1/d). Gibt null, wenn zu wenige Paare. */
   function hoehenkurveAnpassen(paare) {
-    const p = paare.filter((x) => x.d > 0 && x.h > 1.3);
+    const p = paare.filter((x) => Number.isFinite(x.d) && x.d > 0 && x.h > 1.3 && x.h <= 70);
     if (p.length < HK_MIN_PAARE) return null;
     const xs = p.map((x) => 1 / x.d), ys = p.map((x) => Math.log(x.h - 1.3));
     const mx = mittel(xs), my = mittel(ys);
     let sxx = 0, sxy = 0;
     for (let i = 0; i < p.length; i++) { sxx += (xs[i] - mx) ** 2; sxy += (xs[i] - mx) * (ys[i] - my); }
     if (sxx < 1e-15) return null;              // alle BHD gleich → keine Kurve
-    const steigung = sxy / sxx;
-    return { a: Math.exp(my - steigung * mx), b: -steigung, n: p.length };
+    const steigung = sxy / sxx, a = Math.exp(my - steigung * mx);
+    if (!Number.isFinite(steigung) || !Number.isFinite(a) || !(a > 0)) return null;
+    return { a, b: -steigung, n: p.length };
   }
-  function hoeheAusKurve(kurve, bhdCm) { return 1.3 + kurve.a * Math.exp(-kurve.b / bhdCm); }
+  function hoeheAusKurve(kurve, bhdCm) {
+    if (!kurve || !Number.isFinite(bhdCm) || !(bhdCm > 0)) return null;
+    const h = 1.3 + kurve.a * Math.exp(-kurve.b / bhdCm);
+    // Keine auf 70 m gekappten Ersatzwerte. Unbrauchbare Vorhersage als fehlend behandeln.
+    return Number.isFinite(h) && h > 1.3 && h <= 70 ? h : null;
+  }
 
   /** Höhenkurven eines Bestands: je Baumart und eine gemeinsame („alle“) als Ersatz. */
   function hoehenkurven(baeume) {
@@ -2086,11 +2130,13 @@ const WZP = (function () {
 
   /** Höhe eines Baums: gemessen, sonst Kurve der Art, sonst gemeinsame Kurve, sonst null. */
   function hoeheFuer(baum, kurven) {
-    if (baum.hoehe_m != null) return { h: baum.hoehe_m, quelle: "gemessen" };
+    if (baum.hoehe_m != null) return baum.hoehe_m >= 1.3 && baum.hoehe_m <= 70
+      ? { h: baum.hoehe_m, quelle: "gemessen" } : { h: null, quelle: "" };
     if (baum.bhd_cm == null) return { h: null, quelle: "" };
-    const k = kurven.jeArt[baum.baumart] || kurven.alle;
-    if (!k) return { h: null, quelle: "" };
-    return { h: hoeheAusKurve(k, baum.bhd_cm), quelle: kurven.jeArt[baum.baumart] ? "kurve_art" : "kurve_alle" };
+    const art = hoeheAusKurve(kurven.jeArt[baum.baumart], baum.bhd_cm);
+    if (art != null) return { h: art, quelle: "kurve_art" };
+    const alle = hoeheAusKurve(kurven.alle, baum.bhd_cm);
+    return { h: alle, quelle: alle == null ? "" : "kurve_alle" };
   }
 
   /* ----- Weitere Verfahren am Punkt (statt Winkelzählprobe) -----
@@ -2749,7 +2795,7 @@ const MESSUNG = (function () {
       Geglättet (Kasten ±r), Gefälle g[x] = p[x+r] − p[x−r]. Von der Mitte nach links und rechts die erste deutliche
       Kante (|g| ≥ Schwelle und örtlich größte). Schwelle = max(4 · Median |g|, 8). Beide Kanten müssen entgegengesetzt
       sein (Stamm heller oder dunkler als beide Seiten). Ergebnis in Pixeln des Profils. */
-  function stammKanten(profil, mitte, maxHalb) {
+  function stammKanten(profil, mitte, maxHalb, robust = false) {
     const n = profil.length, r = Math.max(2, Math.round(n / 300)), i0 = Math.round(mitte);
     if (!(i0 > 2 * r && i0 < n - 2 * r)) return { grund: "Bildmitte fehlt" };
     const sm = new Float64Array(n);
@@ -2764,9 +2810,13 @@ const MESSUNG = (function () {
     const schwelle = Math.max(4 * betr[betr.length >> 1], 8);
     const suche = (rl) => {
       const grenze = rl < 0 ? Math.max(2 * r + 1, i0 - maxHalb) : Math.min(n - 2 * r - 2, i0 + maxHalb);
+      let mindest = schwelle;
+      // Schwache interne Borkenrisse vor einer kräftigen Außenkante unterdrücken.
+      if (robust) for (let i = i0 + rl; rl < 0 ? i >= grenze : i <= grenze; i += rl)
+        mindest = Math.max(mindest, 0.4 * Math.abs(g[i]));
       for (let i = i0 + rl; rl < 0 ? i >= grenze : i <= grenze; i += rl) {
         const a = Math.abs(g[i]);
-        if (a >= schwelle && a >= Math.abs(g[i - 1]) && a >= Math.abs(g[i + 1])) return i;
+        if (a >= mindest && a >= Math.abs(g[i - 1]) && a >= Math.abs(g[i + 1])) return i;
       }
       return null;
     };
@@ -2777,7 +2827,7 @@ const MESSUNG = (function () {
     const fein = (i) => { const a0 = Math.abs(g[i - 1]), a1 = Math.abs(g[i]), a2 = Math.abs(g[i + 1]), nn = a0 - 2 * a1 + a2;
       return nn < 0 ? i + 0.5 * (a0 - a2) / nn : i; };
     const fl = fein(l), fr = fein(re);
-    return { links: fl, rechts: fr, breite: fr - fl, staerke: Math.min(Math.abs(g[l]), Math.abs(g[re])) / schwelle, schwelle };
+    return { links: fl, rechts: fr, breite: fr - fl, pol: Math.sign(g[l]), staerke: Math.min(Math.abs(g[l]), Math.abs(g[re])) / schwelle, schwelle };
   }
 
   function hellKanten(profil, start) {
@@ -3362,15 +3412,144 @@ const ORT = (() => {
   function himmel(g) { return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(((g % 360) + 360) % 360 / 45) % 8]; }
   return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt, vorschlag, himmel };
 })();
+/* Mehrbildversuch MB1. Messwerte sind Zusatzdaten. WZP-Zählung, Grundfläche und
+   manuell gemessener BHD bleiben unabhängig von der optischen Schätzung. */
+const MEHRBILD = (() => {
+  const N = 7, MIN_STREIFEN = 5, MIN_BILDER = 4, FENSTER = 6, PAUSE_MS = 400;
+  const median = (a) => {
+    const s = a.slice().sort((x, y) => x - y), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  // Rechte und linke Kante sollen einen annähernd parallelen Verlauf haben.
+  // Robuste gemeinsame Neigung lässt auch eine leicht schiefe Aufnahme zu.
+  function streifen(rgba, w, h, spalt) {
+    if (!(w >= 32 && h >= N && h % N === 0 && spalt >= 6 && rgba.length === 4*w*h)) return null;
+    const hoehe = h / N, paare = [], mitte = (w - 1) / 2;
+    for (let j = 0; j < N; j++) {
+      const profil = new Float64Array(w);
+      for (let y = j * hoehe; y < (j + 1) * hoehe; y++) {
+        for (let x = 0, i = y * w * 4; x < w; x++, i += 4) {
+          profil[x] += (0.299 * rgba[i] + 0.587 * rgba[i+1] + 0.114 * rgba[i+2]) / hoehe;
+        }
+      }
+      const e = MESSUNG.stammKanten(profil, mitte, Math.floor(Math.min(0.47 * w, 4 * spalt)), true);
+      if (e.grund || e.breite < 7 || e.links >= mitte || e.rechts <= mitte) continue;
+      paare.push({ x: (e.links + e.rechts) / 2 - mitte, y: (j - 3) * hoehe, b: e.breite, pol: e.pol });
+    }
+    if (paare.length < MIN_STREIFEN) return null;
+    const b0 = median(paare.map(p => p.b)), pol = median(paare.map(p => p.pol));
+    const a = paare.filter(p => p.pol === pol && Math.abs(p.b - b0) <= Math.max(2, 0.13*b0));
+    if (a.length < MIN_STREIFEN) return null;
+    const steigung = [];
+    a.forEach((p, i) => { for (const q of a.slice(i + 1)) steigung.push((q.x - p.x) / (q.y - p.y)); });
+    const m = median(steigung);
+    if (Math.abs(m) > 0.35) return null;
+    const x0 = median(a.map(p => p.x - m*p.y));
+    const gut = a.filter(p => Math.abs(p.x - m*p.y - x0) <= Math.max(2, 0.09*b0));
+    if (gut.length < MIN_STREIFEN || !gut.some(p => p.y === 0)) return null;
+    const b = median(gut.map(p => p.b)), x = median(gut.map(p => p.x - m*p.y));
+    if (Math.abs(x) > 0.35*b) return null;
+    return { x, b, pol, streifen: gut.length };
+  }
+
+  // x und b im ursprünglichen Videobild. Für die optische WZP bleibt der
+  // kalibrierte Spalt fest. Für den BHD wird der horizontale Winkel benötigt.
+  function bild(paar, skala, f, k, neigung) {
+    if (!paar || !(f > 0 && skala > 0 && k > 0)) return null;
+    const x = paar.x * skala, b = paar.b * skala;
+    const neig = Number.isFinite(neigung) ? neigung : null;
+    const c = Math.cos((neig || 0) * Math.PI / 180);
+    const winkel = (fokal) => MESSUNG.winkelZwischen(x-b/2, x+b/2, fokal);
+    return { ...paar, x, b, neig, v: winkel(f) / (2 * Math.asin(Math.sqrt(k) / 100)),
+      rad: c > 0.8 ? winkel(f*c) : null };
+  }
+
+  // Jede Auswertung gilt nur für das aktuelle Bild. Bei Zielverlust,
+  // Zeitlücke oder sprunghaftem Wechsel keine alte Breite weiterverwenden.
+  function serie() {
+    let a = [], zeit = null, bildNr = null;
+    function reset() { a = []; zeit = null; bildNr = null; }
+    function neu(p, jetzt, nr) {
+      if (!p) { reset(); return null; }
+      if (nr === bildNr && jetzt - zeit <= PAUSE_MS) return null;
+      const alt = a[a.length - 1];
+      if (alt && (jetzt - zeit > PAUSE_MS || jetzt < zeit || p.pol !== alt.pol ||
+          Math.abs(p.x - alt.x) > 0.35 * alt.b || Math.abs(p.b / alt.b - 1) > 0.22)) a = [];
+      zeit = jetzt; bildNr = nr;
+      a.push(p);
+      if (a.length > FENSTER) a.shift();
+      const v0 = median(a.map(e => e.v));
+      const gut = a.filter(e => Math.abs(e.v / v0 - 1) <= 0.08 && Math.abs(e.x - p.x) <= 0.45*p.b);
+      if (gut.length < MIN_BILDER || !gut.includes(p)) return null;
+      const v = median(gut.map(e => e.v)), b = median(gut.map(e => e.b));
+      const rad = gut.every(e => e.rad != null && (e.neig === null) === (p.neig === null)) ? median(gut.map(e => e.rad)) : null;
+      return { v, l: p.x - b/2, r: p.x + b/2, rad, anzahl: gut.length,
+        mad: median(gut.map(e => Math.abs(e.v - v))), zustand: v > 1.05 ? "breiter" : v < 0.95 ? "schmaler" : "grenz" };
+    }
+    return { neu, reset };
+  }
+
+  // Rohdaten bleiben auch erhalten, wenn die Kluppe später einen anderen
+  // BHD liefert. Aus dem Abstand bis zur Vorderseite folgt der Durchmesser
+  // für einen senkrechten Kreiszylinder. Kein Kluppergebnis geht hier ein.
+  const rund = (x, stellen = 8) => Number.isFinite(x) ? Number(x.toFixed(stellen)) : null;
+  const grenzen = {
+    mb_version: [1,1], mb_bilder: [0,FENSTER], mb_streifen: [0,N], mb_k: [0.001,1000],
+    mb_f_px: [1,1000000], mb_neigung_grad: [-90,90], mb_einzel_rad: [1e-8,Math.PI],
+    mb_winkel_rad: [1e-8,Math.PI], mb_mad_v: [0,10], mb_rinde_h_m: [0.5,60]
+  };
+  const status = ["stabil", "ohne_kante", "instabil", "unkalibriert", "ohne_winkel"];
+  function protokoll(e, s, f, k) {
+    return { mb_version: 1, mb_status: !f ? "unkalibriert" : !e ? "ohne_kante" : !s ? "instabil" : !s.rad ? "ohne_winkel" : "stabil",
+      mb_bilder: s?.anzahl || 0, mb_streifen: e?.streifen || 0, mb_f_px: rund(f, 2), mb_k: k,
+      mb_neigung_grad: rund(e?.neig, 3), mb_einzel_rad: rund(e?.rad), mb_winkel_rad: rund(s?.rad), mb_mad_v: rund(s?.mad) };
+  }
+  function bhd(abstand, rad) {
+    if (!(abstand >= 0.5 && abstand <= 60 && rad > 0 && rad < Math.PI)) return null;
+    return rund(MESSUNG.bhdAusLaser(abstand, rad)?.bhd_cm, 2);
+  }
+  const spalten = ["mb_status", ...Object.keys(grenzen), "mb_einzel_cm", "mb_bhd_cm"];
+  function ausgabe(b) {
+    const felder = { mb_status: b.mb_status || "" };
+    for (const name of Object.keys(grenzen)) {
+      const v = b[name];
+      // Das Zahlenfeld der App liest Dezimalstellen, keine Exponentialschreibweise.
+      felder[name] = CSV.zahl(Number.isFinite(v) && v !== 0 && Math.abs(v) < 1e-6 ? v.toFixed(8) : v);
+    }
+    felder.mb_einzel_cm = CSV.zahl(bhd(b.mb_rinde_h_m, b.mb_einzel_rad));
+    felder.mb_bhd_cm = CSV.zahl(bhd(b.mb_rinde_h_m, b.mb_winkel_rad));
+    return felder;
+  }
+  // Nur Rohdaten importieren. Abgeleitete BHD-Werte werden immer neu berechnet.
+  function einlesen(r, zahl) {
+    const b = {};
+    if (r.mb_status) {
+      if (!status.includes(r.mb_status)) throw new Error("mb_status ungültig");
+      b.mb_status = r.mb_status;
+    }
+    for (const [name, [lo, hi]] of Object.entries(grenzen)) {
+      if (r[name] == null || r[name] === "") continue;
+      const x = zahl(r[name]);
+      if (!(x >= lo && x <= hi) || (["mb_bilder","mb_streifen"].includes(name) && !Number.isInteger(x)))
+        throw new Error(name + " ungültig");
+      b[name] = x;
+    }
+    if ((b.mb_status === "stabil") !== (b.mb_winkel_rad != null) ||
+        (b.mb_status === "stabil" && !(b.mb_bilder >= MIN_BILDER && b.mb_streifen >= MIN_STREIFEN)))
+      throw new Error("Mehrbild-Werte unvollständig");
+    return b;
+  }
+  return { N, PAUSE_MS, streifen, bild, serie, protokoll, bhd, spalten, ausgabe, einlesen };
+})();
 /* </wzp-calc> */
 
 /* ---------- 3c. SPEICHER, CSV, OBERFLÄCHE ---------- */
 (function () {
   if (typeof document === "undefined") return;   // für Tests ohne Seite
-  const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
-  const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
+  const SCHLUESSEL = "wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.32.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSIONSNUMMER = "1.32.0_FC";
+  const VERSION = "ForestCheck Test MB1 · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
@@ -5438,7 +5617,7 @@ const ORT = (() => {
 
     if (e.punkteAnzahl < 2) ziel.append(el("p", { class: "warnung", text: "Für Streuung und Vertrauensbereich sind mindestens 2 Punkte nötig." }));
     if (e.unvollstaendigN) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigN} Punkt(en) fehlt bei mindestens einem Baum der BHD – Stammzahl, dg und Durchmesserverteilung des Bestands bleiben leer.` }));
-    if (e.unvollstaendigV) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigV} Punkt(en) fehlt eine Höhe, die auch die Höhenkurve nicht liefern kann (zu wenige Höhen oder BHD fehlt) – Volumen und Hg bleiben leer.` }));
+    if (e.unvollstaendigV) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigV} Punkt(en) fehlt eine Höhe, für die kein gültiger Schätzwert vorliegt. Bitte BHD und Höhenpaare prüfen. Volumen und Hg bleiben dort leer.` }));
 
     const stKachel = (name, s, dez, einheit) => kachel(name, s ? fmt(s.mittel, dez) : "–", einheit,
       s && s.se != null ? `± ${fmt(s.ki_oben - s.mittel, dez)} (95 %) · VK ${fmt(s.vk, 0)} %` : "");
@@ -5778,24 +5957,41 @@ const ORT = (() => {
   }
   /** Höhen: gemessene Höhen je Baumart und die Höhenkurven der App (gestrichelt: alle Arten) */
   function heftHoehen(e, baeume, arten, farben) {
-    const paare = baeume.filter((b) => b.bhd_cm != null && b.hoehe_m != null);
+    // Nur vollständige Messpaare bestimmen die Achsen. Eine Art mit Messungen
+    // bei 30–32 cm darf z. B. nicht bei 11 cm einer anderen Art ausgewertet werden.
+    const paare = baeume.filter(b => Number.isFinite(b.bhd_cm) && b.bhd_cm > 0 &&
+      Number.isFinite(b.hoehe_m) && b.hoehe_m >= 1.3 && b.hoehe_m <= 70);
     if (!paare.length) return null;
-    const mitD = baeume.filter((b) => b.bhd_cm != null).map((b) => b.bhd_cm);
-    const dMin = Math.min(...mitD), dMax = Math.max(...mitD), kurve = (k, d) => 1.3 + k.a * Math.exp(-k.b / d);
-    const hs = paare.map((b) => b.hoehe_m);
-    for (const k of [...Object.values(e.kurven.jeArt), e.kurven.alle].filter(Boolean)) hs.push(kurve(k, dMin), kurve(k, dMax));
+    const ds = paare.map(b => b.bhd_cm), hs = paare.map(b => b.hoehe_m);
+    const linien = [];
+    function vorbereiten(k, daten, farbe, strich) {
+      if (!k) return;
+      const d = daten.filter(b => b.hoehe_m > 1.3).map(b => b.bhd_cm);
+      const von = Math.min(...d), bis = Math.max(...d);
+      if (!(bis > von)) return;
+      const punkte = [];
+      for (let i = 0; i <= 60; i++) {
+        const x = von + (bis - von) * i / 60, h = WZP.hoeheAusKurve(k, x);
+        punkte.push({ x, h });
+        if (h != null) hs.push(h);
+      }
+      linien.push({ punkte, farbe, strich });
+    }
+    vorbereiten(e.kurven.alle, paare, "#5b665e", true);
+    for (const a of arten) vorbereiten(e.kurven.jeArt[a], paare.filter(b => b.baumart === a), farben.get(a), false);
+    const xb = [Math.max(0, Math.min(...ds) - 4), Math.max(...ds) + 4];
     const yb = [Math.max(0, Math.floor(Math.min(...hs) / 5) * 5 - 2), Math.ceil(Math.max(...hs) / 5) * 5 + 1];
     const l = leinwand(700, 300), { ctx } = l;
-    const { X, Y } = diagramm(ctx, { x: 56, y: 10, w: 630, h: 244 }, [Math.max(0, dMin - 4), dMax + 4], yb, "BHD (cm)", "Höhe (m)");
-    const linie = (k, von, bis, f, strich) => {
-      ctx.beginPath(); for (let i = 0; i <= 60; i++) { const d = von + (bis - von) * i / 60; i ? ctx.lineTo(X(d), Y(kurve(k, d))) : ctx.moveTo(X(d), Y(kurve(k, d))); }
-      ctx.strokeStyle = f; ctx.lineWidth = strich ? 1.4 : 2.4; ctx.setLineDash(strich ? [6, 5] : []); ctx.stroke(); ctx.setLineDash([]);
-    };
-    if (e.kurven.alle) linie(e.kurven.alle, dMin, dMax, "#5b665e", true);
-    for (const a of arten) {
-      const k = e.kurven.jeArt[a]; if (!k) continue;
-      const ds = baeume.filter((b) => b.baumart === a && b.bhd_cm != null).map((b) => b.bhd_cm);
-      linie(k, Math.min(...ds), Math.max(...ds), farben.get(a));
+    const { X, Y } = diagramm(ctx, { x: 56, y: 10, w: 630, h: 244 }, xb, yb, "BHD (cm)", "Höhe (m)");
+    for (const { punkte, farbe, strich } of linien) {
+      let start = true;
+      ctx.beginPath();
+      for (const p of punkte) {
+        if (p.h == null) { start = true; continue; }
+        if (start) ctx.moveTo(X(p.x), Y(p.h)); else ctx.lineTo(X(p.x), Y(p.h));
+        start = false;
+      }
+      ctx.strokeStyle = farbe; ctx.lineWidth = strich ? 1.4 : 2.4; ctx.setLineDash(strich ? [6, 5] : []); ctx.stroke(); ctx.setLineDash([]);
     }
     for (const b of paare) { ctx.beginPath(); ctx.arc(X(b.bhd_cm), Y(b.hoehe_m), 3.6, 0, 2 * Math.PI); ctx.fillStyle = farben.get(b.baumart); ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = .8; ctx.stroke(); }
     return l;
@@ -6024,8 +6220,8 @@ const ORT = (() => {
       stufen ? alsBild(stufen, "Durchmesserverteilung") : el("p", { text: "Durchmesserverteilung entfällt: Bei mindestens einem Baum fehlt der BHD." }),
       stufen && e.punkteAnzahl >= 2 ? el("p", { class: "heft-fuss", text: "Balken: Mittel über die Punkte, Farbe nach Baumart · Striche: 95-%-Vertrauensbereich der Stammzahl je Stufe" }) : null,
       heftLegende(arten, farben),
-      hoehen ? alsBild(hoehen, "Höhen und Höhenkurven") : el("p", { text: "Keine Höhe gemessen – Höhenkurven entfallen." }),
-      hoehen ? el("p", { class: "heft-fuss", text: "Punkte: gemessene Höhen · Linien: Höhenkurve h = 1,3 + a · exp(−b / BHD) je Baumart · gestrichelt: alle Arten" }) : null);
+      hoehen ? alsBild(hoehen, "Höhen und Höhenkurven") : el("p", { text: "Keine gültigen BHD-Höhen-Paare vorhanden." }),
+      hoehen ? el("p", { class: "heft-fuss", text: "Messpunkte und Höhenkurven im jeweils gemessenen BHD-Bereich. Die gestrichelte Kurve umfasst alle Baumarten." }) : null);
     const lage = heftLage(e, farben), teile = [];
     if (lage) {
       const xy = lage.pts.map((q) => ({ x: q.x, y: q.y })), r = ORT.raster(xy);
@@ -6198,10 +6394,10 @@ const ORT = (() => {
         bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung),
         bhd_cm: CSV.zahl(b.bhd_cm), bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m),
         abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m), formzahl: CSV.zahl(formzahl(b.baumart)),
-        richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
+        ...MEHRBILD.ausgabe(b), richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
       }));
     }
-    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen"], zeilen);
+    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten], zeilen);
   }
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
   $("x-struktur").addEventListener("click", () => herunterladen("wzp_struktur.csv", csvStruktur()));
@@ -6360,7 +6556,7 @@ const ORT = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   $("s-sichern").addEventListener("click", () => {
-    const name = `wzp_sicherung_${heute()}.json`;
+    const name = `wzp_test_mb1_sicherung_${heute()}.json`;
     blobLaden(name, new Blob([sicherungText(sicherungStand())], { type: "application/json" }));
     alsGesichertMerken();
     melde(`Sicherung gespeichert: ${name} (Ordner „Downloads“).`);
@@ -6414,7 +6610,7 @@ const ORT = (() => {
     for (const [n, fn] of [["wzp_punkte", geoPunkte], ["wzp_bestaende", geoBestaende], ["wzp_baeume", geoBaeume], ["wzp_kreise", geoKreise], ["wzp_linien", geoLinien]]) {
       const g = fn(); if (g.features.length) f.push({ name: n + ".geojson", text: JSON.stringify(g, null, 1) });
     }
-    f.push({ name: `wzp_sicherung_${d}.json`, text: sicherungText(sicherungStand()) }, ...bilder);
+    f.push({ name: `wzp_test_mb1_sicherung_${d}.json`, text: sicherungText(sicherungStand()) }, ...bilder);
     const name = `wzp_export_${d}.zip`;
     blobLaden(name, zipBauen(f));
     alsGesichertMerken();
@@ -6531,7 +6727,7 @@ const ORT = (() => {
   })();
 
   /** CSV der App → Zeilen mit Zahlen (Dezimalkomma) als Zahl; Schlüssel- und Textspalten bleiben Text */
-  const TEXT_SPALTEN = new Set(["bestand", "forstamt", "revier", "abteilung", "id", "datum", "notiz", "baumart", "quelle", "bhd_quelle", "kanten_hinweis",
+  const TEXT_SPALTEN = new Set(["bestand", "forstamt", "revier", "abteilung", "id", "datum", "notiz", "baumart", "quelle", "bhd_quelle", "kanten_hinweis", "mb_status",
     "bhd_blick_grad", "fm_quelle", "fm_hoehe", "warnung", "baumplot_png", "name", "kennwert", "schluessel", "bereich", "einheit",
     "verfahren", "kreise", "zusatz", "totholz_art", "totholz_linien_grad", "rolle", "groesse", "aufnahme", "merkmale", "guete", "auszeichnen"]);
   function csvAlsZeilen(text) {
@@ -6694,7 +6890,7 @@ const ORT = (() => {
     const baeume = d.baeume.filter((b) => vonId.has(b.punktId)).map((b) => { const q = vonId.get(b.punktId); return {
       bestand: q.bestand, punkt: CSV.zahl(q.punkt), nr: CSV.zahl(b.nr), baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung), bhd_cm: CSV.zahl(b.bhd_cm),
       bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m), abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m),
-      richtung_grad: b.richtung_grad == null ? null : CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick), warnung: b.warnung || "",
+      ...MEHRBILD.ausgabe(b), richtung_grad: b.richtung_grad == null ? null : CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick), warnung: b.warnung || "",
       merkmale: (b.merkmale || []).join("|"), kronenbruch: b.kronenbruch ? String(b.kronenbruch) : "", guete: b.guete || "", auszeichnen: b.auszeichnen || "" }; });
     const formzahlen = {};
     for (const [c, f] of Object.entries(d.formzahlen || {})) if (ARTEN.has(c) && typeof f === "number" && f > 0.2 && f < 0.9) formzahlen[c] = f;
@@ -6802,6 +6998,8 @@ const ORT = (() => {
       const b = { bestand: r.bestand, punkt: zahl(r.punkt), nr: zahl(r.nr), baumart: r.baumart, zaehlung: zahl(r.zaehlung),
         bhd_cm: zahl(r.bhd_cm), bhd_quelle: r.bhd_quelle || "", abstand_m: zahl(r.abstand_m), abstand_h_m: zahl(r.abstand_h_m), hoehe_m: zahl(r.hoehe_m),
         richtung_grad: r.richtung_grad == null ? null : zahl(r.richtung_grad) };
+      try { Object.assign(b, MEHRBILD.einlesen(r, zahl)); }
+      catch (e) { fehler.push(`${zeile} • ${e.message}`); }
       const blick = blickLesen(r.bhd_blick_grad); if (blick) b.bhd_blick = blick;
       if (r.warnung) b.warnung = String(r.warnung);
       const mk = String(r.merkmale || "").split("|").map((x) => x.trim()).filter(Boolean);
@@ -6940,7 +7138,7 @@ const ORT = (() => {
      Lochkamera-Modell, Formeln in MESSUNG. Koordinaten von Bildpunkten: Pixel des Videobilds relativ zur Bildmitte.
      Kalibrierung und Fadenkreuz werden je Gerät gespeichert, bezogen auf die lange Bildseite (L),
      damit Hoch- und Querformat dieselben Werte nutzen. */
-  const GERAET_SCHLUESSEL = "wzp.geraet.v1";
+  const GERAET_SCHLUESSEL = "wzp.test.mb.geraet.v1";
   let geraet = { kamera: null, laser_an: false, bhd_berechnen: false, rinde_sammeln: false, fadenkreuz: null };
   try { const g = JSON.parse(localStorage.getItem(GERAET_SCHLUESSEL) || "null"); if (g) geraet = Object.assign(geraet, g); } catch (e) { /* Startwerte */ }
   function geraetSpeichern() { try { localStorage.setItem(GERAET_SCHLUESSEL, JSON.stringify(geraet)); } catch (e) { melde("Geräte-Einstellung konnte nicht gespeichert werden."); } }
@@ -7047,11 +7245,11 @@ const ORT = (() => {
     if (kam.modus === "zaehlen" && kantenAn() && !kam.angehalten && kam.stream && f && (!p || WZP.verfahren(p) === "wzp")) {
       const k = kam.kanten, farbe = k ? SPALT_FARBE[k.zustand] : "#ccc";
       if (k) { const [xl] = aufSchirm(k.l, 0), [xr] = aufSchirm(k.r, 0); linie(xl, my - 40, xl, my + 40, "#00e5ff", 2); linie(xr, my - 40, xr, my + 40, "#00e5ff", 2); }
-      const txt = !k ? "keine klare Stammkante" : k.zustand === "breiter" ? "BREITER → Zählt" : k.zustand === "grenz" ? "GLEICH → Grenzbaum" : "schmaler";
+      const txt = !k ? (kam.einzel ? "Kurz ruhig halten …" : "Keine klare Kante") : k.zustand === "breiter" ? "Breiter" : k.zustand === "grenz" ? "Grenzfall" : "Schmaler";
       ctx.save(); ctx.font = (k ? "800 20px" : "600 14px") + " system-ui, sans-serif"; ctx.textBaseline = "top";
-      const t2 = k ? `  ${fmt(k.v, 2)}×` : "";            // Stammbreite als Vielfaches des Spalts
+      const t2 = k ? `  ${fmt(k.v, 2)}× · ${k.anzahl} B.` : "";            // Stammbreite als Vielfaches des Spalts
       const hoch = k ? 28 : 20, w1 = ctx.measureText(txt).width; ctx.font = "600 14px system-ui, sans-serif";
-      const tw = w1 + ctx.measureText(t2).width, tx = Math.max(8, Math.min(mx - tw / 2, box.width - tw - 112)), ty = box.height * 0.18 - hoch - 8;   // rechts oben steht die Zählsumme
+      const tw = w1 + ctx.measureText(t2).width, tx = Math.max(8, Math.min(mx - tw / 2, box.width - tw - 112)), ty = Math.max(6, box.height * 0.18 - hoch - 8);   // rechts oben steht die Zählsumme
       ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.fillRect(tx - 8, ty - 4, tw + 16, hoch);
       if (t2) { ctx.fillStyle = "#fff"; ctx.fillText(t2, tx + w1, ty + 5); }
       ctx.font = (k ? "800 20px" : "600 14px") + " system-ui, sans-serif"; ctx.fillStyle = farbe; ctx.fillText(txt, tx, ty);
@@ -7300,6 +7498,7 @@ const ORT = (() => {
     return true;
   }
   function kameraStoppen() {
+    kantenReset();
     if (kam.stream) kam.stream.getTracks().forEach((t) => t.stop());
     kam.stream = null; kam.track = null; video.srcObject = null;
   }
@@ -7452,6 +7651,7 @@ const ORT = (() => {
   }
 
   function anhalten(an) {
+    kantenReset();
     kam.angehalten = an; kam.taps = []; kam.aktiv = -1; kam.zug = null; kam.lupenOrt = null; kam.kalHinweis = "";
     if (an && video.videoWidth) {
       stand.width = video.videoWidth; stand.height = video.videoHeight;
@@ -7550,40 +7750,49 @@ const ORT = (() => {
   $("k-oeffnen").addEventListener("click", () => kameraOeffnen("zaehlen"));
   $("k-schliessen").addEventListener("click", kameraSchliessen);
   $("kamera").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); kameraSchliessen(); } });
-  /* Versuch: Stammkanten im Spalt erkennen (alle 150 ms, Zeile auf Höhe des Kreuzes, Median der letzten 5 Bilder).
-     Nur Anzeige: gezählt wird weiter nur über „Zählt“. */
-  const KANTEN_MS = 150, kantenLw = document.createElement("canvas");
-  kam.kanten = null; kam.kantenWerte = []; kam.kantenZustand = "";
+  // MB1 misst ruhige Bildfolgen vom festen WZP-Punkt. Die Zählung bleibt manuell.
+  const KANTEN_MS = 150, kantenLw = document.createElement("canvas"), folge = MEHRBILD.serie();
   function kantenAn() { return geraet.kanten_versuch !== false; }
+  function kantenReset() {
+    folge.reset();
+    kam.kanten = kam.einzel = kam.frame = kam.kontext = kam.zeit = null;
+    kam.kantenZustand = "";
+  }
+  kantenReset();
+  function kantenFrisch() { return kam.zeit != null && performance.now() - kam.zeit <= MEHRBILD.PAUSE_MS; }
   function kantenSchritt() {
-    kam.kanten = null;
     const p = aktPunkt(), f = fPx();
-    if (!kantenAn() || !kam.offen || !(kam.modus === "zaehlen" || (kam.modus === "hoehe" && hm.bhdSchritt)) || kam.angehalten || !kam.stream || !video.videoWidth || !p || !f
-      || (kam.modus === "zaehlen" && WZP.verfahren(p) !== "wzp")) { kam.kantenWerte = []; return; }
-    const vw = video.videoWidth, vh = video.videoHeight, cw = Math.min(vw, 960), sk = vw / cw, h = 12;
+    if (!kantenAn() || document.hidden || !kam.offen || !(kam.modus === "zaehlen" || (kam.modus === "hoehe" && hm.bhdSchritt)) ||
+        kam.angehalten || !kam.stream || !video.videoWidth || !p || !f || (kam.modus === "zaehlen" && WZP.verfahren(p) !== "wzp")) {
+      if (kam.kontext != null) kantenReset();
+      return;
+    }
+    const vw = video.videoWidth, vh = video.videoHeight, k = p.k > 0 ? p.k : 4;
+    const kontext = [kam.modus, p.id, k, f, vw, vh].join("/");
+    if (kam.kontext !== kontext) { kantenReset(); kam.kontext = kontext; }
+    const nr = video.getVideoPlaybackQuality?.().totalVideoFrames || video.currentTime;
+    if (nr === kam.frame || video.readyState < 2) {
+      if (!kantenFrisch() && kam.zeit != null) { kantenReset(); zeichneOverlay(); }
+      return;
+    }
+    // Nur einen Ausschnitt um das Kreuz lesen. Die Lupe ändert die Messskala nicht.
+    const spalt = MESSUNG.spaltPx(k, f), breite = Math.min(vw, Math.max(160, Math.ceil(9*spalt)));
+    const cw = Math.min(breite, 960), sk = breite / cw, N = MEHRBILD.N;
+    const h = N * Math.max(1, Math.min(20, Math.floor(vh / sk / N), Math.round(spalt / sk / 5)));
     if (kantenLw.width !== cw || kantenLw.height !== h) { kantenLw.width = cw; kantenLw.height = h; }
     const ctx = kantenLw.getContext("2d", { willReadFrequently: true });
-    let d;
-    try { ctx.drawImage(video, 0, Math.round(vh / 2 - h * sk / 2), vw, Math.round(h * sk), 0, 0, cw, h); d = ctx.getImageData(0, 0, cw, h).data; }
-    catch (e) { return; }
-    const profil = new Float64Array(cw);
-    for (let y = 0; y < h; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4; profil[x] += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / h; }
-    // Kontrast strecken (2-%- bis 98-%-Wert → 0 bis 255), wie „Bild hell“, aber immer und nur für die Suche
-    const sortiert = Array.from(profil).sort((u, v) => u - v), lo = sortiert[Math.floor(cw * 0.02)], hi = sortiert[Math.floor(cw * 0.98)];
-    if (hi - lo > 4) for (let x = 0; x < cw; x++) profil[x] = Math.max(0, Math.min(255, (profil[x] - lo) * 255 / (hi - lo)));
-    const spalt = MESSUNG.spaltPx(p.k, f);                          // in Video-Pixeln
-    const e = MESSUNG.stammKanten(profil, cw / 2, Math.round(Math.min(0.45 * cw, 4 * spalt / sk)));
-    if (e.grund) { kam.kantenWerte.push(null); }
-    else kam.kantenWerte.push({ l: e.links * sk - vw / 2, r: e.rechts * sk - vw / 2, v: e.breite * sk / spalt });
-    if (kam.kantenWerte.length > 5) kam.kantenWerte.shift();
-    const gute = kam.kantenWerte.filter(Boolean);
-    let zustand = "unklar";
-    if (gute.length >= 3) {
-      const vs = gute.map((x) => x.v).sort((a, b) => a - b), v = vs[vs.length >> 1], m = gute.find((x) => x.v === v);
-      zustand = v > 1.05 ? "breiter" : v < 0.95 ? "schmaler" : "grenz";
-      kam.kanten = { ...m, v, zustand };
+    let paar = null;
+    try {
+      ctx.drawImage(video, (vw-breite)/2, (vh-h*sk)/2, breite, h*sk, 0, 0, cw, h);
+      paar = MEHRBILD.streifen(ctx.getImageData(0, 0, cw, h).data, cw, h, spalt/sk);
+    } catch { /* Bei unterbrochenem Kamerabild keine alte Kante anbieten. */ }
+    kam.frame = nr; kam.zeit = performance.now();
+    kam.einzel = MEHRBILD.bild(paar, sk, f, k, kam.neigung);
+    kam.kanten = folge.neu(kam.einzel, kam.zeit, nr);
+    const zustand = kam.kanten?.zustand || "";
+    if (zustand === "breiter" && kam.kantenZustand !== "breiter" && kam.modus === "zaehlen") {
+      try { navigator.vibrate?.(30); } catch { /* ohne */ }
     }
-    if (zustand === "breiter" && kam.kantenZustand !== "breiter" && kam.modus === "zaehlen") { try { if (navigator.vibrate) navigator.vibrate(30); } catch (e2) { /* ohne */ } }
     kam.kantenZustand = zustand;
     zeichneOverlay();
   }
@@ -7718,9 +7927,15 @@ const ORT = (() => {
   document.querySelectorAll("[data-k-zaehlung]").forEach((knopf) => knopf.addEventListener("click", () => {
     const z = Number(knopf.dataset.kZaehlung), art = $("k-art").value;
     if (!ARTEN.has(art)) { melde("Bitte Baumart wählen."); $("k-art").focus(); return; }
-    // Kantenerkennung mitschreiben: was meinte sie in diesem Moment? (nur Zahlen, für „Kantenerkennung prüfen“)
-    const kn = kantenAn() && fPx() ? (kam.kanten ? { kanten_v: Math.round(kam.kanten.v * 100) / 100, kanten_hinweis: kam.kanten.zustand } : { kanten_v: null, kanten_hinweis: "keine" }) : {};
+    // Nur Zahlen der aktuellen Serie sichern, nie den Kameraframe selbst.
+    const frisch = kantenFrisch(), aktuell = frisch ? kam.kanten : null, kn = {};
+    if (kantenAn()) {
+      if (fPx()) Object.assign(kn, { kanten_v: aktuell ? Math.round(aktuell.v * 100) / 100 : null,
+        kanten_hinweis: aktuell?.zustand || "keine" });
+      Object.assign(kn, MEHRBILD.protokoll(frisch ? kam.einzel : null, aktuell, fPx(), aktPunkt().k));
+    }
     const b = baumHinzufuegen({ baumart: art, zaehlung: z, bhd_cm: null, bhd_quelle: "", richtung_grad: richtungJetzt(), ...kn });
+    kantenReset();
     vib(z === 1 ? 40 : [30, 70, 30]);          // Rückmeldung: Vibration und die große Zahl oben rechts (keine Meldung über den Knöpfen)
     ansicht(); zahlZeigen(true);
   }));
@@ -7907,7 +8122,7 @@ const ORT = (() => {
   $("k-hoehe-peil").addEventListener("click", () => {
     if (hm.bild) { anhalten(true); hoeheBildLinien(); ansicht(); return; }
     if (hm.bhdSchritt) {                               // BHD: Sehwinkel zwischen den erkannten Stammkanten, Abstand aus der Höhenmessung
-      const k = kam.kanten, f = fPx();
+      const k = kantenFrisch() ? kam.kanten : null, f = fPx();
       const e = k && f && hm.erg && kam.neigung != null ? MESSUNG.bhdAusAbstand(hm.erg.abstand, kam.neigung, MESSUNG.winkelZwischen(k.l, k.r, f)) : null;
       if (!e || !(e.bhd_cm >= 7 && e.bhd_cm <= 250)) { melde("Keine klare Stammkante – Lupe wechseln oder etwas zur Seite gehen."); return; }
       hm.bhd = { bhd_cm: Math.round(e.bhd_cm) }; hm.bhdSchritt = false; vib(30); hoeheText(); zeichneOverlay(); return;
@@ -7915,7 +8130,7 @@ const ORT = (() => {
     if (kam.neigung == null || hm.winkel.length >= hmSchritte().length) { hoeheText(); return; }
     hm.winkel.push(kam.neigung); vib(30); hoeheText();
   });
-  $("k-hoehe-bhd").addEventListener("click", () => { hm.bhdSchritt = true; hm.bhd = null; kam.kantenWerte = []; hoeheText(); });
+  $("k-hoehe-bhd").addEventListener("click", () => { hm.bhdSchritt = true; hm.bhd = null; kantenReset(); hoeheText(); });
   $("k-hoehe-neu").addEventListener("click", () => { if (hm.bild) { anhalten(false); return; } hmNeu(); hoeheText(); zeichneOverlay(); });
   $("k-hoehe-ohne").addEventListener("change", () => { hmNeu(); hoeheText(); });
   $("k-hoehe-marke").addEventListener("input", hoeheText);
@@ -7977,7 +8192,8 @@ const ORT = (() => {
     const b = daten.baeume.find((x) => x.id === nach.id);
     nach.bhd = b && b.bhd_cm != null ? String(b.bhd_cm).replace(".", ",") : "";
     nach.hoehe = b && b.hoehe_m != null ? String(b.hoehe_m).replace(".", ",") : "";
-    nach.frisch = { bhd: true, hoehe: true, umfang: true }; nach.umfang = "";
+    nach.rinde = b && b.mb_rinde_h_m != null ? String(b.mb_rinde_h_m).replace(".", ",") : "";
+    nach.frisch = { bhd: true, hoehe: true, umfang: true, rinde: true }; nach.umfang = "";
   }
   function nachStart(direkt, zielId) {
     const p = aktPunkt(); if (!p) return false;
@@ -8004,7 +8220,7 @@ const ORT = (() => {
     if (b.id === nach.vorn) return;                    // erst ein neu angepeilter Baum springt (sonst nähme „Weiter“ nichts an)
     nach.vorn = b.id;
     const i = nach.liste.indexOf(b.id);
-    if (i >= 0 && i !== nach.i && nach.frisch.bhd && nach.frisch.hoehe && nach.frisch.umfang) { nachGehe(i); vib(10); }
+    if (i >= 0 && i !== nach.i && nach.frisch.bhd && nach.frisch.hoehe && nach.frisch.umfang && nach.frisch.rinde && nach.feld !== "rinde") { nachGehe(i); vib(10); }
   }
   /** Nachtragen für einen bestimmten Baum öffnen (Tipp auf seine Nummer im Kamerabild) */
   async function nachZu(id) {
@@ -8019,6 +8235,24 @@ const ORT = (() => {
     const b = daten.baeume.find((x) => x.id === nach.id), p = aktPunkt(), n = nach.liste.length;
     feldZeigen("k-nach-bhd", nach.bhd, nach.feld === "bhd"); feldZeigen("k-nach-hoehe", nach.hoehe, nach.feld === "hoehe");
     feldZeigen("k-nach-umfang", nach.umfang, nach.feld === "umfang");
+    const wzp = b && p && WZP.verfahren(p) === "wzp";
+    $("k-nach-rinde").hidden = !wzp;
+    feldZeigen("k-nach-rinde", nach.rinde, nach.feld === "rinde");
+    const distanz = zahlLesen(nach.rinde);
+    const vorschlag = wzp ? MEHRBILD.bhd(distanz, b.mb_winkel_rad) : null;
+    let mb = "";
+    if (wzp && nach.feld === "rinde") mb = "Waagerecht vom Probepunkt bis zur Rinde in 1,30 m Höhe. ";
+    if (wzp && distanz != null && !(distanz >= 0.5 && distanz <= 60)) mb += "Bitte 0,5 bis 60 m eingeben.";
+    else if (vorschlag != null) {
+      mb += `MB1 ≈ ${fmt(vorschlag, 1)} cm · ${b.mb_bilder} Bilder` +
+        (b.mb_neigung_grad == null ? " · 0° angenommen" : "") +
+        (vorschlag < 7 || vorschlag > 250 ? " · Werte prüfen" : " · separater Vorschlag");
+    } else if (wzp && b.mb_winkel_rad) mb += "Für den BHD-Vergleich den Abstand unter „Rinde“ ergänzen.";
+    else if (wzp && (b.mb_status || nach.feld === "rinde" || distanz != null)) {
+      mb += b.mb_status === "unkalibriert" ? "Kamera war nicht kalibriert." : "Kein stabiler Winkel gespeichert.";
+      if (distanz > 0) mb += " Nur der Abstand wird ergänzt.";
+    }
+    $("k-nach-mb").textContent = mb;
     let t;
     if (!b) {
       const offen = p ? punktOffen(p, daten.baeume.filter((x) => x.punktId === p.id)) : [];
@@ -8029,7 +8263,7 @@ const ORT = (() => {
         const um = ((b.richtung_grad - kam.richtung) % 360 + 540) % 360 - 180;
         t += Math.abs(um) < 5 ? " · vor dir" : ` · ${fmt(Math.abs(um), 0)}° nach ${um > 0 ? "rechts" : "links"}`;
       }
-      t += ". BHD in cm tippen, Höhe nur wo gemessen. Anderer Baum: Handy auf ihn richten oder seine Nummer unten antippen.";
+      t += wzp ? " · Kluppwert unter BHD." : ". BHD und Höhe nur eintragen, wenn gemessen.";
     }
     $("k-nach-text").textContent = t;
     $("k-nach-weiter").disabled = !b; $("k-nach-weiter").textContent = b && nach.i === n - 1 ? "Speichern ✓" : "Weiter ›";
@@ -8039,7 +8273,10 @@ const ORT = (() => {
   /** Eingabe des aktuellen Baums prüfen und speichern; false bei ungültigem Wert */
   async function nachSpeichern() {
     const b = daten.baeume.find((x) => x.id === nach.id); if (!b) return true;
-    const bhd = zahlLesen(nach.bhd), h = zahlLesen(nach.hoehe);
+    const bhd = zahlLesen(nach.bhd), h = zahlLesen(nach.hoehe), rinde = zahlLesen(nach.rinde);
+    if (rinde !== null && !(rinde >= 0.5 && rinde <= 60)) {
+      melde("Waagerechter Abstand bis Rinde 0,5 bis 60 m oder leer."); nach.feld = "rinde"; nachText(); return false;
+    }
     if (bhd !== null && !(bhd >= 7 && bhd <= 250)) { melde("BHD 7 bis 250 cm oder leer."); nach.feld = "bhd"; nachText(); return false; }
     if (h !== null && !(h >= 1.3 && h <= 70)) { melde("Höhe 1,3 bis 70 m oder leer."); nach.feld = "hoehe"; nachText(); return false; }
     if ((bhd !== b.bhd_cm || h !== b.hoehe_m)) {
@@ -8049,6 +8286,10 @@ const ORT = (() => {
     }
     if (bhd !== b.bhd_cm) { b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : zahlLesen(nach.umfang) > 0 ? "umfang" : "kluppe"; delete b.bhd_blick; }
     b.hoehe_m = h;
+    if (!nach.frisch.rinde) {
+      if (rinde == null) delete b.mb_rinde_h_m;
+      else b.mb_rinde_h_m = rinde;
+    }
     speichern(); zeichneAlles();
     return true;
   }
@@ -8060,11 +8301,14 @@ const ORT = (() => {
     } else if (nach.feld === "bhd") nach.umfang = "";
     nachText();
   });
+  $("k-nach-rinde").addEventListener("click", () => { nach.feld = "rinde"; nachText(); });
   $("k-nach-umfang").addEventListener("click", () => { nach.feld = "umfang"; nachText(); });
   $("k-nach-bhd").addEventListener("click", () => { nach.feld = "bhd"; nachText(); });
   $("k-nach-hoehe").addEventListener("click", () => { nach.feld = "hoehe"; nachText(); });
   $("k-nach-weiter").addEventListener("click", async () => { if (await nachSpeichern()) { vib(20); nachGehe(nach.i + 1); nachText(); zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); } });
-  $("k-nach-zurueck").addEventListener("click", () => { nachGehe(nach.i - 1); nachText(); zeichneOverlay(); });
+  $("k-nach-zurueck").addEventListener("click", async () => {
+    if (await nachSpeichern()) { nachGehe(nach.i - 1); nachText(); zeichneOverlay(); }
+  });
   function nachEnde() { if (nach.direkt) kameraSchliessen(); else { kam.modus = "zaehlen"; anhalten(false); } }
   $("k-nach-ende").addEventListener("click", async () => { if (await nachSpeichern()) nachEnde(); });
   $("k-nach-ar").addEventListener("click", async () => {
@@ -9041,7 +9285,7 @@ const ORT = (() => {
   $("e-fadenkreuz").addEventListener("click", () => kameraOeffnen("fadenkreuz"));
 
   /* Rindenmuster (Stufe 6): nur Zahlen speichern, nie das Bild */
-  const RINDE_SCHLUESSEL = "wzp.rinde.v1";
+  const RINDE_SCHLUESSEL = "wzp.test.mb.rinde.v1";
   let lernsatz = { schema_version: 1, beispiele: [] };
   try { const l = JSON.parse(localStorage.getItem(RINDE_SCHLUESSEL) || "null"); if (l && Array.isArray(l.beispiele)) lernsatz = l; } catch (e) { /* leer */ }
   let rindePruefung = null;
@@ -9501,23 +9745,37 @@ const ORT = (() => {
   document.querySelectorAll('[data-tabelle="zaehlung"]').forEach((tb) => tb.replaceChildren(...[10, 20, 30, 40].map((g) =>
     el("tr", {}, el("th", { scope: "row", text: String(g) }),
       ...WZP.ZAEHLFAKTOREN.map((k) => el("td", { class: "zahl", text: "≈ " + fmt(g / k, Number.isInteger(g / k) ? 0 : 1) }))))));
-  $("kopf-version").textContent = (VERSION.match(/\d+(\.\d+)+/) || [""])[0];
+  $("kopf-version").textContent = VERSIONSNUMMER;
+  $("mb-version-mobil").textContent = VERSIONSNUMMER;
   $("hilfe-auf").setAttribute("aria-label", "Handbuch öffnen – " + VERSION);
-  function netz() { $("netzstatus").textContent = navigator.onLine ? "" : "offline – alles funktioniert weiter"; }
+  function netz() { $("netzstatus").textContent = navigator.onLine ? "" : "offline"; }
   window.addEventListener("online", netz); window.addEventListener("offline", netz); netz();
   laden();
   if (daten.offen && daten.punkte.some((q) => q.id === daten.offen)) aktuellerPunkt = daten.offen;
-  $("test-marke").hidden = !TESTFASSUNG;
-  if (TESTFASSUNG) document.title = "WZP Test";
   artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); zeichneGeraet(); zeichneTeilen(); linkAusAdresse(); speicherSchuetzen();
   if (breit()) leisteAuf();                            // Tablet: Punkte-Liste beim Start zeigen, danach nur über ☰
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* ohne Offline-Vorrat weiter */ });
-    // Die App startet aus dem Vorrat; kommt im Hintergrund eine neuere Fassung, sagt der Service Worker Bescheid.
+  const offlineStatus = $("mb-offline");
+  if ("serviceWorker" in navigator && window.isSecureContext && location.protocol.startsWith("http")) {
+    let timer;
+    function vorraetePruefen() {
+      clearTimeout(timer);
+      timer = setTimeout(() => { offlineStatus.textContent = "Offline-Start noch nicht bestätigt. Online öffnen und erneut prüfen."; }, 15000);
+      navigator.serviceWorker.controller?.postMessage({ typ: "mb1-pruefen" });
+    }
+    navigator.serviceWorker.addEventListener("controllerchange", vorraetePruefen);
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      if (ev.source !== navigator.serviceWorker.controller || ev.data?.typ !== "mb1-vorrat") return;
+      clearTimeout(timer);
+      offlineStatus.textContent = ev.data.ok ? "Test MB1 ist offline verfügbar." : "Offline-Dateien fehlen. Bitte online erneut öffnen.";
+    });
+    vorraetePruefen();
+    navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
+      .then(() => navigator.serviceWorker.ready).then(vorraetePruefen)
+      .catch(() => { clearTimeout(timer); offlineStatus.textContent = "Offline-Start konnte nicht eingerichtet werden."; });
     navigator.serviceWorker.addEventListener("message", (ev) => {
       if (ev.data && ev.data.typ === "neue-fassung") melde("Neue Version geladen.", "Neu starten", () => location.reload());
     });
-  }
+  } else offlineStatus.textContent = "Für die Offline-Installation über HTTPS oder localhost öffnen.";
 })();
 </script>
 </body>
