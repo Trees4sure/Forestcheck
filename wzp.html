@@ -666,7 +666,7 @@
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.32.1_FC" alt="ForestCheck" width="34" height="34" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.32.2_FC" alt="ForestCheck" width="34" height="34" onerror="this.remove()">
   <h1>WZP <span class="kopf-zusatz">Winkelzählprobe</span><span class="test-marke" id="test-marke">Test MB1<small id="mb-version-mobil"></small></span></h1>
   <button type="button" class="chip" id="kopf-punkt" aria-controls="seitenleiste" hidden></button>
   <span class="status" id="netzstatus" aria-live="polite"></span>
@@ -697,7 +697,7 @@
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.32.1_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <img src="icons/logo-256.png?v=1.32.2_FC" alt="" width="140" height="140" onerror="this.remove()">
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -947,7 +947,7 @@
     <h2 id="h-daten">Daten sichern und laden</h2>
     <div class="karte">
       <h3>Sicherung (eine Datei)</h3>
-      <p class="hinweis"><strong>Test MB1 · 1.32.1_FC</strong> hat einen eigenen Speicher. Eine vorhandene JSON-Sicherung lässt sich unter „Importieren“ einlesen.
+      <p class="hinweis"><strong>Test MB1 · 1.32.2_FC</strong> hat einen eigenen Speicher. Eine vorhandene JSON-Sicherung lässt sich unter „Importieren“ einlesen.
         Dabei werden gleichnamige Bestände mit gleicher Punktnummer im Testspeicher ersetzt.</p>
       <p id="mb-offline" class="hinweis" role="status">Die Offline-Fassung wird geprüft …</p>
       <p id="s-stand" aria-live="polite"></p>
@@ -3551,7 +3551,7 @@ const MEHRBILD = (() => {
   if (typeof document === "undefined") return;   // für Tests ohne Seite
   const SCHLUESSEL = "wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.32.1_FC";
+  const VERSIONSNUMMER = "1.32.2_FC";
   const VERSION = "ForestCheck Test MB1 · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
