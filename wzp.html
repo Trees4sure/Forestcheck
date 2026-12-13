@@ -6,9 +6,9 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>ForestCheck · WZP Test MB1 · 1.32.0_FC</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.32.1_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.32.1_FC">
+<title>ForestCheck · WZP Test MB1 · 1.32.1_FC</title>
 <!--
   WZP-App – eine einzige Datei mit HTML, CSS und JavaScript.
 
@@ -92,9 +92,8 @@
     background: var(--akzent); color: var(--akzent-text); border-bottom: 3px solid var(--gold); z-index: 6;
   }
   header.kopf h1 { font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
-  header.kopf h1 img { width: 34px; height: 34px; border-radius: 50%; background: #fff; }
   .kopf-zusatz { font-weight: 400; opacity: .85; }
-  .kopf-logo { width: 34px; height: 34px; border-radius: 50%; flex: none; margin-left: -.2rem; }
+  .kopf-logo { width: 34px; height: 34px; flex: none; margin-left: -.2rem; }
   @media (max-width: 670px) { .kopf-zusatz { display: none; } }
   #mb-version-mobil { display: none; }
   @media (max-width: 480px) {
@@ -105,7 +104,11 @@
     header.kopf .kopf-hilfe { padding-inline: .4rem; min-width: 42px; justify-content: center; }
     #kopf-version { display: none; }
   }
-  @media (max-width: 360px) { .kopf-logo { display: none; } }
+  @media (max-width: 360px) {
+    header.kopf { gap: .18rem; }
+    header.kopf h1 { font-size: 1rem; }
+    .kopf-logo { width: 28px; height: 28px; }
+  }
   .kopf-knopf { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .kopf-knopf:hover { background: rgba(255,255,255,.12); }
@@ -220,7 +223,7 @@
   }
   .karte h3 { margin: 0 0 .6rem; font-size: 1.05rem; }
   .leer-karte { text-align: center; padding: 2rem 1rem; }
-  .leer-karte img { width: 140px; height: 140px; border-radius: 50%; display: block; margin: 0 auto .8rem; }
+  .leer-karte img { width: 140px; height: 140px; display: block; margin: 0 auto .8rem; }
   .gross-ic { width: 56px; height: 56px; color: var(--gold); stroke-width: 1.4; }
   .knopfzeile.mitte { justify-content: center; }
   .punkt-karte { border-top: 4px solid var(--gold); }
@@ -663,7 +666,7 @@
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png" alt="" width="34" height="34" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.32.1_FC" alt="ForestCheck" width="34" height="34" onerror="this.remove()">
   <h1>WZP <span class="kopf-zusatz">Winkelzählprobe</span><span class="test-marke" id="test-marke">Test MB1<small id="mb-version-mobil"></small></span></h1>
   <button type="button" class="chip" id="kopf-punkt" aria-controls="seitenleiste" hidden></button>
   <span class="status" id="netzstatus" aria-live="polite"></span>
@@ -694,7 +697,7 @@
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png" alt="" width="140" height="140" onerror="this.remove()">
+      <img src="icons/logo-256.png?v=1.32.1_FC" alt="" width="140" height="140" onerror="this.remove()">
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -944,7 +947,7 @@
     <h2 id="h-daten">Daten sichern und laden</h2>
     <div class="karte">
       <h3>Sicherung (eine Datei)</h3>
-      <p class="hinweis"><strong>Test MB1 · 1.32.0_FC</strong> hat einen eigenen Speicher. Eine vorhandene JSON-Sicherung lässt sich unter „Importieren“ einlesen.
+      <p class="hinweis"><strong>Test MB1 · 1.32.1_FC</strong> hat einen eigenen Speicher. Eine vorhandene JSON-Sicherung lässt sich unter „Importieren“ einlesen.
         Dabei werden gleichnamige Bestände mit gleicher Punktnummer im Testspeicher ersetzt.</p>
       <p id="mb-offline" class="hinweis" role="status">Die Offline-Fassung wird geprüft …</p>
       <p id="s-stand" aria-live="polite"></p>
@@ -3548,7 +3551,7 @@ const MEHRBILD = (() => {
   if (typeof document === "undefined") return;   // für Tests ohne Seite
   const SCHLUESSEL = "wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.32.0_FC";
+  const VERSIONSNUMMER = "1.32.1_FC";
   const VERSION = "ForestCheck Test MB1 · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,

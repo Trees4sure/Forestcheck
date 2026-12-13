@@ -249,7 +249,7 @@ test("Nachtragen mit dem echten Tastenfeld – Abstand, Kluppwert und Auswahl bl
 function worker(scope="https://beispiel.invalid/Forestcheck/") {
   const events={}, speicher=new Map(),meldungen=[];
   let claimed=false, skip=false;
-  const praefix="forestcheck-mb1:"+scope+":", aktiv=praefix+"1.32.0_FC";
+  const praefix="forestcheck-mb1:"+scope+":", aktiv=praefix+"1.32.1_FC";
   for (const key of ["wzp-v58","Andere-App","forestcheck-mb1:https://beispiel.invalid/Forestcheck/test/:0",praefix+"0"]) speicher.set(key,new Map());
   const caches={
     keys:async()=>[...speicher.keys()],delete:async key=>speicher.delete(key),
@@ -262,7 +262,7 @@ function worker(scope="https://beispiel.invalid/Forestcheck/") {
             assert.equal(req.cache,"reload");
             assert.ok(req.url.startsWith(scope));
             const name=req.url.slice(scope.length)||"index.html";
-            files.set(req.url,read(name));
+            files.set(req.url,fs.readFileSync(path.join(root,name)));
           }
         },
         async match(url){return files.get(url);},
@@ -300,15 +300,35 @@ test("Service Worker lädt alle Dateien, löscht ausschließlich ältere eigene 
     await abfragen();cache.delete(scope+"wzp.html");await abfragen();assert.deepEqual(status,[true,false]);
   }
 });
-test("App, Startdatei, Handbuch und Manifest tragen 1.32.0_FC, der Testspeicher ist getrennt",()=>{
-  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.32\.0_FC/);
+test("App, Startdatei, Handbuch und Manifest tragen 1.32.1_FC, der Testspeicher ist getrennt",()=>{
+  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.32\.1_FC/);
   const m=JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url,"./wzp.html");assert.equal(m.scope,"./");assert.equal(m.display,"standalone");
   for(const i of m.icons) {
-    const png=fs.readFileSync(path.join(root,i.src));assert.equal(i.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20));
+    const png=fs.readFileSync(path.join(root,i.src.split("?")[0]));assert.equal(i.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20));
   }
   assert.doesNotMatch(html,/"wzp\.(?:geraet\.|rinde\.)?v1"/);
   for(const s of ["wzp.test.mb.v1","wzp.test.mb.rinde.v1","wzp.test.mb.geraet.v1"])assert.ok(html.includes(s));
+});
+
+test("Alle sieben ForestCheck-Symbole sind nach dem Update mit Versionsangabe offline abrufbar", async()=>{
+  const w=worker(), alt=w.praefix+"1.32.0_FC";
+  w.speicher.set(alt,new Map());
+  await w.fire("install");
+  await w.fire("activate");
+  assert.ok(!w.speicher.has(alt));
+  const links=new Set(JSON.parse(read("manifest.webmanifest")).icons.map(i=>i.src));
+  for (const datei of ["index.html","wzp.html","handbuch.html"]) {
+    for (const m of read(datei).matchAll(/(?:src|href)="(icons\/[^"]+)"/g)) links.add(m[1]);
+  }
+  assert.equal(links.size,7);
+  for (const src of links) {
+    const url=new URL(src,w.scope);
+    assert.equal(url.searchParams.get("v"),"1.32.1_FC");
+    const png=fs.readFileSync(path.join(root,src.split("?")[0]));
+    assert.equal(png.toString("ascii",1,4),"PNG");
+    assert.deepEqual(await w.fire("fetch",{request:new Request(url)}),png);
+  }
 });
 
 test("Realer Baumexport und Sicherung mit Rundlauf, einschließlich kleiner Streuungen",()=>{
@@ -328,7 +348,7 @@ test("Realer Baumexport und Sicherung mit Rundlauf, einschließlich kleiner Stre
   ].join("\n");
   const e=new Function(...Object.keys(stub),exportCode)(...Object.values(stub));
   const sicherung=e.sicherungText(e.sicherungStand());
-  assert.match(JSON.parse(sicherung).app,/1\.32\.0_FC$/);
+  assert.match(JSON.parse(sicherung).app,/1\.32\.1_FC$/);
   for (const z of [CSV.lesen(e.csvBaeume()).zeilen[0], e.sicherungLesen(sicherung).baeume[0]]) {
     assert.equal(z.bhd_cm,"37,5"); assert.equal(z.bhd_quelle,"kluppe");
     assert.equal(z.mb_einzel_cm,z.mb_bhd_cm);

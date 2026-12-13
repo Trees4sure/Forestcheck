@@ -1,7 +1,7 @@
 /* ForestCheck Test MB1. Bei jeder Änderung der ausgelieferten Dateien die Version erhöhen. */
 "use strict";
 const PRAEFIX = "forestcheck-mb1:" + self.registration.scope + ":";
-const VERSION = PRAEFIX + "1.32.0_FC";
+const VERSION = PRAEFIX + "1.32.1_FC";
 const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./manifest.webmanifest", "./jsqr.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",
