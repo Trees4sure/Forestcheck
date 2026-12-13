@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung MB1 (`1.32.1_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung MB1 (`1.32.2_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,7 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
-- **1.32.1_FC** zeigt das ForestCheck-Logo mit einem Nadelbaum und orangefarbenem Haken in der App und auf dem Startbildschirm. Die Messverfahren sind unverändert.
+- **1.32.2_FC** zeigt das ForestCheck-Logo mit einem Nadelbaum und orangefarbenem Haken in der App und auf dem Startbildschirm. Die Messverfahren sind unverändert.
 - **1.32.0:** „Hin zu Punkt“ listet die Bäume im Uhrzeigersinn ab Nord (Art, BHD, Richtung, Abstand; nicht gemessene Abstände und Warnungen markiert), ein Baum lässt sich wählen und im Kamerabild suchen („… nach links drehen“, „vor dir“); im Kamerabild stehen zu einem gezählten Baum auch BHD und Abstand; „Nächster Punkt“ mit „Hin zu“ schon ab dem ersten Punkt (bis zum zweiten im 50-m-Raster).
 - **1.31.0:** BHD nachtragen auch als Umfang (Maßband, BHD = Umfang : π, `bhd_quelle` = `umfang`); ARCore-Kreuzkluppung prüft den Abstand gegen die 1,3-m-Linie (dünne Stämme: Kreuz traf oft den Hintergrund) und mittelt zwei Messungen nur, wenn sie höchstens 25 % auseinanderliegen; Rückfrage bei unplausiblem BHD vor dem Übernehmen.
 - **1.30.2:** „Hin zu Punkt“: der Baumplot des Zielpunkts mit deinem Standort, großer Pfeil zur Mitte, kleiner zu Baum 1; Nachtragen direkt im Kamera-Relaskop (auf den Baum zeigen oder seine Nummer antippen); nach dem Löschen eines Baums rücken die Nummern nach (1, 2, 3 … ohne Lücke).
