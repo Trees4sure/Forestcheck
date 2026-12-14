@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.0_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.0_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.1_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.1_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1116,7 +1116,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.0_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.1_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1153,8 +1153,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.0_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.0</small>
+      <img src="icons/logo-256.png?v=1.34.1_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.1</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1241,6 +1241,13 @@ header.kopf .kopf-logo{border-radius:9px}
                 <p class="fehlertext" id="b-hoehe-fehler"></p>
             </div>
           </div>
+          <div class="reihe" data-forschung>
+            <div class="feld"><label for="b-ref-abstand">Referenz: Maßband bis Stammmitte (m)</label>
+              <input type="text" id="b-ref-abstand" inputmode="decimal" aria-describedby="b-ref-hinweis"><p class="fehlertext" id="b-ref-abstand-fehler"></p></div>
+            <div class="feld"><label for="b-ref-bhd2">Referenz: 2. Kluppung quer (cm)</label>
+              <input type="text" id="b-ref-bhd2" inputmode="decimal" aria-describedby="b-ref-hinweis"><p class="fehlertext" id="b-ref-bhd2-fehler"></p></div>
+            <p class="hinweis" id="b-ref-hinweis">Forschung, freiwillig: unabhängige Messungen für die Modellprüfung. Ändern keine Zählung.</p>
+          </div>
           <div class="art-schnell" id="b-art-schnell" aria-label="Baumart schnell wählen"></div>
           <details class="merk-auf" id="b-merk-auf" data-hilfe="merkmale">
             <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
@@ -1285,7 +1292,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.0</span>
+            <span id="fc-build">Version 1.34.1</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2257,7 +2264,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.0_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.1_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4602,7 +4609,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.0_FC";
+  const VERSIONSNUMMER = "1.34.1_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5146,7 +5153,7 @@ const MEHRBILD = (() => {
     trainingValue=null;
     if (!artBehalten) $("b-art").value = "";
     artKnopfZeigen();
-    $("b-bhd").value = ""; $("b-hoehe").value = ""; $("b-abstand").value = ""; $("b-richtung").value = "";
+    $("b-bhd").value = ""; $("b-hoehe").value = ""; $("b-abstand").value = ""; $("b-richtung").value = ""; $("b-ref-abstand").value = ""; $("b-ref-bhd2").value = "";
     baumBearbeiten = null; $("b-abbrechen").hidden = true;
     if (typeof wahlKnoepfe === "function") merkSetzen(null);
     ["b-art", "b-bhd", "b-hoehe", "b-abstand", "b-richtung"].forEach((id) => feldFehler($(id), ""));
@@ -5384,8 +5391,12 @@ const MEHRBILD = (() => {
       ok &= feldFehler($("b-abstand"), ab === null ? (vf === "sechs" ? "Abstand nötig." : "") : ab >= 0 && ab <= 60 ? "" : "Abstand 0 bis 60 m.");
       ok &= feldFehler($("b-richtung"), ri === null || (ri >= 0 && ri < 360) ? "" : "Richtung 0 bis 359° oder leer.");
     }
+    const refA = zahlLesen($("b-ref-abstand").value), refD = zahlLesen($("b-ref-bhd2").value);
+    ok &= feldFehler($("b-ref-abstand"), refA === null || (refA >= 0.3 && refA <= 60) ? "" : "0,3 bis 60 m oder leer.");
+    ok &= feldFehler($("b-ref-bhd2"), refD === null || (refD >= 7 && refD <= 250) ? "" : "7 bis 250 cm oder leer.");
     if (!ok) { bf.querySelector("[aria-invalid=true]").focus(); return; }
-    const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h, ...merkWerte() };
+    const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h, ...merkWerte(),
+      ref_abstand_m: refA, ref_abstand_quelle: refA == null ? "" : "massband", ref_bhd2_cm: refD };
     if (vf !== "wzp") Object.assign(werte, { abstand_m: ab, abstand_h_m: abstandMitte(pA, ab, bhd), richtung_grad: ri });
     else {
       werte.richtung_grad=ri;
@@ -5848,6 +5859,8 @@ const MEHRBILD = (() => {
     $("b-art").value = b.baumart; artKnopfZeigen();
     $("b-bhd").value = b.bhd_cm == null ? "" : String(b.bhd_cm).replace(".", ",");
     $("b-hoehe").value = b.hoehe_m == null ? "" : String(b.hoehe_m).replace(".", ",");
+    $("b-ref-abstand").value = b.ref_abstand_m == null ? "" : String(b.ref_abstand_m).replace(".", ",");
+    $("b-ref-bhd2").value = b.ref_bhd2_cm == null ? "" : String(b.ref_bhd2_cm).replace(".", ",");
     const distForm=fcIsWzp(aktPunkt())?b.mb_rinde_h_m:b.abstand_m;
     $("b-abstand").value=distForm==null?"":String(distForm).replace(".",",");
     $("b-richtung").value=b.richtung_grad==null?"":String(b.richtung_grad).replace(".",",");
@@ -7699,9 +7712,10 @@ const MEHRBILD = (() => {
         bhd_cm: CSV.zahl(b.bhd_cm), bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m),
         abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m), formzahl: CSV.zahl(formzahl(b.baumart)),
         ...MEHRBILD.ausgabe(b), richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
+        ref_abstand_m: CSV.zahl(b.ref_abstand_m), ref_abstand_quelle: b.ref_abstand_quelle || "", ref_bhd2_cm: CSV.zahl(b.ref_bhd2_cm),
       }));
     }
-    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten,"fc_formzahl_eigen"], zeilen);
+    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten,"fc_formzahl_eigen","ref_abstand_m","ref_abstand_quelle","ref_bhd2_cm"], zeilen);
   }
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
   $("x-struktur").addEventListener("click", () => herunterladen("wzp_struktur.csv", csvStruktur()));
@@ -8390,6 +8404,9 @@ const MEHRBILD = (() => {
           else fzCsv[b.baumart]=f;
         }
       }
+      { const ra = zahl(r.ref_abstand_m), rd = zahl(r.ref_bhd2_cm);
+        if (ra != null && ra >= 0.3 && ra <= 60) { b.ref_abstand_m = ra; b.ref_abstand_quelle = /^(massband|laser_geprueft)$/.test(r.ref_abstand_quelle || "") ? r.ref_abstand_quelle : "massband"; }
+        if (rd != null && rd >= 7 && rd <= 250) b.ref_bhd2_cm = rd; }
       try { Object.assign(b, MEHRBILD.einlesen(r, zahl)); }
       catch (e) { fehler.push(`${zeile} • ${e.message}`); }
       const blick = blickLesen(r.bhd_blick_grad); if (blick) b.bhd_blick = blick;
@@ -8554,6 +8571,8 @@ const MEHRBILD = (() => {
   const GERAET_SCHLUESSEL = fcDemo?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1";
   let geraet = { kamera: null, laser_an: false, bhd_berechnen: false, rinde_sammeln: false, fadenkreuz: null };
   try { const g = JSON.parse(localStorage.getItem(GERAET_SCHLUESSEL) || "null"); if (g) geraet = Object.assign(geraet, g); } catch (e) { /* Startwerte */ }
+  /** Lokale Zufallskennung des Geräts für Forschungsexporte (keine Seriennummer) */
+  function geraetId() { if (!geraet.id) { geraet.id = Math.random().toString(36).slice(2, 10); geraetSpeichern(); } return geraet.id; }
   function geraetSpeichern() { try { localStorage.setItem(GERAET_SCHLUESSEL, JSON.stringify(geraet)); } catch (e) { melde("Geräte-Einstellung konnte nicht gespeichert werden."); } }
 
   const kam = {
@@ -11925,9 +11944,10 @@ const MEHRBILD = (() => {
       const m=FC.model(daten.baeume,b),a=FC.axis(b);
       rows.push({bestand:p.bestand,punkt:p.punkt,nr:b.nr,baumart:b.baumart,zaehlung:CSV.zahl(b.zaehlung),bhd_cm:CSV.zahl(b.bhd_cm),
         bhd_quelle:b.bhd_quelle,hoehe_m:CSV.zahl(b.hoehe_m),achse_m:CSV.zahl(a.m==null?null:+a.m.toFixed(5)),achse_quelle:a.src,
-        klasse_7m:FC.category(b,fcLim()),modell_version:"median-1",modell_n:m.n,modell_faktor:CSV.zahl(m.factor),modell_cm:CSV.zahl(m.estimate),...MEHRBILD.ausgabe(b)});
+        klasse_7m:FC.category(b,fcLim()),modell_version:"median-1",modell_n:m.n,modell_faktor:CSV.zahl(m.factor),modell_cm:CSV.zahl(m.estimate),...MEHRBILD.ausgabe(b),
+        schema_vergleich:2,geraet_id:geraetId(),ref_abstand_m:CSV.zahl(b.ref_abstand_m),ref_abstand_quelle:b.ref_abstand_quelle||"",ref_bhd2_cm:CSV.zahl(b.ref_bhd2_cm)});
     }
-    return CSV.schreiben(["bestand","punkt","nr","baumart","zaehlung","bhd_cm","bhd_quelle","hoehe_m","achse_m","achse_quelle","klasse_7m","modell_version","modell_n","modell_faktor","modell_cm",...MEHRBILD.spalten],rows);
+    return CSV.schreiben(["bestand","punkt","nr","baumart","zaehlung","bhd_cm","bhd_quelle","hoehe_m","achse_m","achse_quelle","klasse_7m","modell_version","modell_n","modell_faktor","modell_cm",...MEHRBILD.spalten,"schema_vergleich","geraet_id","ref_abstand_m","ref_abstand_quelle","ref_bhd2_cm"],rows);
   }
   $("fc-export").onclick=()=>herunterladen("forestcheck_vergleich.csv",fcData());
   $("mp-export").onclick=()=>herunterladen("forestcheck_vergleich.csv",fcData());

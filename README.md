@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.0_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.1_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.1_FC:** Forschung: Referenzfelder am Baum (Maßband bis Stammmitte, 2. Kluppung quer), in wzp_baeume.csv hinten angehängt und beim Import gelesen; forestcheck_vergleich.csv als Schema 2 mit geraet_id (lokale Zufallskennung) und den Referenzfeldern.
 - **1.34.0_FC:** Einstellungen: Schalter „Forschung“ (je Gerät, Standard an) blendet Versuche, Modellprüfung und Messvergleich ein oder aus. Neues Blatt „Modellprüfung“: optische BHD-Messungen (Mehrbild roh, median-1, AR-Seitgang) gegen Kluppe/Umfang mit n, Bias, MAE, RMSE und Ausfällen, aufteilbar nach Baumart, BHD-Klasse und Abstand; Vierfeldertafel für WZP-Grenzbäume. Rechnung FC.fehler/pruefTabelle/grenzTafel mit Tests.
 - **1.33.12_FC:** Bäume außerhalb der Probe mit Höhe als „nur Höhe“ markiert (zählen nicht, gehen in die Höhenkurve ein). Totholz: Kreis und Linie gemischt werden getrennt berichtet, ohne Gesamtmittel (Kennwerte totholz_verfahren). Warnung bei fehlenden Abständen (n-Baum: Baum ohne Abstand könnte näher sein; Kreis: ohne Abstand als innerhalb gezählt). Am Hang prüft die App Grenzbäume mit waagerechtem Abstand gegen den Grenzkreis zum wirksamen Zählfaktor K (keine doppelte Korrektur).
 - **1.33.11_FC:** Punkt ohne Baum zählt erst als Nullaufnahme (G = 0) ins Bestandsmittel, sonst gilt er als noch nicht aufgenommen (Auswertung nennt ihn, Kennwert punkte_ohne_aufnahme). n-Baum-Probe: zusätzlich Prodans Schätzer mit halbem letzten Baum (Nothdurft 2011) in Auswertung, Heft und wzp_ergebnisse.csv (N_ha_prodan_halb); G, dg, Vorrat weiter mit N (alle voll).
