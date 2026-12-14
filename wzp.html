@@ -1032,10 +1032,22 @@ header.kopf .kopf-logo{border-radius:9px}
 #fc-context button:hover,#fc-actions button:not(.haupt):hover{box-shadow:inset 0 0 0 1px var(--akzent-2)}
 @media(max-width:365px){#fc-actions{grid-template-columns:1fr 1.15fr 1fr}#fc-actions button{padding:3px}}
 
+.k-ruhe{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.82);color:#fff;border:0;border-radius:0;font-size:1.1rem}
+.k-ruhe[hidden]{display:none}
+.k-ruhe span{font-size:.9rem;font-weight:400;opacity:.85}
+/* Touch-Handschuhe (Einstellung): Tippflächen ca. 1,5-mal so groß, sonst unverändert */
+:root[data-handschuh] :is(button,.knopf,select,input:not([type=checkbox]):not([type=radio]),.auswahl label,.haken,summary){min-height:66px!important;font-size:1.1em}
+:root[data-handschuh] :is(button,.knopf){min-width:66px;padding-inline:1.1rem}
+:root[data-handschuh] :is(input[type=checkbox],input[type=radio]){width:32px!important;height:32px!important;flex:none}
+:root[data-handschuh] nav.unten button{min-height:66px!important}
+:root[data-handschuh] .kamera button.riesig,:root[data-handschuh] .kamera button.k-zurueck{min-height:100px!important}
+:root[data-handschuh] .kamera .k-tasten button,:root[data-handschuh] .kamera button.k-wert{min-height:78px!important}
+:root[data-handschuh] :is(.chip,.k-chips button,.kamera .k-kal-liste button,button.klein){min-height:54px!important}
 </style>
 <script>
   /* Hell oder dunkel nach Wahl auf diesem Gerät (sonst wie das Handy), vor dem ersten Zeichnen */
   try { const m = (JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
+  try { if ((JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).handschuh) document.documentElement.dataset.handschuh = "1"; } catch (e) { /* ohne */ }
 </script>
 </head>
 <body>
@@ -1500,6 +1512,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <label><input type="radio" name="modus" value="hell"> Hell</label>
         <label><input type="radio" name="modus" value="dunkel"> Dunkel</label>
       </div>
+      <label class="haken"><input type="checkbox" id="e-handschuh"> Mit Touch-Handschuhen: Knöpfe und Felder etwa 1,5-mal so groß</label>
     </div>
     <div class="karte">
       <h3>Formzahlen</h3>
@@ -2167,6 +2180,7 @@ header.kopf .kopf-logo{border-radius:9px}
     <video id="k-video" playsinline muted></video>
     <canvas id="k-stand" hidden></canvas>
     <canvas id="k-overlay" aria-hidden="true"></canvas>
+    <button type="button" id="k-ruhe" class="k-ruhe" hidden><b>Kamera ruht</b><span>Strom sparen. Tippen zum Weiterfilmen.</span></button>
     <div id="fc-live">
       <b id="fc-live-state">Mehrbildmessung</b> <span id="fc-live-note"></span>
       <div id="fc-live-meter"><i id="fc-fill"></i></div>
@@ -5511,12 +5525,17 @@ const MEHRBILD = (() => {
   const gpsLauf = { watch: null, punktId: null, fixes: [], quelle: "", timer: 0, fehler: "" };
   const gpsAn = () => geraet.gps !== false && !!navigator.geolocation;
   const r7 = (w) => Math.round(w * 1e7) / 1e7;
+  const GPS_GENUG_N = 30, GPS_GENUG_M = 5;
   function gpsStarten(punktId, quelle) {
     if (!gpsAn() || !punktId) return;
     if (gpsLauf.watch != null) { if (gpsLauf.punktId === punktId) { if (quelle === "knopf") gpsLauf.quelle = "knopf"; return; } gpsStoppen(); }
     Object.assign(gpsLauf, { punktId, fixes: [], quelle, fehler: "" });
     gpsLauf.watch = navigator.geolocation.watchPosition((pos) => {
       gpsLauf.fixes.push({ lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy });
+      // Strom sparen: beim Zählen aufhören, sobald das Mittel steht (30 Werte und ± 5 m oder besser)
+      if (gpsLauf.quelle === "zaehlen" && gpsLauf.fixes.length >= GPS_GENUG_N) {
+        const m = ORT.gpsMitteln(gpsLauf.fixes); if (m && m.genau_m <= GPS_GENUG_M) { gpsStoppen(); return; }
+      }
       gpsZeigen();
     }, (e) => {
       gpsLauf.fehler = e.code === 1 ? "Standort nicht erlaubt – in den Browser-Einstellungen für diese Seite freigeben."
@@ -5525,7 +5544,7 @@ const MEHRBILD = (() => {
       gpsZeigen();
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
     clearTimeout(gpsLauf.timer);
-    if (quelle === "knopf") gpsLauf.timer = setTimeout(() => gpsStoppen(), 90000);    // Knopf: höchstens 90 s
+    gpsLauf.timer = setTimeout(() => gpsStoppen(), quelle === "knopf" ? 90000 : 180000);    // Knopf höchstens 90 s, beim Zählen höchstens 3 min
     gpsZeigen();
   }
   /** beendet die Messung und speichert das Mittel am Punkt (beim Zählen nur, wenn genauer als das alte) */
@@ -8203,6 +8222,7 @@ const MEHRBILD = (() => {
     if (ev.beta == null || ev.gamma == null) return;
     const n = MESSUNG.neigungAusLage(ev.beta, ev.gamma);
     kam.neigung = Math.abs(n) < 0.05 ? 0 : n;
+    if (kam.offen) ruheLage(null, kam.neigung);
     $("k-sensor").hidden = true;
     $("k-neigung").textContent = "∡ " + (kam.neigung >= 0 ? "+" : "") + fmt(kam.neigung, 1) + "°";
     if (kam.modus === "hoehe") { hoeheText(); if (!kam.angehalten) zeichneOverlay(); }
@@ -8225,6 +8245,7 @@ const MEHRBILD = (() => {
     }
     kam.richtung = (Math.atan2(kam.rv.s, kam.rv.c) * 180 / Math.PI + 360) % 360;
     r = kam.richtung;
+    if (kam.offen) ruheLage(r, null);
     if (!kam.offen || !(kam.modus === "zaehlen" || kam.modus === "nach") || !kam.stream) return;
     if (kam.modus === "zaehlen") kam.besucht.add(Math.floor(r / 10) % 36);
     const neu = () => { kam.richtungZeit = performance.now(); kam.richtungTimer = 0; zeichneOverlay(); $("k-stand-text").textContent = zaehlText(); if (kam.modus === "nach") { nachFolgen(); nachText(); } else messText(); };
@@ -8493,6 +8514,7 @@ const MEHRBILD = (() => {
     if(!docked)dockEnd();
     if ((modus === "zaehlen" || modus === "laser" || modus === "nach" || modus === "grenz") && !aktPunkt()) { melde("Erst einen Punkt anlegen oder öffnen."); return; }
     kam.fokusZurueck = document.activeElement;
+    kam.ruht = false; $("k-ruhe").hidden = true; kam.ruheT = performance.now(); kam.ruheLage = null;
     kam.offen = true; kam.modus = modus; kam.angehalten = false; kam.taps = []; kam.sitzung = []; kam.angesehen = 0; kam.fkMessungen = [];
     kam.aktiv = -1; kam.zug = null; kam.lupenOrt = null; kam.kalMessungen = []; kam.kalHinweis = ""; kam.besucht = new Set(); kam.nachKal = null; kam.suchen = null;
     kam.lupe = modus === "zaehlen" || modus === "laser" || modus === "nach" ? (LUPEN.includes(geraet.lupe) ? geraet.lupe : 3) : modus === "kalibrieren" ? 2 : 1;
@@ -8609,8 +8631,36 @@ const MEHRBILD = (() => {
     if (!kam.offen) return;
     if(document.hidden&&dockPoint){dockEnd();return;}
     if (document.hidden) kameraStoppen();
-    else { wachHalten(true); if (!kam.stream) kameraStarten(); }
+    else { kam.ruht = false; $("k-ruhe").hidden = true; ruheReset(); wachHalten(true); if (!kam.stream) kameraStarten(); }
   });
+  /* Strom sparen (Feldtest 11.12.: Akku ~25 % in 30 min mit GPS und Kamera): Ohne Tippen und ohne Drehen ruht die Kamera nach RUHE_MS.
+     Das Bild geht aus, der Bildschirm darf sich abschalten. Ein Tippen auf „Kamera ruht“ filmt weiter. Ein angehaltenes Standbild bleibt. */
+  const RUHE_MS = 60000;
+  kam.ruht = false; kam.ruheT = performance.now(); kam.ruheLage = null;
+  function ruheReset() { kam.ruheT = performance.now(); }
+  function ruheLage(richtung, neigung) {     // Drehen um mehr als 15° oder Kippen um mehr als 10° zählt als Arbeiten
+    const l = kam.ruheLage || (kam.ruheLage = { r: null, n: null });
+    if (richtung != null) {
+      if (l.r == null) l.r = richtung;
+      else if (Math.abs(((richtung - l.r + 540) % 360) - 180) > 15) { l.r = richtung; ruheReset(); }
+    }
+    if (neigung != null) {
+      if (l.n == null) l.n = neigung;
+      else if (Math.abs(neigung - l.n) > 10) { l.n = neigung; ruheReset(); }
+    }
+  }
+  function aufwecken() {
+    if (!kam.ruht) return;
+    kam.ruht = false; $("k-ruhe").hidden = true; ruheReset(); wachHalten(true);
+    if (!kam.stream) kameraStarten();
+  }
+  setInterval(() => {
+    if (!kam.offen || kam.ruht || !kam.stream || document.hidden || performance.now() - kam.ruheT < RUHE_MS) return;
+    kam.ruht = true; kameraStoppen(); wachHalten(false);
+    $("k-ruhe").hidden = false; hinweis("Kamera ruht, um Strom zu sparen.");
+  }, 5000);
+  $("k-ruhe").addEventListener("click", aufwecken);
+  document.addEventListener("pointerdown", () => { if (kam.offen && !kam.ruht) ruheReset(); }, true);
 
   /* Antippen und Ziehen im angehaltenen Bild.
      Solange Markierungen fehlen, setzt jedes Antippen eine neue. Sind alle gesetzt: nahe an einer (28 px) wandert sie mit dem
@@ -10261,6 +10311,13 @@ const MEHRBILD = (() => {
     if (!$("b-auswertung").hidden) zeichneAuswertung();
   }));
   modusSetzen();
+  /* Touch-Handschuhe: nur wenn eingeschaltet, werden Tippflächen etwa 1,5-mal so groß (Feldtest 11.12.: kalte Hände) */
+  function handschuhSetzen() {
+    if (geraet.handschuh) document.documentElement.dataset.handschuh = "1"; else delete document.documentElement.dataset.handschuh;
+    $("e-handschuh").checked = !!geraet.handschuh;
+  }
+  $("e-handschuh").addEventListener("change", () => { geraet.handschuh = $("e-handschuh").checked; geraetSpeichern(); handschuhSetzen(); });
+  handschuhSetzen();
   // Schutz: Ein Fokus darf die Seite nie seitlich verschieben (body ist fest, gescrollt wird nur in den Seiten)
   document.addEventListener("focusin", () => requestAnimationFrame(() => {
     if (document.body.scrollLeft || document.body.scrollTop) document.body.scrollLeft = document.body.scrollTop = 0;
