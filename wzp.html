@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.2_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.2_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.3_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.3_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1062,7 +1062,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.2_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.3_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1096,8 +1096,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.2_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.2</small>
+      <img src="icons/logo-256.png?v=1.33.3_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.3</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1227,7 +1227,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.2</span>
+            <span id="fc-build">Version 1.33.3</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2176,7 +2176,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.2_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.3_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4413,7 +4413,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.2_FC";
+  const VERSIONSNUMMER = "1.33.3_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -7337,15 +7337,17 @@ const MEHRBILD = (() => {
   }
   const rnd = (w, d) => (w == null || !isFinite(w) ? null : Math.round(w * 10 ** d) / 10 ** d);
   const sammlung = (name, features) => ({ type: "FeatureCollection", name, crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } }, features });
-  /** WZP-Grenzkreise: je Baum mit BHD an WZP-Punkten mit GPS ein Kreis (36 Ecken, in UTM gerechnet) um den Punkt, r = BHD / (2 √k) m */
+  /** WZP-Grenzkreise: je Baum mit BHD an WZP-Punkten mit GPS ein Kreis (36 Ecken, in UTM gerechnet) um den Punkt, r = BHD / (2 √k) m.
+      Nur Bäume mit gemessenem Abstand und Richtung (JP 14.12.): Nur dann steht der Baum als Punkt in der Ebene „Bäume“ und man sieht, ob er im Kreis liegt. */
   function geoGrenzkreise() {
     const f = [], vonId = new Map(daten.punkte.map((p) => [p.id, p]));
     for (const b of daten.baeume) {
-      const p = vonId.get(b.punktId); if (!p || p.lat == null || !(b.bhd_cm > 0) || WZP.verfahren(p) !== "wzp" || !(p.k > 0)) continue;
+      const p = vonId.get(b.punktId), ab = b.abstand_h_m ?? b.abstand_m ?? null;
+      if (!p || p.lat == null || !(b.bhd_cm > 0) || WZP.verfahren(p) !== "wzp" || !(p.k > 0) || ab == null || b.richtung_grad == null) continue;
       const r = b.bhd_cm / (2 * Math.sqrt(p.k)), zone = p.lon >= 12 ? 33 : 32, u = ORT.utm(p.lat, p.lon, zone), ring = [];
       for (let i = 0; i <= 36; i++) { const w = (i % 36) / 36 * 2 * Math.PI, g = ORT.utmZurueck(u.e + r * Math.sin(w), u.n + r * Math.cos(w), zone); ring.push([rnd(g.lon, 7), rnd(g.lat, 7)]); }
       f.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: { bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart,
-        bhd_cm: b.bhd_cm, k: p.k, grenz_m: Math.round(r * 100) / 100, abstand_m: b.abstand_h_m ?? b.abstand_m ?? null } });
+        bhd_cm: b.bhd_cm, k: p.k, grenz_m: Math.round(r * 100) / 100, abstand_m: ab } });
     }
     return sammlung("wzp_grenzkreise", f);
   }
