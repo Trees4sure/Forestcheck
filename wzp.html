@@ -1433,13 +1433,13 @@ header.kopf .kopf-logo{border-radius:9px}
       <h3>Für QField und QGIS</h3>
       <div class="knopfzeile">
         <button type="button" class="haupt" id="x-qfield">QField-Paket (ZIP)</button>
-        <button type="button" id="x-qfield-daten">Nur Daten (ZIP ohne Projektdatei)</button>
+        <button type="button" id="x-qfield-daten">Nur Daten für QGIS (ZIP ohne Projektdatei)</button>
       </div>
       <p class="hinweis">Fertiges Projekt mit Karte, Farben nach Baumart, Formularen, Baumplot je Punkt und Bestandsheft je Bestand.
         QField: „Projekt aus ZIP importieren“ oder entpackt in den Ordner von QField legen. QGIS: entpacken und <code>wzp_auswertung.qgs</code> öffnen.</p>
-      <p class="hinweis"><strong>Nur Daten:</strong> zum Aktualisieren eines Projekts, in das du eigene Karten gelegt hast. In QField im Projektordner
-        „Projekt aus ZIP-Ordner aktualisieren“: Punkte, Bäume, Baumplots und Hefte werden ersetzt, die Projektdatei mit deinen Karten bleibt.
-        Kommt eine neue Ebene dazu (z. B. erstes Totholz), einmal das ganze Paket nehmen.</p>
+      <p class="hinweis"><strong>Nur Daten:</strong> für ein QGIS-Projekt am PC, in das du eigene Karten gelegt hast: in den Projektordner entpacken und
+        Dateien ersetzen. Punkte, Bäume, Baumplots und Hefte werden neu, deine Projektdatei mit den Karten bleibt. <strong>In QField immer das ganze
+        QField-Paket importieren</strong>: QField nimmt ein ZIP nur mit Projektdatei als Projekt an, sonst fehlen die Ebenen (Feldtest 11.12.).</p>
       <p class="hinweis">Einzelne Ebenen (GeoJSON, WGS 84, nur Punkte mit GPS):</p>
       <div class="knopfzeile">
         <button type="button" id="g-punkte">Punkte (wzp_punkte.geojson)</button>
@@ -2059,7 +2059,6 @@ header.kopf .kopf-logo{border-radius:9px}
       </div>
       <fieldset style="margin-top:.8rem">
         <legend>Zusätzlich an diesem Punkt</legend>
-        <label class="haken zusatz-haken"><input type="checkbox" id="p-z-struktur"> <span><b>Strukturstichprobe</b><br><span class="hinweis">nächster Baum + seine 4 Nachbarn → Durchmischung, Differenzierung, Winkelmaß</span></span></label>
         <label class="haken zusatz-haken"><input type="checkbox" id="p-z-verjuengung"> <span><b>Verjüngung</b><br><span class="hinweis">Kreis 1 m (20–50 cm hoch) und 2 m (über 50 cm bis 6,9 cm BHD): Art, Größe, Verbiss</span></span></label>
         <label class="haken zusatz-haken"><input type="checkbox" id="p-z-totholz"> <span><b>Totholz</b><br><span class="hinweis">Kreis 5 m oder Linie</span></span></label>
         <p class="hinweis">Der nächste Punkt im Bestand übernimmt Verfahren und Zusätze.</p>
@@ -4550,7 +4549,7 @@ const MEHRBILD = (() => {
     kVorschlagZeigen();
   }
   /* Verfahren am Punkt: WZP, n Bäume, Probekreis; dazu Zusatzaufnahmen */
-  const ZUSAETZE = ["struktur", "verjuengung", "totholz"];
+  const ZUSAETZE = ["verjuengung", "totholz"];   // Strukturstichprobe entfernt (Feldtest 11.12.: „versteht man nicht“); alte Daten bleiben in der Sicherung
   const vfLesen = () => (pf.querySelector("input[name=vf]:checked") || {}).value || "wzp";
   function vfZeigen() {
     const vf = vfLesen();
@@ -5054,8 +5053,7 @@ const MEHRBILD = (() => {
   const zPunkt = () => daten.punkte.find((x) => x.id === aktuellerPunkt) || null;
   function zusatzZeichnen(p) {
     const z = p.zusatz || {};
-    $("zk-struktur").hidden = !z.struktur; $("zk-verjuengung").hidden = !z.verjuengung; $("zk-totholz").hidden = !z.totholz;
-    if (z.struktur) stZeichnen(p);
+    $("zk-struktur").hidden = true; $("zk-verjuengung").hidden = !z.verjuengung; $("zk-totholz").hidden = !z.totholz;
     if (z.verjuengung) vjZeichnen();
     if (z.totholz) thZeichnen();
   }
@@ -6490,15 +6488,9 @@ const MEHRBILD = (() => {
     k.append(el("p", { class: "hinweis", text: "Je ha = Summe der Stämme/ha der Bäume mit Merkmal, gemittelt über alle Punkte. Merkmale wie BWI 2022 (Aufnahmeanweisung 5.3.14), Güteklassen nach RVR (geschätzt)." }));
     return k;
   }
-  /** Auswertungskarten für Struktur, Verjüngung und Totholz (nur wenn aufgenommen) */
+  /** Auswertungskarten für Verjüngung und Totholz (nur wenn aufgenommen) */
   function zusatzKarten(e) {
     const z = e.zusatz || {}, out = [];
-    if (z.struktur) {
-      const s = z.struktur, w = (x) => x ? fmt(x.mittel, 2) : "–", n = (x) => x ? `aus ${x.n} Bezugsbäumen` : "";
-      out.push(el("div", { class: "karte" }, el("h3", { text: `Struktur · ${s.n} ${s.n === 1 ? "Bezugsbaum" : "Bezugsbäume"}` }),
-        el("div", { class: "kacheln", style: "grid-template-columns:repeat(3,1fr)" }, kachel("Durchm. M", w(s.M), "", n(s.M)), kachel("Differenz. T", w(s.T), "", n(s.T)), kachel("Winkelm. W", w(s.W), "", n(s.W))),
-        el("p", { class: "hinweis", text: "Mittel der Anteile über die Bezugsbäume (je 4 Nachbarn). M: Gadow 1993 · T: Füldner 1995 · W mit Standardwinkel 72°: Hui & Gadow 2002." })));
-    }
     if (z.verjuengung) {
       const v = z.verjuengung, arten = Object.entries(v.jeArt).sort((a, b) => b[1].ha - a[1].ha);
       const t = el("table", { class: "vj-tabelle" }, el("thead", {}, el("tr", {}, ...["Art", "je ha", "Anteil", "Terminal verbissen"].map((k) => el("th", { scope: "col", text: k })))),
@@ -6876,11 +6868,11 @@ const MEHRBILD = (() => {
     ctx.fillStyle = HEFT_TEXT; ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(titel, box.x, 13);
     return l;
   }
-  /** Seite „Weitere Aufnahmen“: Verfahren, Struktur, Verjüngung, Totholz (nur was aufgenommen wurde) */
+  /** Seite „Weitere Aufnahmen“: Verfahren, Verjüngung, Totholz (nur was aufgenommen wurde) */
   function heftWeitere(e) {
     const z = e.zusatz || {}, inhalt = [];
     const gemischt = e.jeVerfahren.some((v) => v.verfahren !== "wzp");
-    if (!gemischt && !z.struktur && !z.verjuengung && !z.totholz && !e.merkmale) return null;
+    if (!gemischt && !z.verjuengung && !z.totholz && !e.merkmale) return null;
     const ki = (s, dez) => s && s.se != null ? fmt(s.ki_oben - s.mittel, dez) : "–";
     const dgAus = (G, N) => G && N && N.mittel > 0 ? fmt(200 * Math.sqrt(G.mittel / (Math.PI * N.mittel)), 1) : "–";
     if (gemischt) {
@@ -6889,23 +6881,6 @@ const MEHRBILD = (() => {
       inhalt.push(el("h2", { text: "Stammzahl und Grundfläche je Verfahren" }),
         heftTabelle(["Verfahren", "Punkte", "G m²/ha", "± 95 %", "N /ha", "± 95 %", "dg cm"], zeilen, [1, 2, 3, 4, 5, 6]),
         el("p", { class: "heft-fuss", text: "Der Bestandswert ist das Mittel der Punkte. Bei der n-Baum-Probe gilt N = n · 10 000 / (π r²). Alle n Bäume zählen voll, r reicht bis zur Achse des n-ten Baums. Im Probekreis gilt 10 000 / (π r²) je Baum seines Kreises." }));
-    }
-    if (z.struktur) {
-      const st = z.struktur, w = (x) => x ? fmt(x.mittel, 2) : "–";
-      const l = leinwand(700, 170), { ctx } = l, bw = 700 / 3;
-      [["M", st.M], ["T", st.T], ["W", st.W]].forEach(([n, x], i) => {
-        const zahl = [0, 0, 0, 0, 0]; (x ? x.werte : []).forEach((v) => { zahl[Math.min(4, Math.max(0, Math.round(v * 4)))] += 1; });
-        const box = { x: i * bw + 40, y: 24, w: bw - 56, h: 110 }, max = Math.max(1, ...zahl);
-        const { Y } = diagramm(ctx, box, [0, 5], [0, max], "", "", { xWerte: [], ny: Math.min(4, max) });
-        const sw = box.w / 5;
-        zahl.forEach((c, k) => { ctx.fillStyle = "#2f6b63"; ctx.fillRect(box.x + k * sw + sw * .1, Y(c), sw * .8, Y(0) - Y(c));
-          ctx.fillStyle = HEFT_GRAU; ctx.font = "10.5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(["0", "¼", "½", "¾", "1"][k], box.x + (k + .5) * sw, box.y + box.h + 4); });
-        ctx.fillStyle = HEFT_TEXT; ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText("Bezugsbäume nach " + n, box.x, 14);
-      });
-      inhalt.push(el("h2", { text: `Struktur (${st.n} ${st.n === 1 ? "Bezugsbaum" : "Bezugsbäume"} mit je 4 Nachbarn)` }),
-        el("div", { class: "heft-werte" }, ...[["Durchmischung M", w(st.M)], ["Differenzierung T", w(st.T)], ["Winkelmaß W", w(st.W)]].map(([a, b]) => el("span", {}, a, el("b", { text: b })))),
-        alsBild(l, "Verteilung der Bezugsbäume nach M, T und W"),
-        el("p", { class: "heft-fuss", text: "M = Anteil Nachbarn anderer Art (Gadow 1993) · T = mittleres 1 − dünn/dick (Füldner 1995; im Bild auf Stufen zu ¼ gerundet) · W = Anteil Winkel < 72° (Hui & Gadow 2002); W um 0,5 zufällig, darunter regelmäßig, darüber geklumpt." }));
     }
     if (z.verjuengung) {
       const v = z.verjuengung, arten = Object.entries(v.jeArt).sort((a, b) => b[1].ha - a[1].ha), farben = heftFarben(arten.map(([a]) => a));
@@ -7170,7 +7145,7 @@ const MEHRBILD = (() => {
   $("x-verjuengung").addEventListener("click", () => herunterladen("wzp_verjuengung.csv", csvVerjuengung()));
   $("x-totholz").addEventListener("click", () => herunterladen("wzp_totholz.csv", csvTotholz()));
   /** Knöpfe für Zusatz-Dateien nur zeigen, wenn es solche Aufnahmen gibt */
-  function zusatzKnoepfe() { for (const z of ZUSATZ_FELDER) $("x-" + z).hidden = !daten.punkte.some((p) => p.zusatz && p.zusatz[z]); }
+  function zusatzKnoepfe() { $("x-struktur").hidden = true; for (const z of ZUSAETZE) $("x-" + z).hidden = !daten.punkte.some((p) => p.zusatz && p.zusatz[z]); }
   const csvErgebnisse = () => ergebnisCsv(bestandListe().flatMap((b) => WZP.ergebnisZeilen(b, bestandErgebnis(b))));
   $("x-ergebnisse").addEventListener("click", () => herunterladen("wzp_ergebnisse.csv", csvErgebnisse()));
   /* ----- Export für QGIS und QField: GeoJSON (WGS 84, Längengrad vor Breitengrad) ----- */
@@ -7370,7 +7345,6 @@ const MEHRBILD = (() => {
       { name:"forestcheck_vergleich.csv",text:BOM+fcData() },
       { name: "wzp_ergebnisse.csv", text: BOM + csvErgebnisse() }];
     if (lernsatz.beispiele.length) f.push({ name: "wzp_rinde.csv", text: BOM + rindeCsv(lernsatz.beispiele, false) });
-    if (strukturZeilen(daten.punkte).length) f.push({ name: "wzp_struktur.csv", text: BOM + csvStruktur() });
     if (daten.punkte.some((p) => p.zusatz && p.zusatz.verjuengung)) f.push({ name: "wzp_verjuengung.csv", text: BOM + csvVerjuengung() });
     if (daten.punkte.some((p) => p.zusatz && p.zusatz.totholz)) f.push({ name: "wzp_totholz.csv", text: BOM + csvTotholz() });
     if (geraet.kamera || geraet.fadenkreuz) f.push({ name: "wzp_geraet.csv", text: BOM + geraetCsv({ name: "", kamera: geraet.kamera, fadenkreuz: geraet.fadenkreuz }) });
@@ -7581,7 +7555,6 @@ const MEHRBILD = (() => {
     tab("baeume_alle_tabelle", "Bäume (alle, Tabelle)", csvAlsZeilen(csvBaeume()), { alias: ALIAS_BAUM, anzeige: ANZEIGE_BAUM, tipp: TIPP_BAUM });
     tab("punkte_tabelle", "Punkte (Tabelle)", csvAlsZeilen(csvPunkte(plots)));
     tab("rindenmuster_lernsatz", "Rindenmuster (Lernsatz)", rindeZeilen, { anzeige: `"id"` });
-    tab("struktur", "Struktur (Bezugsbaum und Nachbarn)", csvAlsZeilen(csvStruktur()), { anzeige: `"rolle" || ' ' || "baumart"` });
     tab("verjuengung", "Verjüngung", csvAlsZeilen(csvVerjuengung()), { anzeige: `"baumart" || ' ' || "groesse" || ' × ' || "anzahl"` });
     tab("totholz", "Totholz", csvAlsZeilen(csvTotholz()), { anzeige: `'Stück ' || "nr"` });
     if (geraet.kamera || geraet.fadenkreuz) tab("geraet_kalibrierung", "Gerät (Kalibrierung)",
@@ -7593,7 +7566,6 @@ const MEHRBILD = (() => {
     verknuepfen("punkte", "rindenmuster_lernsatz", ["bestand", "punkt"], "Rindenmuster des Punkts");
     verknuepfen("baeume", "rindenmuster_lernsatz", ["bestand", "punkt", "nr"], "Rindenmuster des Baums");
     verknuepfen("bestaende", "ergebnisse_lang", ["bestand"], "Ergebnisse des Bestands");
-    verknuepfen("punkte", "struktur", ["bestand", "punkt"], "Struktur am Punkt");
     verknuepfen("punkte", "verjuengung", ["bestand", "punkt"], "Verjüngung am Punkt");
     verknuepfen("punkte", "totholz", ["bestand", "punkt"], "Totholz am Punkt");
     // Ausschnitt: alle Punkte mit GPS, 15 % Rand; UTM-Zone nach mittlerer Länge (32 West, 33 Ost)
@@ -8964,7 +8936,7 @@ const MEHRBILD = (() => {
     let dazu = "";
     if (hm.bhd && (b.bhd_cm == null || (b.bhd_quelle !== "kluppe" && b.bhd_quelle !== "umfang"))) { b.bhd_cm = hm.bhd.bhd_cm; b.bhd_quelle = "neigung"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm`; }
     if (hm.bild && hm.erg.bhd != null && (b.bhd_cm == null || (b.bhd_quelle !== "kluppe" && b.bhd_quelle !== "umfang"))) { b.bhd_cm = Math.round(hm.erg.bhd); b.bhd_quelle = "bild"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm (Bild)`; }
-    if (b.bhd_cm != null && hm.erg.abstand != null) b.abstand_h_m = Math.round((hm.erg.abstand + b.bhd_cm / 200) * 100) / 100;
+    // Abstand zur Punktmitte bleibt: Die Höhe wird oft nah am Baum gemessen, nicht vom Mittelpunkt (Feldtest 11.12.).
     let rinde = "";
     if (geraet.rinde_sammeln && hm.bild && hm.erg.bhd != null) {
       const ri = rindeImHoehenbild();

@@ -111,7 +111,7 @@
       Die Felder schlagen vor, was schon benutzt wurde; ist der Bestand leer, gilt die Abteilung als Bestand.</li>
     <li><strong>Verfahren wählen:</strong> <a href="#wzp">WZP</a> (mit Zählfaktor), <a href="#n-baeume">n Bäume</a> oder <a href="#probekreis">Probekreis</a>.
       Der nächste Punkt im Bestand übernimmt die Wahl.</li>
-    <li><strong>Zusätze ankreuzen</strong>, falls gewünscht: <a href="#struktur">Struktur</a>, <a href="#verjuengung">Verjüngung</a>, <a href="#totholz">Totholz</a>.</li>
+    <li><strong>Zusätze ankreuzen</strong>, falls gewünscht: <a href="#verjuengung">Verjüngung</a>, <a href="#totholz">Totholz</a>.</li>
     <li>In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier zum Aufklappen.</li>
   </ol>
   <p>Ein Punkt ohne gezählten Baum bleibt stehen – er zählt in der Auswertung mit 0.</p>
@@ -367,27 +367,6 @@
   <h2>4 Zusätze am Punkt</h2>
   <p>Beim Punkt anhaken; die Karten stehen am Punkt unter „Gezählte Bäume“. Ergebnisse in der Auswertung, im Bestandsheft (Seite „Weitere Aufnahmen“) und im Export.</p>
 
-  <h3 id="struktur">Strukturstichprobe</h3>
-  <p>Bezugsbaum = nächster Baum zum Punkt; dazu seine 4 nächsten Nachbarn. Je Nachbar zählt die Art, der BHD und die Richtung vom Bezugsbaum aus.</p>
-  <ul>
-    <li><strong>Aus der Aufnahme übernehmen:</strong> Haben die Bäume des Punkts Abstand und Richtung (n Bäume, Probekreis, ARCore, Laser), nimmt die App den nächsten Baum als
-      Bezugsbaum und die 4 nächsten aufgenommenen Bäume als Nachbarn. Abstand und Richtung vom Bezugsbaum aus rechnet sie aus den Lagen am Punkt.</li>
-    <li>Was dabei fehlen kann, sagt der Hinweis darunter: bei der WZP die dünnen, nicht gezählten Bäume; beim Probekreis Bäume unter der Schwelle;
-      bei n Bäumen Nachbarn jenseits des n-ten Baums. Steht ein näherer Nachbar außerhalb der Aufnahme, die Zeile antippen und ersetzen.</li>
-    <li><strong>Zeile antippen</strong> öffnet die Eingabe: einen Baum aus der Aufnahme wählen (nach Abstand sortiert), oder Baumart antippen, BHD, Abstand und Richtung eintragen.
-      Richtung: am Bezugsbaum stehen, Handy auf den Nachbarn richten, „Kompass“. „Weiter ›“ geht zur nächsten Zeile.</li>
-    <li><strong>BHD:</strong> kommt aus der Aufnahme (Kluppe oder ARCore); sonst mit der Kluppe tippen oder „ARCore: Abstand · BHD“ – vom Bezugsbaum aus misst ARCore
-      Abstand und BHD des Nachbarn, die Richtung kommt vom Kompass.</li>
-  </ul>
-  <p>Kennwerte (jeder Wert = Anteil der 4 Nachbarn, 0 bis 1):</p>
-  <ul>
-    <li><strong>Durchmischung M:</strong> Anteil der Nachbarn mit anderer Art (<a href="#lit-gadow">Gadow 1993</a>).</li>
-    <li><strong>Differenzierung T:</strong> Mittel von 1 − dünn/dick über die 4 Paare Bezugsbaum–Nachbar (<a href="#lit-fueldner">Füldner 1995</a>).</li>
-    <li><strong>Winkelmaß W:</strong> Anteil der Winkel zwischen benachbarten Nachbarn unter 72° (<a href="#lit-hui">Hui &amp; Gadow 2002</a>).
-      W um 0,5 zufällig, darunter regelmäßig, darüber geklumpt.</li>
-  </ul>
-  <p class="bsp">Beispiel: Bezugsbaum Buche, Nachbarn Ahorn, Ahorn, Buche, Ahorn → M = 3/4 = 0,75.</p>
-
   <h3 id="verjuengung">Verjüngung</h3>
   <ul>
     <li>Mitte 5 m nördlich vom Punkt. Kreis 1 m für Pflanzen 20–50 cm hoch; unter 4 Pflanzen im 1-m-Kreis auf 2 m erweitern (Haken).
@@ -465,7 +444,7 @@
   </ul>
   <h3 id="bestandsheft">Bestandsheft</h3>
   <p>In der Auswertung „Bestandsheft (Drucken / PDF)“: Kennwerte mit Streuung und Baumarten, Durchmesser und Höhen, Holzvolumen, Lage der Punkte, Baumplots aller Punkte;
-    mit Zusätzen die Seite „Weitere Aufnahmen“ (Verfahren, Struktur, Verjüngung, Totholz, Merkmale, Auszeigeliste). „Drucken oder als PDF“, dort „Als PDF speichern“. Geht offline.</p>
+    mit Zusätzen die Seite „Weitere Aufnahmen“ (Verfahren, Verjüngung, Totholz, Merkmale, Auszeigeliste). „Drucken oder als PDF“, dort „Als PDF speichern“. Geht offline.</p>
   <p>Bei mehreren Beständen: „Alle … Bestände als ein Heft“ – vorn ein Gesamtbericht (alle Bestände in einer Tabelle mit G, N, V, Hg, H100 und 95-%-Bereich; mit eingetragener Fläche die Summen G, N und V), danach das Heft jedes Bestands wie einzeln. Bestände nur mit WZP sehen aus wie bisher.</p>
 </section>
 
@@ -476,14 +455,14 @@
       Das Angebot, die Kalibrierung zu übernehmen, auf einem anderen Handymodell ablehnen.</li>
     <li><strong>Alles als ZIP:</strong> alle CSV- und GeoJSON-Dateien, Baumplots und Sicherung in einer Datei; zählt als Sicherung.</li>
     <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, Bestände, Kreise, Totholz-Linien), Formularen
-      mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Struktur, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
+      mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
       Liegen Punkte in Mecklenburg-Vorpommern, ist das Luftbild MV (DOP, © GeoBasis-DE/M-V, CC BY 4.0) an und OpenStreetMap aus; oben in der Legende
       wechseln die Kartenthemen „Luftbild“ und „OpenStreetMap“. Beide Hintergründe brauchen Internet.</li>
-    <li><strong>Nur Daten (ZIP ohne Projektdatei):</strong> für ein Projekt, in das du eigene Karten gelegt hast. In QField im Projektordner
-      „Projekt aus ZIP-Ordner aktualisieren“: Punkte, Bäume, Baumplots und Hefte werden ersetzt, die Projektdatei mit deinen Karten bleibt.
+    <li><strong>Nur Daten für QGIS (ZIP ohne Projektdatei):</strong> für ein QGIS-Projekt am PC, in das du eigene Karten gelegt hast. In den Projektordner
+      entpacken und Dateien ersetzen: Punkte, Bäume, Baumplots und Hefte werden neu, <code>wzp_auswertung.qgs</code> mit deinen Karten bleibt.
       Neue Baumarten erscheinen grau als „andere Baumarten“. Kommt eine ganz neue Ebene dazu (z. B. erstes Totholz), einmal das ganze Paket nehmen.
-      QGIS: entpacken, <code>wzp_auswertung.qgs</code> öffnen.</li>
-    <li><strong>Import:</strong> eigene CSV-Dateien (Punkte, Bäume, Struktur, Verjüngung, Totholz) oder eine Sicherung; die App prüft jede Zeile und meldet Fehler mit Zeilennummer.</li>
+      <strong>In QField immer das ganze QField-Paket importieren.</strong> QField nimmt ein ZIP nur mit Projektdatei als Projekt an; ohne sie fehlten im Feldtest die Punkte.</li>
+    <li><strong>Import:</strong> eigene CSV-Dateien (Punkte, Bäume, Verjüngung, Totholz) oder eine Sicherung; die App prüft jede Zeile und meldet Fehler mit Zeilennummer.</li>
     <li><strong>Mit Kollegen teilen:</strong> QR-Code für Kalibrierung und Rindenmuster (gleiches Handymodell).</li>
   </ul>
 </section>
@@ -513,9 +492,6 @@
     <li id="lit-bitterlich">Bitterlich, W. (1948). Die Winkelzählprobe. Allgemeine Forst- und Holzwirtschaftliche Zeitung 59, S. 4–5. → <a href="#wzp">Winkelzählprobe</a></li>
     <li id="lit-bwi2022">Bundeswaldinventur 2022 (BWI 2022): Aufnahmeanweisung, Abschnitte 5.3.12 (Kronenbruch), 5.3.14 (Bäume mit besonderen Merkmalen), 5.4 (Verjüngung). → <a href="#merkmale">Merkmale</a>, <a href="#verjuengung">Verjüngung</a></li>
     <li id="lit-bwi3">Dritte Bundeswaldinventur (BWI 3): Aufnahmeanweisung, Abschnitt 5.9 (Totholz). → <a href="#totholz">Totholz</a></li>
-    <li id="lit-fueldner">Füldner (1995): Forstarchiv 66: 235–240 – Differenzierung T. → <a href="#struktur">Struktur</a></li>
-    <li id="lit-gadow">Gadow (1993): Forst und Holz 48: 601–606 – Durchmischung M. → <a href="#struktur">Struktur</a></li>
-    <li id="lit-hui">Hui &amp; Gadow (2002): Allgemeine Forst- und Jagdzeitung 173: 173–176 – Winkelmaß W, Standardwinkel 72°. → <a href="#struktur">Struktur</a></li>
     <li id="lit-laer">v. Laer &amp; Speidel: Formhöhentarif (Tafel, abgelesen; Eiche, Buche, Fichte, Kiefer gleich der Rückseite des Göttinger Dendrometers). → <a href="#vorrat">Vorrat</a></li>
     <li id="lit-meyer">Meyer &amp; Fricke (2018): NW-FVA – Probekreise 500 m² (r 12,62 m) und 1000 m² (r 17,84 m), ab 7 cm. → <a href="#probekreis">Probekreis</a></li>
     <li id="lit-michailoff">Michailoff: Höhenkurve h = 1,3 + a · exp(−b / d). → <a href="#hoehenkurve">Höhenkurve</a></li>
