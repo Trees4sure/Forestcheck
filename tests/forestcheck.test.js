@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),test=require("node:test"),assert=require("node:assert/strict");
 const read=name=>fs.readFileSync(path.join(__dirname,"..",name),"utf8");
 const h=read("wzp.html"),calc=h.slice(h.indexOf("/* <wzp-calc> */"),h.indexOf("/* </wzp-calc> */"));
-const {FC:F,CSV,M}=new Function(calc+"\nreturn {FC,CSV,M:MEHRBILD}")();
+const {FC:F,CSV,M,W}=new Function(calc+"\nreturn {FC,CSV,M:MEHRBILD,W:WZP}")();
 const close=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,`${a} ≠ ${b}`);
 const q=(x,z=0,D=10,d=40)=>{const s=Math.hypot(x,D+z);return{x,z,dx:-x/s,dz:-(D+z)/s,width:2*Math.asin(d/(200*s))}};
 const sweep=(D=10,d=40)=>Array.from({length:14},(_,i)=>q(.1*i,0,D,d));
@@ -172,4 +172,24 @@ test("7-m-Auswahl: BHD-Schwelle frei wählbar, Standard 30 cm",()=>{
  assert.equal(F.schwelle(undefined),30);assert.equal(F.schwelle(3),30);assert.equal(F.schwelle(40),40);
  const r=F.seven({k:1},[x,{...x,bhd_cm:18}],20);assert.equal(r.count,1);assert.equal(r.schwelle,20);assert.equal(r.coverage,true);
  assert.equal(F.seven({k:4},[x],20).coverage,false);assert.equal(F.seven({k:4},[x]).count,0);
+});
+test("Modellprüfung: Bias, MAE, RMSE, Ausfall (1.34.0, Beispiel aus dem Plan)",()=>{
+ const bs=[1,2,3,4,5,6].map(i=>({...paired("b"+i),punktId:"p",baumart:"RBU"}));
+ const t=F.pruefTabelle(F.pruefPaare(bs));
+ const roh=t.find(z=>z.verfahren==="roh"),m1=t.find(z=>z.verfahren==="median1");
+ assert.equal(roh.n,6);close(roh.bias,-2);close(roh.mae,2);close(roh.rmse,2);assert.equal(roh.ausfall,0);
+ assert.equal(m1.n,6);close(m1.bias,-1);close(m1.rmse,1);
+ // Ein Baum ohne stabile Messung ist ein Ausfall
+ const b7={...paired("b7"),punktId:"p",mb_status:"instabil"};
+ const r2=F.pruefTabelle(F.pruefPaare([...bs,b7])).find(z=>z.verfahren==="roh");assert.equal(r2.ausfall,1);close(r2.ausfallquote,1/7);
+ // Gruppen nach BHD-Klasse
+ assert.deepEqual(F.pruefTabelle(F.pruefPaare(bs),"bhdKlasse").map(z=>z.gruppe),["> 40 cm","> 40 cm"]);
+ const f=F.fehler([{ist:10,soll:12},{ist:14,soll:12},{ist:null,soll:12}]);
+ close(f.bias,0);close(f.mae,2);close(f.rmse,2);assert.equal(f.ausfall,1);
+});
+test("Modellprüfung: Grenzbaum-Vierfeldertafel Kluppe gegen optisch (1.34.0)",()=>{
+ // Achse 10 m, k = 4: Grenz-BHD 40 cm. Kluppe 42 zählt, optisch 40 zählt knapp (10 ≤ 10); schmalerer Winkel (38 cm) zählt optisch nicht.
+ const p={id:"p",k:4,hang_grad:0};
+ const t=F.grenzTafel([p],[{...paired("a"),punktId:"p"},{...paired("b"),punktId:"p",mb_winkel_rad:2*Math.asin(.019)}],W.grenzRadiusPunkt);
+ assert.equal(t.n,2);assert.equal(t.beide,1);assert.equal(t.nurRef,1);
 });

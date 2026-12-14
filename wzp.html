@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.12_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.12_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.0_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.0_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -655,7 +655,7 @@
   .hin-liste .warn { color: var(--rot, #b3261e); }
   .hin-bild { display: block; width: min(100%, 440px); aspect-ratio: 1; margin: .2rem auto; border-radius: 10px; background: var(--fl-2); }
   .baum-liste .baum .pruef { min-height: 36px; padding: 0 .6rem; font-size: .85rem; flex: none; white-space: nowrap; }
-  [data-versuch][hidden] { display: none; }
+  [data-versuch][hidden], [data-forschung][hidden] { display: none; }
   /* Bestandsheft: Druckseiten im Vollbild, beim Drucken nur das Heft */
   .heft { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #dfe3df; color: #17221b; }
   .heft-leiste { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem .8rem; background: #fff; border-bottom: 1px solid #ccd3cd; }
@@ -1116,7 +1116,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.12_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.0_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1153,8 +1153,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.12_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.12</small>
+      <img src="icons/logo-256.png?v=1.34.0_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.0</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1285,7 +1285,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.12</span>
+            <span id="fc-build">Version 1.34.0</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1497,7 +1497,7 @@ header.kopf .kopf-logo{border-radius:9px}
       <div class="knopfzeile">
         <button type="button" id="x-punkte">Punkte (wzp_punkte.csv)</button>
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
-        <button type="button" id="fc-export">Messvergleich (CSV)</button>
+        <button type="button" id="fc-export" data-forschung>Messvergleich (CSV)</button>
         <button type="button" id="x-ergebnisse">Ergebnisse (wzp_ergebnisse.csv)</button>
         <button type="button" id="x-rinde">Rindenmuster (wzp_rinde.csv)</button>
         <button type="button" id="x-struktur" hidden>Struktur (wzp_struktur.csv)</button>
@@ -1578,6 +1578,8 @@ header.kopf .kopf-logo{border-radius:9px}
         <label><input type="radio" name="modus" value="dunkel"> Dunkel</label>
       </div>
       <label class="haken"><input type="checkbox" id="e-handschuh"> Mit Touch-Handschuhen: Knöpfe und Felder etwa 1,5-mal so groß</label>
+      <label class="haken"><input type="checkbox" id="e-forschung"> Forschung: Versuche, Modellprüfung und Messvergleich zeigen</label>
+      <p class="hinweis">Aus = ruhigere Oberfläche. Ändert keine Messdaten; eingeschaltete Versuche bleiben an.</p>
     </div>
     <div class="karte">
       <h3>Formzahlen</h3>
@@ -1608,6 +1610,7 @@ header.kopf .kopf-logo{border-radius:9px}
       <div class="knopfzeile" style="margin-top:0">
         <button type="button" id="e-kalibrieren">Kamera kalibrieren</button>
       </div>
+      <div data-forschung>
       <h3 style="margin-top:1.2rem">Versuche</h3>
       <p class="hinweis">Was hier aus ist, erscheint weder im Kamera-Relaskop noch in der Hilfe.</p>
       <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen</label>
@@ -1618,6 +1621,26 @@ header.kopf .kopf-logo{border-radius:9px}
       <div class="knopfzeile" style="margin-top:0">
         <button type="button" id="e-fadenkreuz">Fadenkreuz justieren (Wand in 5 m und 15 m)</button>
       </div>
+      </div>
+    </div>
+    <div class="karte" data-forschung id="mp-karte">
+      <h3>Modellprüfung (Forschung)</h3>
+      <p class="hinweis">Vergleicht optische Messungen mit dem gekluppten oder per Umfang gemessenen BHD derselben Bäume.
+        Abweichung = Messung − Kluppe. Bias = mittlere Abweichung, MAE = mittlere absolute, RMSE = Wurzel der mittleren quadrierten.
+        Ausfall = Kluppe vorhanden, Verfahren lieferte keinen Wert. Wenige Bäume sind kein Nachweis der Genauigkeit.</p>
+      <label for="mp-gruppe">Aufteilen nach</label>
+      <select id="mp-gruppe"><option value="">alle Bäume</option><option value="art">Baumart</option><option value="bhdKlasse">BHD-Klasse</option><option value="abstandKlasse">Abstand</option></select>
+      <p id="mp-text" aria-live="polite"></p>
+      <p class="hinweis" style="margin:0">Bias, MAE und RMSE in cm.</p>
+      <div class="tabelle-rahmen"><table id="mp-tabelle" class="vj-tabelle"><caption class="nur-sr">Fehlermaße je Verfahren</caption>
+        <thead><tr><th scope="col">Verfahren</th><th scope="col" class="zahl">n</th><th scope="col" class="zahl">Bias</th><th scope="col" class="zahl">MAE</th><th scope="col" class="zahl">RMSE</th><th scope="col" class="zahl">Aus&shy;fall</th></tr></thead>
+        <tbody></tbody></table></div>
+      <h3 style="margin-top:1rem">Grenzbaum: Kluppe gegen optisch</h3>
+      <p class="hinweis">WZP-Bäume mit sicherem Abstand: zählt der Baum mit dem Kluppen-BHD, und zählt er mit dem optischen? Ein Unterschied wirkt direkt auf G.</p>
+      <div class="tabelle-rahmen"><table id="mp-grenz" class="vj-tabelle"><caption class="nur-sr">Vierfeldertafel Grenzbaum</caption>
+        <thead><tr><th scope="col"></th><th scope="col" class="zahl">optisch zählt</th><th scope="col" class="zahl">optisch zählt nicht</th></tr></thead>
+        <tbody></tbody></table></div>
+      <div class="knopfzeile"><button type="button" id="mp-export">Messvergleich (CSV)</button></div>
     </div>
     <div class="karte" data-versuch="kanten">
       <h3>Mehrbildmessung prüfen</h3>
@@ -2234,7 +2257,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.12_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.0_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4388,7 +4411,57 @@ const FC = (() => {
       fc_ar_winkel_grad:rnd(s.par),fc_ar_faktor:rnd(s.factor),fc_ar_zeit:stamp,
       fc_ar_bhd_cm:s.bhd,fc_ar_rad:s.auto&&s.bhd?rnd(2*Math.asin(s.bhd/(200*s.center)),8):null};
   }
-  return {keys,read,write,glm,glmReceiver,crc8,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields};
+  /* Modellprüfung (Forschung, 1.34.0): Messwert gegen unabhängigen Referenz-BHD (Kluppe/Umfang).
+     Abweichung = ist − soll in cm. Ausfall = Referenz vorhanden, Verfahren liefert keinen Wert.
+     Kennzahlen: n, Bias (mittlere Abweichung), MAE (mittlere absolute), RMSE (Wurzel der mittleren quadrierten), Ausfallquote. */
+  function fehler(paare){
+    const ok=(paare||[]).filter(p=>num(p.ist)&&num(p.soll)),n=ok.length,alle=(paare||[]).length;
+    const d=ok.map(p=>p.ist-p.soll),mw=v=>v.reduce((a,x)=>a+x,0)/v.length;
+    return {n,ausfall:alle-n,ausfallquote:alle?(alle-n)/alle:null,bias:n?mw(d):null,mae:n?mw(d.map(Math.abs)):null,
+      rmse:n?Math.sqrt(mw(d.map(x=>x*x))):null,bias_prozent:n?100*mw(ok.map(p=>(p.ist-p.soll)/p.soll)):null};
+  }
+  const PRUEF_VERFAHREN=[["roh","Mehrbild roh"],["median1","median-1"],["ar","AR-Seitgang"]];
+  const klasseD=d=>d<20?"< 20 cm":d<=40?"20–40 cm":"> 40 cm";
+  const klasseA=m=>m==null?"Abstand offen":m<5?"< 5 m":m<=10?"5–10 m":"> 10 m";
+  /** Paare je Baum mit Referenz-BHD und Verfahren. Ein Verfahren zählt nur, wenn es an dem Baum versucht wurde. */
+  function pruefPaare(bs){
+    const out=[];
+    for(const b of bs||[]){
+      if(!ref(b))continue;
+      const a=axis(b),g={baum:b,soll:b.bhd_cm,art:b.baumart,bhdKlasse:klasseD(b.bhd_cm),abstandKlasse:klasseA(a.m)};
+      if(b.mb_status){out.push({...g,verfahren:"roh",ist:raw(b)});out.push({...g,verfahren:"median1",ist:model(bs,b).estimate});}
+      if(num(b.fc_ar_bhd_cm)||num(b.fc_ar_achse_m))out.push({...g,verfahren:"ar",ist:num(b.fc_ar_bhd_cm)?b.fc_ar_bhd_cm:null});
+    }
+    return out;
+  }
+  /** Kennzahlen je Gruppe ("" = alle, "art", "bhdKlasse", "abstandKlasse") und Verfahren */
+  function pruefTabelle(paare,gruppe=""){
+    const ORD=["< 20 cm","20–40 cm","> 40 cm","< 5 m","5–10 m","> 10 m","Abstand offen"],o=x=>{const i=ORD.indexOf(x);return i<0?99:i;};
+    const gr=[...new Set(paare.map(p=>gruppe?p[gruppe]:"alle"))].sort((a,b)=>o(a)-o(b)||String(a).localeCompare(String(b))),z=[];
+    for(const x of gr)for(const [v,name] of PRUEF_VERFAHREN){
+      const q=paare.filter(p=>p.verfahren===v&&(gruppe?p[gruppe]:"alle")===x);
+      if(q.length)z.push({gruppe:x,verfahren:v,name,...fehler(q)});
+    }
+    return z;
+  }
+  /** Grenzbaum-Vierfeldertafel (WZP): zählt laut Kluppe gegen zählt laut optisch roh, gleicher Rindenabstand.
+      grenzR(bhdCm, punkt) liefert den Grenzkreisradius; nur Bäume mit sicherem Achsabstand. */
+  function grenzTafel(punkte,bs,grenzR){
+    const t={beide:0,keiner:0,nurRef:0,nurOpt:0,n:0};
+    for(const p of punkte||[]){
+      if(p.verfahren==="sechs"||p.verfahren==="kreis")continue;
+      for(const b of (bs||[]).filter(x=>x.punktId===p.id)){
+        const d=raw(b),a=axis(b);
+        if(!ref(b)||d==null||a.m==null||a.uncertain)continue;
+        const hOpt=b.mb_rinde_h_m>0?b.mb_rinde_h_m+d/200:a.m;
+        const zr=a.m<=grenzR(b.bhd_cm,p)+1e-9,zo=hOpt<=grenzR(d,p)+1e-9;
+        t.n++;if(zr&&zo)t.beide++;else if(!zr&&!zo)t.keiner++;else if(zr)t.nurRef++;else t.nurOpt++;
+      }
+    }
+    return t;
+  }
+  return {keys,read,write,glm,glmReceiver,crc8,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields,
+    fehler,PRUEF_VERFAHREN,pruefPaare,pruefTabelle,grenzTafel};
 })();
 /* </fc-lab> */
 
@@ -4529,7 +4602,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.12_FC";
+  const VERSIONSNUMMER = "1.34.0_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -10881,7 +10954,29 @@ const MEHRBILD = (() => {
       ? `Fadenkreuz justiert am ${datumText(geraet.fadenkreuz.datum)} (Wand in ${geraet.fadenkreuz.messungen.map((m) => fmt(m.a, 1)).join(" und ")} m).`
       : "Fadenkreuz noch nicht justiert.";
     zeichneLernsatz();
+    $("e-forschung").checked = forschungAn();
+    document.querySelectorAll("[data-forschung]").forEach((e) => { e.hidden = !forschungAn(); });
+    if (forschungAn()) zeichneModellpruefung();
   }
+  function forschungAn() { return geraet.forschung !== false; }
+  /** Modellprüfung: Fehlermaße je Verfahren aus allen Bäumen mit Kluppen- oder Umfangs-BHD */
+  function zeichneModellpruefung() {
+    const paare = FC.pruefPaare(daten.baeume), gr = $("mp-gruppe").value, tb = $("mp-tabelle").tBodies[0];
+    const refN = new Set(paare.map((p) => p.baum)).size;
+    $("mp-text").textContent = paare.length ? `${refN} ${refN === 1 ? "Baum" : "Bäume"} mit Kluppe und mindestens einer optischen Messung.`
+      : "Noch kein Baum mit Kluppen-BHD und optischer Messung (Mehrbild oder AR-Seitgang).";
+    const cm = (x) => (x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), 1));
+    tb.replaceChildren(...FC.pruefTabelle(paare, gr).map((z) => el("tr", {}, el("th", { scope: "row" }, gr ? el("small", { text: z.gruppe, style: "display:block;font-weight:400" }) : null, z.name),
+      el("td", { class: "zahl", text: String(z.n) }), el("td", { class: "zahl", text: cm(z.bias) }),
+      el("td", { class: "zahl", text: z.mae == null ? "–" : fmt(z.mae, 1) }), el("td", { class: "zahl", text: z.rmse == null ? "–" : fmt(z.rmse, 1) }),
+      el("td", { class: "zahl", text: z.ausfallquote ? `${z.ausfall} (${fmt(100 * z.ausfallquote, 0)} %)` : "0" }))));
+    const t = FC.grenzTafel(daten.punkte, daten.baeume, WZP.grenzRadiusPunkt);
+    $("mp-grenz").tBodies[0].replaceChildren(
+      el("tr", {}, el("th", { scope: "row", text: "Kluppe zählt" }), el("td", { class: "zahl", text: String(t.beide) }), el("td", { class: "zahl", text: String(t.nurRef) })),
+      el("tr", {}, el("th", { scope: "row", text: "Kluppe zählt nicht" }), el("td", { class: "zahl", text: String(t.nurOpt) }), el("td", { class: "zahl", text: String(t.keiner) })));
+  }
+  $("e-forschung").addEventListener("change", () => { geraet.forschung = $("e-forschung").checked; geraetSpeichern(); zeichneGeraet(); });
+  $("mp-gruppe").addEventListener("change", zeichneModellpruefung);
   function arcoreAn() { return geraet.arcore_baum !== false; }
   function zeichneKantenbilanz() {
     const kb = WZP.kantenBilanz(daten.baeume);
@@ -11835,6 +11930,7 @@ const MEHRBILD = (() => {
     return CSV.schreiben(["bestand","punkt","nr","baumart","zaehlung","bhd_cm","bhd_quelle","hoehe_m","achse_m","achse_quelle","klasse_7m","modell_version","modell_n","modell_faktor","modell_cm",...MEHRBILD.spalten],rows);
   }
   $("fc-export").onclick=()=>herunterladen("forestcheck_vergleich.csv",fcData());
+  $("mp-export").onclick=()=>herunterladen("forestcheck_vergleich.csv",fcData());
   function fcStand(bestand,ziel){
     const ps=daten.punkte.filter(p=>p.bestand===bestand&&fcIsWzp(p));if(!ps.length)return;
     const items=ps.map(p=>{const s=FC.seven(p,fcTrees(p),fcLim());return fcBtn(`P ${p.punkt} · ${s.count} sicher · ${s.pending.length} prüfen`,()=>{punktZeigen(p.id,false);fcSeven();});});
