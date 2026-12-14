@@ -6,8 +6,10 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.32.2_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.32.2_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.0_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.0_FC">
+<meta name="application-name" content="ForestCheck">
+<meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
 <!--
   WZP-App – eine einzige Datei mit HTML, CSS und JavaScript.
@@ -93,26 +95,12 @@
   }
   header.kopf h1 { font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
   .kopf-zusatz { font-weight: 400; opacity: .85; }
-  .kopf-logo { width: 34px; height: 34px; flex: none; margin-left: -.2rem; } 
-  @media (max-width: 670px) {
-  header.kopf h1 {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    line-height: 1.1;
-  }
-  .kopf-zusatz {
-    font-size: .75rem;
-  }
-}
-  #mb-version-mobil { display: none; }
+  .kopf-logo { width: 34px; height: 34px; flex: none; margin-left: -.2rem; }
+  @media (max-width: 670px) { .kopf-zusatz { display: none; } }
   @media (max-width: 480px) {
-    #mb-version-mobil { display: block; font-size: .64rem; }
-    header.kopf .test-marke { text-align: center; line-height: 1.15; border-radius: 9px; }
     header.kopf { gap: .28rem; }
     header.kopf .chip { min-width: 0; padding-inline: .45rem; }
     header.kopf .kopf-hilfe { padding-inline: .4rem; min-width: 42px; justify-content: center; }
-    #kopf-version { display: none; }
   }
   @media (max-width: 360px) {
     header.kopf { gap: .18rem; }
@@ -167,18 +155,16 @@
   .kopf-hilfe { flex: none; display: inline-flex; align-items: center; gap: .25rem; min-height: 40px; padding: 0 .55rem 0 .4rem;
     border-radius: 999px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: inherit;
     font: inherit; font-size: .85rem; cursor: pointer; white-space: nowrap; }
-  /* Punkte-Liste und Hilfe schieben sich auf jedem Gerät ein (Tablet: Liste beim Start offen, sonst über ☰). */
+  /* Punkte-Liste und Hilfe öffnen sich bei Bedarf. */
 
   /* Baumplot: Tablet quer rechts neben der Aufnahme, Handy als Blatt unten zum Hochwischen */
-  @media (min-width: 960px) {
-    #b-punkt > #aktueller-punkt { max-width: 1400px; }
+  @media (min-width: 860px) {
     #aktueller-punkt:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--abstand); align-items: start; }
     #aktueller-punkt > * { grid-column: 1; }
-    #aktueller-punkt > #ap-plot-karte { grid-column: 2; grid-row: 1 / span 30; position: sticky; top: 0; }
     #ap-plot-karte > summary { pointer-events: none; list-style: none; }
     #ap-plot-karte > summary::-webkit-details-marker { display: none; }
   }
-  @media (max-width: 959.98px) {
+  @media (max-width: 859.98px) {
     #ap-plot-karte { position: fixed; left: 0; right: 0; bottom: var(--nav-h); z-index: 12; margin: 0; padding: 0 var(--abstand);
       border-radius: 20px 20px 0 0; border-bottom: 0; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain;
       box-shadow: 0 -6px 20px rgba(0,0,0,.22); }
@@ -194,7 +180,7 @@
     #ap-plot-karte .ort-info { padding-bottom: var(--abstand); }
     #b-punkt { padding-bottom: calc(var(--abstand) + 8rem); }
   }
-  @media (min-width: 960px) { #ap-plot-karte > summary small { display: none; } }
+  @media (min-width: 860px) { #ap-plot-karte > summary small { display: none; } }
   .seiten {
     flex: 1 1 auto; min-width: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
     scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -220,7 +206,6 @@
   @media (max-width: 380px) {
     nav.unten button { font-size: clamp(.62rem, 3.1vw, .7rem); }
     header.kopf h1 { gap: .15rem; }
-    header.kopf .test-marke { font-size: .68rem; margin-left: .1rem; padding: .12rem .32rem; }
   }
   nav.unten button .ic { width: 26px; height: 26px; padding: 2px 14px; box-sizing: content-box; border-radius: 999px; transition: background .15s; }
   nav.unten button[aria-current="page"] { color: var(--akzent); font-weight: 700; }
@@ -376,7 +361,7 @@
   .blatt-kopf { display: flex; align-items: center; padding: 0 .5rem 0 1rem; touch-action: none; }
   .blatt-kopf h2 { margin: 0 auto 0 0; font-size: 1.15rem; }
   .blatt-inhalt { overflow-y: auto; padding: .4rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
-  @media (min-width: 960px) {
+  @media (min-width: 860px) {
     .blatt { left: auto; top: 0; width: 520px; max-height: none; border-radius: 20px 0 0 20px; }
     .blatt.zu { transform: translateX(105%); }
     .blatt-griff { display: none; }
@@ -599,8 +584,6 @@
   .aw-leer { padding: 1rem .4rem; color: var(--text-2); }
   .kamera .k-art-mehr { flex: none; }
   .kamera .k-arten button img { width: 26px; height: 26px; border-radius: 5px; background: #fff; vertical-align: middle; margin-right: .2rem; }
-  .test-marke { background: var(--gold); color: #17221b; font-weight: 700; font-size: .8rem; padding: .15rem .5rem; border-radius: 999px; margin-left: .4rem; }
-  .test-marke[hidden] { display: none; }
   nav.unten button { position: relative; }
   .nav-marke { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
     background: var(--gold); color: #17221b; font-size: .75rem; font-weight: 800; line-height: 20px; text-align: center; }
@@ -664,10 +647,392 @@
     .heft-seite { box-shadow: none; margin: 0; padding: 0; max-width: none; break-after: page; }
     .heft-seite:last-child { break-after: auto; }
   }
+/* ForestCheck · Feldoberfläche */
+#fc-demo-head:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:#ffe8ca;color:#733808;font-size:13px;flex:none}
+#fc-demo-head a{color:inherit;text-underline-offset:3px}
+a.fc-demo-link{display:block;color:var(--akzent);text-align:center;font-weight:650;font-size:.88rem;padding:.7rem 0;text-underline-offset:4px}
+#fc-demo-head:not([hidden]) ~ .rahmen .fc-demo-link{display:none}
+
+#fc-work[hidden],#fc-live[hidden],#fc-chart[hidden],#fc-xr[hidden],#fc-expand[hidden]{display:none!important}
+#fc-dialog .fc-commands button:disabled{opacity:.55}
+#fc-pane summary{cursor:pointer;padding:9px 0}
+#fc-dialog .fc-title small{font-weight:500}
+.kamera #k-frage-bild:not([hidden]){z-index:5}
+#ap-nachtragen:not([hidden]){width:100%;border-radius:13px;font-weight:650;background:var(--fl-2)}
+
+header.kopf{background:#fff;color:#123e34;gap:9px;border-bottom:1px solid #dce4df;height:64px;padding:0 12px 0 6px}
+header.kopf button.kopf-knopf:hover,header.kopf .kopf-hilfe,header.kopf .chip{background:#eef5f1;color:#123e34;border-color:#dbe8df}
+header.kopf h1{gap:9px;min-width:0;font:800 23px/1.05 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-1px}
+header.kopf h1 em{color:#348064;font-style:normal}
+header.kopf .kopf-logo{width:42px;height:42px;display:block;margin-left:0}
+header.kopf .chip{min-width:0;max-width:34vw}
+header.kopf .status:empty{margin-left:0}
+header.kopf .kopf-hilfe{margin-left:auto}
+header.kopf .status{color:#934509}
+#fc-build{color:var(--text-2);font-size:.77rem;display:block;margin:.35rem 0}
+@media(max-width:670px){
+  header.kopf{padding:0 7px 0 2px;gap:7px;height:58px}
+  header.kopf h1{font-size:22px;gap:7px}
+  header.kopf .chip{display:none}
+  header.kopf .kopf-hilfe{width:42px;justify-content:center}
+  header.kopf .kopf-logo{width:38px;height:38px}
+  header.kopf .status{font-size:12px}
+}
+@media(max-width:365px){header.kopf h1{font-size:19px}header.kopf{gap:4px}header.kopf .kopf-logo{width:33px;height:33px}header.kopf .status{font-size:11px}}
+.fc-row,.fc-title,.fc-tools,.fc-commands,.fc-statline{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.fc-row,.fc-commands,.fc-statline{flex-wrap:wrap}
+.fc-work{font-size:.91rem;display:grid;gap:9px;margin:.9rem 0 0;padding-top:.8rem;border-top:1px solid var(--rand)}
+.fc-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fc-tools button,#fc-dialog button,.fc-focus,.fc-field{font:inherit;line-height:1.24;min-height:44px;font-weight:650;padding:8px 9px;border-radius:12px;cursor:pointer}
+.fc-tools button{min-width:0;font-size:.81rem}
+.fc-tools button:first-child{color:#fff;background:#115646;border-color:#115646}
+.fc-note,.fc-title small,#fc-dialog p,#fc-dialog label,.fc-stats span{font-size:.82rem;line-height:1.4;color:var(--text-2);overflow-wrap:anywhere}
+.fc-note:empty{display:none}
+.fc-status{padding:4px 9px;background:var(--fl-2);font-size:.75rem;font-weight:650;color:var(--akzent);border-radius:8px}
+.fc-stats,.fc-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fc-stats button,.fc-block{border:1px solid var(--rand);border-radius:13px;background:var(--fl-2);padding:11px;text-align:left;overflow-wrap:anywhere}
+.fc-stats b,.fc-stats span{display:block}
+.fc-stats b{font-size:.83rem;margin-bottom:3px}
+#fc-dialog{box-sizing:border-box;width:min(760px,96vw);max-width:100vw;max-height:94dvh;border:0;border-radius:20px;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--fl);font:inherit}
+#fc-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#fc-dialog::backdrop{background:rgba(9,31,25,.52)}
+.fc-title{flex:none;padding:10px 16px;border-bottom:1px solid var(--rand);background:var(--fl)}
+.fc-title h2{color:var(--text);margin:0;font-weight:750;font-size:1.12rem;line-height:1.25}
+.fc-title div{min-width:0;flex:1}
+.fc-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#fc-dialog #fc-close{width:44px;border:0;background:var(--fl-2);font-size:1.1rem}
+#fc-pane{padding:14px 16px max(16px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#fc-dialog .fc-save,#fc-dialog button[aria-pressed=true]{background:#115646;color:#fff;border:1px solid #115646}
+#fc-dialog p{margin:8px 0 13px}
+#fc-dialog strong{font-weight:730}
+#fc-dialog h3{margin:10px 0 6px;font-size:1rem}
+#fc-dialog label{display:block;margin:0;min-width:0;font-weight:550}
+#fc-dialog input:not([type=checkbox]),#fc-dialog select{display:block;font-size:16px;box-sizing:border-box;width:100%;margin:4px 0 0;min-height:44px;padding:8px}
+#fc-dialog input[type=checkbox]{vertical-align:middle;width:22px;height:22px;margin:0 7px 0 0}
+#fc-dialog label.fc-mark{padding:10px 1px;color:var(--text)}
+#fc-dialog input[aria-invalid=true]{outline:2px solid #be451c}
+#fc-dialog .fc-commands{margin-top:11px}
+#fc-dialog .fc-commands button{font-size:.87rem;flex:1 1 auto}
+#fc-dialog .fc-list{display:grid;gap:6px;margin:.6rem 0}
+#fc-dialog .fc-list button{display:grid;align-items:center;grid-template-columns:2rem minmax(0,1fr) auto;gap:9px;width:100%;background:var(--fl);border:1px solid var(--rand);text-align:left;font-size:.9rem;font-weight:600;min-height:54px}
+#fc-dialog .fc-list button:hover,#fc-dialog .fc-list button:focus-visible{background:var(--fl-2)}
+.fc-list small{display:block;color:var(--text-2);font-size:.76rem;font-weight:450}
+.fc-nr{font-weight:750;display:grid;place-items:center;min-height:31px;border-radius:9px;background:var(--fl-2);box-shadow:inset 4px 0 var(--tree,var(--akzent))}
+#fc-dialog .fc-readout{font-size:.85rem;line-height:1.47;padding:10px 12px;background:var(--fl-2);border-radius:12px;margin:9px 0 4px;font-variant-numeric:tabular-nums}
+.fc-main{font-weight:750;font-size:1rem;display:block}
+#fc-dialog .fc-warn{color:var(--fehler,#bf4a1f);font-size:.84rem;margin:6px 0}
+.fc-plotbox{position:relative;overflow:hidden;border-radius:13px}
+.fc-plotbox > .fc-chart{position:absolute;inset:0;background:var(--fl-2);height:100%;width:100%}
+.fc-chart svg{display:block;margin:auto;width:100%;height:100%;max-height:67dvh;color:var(--text)}
+.fc-chart .fc-tree{cursor:pointer;outline:none}
+.fc-chart .fc-tree:hover .disc,.fc-chart .fc-tree:focus .disc{stroke:#fa8b33;stroke-width:3.5px}
+.fc-chart .fc-tree text{pointer-events:none}
+#fc-big svg{height:min(75vw,57dvh,525px)}
+#fc-dialog .fc-minimap svg{height:min(42vw,220px)}
+.fc-chart svg text{font:600 10px system-ui,sans-serif}
+.fc-chart svg .fc-dir{font-size:12px}
+.fc-chart svg .fc-num{font-size:11px;font-weight:770}
+.fc-legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--text-2);font-size:.76rem;margin:6px 0}
+.fc-legend span:before{content:"";background:var(--tree);width:10px;height:10px;border-radius:100%;display:inline-block;margin-right:5px}
+#fc-live{position:absolute;bottom:8px;left:8px;right:8px;padding:8px 10px;border-radius:12px;pointer-events:none;background:rgba(6,31,25,.9);font-size:13px;color:white;line-height:1.34;font-variant-numeric:tabular-nums}
+#fc-live b{font-size:14px;color:#93f3d9}
+#fc-live-meter{height:4px;border-radius:2px;overflow:hidden;background:#48665d;margin-top:5px}
+#fc-live-meter i{display:block;height:100%;width:0;background:#ff9c52}
+#fc-live-note{color:#d1ede6}
+.kamera:not([data-vf=wzp]) :is(#fc-live,#fc-bar,#fc-nach-bar),.kamera:not([data-modus=zaehlen]) #fc-live{display:none!important}
+#fc-bar button,#fc-nach-bar button{font-size:.79rem;min-height:40px;padding:.3rem;flex:1;min-width:0;background:#123d34;border-color:#44776b;color:white}
+#fc-bar button:first-child{color:#123d34;background:#d3f6e8}
+#fc-nach-bar select{flex:1;min-width:0;width:5rem;font-size:.83rem;min-height:42px}
+.kamera[data-modus=zaehlen] .k-feld,.kamera[data-modus=nach] .k-feld{gap:6px}
+.kamera[data-modus=zaehlen] .k-kopf,.kamera[data-modus=nach] .k-kopf{background:#103f36}
+.kamera[data-modus=zaehlen] #k-zaehlen,.kamera[data-modus=nach] #k-nach{background:#0b231f;overflow-y:auto;max-height:53dvh;flex:0 1 auto}
+.kamera[data-modus=zaehlen] #k-zaehl-knoepfe .haupt{background:#ff9949}
+.kamera[data-modus=zaehlen] #k-zaehl-knoepfe button{min-height:60px;font-size:1rem}
+.kamera[data-modus=zaehlen] .k-bild,.kamera[data-modus=nach] .k-bild{min-height:120px}
+@media(max-height:500px){.kamera[data-modus=zaehlen] .k-bild,.kamera[data-modus=nach] .k-bild{min-height:88px}#fc-live{padding:5px;font-size:11px}}
+#fc-xr{position:fixed;inset:0;z-index:110;color:#fff;font-size:16px;pointer-events:auto}
+#fc-xr-top,#fc-xr-bottom{position:absolute;left:10px;right:10px;padding:13px;background:#082f28e8;border-radius:16px;line-height:1.45}
+#fc-xr-top{top:max(12px,env(safe-area-inset-top))}
+#fc-xr-bottom{bottom:max(15px,env(safe-area-inset-bottom))}
+#fc-xr-data{font-variant-numeric:tabular-nums;margin:0 0 10px}
+#fc-aim{position:absolute;width:44px;height:98px;left:50%;top:50%;transform:translate(-50%,-50%);border-inline:3px solid #ff9a54}
+#fc-aim:after{content:"+";position:absolute;top:50%;left:50%;font-weight:700;font-size:28px;transform:translate(-50%,-50%);text-shadow:0 0 4px #111}
+#fc-aim i{position:absolute;height:55%;top:22%;border-right:3px solid #3cead4}
+#fc-xr button{background:#fff;color:#103f36;min-height:46px;font-size:14px}
+#fc-xr-save:enabled{color:#17221b;background:#ff9b50}
+@media(max-width:540px){#fc-dialog{width:100vw;max-height:96dvh;margin:auto 0 0;border-radius:21px 21px 0 0}#fc-pane{padding-inline:13px}}
+@media(min-width:660px){.fc-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}}
+
+
+/* Kompakte Aufnahme. Die Bereichsnavigation bleibt mobil unten. */
+:root{--signal:#ff9037;--rund:16px;--schatten:0 2px 6px #19372905;--abstand:14px}
+@media(prefers-color-scheme:light){:root:not([data-modus=dunkel]){--bg:#f4f6f3;--fl-2:#ebf3ee;--rand:#dce4df;--text:#142f2b;--akzent:#103e34}}
+:root[data-modus=hell]{--bg:#f4f6f3;--fl-2:#ebf3ee;--rand:#dce4df;--text:#142f2b;--akzent:#103e34}
+#fc-desk [hidden],#fc-k[hidden],#fc-connect[hidden],#fc-rest[hidden]{display:none!important}
+#kopf-punkt{display:none}
+header.kopf{padding-inline:max(10px,calc((100vw - 1300px)/2));height:58px;gap:8px}
+header.kopf h1{font-size:21px;display:block}
+header.kopf h1 small{display:flex;align-items:baseline;margin-top:3px;letter-spacing:0;font-size:11px;line-height:1.15;color:#48675e;font-weight:500}
+#kopf-verfahren{color:#1a5946;font-weight:750}
+#kopf-verfahren:not(:empty)::after{content:"·";padding:0 5px;color:#779288}
+#kopf-version{font-variant-numeric:tabular-nums}
+#fc-name-status:empty{display:none}
+#fc-name-check{min-height:44px;white-space:normal}
+header.kopf .kopf-logo{width:37px;height:37px}
+header.kopf .kopf-hilfe{margin-left:0;background:white;min-width:40px;padding:4px;border:0;border-radius:8px}
+header.kopf #netzstatus{margin-left:auto}
+#fc-connect{background:white;color:#0f453a;border:1px solid #d5dfda;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:600;min-height:38px;white-space:nowrap}
+#fc-connect .ic{width:18px;height:18px;vertical-align:middle;margin-right:6px}
+#fc-connect[aria-pressed=true]{background:#e2f5eb}
+#fc-demo-head:not([hidden]){padding:5px max(16px,calc((100vw - 1220px)/2));font-size:12px}
+#fc-context,#fc-point,#fc-k,#fc-zoom:not([hidden]),#fc-start,#fc-wide{display:flex;align-items:center}
+#fc-context{flex-wrap:wrap;gap:8px;margin:0 0 11px;grid-column:1/-1}
+#fc-context button{color:inherit;border:0;border-radius:9px;background:transparent;min-height:40px;padding:5px 9px;font-size:14px}
+#fc-context #fc-point{min-width:0;padding:0;gap:7px;max-width:60%;font-weight:680;font-size:19px;letter-spacing:-.45px;text-align:left}
+#fc-point .ic{width:21px}
+#fc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fc-context #fc-edit-point{background:var(--fl-2);font-weight:650;color:var(--akzent-2)}
+#fc-k{gap:3px;margin-left:auto;font-size:13px;color:var(--text-2)}
+#fc-k span{margin-right:6px}
+#fc-k button{min-width:40px;background:var(--fl-2)}
+#fc-k button[aria-pressed=true]{background:#103e34;color:white}
+#fc-desk{padding:0;overflow:hidden}
+#fc-viewport{position:relative;isolation:isolate;height:clamp(290px,calc(100dvh - 356px),590px);overflow:hidden;background:radial-gradient(ellipse at 60% 20%,#2d6654,#0d322c);color:white;display:grid;place-items:center}
+#fc-viewport:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(#ffffff0b 1px,transparent 1px);background-size:36px 36px}
+#fc-rest{position:relative;text-align:center;padding:0 20px;display:grid;justify-items:center;gap:9px}
+#fc-rest svg{width:74px}
+#fc-rest span{font-size:14px;color:#dcf7ed}
+#fc-viewport .k-bild{position:absolute;inset:0;min-height:0;color:white}
+#fc-viewport .k-hinweis{top:58px;right:10px;font-size:14px;margin:0 auto;width:fit-content}
+#fc-viewport #fc-live{bottom:59px;font-size:12px}
+#fc-viewport[data-wzp=false] #fc-live{display:none}
+#fc-viewport button,#fc-zoom,#fc-measure,#fc-tip,#fc-az{font-size:13px;font-weight:600;background:#092721d9;color:white;border:1px solid #ffffff3d;border-radius:9px;padding:5px 11px;min-height:39px}
+#fc-viewport>button,#fc-zoom,#fc-measure,#fc-tip,#fc-az{position:absolute;z-index:2}
+#fc-start{top:12px;left:12px;gap:7px}
+#fc-wide{top:12px;right:12px}
+#fc-viewport .ic{width:19px;height:19px}
+#fc-contrast{bottom:12px;left:12px}
+#fc-az,#fc-measure,#fc-tip{left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;min-height:0}
+#fc-az{top:12px;border:0;background:transparent;text-shadow:0 1px 5px #000;line-height:1.3;text-align:center;padding:0}
+#fc-az:before{content:"▲";font-size:11px;color:#ff9439;background:repeating-linear-gradient(90deg,#fff9 0 1px,transparent 1px 8px) center/100% 6px no-repeat;width:100px;display:block}
+#fc-measure{top:66%;font-size:15px}
+#fc-measure:empty{display:none}
+#fc-zoom{bottom:12px;right:12px;padding:2px;gap:2px}
+#fc-zoom button{background:transparent;min-width:37px;min-height:36px;padding:5px;border:0}
+#fc-zoom button[aria-pressed=true]{color:#102f28;background:white}
+#fc-training{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 95% 16%,#aac864aa,transparent 40%),radial-gradient(ellipse at 8% 67%,#8da346,transparent 40%),linear-gradient(112deg,#183c2b,#65834b 62%,#143626)}
+#fc-training:before{content:"";position:absolute;inset:-15%;filter:blur(8px);background:repeating-linear-gradient(92deg,transparent 10px 49px,#172c2180 49px 65px,transparent 65px 99px),radial-gradient(ellipse at 19% 34%,#f1f8a6aa,transparent 12%),radial-gradient(ellipse at 78% 63%,#b4d13b99,transparent 15%)}
+.fc-trunk,.fc-slit,.fc-reticle{position:absolute;left:50%;transform:translateX(-50%)}
+.fc-trunk{width:var(--sample);height:100%;background:repeating-linear-gradient(94deg,#131e1910 0 1px,transparent 2px 14px),linear-gradient(90deg,#373d34,#74745a 22%,#a39879 44%,#77765d 73%,#384234);box-shadow:0 0 20px #0003}
+.fc-slit{border-inline:2px solid white;top:44%;bottom:44%;width:var(--gap);filter:drop-shadow(0 1px 2px #121c0f)}
+.fc-reticle{top:50%;transform:translate(-50%,-50%);font-size:36px;font-weight:300;text-shadow:0 1px 2px #000}
+#fc-training button{position:absolute;top:50%;transform:translate(-50%,-50%);left:var(--a);border-radius:50%;background:#ff8c2e;border-color:white;font-size:20px;line-height:1;padding:0;width:38px;height:38px;cursor:ew-resize;touch-action:none}
+#fc-training #fc-right{left:var(--b)}
+#fc-training button:after{content:"";position:absolute;left:50%;width:2px;top:50%;transform:translateY(-50%);height:30vh;background:linear-gradient(#ff922e calc(50% - 19px),transparent calc(50% - 19px) calc(50% + 19px),#ff922e calc(50% + 19px))}
+#fc-tip{bottom:17px;font-size:12px;background:#10271d9c}
+#baum-form{padding:12px 15px}
+.fc-fields,.fc-extra,#fc-actions{display:grid;grid-template-columns:1.22fr 1fr .85fr;gap:9px}
+.fc-fields .feld,.fc-extra .feld{min-width:0}
+.fc-fields .feld+.feld{border-left:1px solid var(--rand);padding-left:12px}
+.fc-fields label,.fc-extra label{color:var(--text-2);font-size:13px;font-weight:500;display:block;margin:0}
+.fc-fields input,#b-art-knopf{font-size:17px;color:var(--text);font-weight:680;background:transparent;border:0;min-height:40px;padding:0;width:100%;border-radius:6px;min-width:0}
+.fc-fields input:focus,#b-art-knopf:hover{background:var(--fl-2)}
+.fc-fields input[aria-invalid=true]{outline:1px solid var(--fehler)}
+.fc-fields .hinweis,#b-art-knopf small,#b-art-knopf .art-bild,.fc-extra .hinweis{display:none}
+#b-art-knopf{gap:7px}
+#b-art-knopf:before,#fc-last b:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tree);flex:none}
+#b-art-knopf:after{content:"⌄";margin-left:auto;font-size:15px}
+#b-art-knopf b,#fc-last b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#b-pruef:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:4px 0 0;gap:4px;border:0;background:var(--fl-2);color:var(--ok);font-size:13px;padding:8px 11px;border-radius:8px}
+#b-pruef.nein:not([hidden]){color:var(--warn);background:var(--gold-hell)}
+#fc-actions{grid-template-columns:1fr 1fr 1.15fr;margin-top:10px}
+#fc-actions #b-zaehlt{order:1}
+#fc-actions #b-abbrechen{order:2}
+#fc-actions button{min-height:46px;font-size:15px;font-weight:650;border-radius:10px;padding:5px;line-height:1.25;min-width:0}
+#fc-actions button:not(.haupt){border:1px solid var(--rand)}
+#fc-actions #b-abbrechen{grid-column:1/-1}
+#fc-actions:has(button[hidden]:first-child),#aktueller-punkt:not([data-vf=wzp]) #fc-actions{grid-template-columns:1fr 1fr}
+.fc-extra{grid-template-columns:1.6fr 1fr;margin-top:14px;padding-top:12px;border-top:1px solid var(--rand)}
+.fc-extra input,.fc-extra button{min-height:42px;width:100%;font-size:16px;padding:6px 9px;margin-top:3px}
+.fc-extra button{flex:none;width:auto;font-size:14px}
+#b-merk-auf{border:1px solid var(--rand);font-size:.87rem}
+#fc-aside{min-width:0}
+#fc-kpi{display:grid;grid-template-columns:.94fr 1.14fr 1fr;font-variant-numeric:tabular-nums;padding:15px 3px}
+#fc-kpi div{text-align:center}
+#fc-kpi div+div{border-left:1px solid var(--rand)}
+#fc-kpi span,#fc-kpi small{font-size:12px;color:var(--text-2)}
+#fc-kpi span{display:block}
+#fc-kpi strong{font-size:23px;letter-spacing:-.6px}
+#ap-plot-karte{position:relative}
+#ap-plot-karte summary{font-size:16px}
+#ap-plot-karte .fc-plotbox>.fc-chart{background:var(--fl)}
+#ap-plot-karte .plot-bild{height:clamp(224px,34dvh,350px)}
+#ap-plot-karte #fc-expand,#fc-all{color:var(--akzent-2);font-weight:600;padding:2px 6px;min-height:40px;border:none;background:var(--fl);font-size:13px}
+#fc-key{justify-content:center;gap:5px 10px;font-size:12px}
+#fc-plot-info summary,#fc-missing{font-size:12px;font-weight:500;color:var(--text-2);text-align:center;min-height:24px;padding:0}
+#fc-last button{display:grid;align-items:center;grid-template-columns:21px minmax(0,1fr) auto auto 10px;gap:10px;width:100%;padding:5px 0;border:0;border-top:1px solid var(--rand);background:transparent;border-radius:0;text-align:left;min-height:41px;font-size:13px}
+#fc-last button:hover,#fc-last button:focus-visible{background:var(--fl-2)}
+#fc-last b{font-weight:570}
+#fc-last b:before{margin-right:8px}
+#fc-last span,#fc-last small{color:var(--text-2)}
+#fc-recent{padding-block:7px}
+#fc-recent h3{margin:0;font-size:16px}
+.fc-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.punkt-karte{border-top:1px solid var(--rand)}
+#fc-build{font-size:12px}
+@media(min-width:860px){
+  #b-punkt>#aktueller-punkt{grid-template-columns:minmax(0,1.76fr) minmax(340px,1fr);max-width:1220px}
+  #aktueller-punkt>#fc-aside{grid-column:2;grid-row:2/span 30;position:sticky;top:0}
+  #aktueller-punkt>#fc-context{grid-column:1/-1}
+  #ap-plot-karte>summary{list-style:none;padding:0;margin:0;min-height:26px}
+  #ap-plot-karte>summary:before,#ap-plot-karte>summary:after{display:none}
+  #ap-plot-karte #fc-expand{position:absolute;right:9px;top:5px}
+  #ap-plot-karte{padding-bottom:8px}
+  nav.unten{position:absolute;top:0;left:47%;transform:translateX(-50%);gap:10px;height:58px;background:transparent;padding:0;border:0;align-items:center}
+  nav.unten button{font-size:14px;min-width:auto;flex:none;gap:6px;flex-direction:row;min-height:37px;border-radius:9px;padding:4px 12px;color:#344a43}
+  nav.unten button[aria-current=page]{color:#115140!important;background:#e5f2eb}
+  nav.unten button .ic{width:19px;height:19px;padding:0;background:transparent!important}
+  nav.unten button[data-ziel=b-einstellungen] span{display:none}
+  nav.unten button[data-ziel=b-einstellungen]{padding:6px}
+  #leiste-auf{width:35px;min-width:35px}
+}
+@media(max-width:1090px) and (min-width:860px){nav.unten{gap:3px}nav.unten button{padding:4px 8px;font-size:13px}}
+@media(max-width:859.98px){
+  #ap-plot-karte{position:fixed}
+  #ap-plot-karte #fc-expand{display:block;margin:auto}
+  #fc-viewport{height:clamp(224px,39dvh,420px)}
+  #fc-aside #fc-kpi{padding-block:9px}
+  #fc-tip{display:none}
+  header.kopf{gap:5px;padding-inline:5px}
+  #fc-context #fc-point{font-size:17px;max-width:68%}
+  #fc-context #fc-edit-point{font-size:13px}
+  #fc-context{gap:4px}
+}
+@media(max-width:620px){
+  :root{--abstand:9px}
+  #fc-k{margin:0;flex-basis:100%}
+  #fc-k span{margin-right:auto}
+  #fc-k button{min-height:37px;min-width:44px}
+  #fc-context{margin-bottom:8px}
+  #baum-form{padding:9px 10px}
+  #fc-actions{gap:5px}
+  #fc-actions button{font-size:13px}
+  #fc-viewport button{min-height:40px}
+  #fc-viewport #fc-start{padding:4px 7px;font-size:12px}
+  #fc-az:before{width:63px}
+  .fc-fields{grid-template-columns:1.18fr 1fr .75fr;gap:4px}
+  .fc-fields .feld+.feld{padding-left:6px}
+  .fc-fields label{font-size:11px}
+  .fc-fields #b-art-knopf,.fc-fields input{font-size:16px}
+  #b-pruef:not([hidden]){font-size:12px;padding:6px}
+  #fc-kpi strong{font-size:20px}
+  #fc-kpi span,#fc-kpi small{font-size:11px}
+  .fc-extra{grid-template-columns:1.8fr 1fr}
+  header.kopf #fc-connect{border:0;font-size:0;padding:3px;min-width:36px}
+  #fc-connect .ic{width:21px;height:21px;margin:0}
+  #fc-connect[aria-pressed=true] .ic{color:#168362}
+  #fc-measure{top:62%;font-size:13px}
+  #fc-viewport #fc-live{line-height:1.2;padding:4px}
+  #fc-live b,#fc-live-note{font-size:11px}
+}
+@media(max-width:365px){
+  header.kopf .kopf-logo{width:30px;height:30px}
+  header.kopf h1{font-size:17px}
+  header.kopf h1 small{font-size:10px}
+  .fc-fields input::placeholder{font-size:13px;font-weight:500}
+  .fc-fields #b-art-knopf{font-size:14px;gap:3px}
+  header.kopf{gap:2px;height:53px}
+  #leiste-auf{min-width:38px}
+  #fc-actions button{font-size:12px}
+  #fc-viewport #fc-start .ic{display:none}
+  #fc-context #fc-point{max-width:61%;font-size:15px}
+  #fc-last button{gap:6px;font-size:12px}
+  #fc-viewport #fc-live{bottom:55px}
+  .fc-extra button{padding:4px;font-size:12px}
+}
+header.kopf .kopf-logo{border-radius:9px}
+#fc-context #fc-point{max-width:min(65%,calc(100% - 115px))}
+#fc-name{overflow-wrap:anywhere;white-space:normal}
+#fc-kpi div:first-child small{display:block;font-size:11px}
+#fc-kpi{padding-block:10px}
+#fc-kpi div{align-self:center}
+#fc-kpi span{font-size:12px}
+#fc-viewport.stream #fc-live{right:10px;left:10px}
+#fc-viewport:not(.stream):not(.training) #fc-az{display:none}
+#fc-viewport.stream .k-hinweis{max-width:95%;font-size:13px}
+#fc-viewport.stream #fc-start{top:auto;bottom:12px}
+#fc-viewport.stream #fc-wide{top:12px;right:9px}
+#fc-viewport.stream #fc-contrast{top:12px;bottom:auto}
+#fc-viewport.stream #k-hinweis{top:57px;font-size:12px}
+#fc-viewport.stream #fc-measure{left:auto;right:12px;transform:none;font-size:13px}
+#fc-viewport #fc-rest{max-width:92%}
+#fc-aside #fc-key{margin-block:3px}
+#fc-aside #fc-recent{margin-bottom:10px}
+#fc-viewport #fc-tip{left:12px;transform:none}
+#fc-viewport #fc-az{pointer-events:none}
+#fc-actions #b-zaehlt{background:#ff9037;color:#251506;border-color:#ff9037}
+#fc-k button{border:0}
+#fc-kpi small:empty{display:none}
+#fc-context #fc-k button:focus-visible{outline-offset:0}
+@media(min-width:860px){
+  #ap-plot-karte .plot-bild{height:clamp(210px,32dvh,350px)}
+  #fc-aside{max-height:calc(100dvh - 106px);overflow-y:auto;scrollbar-width:thin}
+  #fc-last button{min-height:39px}
+  #fc-viewport{height:clamp(260px,calc(100dvh - 370px),590px)}
+  #fc-tip{font-size:11px}
+  #fc-aside #fc-key{font-size:11px}
+  #fc-aside #fc-recent{padding-block:5px}
+}
+@media(max-width:859.98px){
+  #ap-plot-karte>summary{font-size:14px}
+  #ap-plot-karte>summary small{display:none!important}
+  #fc-context #fc-point{font-size:16px}
+}
+@media(max-width:620px){
+  #fc-viewport{height:clamp(196px,calc(100dvh - 535px),380px)}
+  #fc-viewport.stream{height:clamp(305px,44dvh,420px)}
+  #fc-viewport #fc-az{left:55%}
+  #fc-viewport.stream #fc-az{left:50%}
+  #fc-viewport #fc-measure{top:59%}
+  #fc-viewport #fc-rest{padding:10px 0 0;gap:4px}
+  #fc-rest svg{width:48px}
+  #fc-rest span{font-size:13px}
+  #fc-training button:after{height:20vh}
+  #fc-context #fc-point{max-width:calc(100% - 104px)}
+  .fc-fields label{line-height:1.15;min-height:24px}
+  #fc-actions button{font-size:clamp(12px,3.2vw,14px)}
+  #fc-kpi span{font-size:11px}
+}
+@media(max-height:740px) and (max-width:620px){
+  #fc-viewport:not(.stream) #fc-measure{top:57%;font-size:11px;padding:3px 6px}
+  #fc-zoom{bottom:6px;right:6px}
+  #fc-context{margin-bottom:4px}
+  #b-pruef:not([hidden]){min-height:32px;font-size:11px}
+  #fc-actions{margin-top:5px}
+  #fc-k button{min-height:33px}
+  .fc-fields label{min-height:21px}
+}
+@media(max-width:859.98px) and (max-height:740px){
+  #ap-plot-karte{position:static;max-height:none;box-shadow:none;border:1px solid var(--rand);margin-bottom:10px}
+  #ap-plot-karte>summary{position:static}
+  #ap-plot-karte>summary:before{display:none}
+}
+@media(min-width:860px) and (max-width:970px){
+  #fc-connect{font-size:12px;padding:3px 6px}
+}
+#fc-viewport.stream #fc-az{display:block;top:10px}
+#fc-viewport.stream #k-bild{touch-action:pan-y}
+#fc-viewport.stream #k-overlay{pointer-events:none}
+#fc-viewport.stream #fc-measure{top:44%}
+#fc-aside #fc-plot-info summary{cursor:pointer}
+#fc-connect:disabled{opacity:.68}
+#fc-context button:hover,#fc-actions button:not(.haupt):hover{box-shadow:inset 0 0 0 1px var(--akzent-2)}
+@media(max-width:365px){#fc-actions{grid-template-columns:1fr 1.15fr 1fr}#fc-actions button{padding:3px}}
+
 </style>
 <script>
   /* Hell oder dunkel nach Wahl auf diesem Gerät (sonst wie das Handy), vor dem ersten Zeichnen */
-  try { const m = (JSON.parse(localStorage.getItem("wzp.test.mb.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
+  try { const m = (JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
 </script>
 </head>
 <body>
@@ -676,15 +1041,18 @@
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.32.2_FC" alt="ForestCheck" width="34" height="34" onerror="this.remove()">
-  <h1>ForestCheck <span class="kopf-zusatz" id="kopf-verfahren">WZP</span></h1>
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.0_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <h1><span>Forest<em>Check</em></span>
+    <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
+  </h1>
   <button type="button" class="chip" id="kopf-punkt" aria-controls="seitenleiste" hidden></button>
   <span class="status" id="netzstatus" aria-live="polite"></span>
+  <button type="button" id="fc-connect" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l13 11-6 5V2l6 5L5 18"/></svg><span id="fc-connect-label">Laser verbinden</span></button>
   <button type="button" class="kopf-hilfe" id="hilfe-auf" aria-controls="handbuch" aria-expanded="false" aria-label="Handbuch">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17h0"/></svg>
-    <span id="kopf-version"></span>
   </button>
 </header>
+<div id="fc-demo-head" hidden><strong>Beispiel · simuliert</strong><a href="./wzp.html">Zurück zur Aufnahme</a></div>
 <div id="speicherwarnung" class="warnung banner" hidden></div>
 
 <div class="rahmen">
@@ -707,19 +1075,138 @@
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.32.2_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <img src="icons/logo-256.png?v=1.33.0_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.0</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
         <button type="button" id="leer-liste">Alle Punkte</button>
       </div>
+      <a class="fc-demo-link" href="./wzp.html?beispiel=1">Mit Beispielbäumen ausprobieren</a>
     </div>
 
     <div id="aktueller-punkt" hidden>
+      <div id="fc-context">
+        <button id="fc-point" type="button" aria-controls="seitenleiste">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span id="fc-name"></span>⌄
+        </button>
+        <button type="button" id="fc-edit-point" aria-label="Punkt bearbeiten">Bearbeiten</button>
+        <div id="fc-k" role="group" aria-label="Zählfaktor bearbeiten">
+          <span>Zählfaktor</span>
+          <button type="button" data-faktor="1">1</button><button type="button" data-faktor="2">2</button><button type="button" data-faktor="4">4</button><button type="button" data-faktor="0" aria-label="Eigener Zählfaktor">+</button>
+        </div>
+      </div>
+      <section id="fc-desk" class="karte" data-hilfe="baum" aria-label="Aufnahme">
+        <div id="fc-viewport">
+          <div id="fc-training" hidden>
+            <div class="fc-trunk"></div><div class="fc-slit"></div><span class="fc-reticle">+</span>
+            <button type="button" id="fc-left" aria-label="Linke Kante verschieben">↔</button>
+            <button type="button" id="fc-right" aria-label="Rechte Kante verschieben">↔</button>
+            <span id="fc-tip">Kanten ziehen oder Pfeiltasten nutzen</span>
+          </div>
+          <div id="fc-rest">
+            <svg viewBox="0 0 78 78" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 22V6H22M56 6H72V22M6 56V72H22M56 72H72V56"/><path stroke="#ff993d" d="M21 19V59M57 19V59M14 39H21M57 39H64"/><path d="M31 39H47M39 31V47"/></svg>
+            <strong>Messung am Probepunkt</strong>
+            <span>Auf 1,30 m anpeilen oder unten von Hand eintragen.</span>
+          </div>
+          <button type="button" id="fc-start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg><span>Kamera starten</span></button>
+          <output id="fc-az" aria-label="Peilrichtung"></output>
+          <button type="button" id="fc-wide" title="Kamera-Relaskop im Vollbild öffnen" aria-label="Vollbild mit Kamerawerkzeugen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
+          <output id="fc-measure"></output>
+          <button type="button" id="fc-contrast" hidden>Kontrast</button>
+          <div id="fc-zoom" role="group" aria-label="Vergrößerung" hidden>
+            <button type="button">1×</button><button type="button">2×</button><button type="button">3×</button><button type="button">4×</button>
+          </div>
+        </div>
+        <form id="baum-form" novalidate>
+          <div class="fc-fields" id="b-lage">
+            <div class="feld">
+              <label for="b-art-knopf">Baumart</label>
+              <button type="button" class="art-knopf" id="b-art-knopf" aria-describedby="b-art-fehler" aria-haspopup="dialog"></button>
+              <select id="b-art" name="baumart" hidden tabindex="-1" aria-hidden="true"></select>
+              <p class="fehlertext" id="b-art-fehler"></p>
+            </div>
+            <div class="feld">
+              <label for="b-abstand">Distanz · Rinde (m)</label>
+              <input type="text" id="b-abstand" inputmode="decimal" aria-describedby="b-abstand-hinweis b-abstand-fehler">
+              <p class="hinweis" id="b-abstand-hinweis">Maßband oder Laser, vom Punkt</p>
+              <p class="fehlertext" id="b-abstand-fehler"></p>
+            </div>
+            <div class="feld">
+                <label for="b-bhd">BHD (cm)</label>
+                <input type="text" id="b-bhd" name="bhd_cm" inputmode="decimal" aria-describedby="b-bhd-hinweis b-bhd-fehler">
+                <p class="hinweis" id="b-bhd-hinweis">7–250</p>
+                <p class="fehlertext" id="b-bhd-fehler"></p>
+            </div>
+          </div>
+          <p class="hinweis-knopf" id="b-pruef" hidden aria-live="polite"></p>
+          <div id="fc-actions">
+            <button type="button" id="fc-skip">Auslassen</button>
+            <button type="submit" class="haupt gross" data-zaehlung="1" id="b-zaehlt">Zählt +1</button>
+            <button type="submit" class="gross" data-zaehlung="0.5" id="b-grenz">½　Grenzbaum</button>
+            <button type="button" id="b-abbrechen" hidden>Bearbeiten abbrechen</button>
+          </div>
+          <div class="fc-extra">
+            <div class="feld">
+              <label for="b-richtung">Richtung °</label>
+              <div class="eingabe-knopf"><input type="text" id="b-richtung" inputmode="numeric" aria-describedby="b-richtung-hinweis b-richtung-fehler">
+                <button type="button" class="klein" id="b-kompass" title="Handy auf den Baum richten">Kompass</button></div>
+              <p class="hinweis" id="b-richtung-hinweis">0 = Nord, 90 = Ost</p>
+              <p class="fehlertext" id="b-richtung-fehler"></p>
+            </div>
+            <div class="feld">
+                <label for="b-hoehe">Höhe m</label>
+                <input type="text" id="b-hoehe" name="hoehe_m" inputmode="decimal" aria-describedby="b-hoehe-hinweis b-hoehe-fehler">
+                <p class="hinweis" id="b-hoehe-hinweis">freiwillig</p>
+                <p class="fehlertext" id="b-hoehe-fehler"></p>
+            </div>
+          </div>
+          <div class="art-schnell" id="b-art-schnell" aria-label="Baumart schnell wählen"></div>
+          <details class="merk-auf" id="b-merk-auf" data-hilfe="merkmale">
+            <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
+            <p class="hinweis" style="margin:.4rem 0 .1rem">Auszeichnen</p>
+            <div class="art-schnell" id="b-auszeichnen" role="group" aria-label="Auszeichnen"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Güte (geschätzt, RVR-Klassen)</p>
+            <div class="art-schnell" id="b-guete" role="group" aria-label="Güteklasse"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Schäden</p>
+            <div class="art-schnell" id="b-m-schaden" role="group" aria-label="Schäden"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Kronenbruch</p>
+            <div class="art-schnell" id="b-kronenbruch" role="group" aria-label="Kronenbruch"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Habitatbaum-Merkmale</p>
+            <div class="art-schnell" id="b-m-habitat" role="group" aria-label="Habitatbaum-Merkmale"></div>
+            <p class="hinweis" style="margin:.5rem 0 .1rem">Zustand</p>
+            <div class="art-schnell" id="b-m-zustand" role="group" aria-label="Zustand"></div>
+            <p class="hinweis">Merkmale wie Bundeswaldinventur 2022, Aufnahmeanweisung 5.3.14 (Kronenbruch 5.3.12). Güteklassen A–D nach RVR, am stehenden Baum nur geschätzt.</p>
+          </details>
+        </form>
+      </section>
+      <aside id="fc-aside" aria-label="Punktergebnis und Baumauswahl">
+        <div class="karte" id="fc-kpi"></div>
+      <details class="karte aufklapp" id="ap-plot-karte">
+        <summary>Baumplot <small class="auf-text">· öffnen</small><small class="zu-text">· schließen</small></summary>
+        <div class="fc-plotbox">
+        <canvas class="ort-bild plot-bild" id="ap-plot" role="img" aria-label="Baumplot: gezählte Bäume von oben, Norden oben"></canvas>
+          <div class="fc-chart" id="fc-chart" hidden></div>
+        </div>
+        <button type="button" class="klein" id="fc-expand">⛶  Vergrößern</button>
+        <div id="fc-key" class="fc-legend"></div>
+        <div id="fc-missing" class="fc-note"></div>
+        <details id="fc-plot-info"><summary>Lage, Legende und Bildexport</summary><div class="ort-info" id="ap-plot-info"></div></details>
+      </details>
+
+
+        <div class="karte" id="fc-recent">
+          <div class="fc-row"><h3>Letzte Bäume</h3><button type="button" id="fc-all">Alle anzeigen　›</button></div>
+          <div id="fc-last"></div>
+        </div>
+      </aside>
+
       <div class="karte punkt-karte" data-hilfe="verfahren">
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
+            <span id="fc-build">Version 1.33.0</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -739,78 +1226,27 @@
         <p class="warnung" id="ap-laserhinweis" hidden></p>
         <button type="button" class="haupt breit kamera-knopf" id="k-oeffnen">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span id="k-oeffnen-text">Kamera-Relaskop</span>
+          <span id="k-oeffnen-text">Kamera-Relaskop · Mehrbild</span>
         </button>
         <p class="hinweis" id="ap-kal-fehlt" hidden>Kamera noch nicht kalibriert – geht auch gleich am Baum: Kamera öffnen, unten „Jetzt kalibrieren“.</p>
         <div class="knopfzeile" style="margin-top:.5rem">
-          <button type="button" id="ap-nachtragen">BHD und Höhen nachtragen</button>
+          <button type="button" id="ap-nachtragen">BHD &amp; Höhe · Baum wählen</button>
         </div>
-      </div>
+<section class="fc-work" id="fc-work" aria-label="Messungen der Winkelzählprobe">
+  <div class="fc-row"><b>Mehrbildmessung</b><span class="fc-status" id="fc-ready"></span></div>
+  <div class="fc-tools">
+    <button type="button" id="fc-map">Baumplot</button>
+    <button type="button" id="fc-side">AR · Seitgang</button>
 
-      <div class="karte" data-hilfe="baum">
-        <h3>Baum eintragen</h3>
-        <form id="baum-form" novalidate>
-          <div class="raster drei">
-            <div class="feld">
-              <label for="b-art-knopf">Baumart</label>
-              <button type="button" class="art-knopf" id="b-art-knopf" aria-describedby="b-art-fehler" aria-haspopup="dialog"></button>
-              <select id="b-art" name="baumart" hidden tabindex="-1" aria-hidden="true"></select>
-              <div class="art-schnell" id="b-art-schnell" aria-label="Baumart schnell wählen"></div>
-              <p class="fehlertext" id="b-art-fehler"></p>
-            </div>
-            <div class="raster zwei eng">
-              <div class="feld">
-                <label for="b-bhd">BHD cm</label>
-                <input type="text" id="b-bhd" name="bhd_cm" inputmode="decimal" aria-describedby="b-bhd-hinweis b-bhd-fehler">
-                <p class="hinweis" id="b-bhd-hinweis">7–250</p>
-                <p class="fehlertext" id="b-bhd-fehler"></p>
-              </div>
-              <div class="feld">
-                <label for="b-hoehe">Höhe m</label>
-                <input type="text" id="b-hoehe" name="hoehe_m" inputmode="decimal" aria-describedby="b-hoehe-hinweis b-hoehe-fehler">
-                <p class="hinweis" id="b-hoehe-hinweis">freiwillig</p>
-                <p class="fehlertext" id="b-hoehe-fehler"></p>
-              </div>
-            </div>
-          </div>
-          <div class="raster zwei eng" id="b-lage" hidden style="margin-top:.2rem">
-            <div class="feld">
-              <label for="b-abstand">Abstand bis Rinde m</label>
-              <input type="text" id="b-abstand" inputmode="decimal" aria-describedby="b-abstand-hinweis b-abstand-fehler">
-              <p class="hinweis" id="b-abstand-hinweis">Maßband oder Laser, vom Punkt</p>
-              <p class="fehlertext" id="b-abstand-fehler"></p>
-            </div>
-            <div class="feld">
-              <label for="b-richtung">Richtung °</label>
-              <div class="eingabe-knopf"><input type="text" id="b-richtung" inputmode="numeric" aria-describedby="b-richtung-hinweis b-richtung-fehler">
-                <button type="button" class="klein" id="b-kompass" title="Handy auf den Baum richten">Kompass</button></div>
-              <p class="hinweis" id="b-richtung-hinweis">0 = Nord, 90 = Ost</p>
-              <p class="fehlertext" id="b-richtung-fehler"></p>
-            </div>
-          </div>
-          <p class="hinweis-knopf" id="b-pruef" hidden aria-live="polite"></p>
-          <details class="merk-auf" id="b-merk-auf" data-hilfe="merkmale">
-            <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
-            <p class="hinweis" style="margin:.4rem 0 .1rem">Auszeichnen</p>
-            <div class="art-schnell" id="b-auszeichnen" role="group" aria-label="Auszeichnen"></div>
-            <p class="hinweis" style="margin:.5rem 0 .1rem">Güte (geschätzt, RVR-Klassen)</p>
-            <div class="art-schnell" id="b-guete" role="group" aria-label="Güteklasse"></div>
-            <p class="hinweis" style="margin:.5rem 0 .1rem">Schäden</p>
-            <div class="art-schnell" id="b-m-schaden" role="group" aria-label="Schäden"></div>
-            <p class="hinweis" style="margin:.5rem 0 .1rem">Kronenbruch</p>
-            <div class="art-schnell" id="b-kronenbruch" role="group" aria-label="Kronenbruch"></div>
-            <p class="hinweis" style="margin:.5rem 0 .1rem">Habitatbaum-Merkmale</p>
-            <div class="art-schnell" id="b-m-habitat" role="group" aria-label="Habitatbaum-Merkmale"></div>
-            <p class="hinweis" style="margin:.5rem 0 .1rem">Zustand</p>
-            <div class="art-schnell" id="b-m-zustand" role="group" aria-label="Zustand"></div>
-            <p class="hinweis">Merkmale wie Bundeswaldinventur 2022, Aufnahmeanweisung 5.3.14 (Kronenbruch 5.3.12). Güteklassen A–D nach RVR, am stehenden Baum nur geschätzt.</p>
-          </details>
-          <div class="knopfzeile">
-            <button type="submit" class="haupt gross" data-zaehlung="1" id="b-zaehlt">Zählt (1)</button>
-            <button type="submit" class="gross" data-zaehlung="0.5" id="b-grenz">Grenzbaum (½)</button>
-            <button type="button" id="b-abbrechen" hidden>Bearbeiten abbrechen</button>
-          </div>
-        </form>
+  </div>
+  <div id="fc-bt-note" class="fc-note" role="status"></div>
+  <div class="fc-stats">
+    <button type="button" id="fc-seven"><b>7 m · über 30 cm</b><span id="fc-seven-label"></span></button>
+    <button type="button" id="fc-learn"><b>Lokales Modell</b><span id="fc-learn-label"></span></button>
+  </div>
+  <div class="fc-note" id="fc-progress"></div>
+</section>
+
       </div>
 
       <div class="karte" data-hilfe="nachtragen">
@@ -910,12 +1346,6 @@
         <p class="hinweis" id="th-quelle"></p>
       </div>
 
-      <details class="karte aufklapp" id="ap-plot-karte">
-        <summary>Baumplot (Draufsicht) <small class="auf-text">· hochwischen</small><small class="zu-text">· runterwischen</small></summary>
-        <canvas class="ort-bild plot-bild" id="ap-plot" role="img" aria-label="Baumplot: gezählte Bäume von oben, Norden oben"></canvas>
-        <div class="ort-info" id="ap-plot-info"></div>
-      </details>
-
       <details class="karte aufklapp">
         <summary>Alle Werte dieses Punkts</summary>
         <dl class="werte" id="ap-werte"></dl>
@@ -955,17 +1385,23 @@
   <!-- ================= DATEN ================= -->
   <section class="bereich seite" id="b-daten" aria-labelledby="h-daten">
     <h2 id="h-daten">Daten sichern und laden</h2>
+    <a class="fc-demo-link" href="./wzp.html?beispiel=1">Beispielwald im getrennten Speicher öffnen</a>
     <div class="karte">
       <h3>Sicherung (eine Datei)</h3>
-      <p class="hinweis"><strong>Test MB1 · 1.32.2_FC</strong> hat einen eigenen Speicher. Eine vorhandene JSON-Sicherung lässt sich unter „Importieren“ einlesen.
-        Dabei werden gleichnamige Bestände mit gleicher Punktnummer im Testspeicher ersetzt.</p>
-      <p id="mb-offline" class="hinweis" role="status">Die Offline-Fassung wird geprüft …</p>
+      <p class="hinweis">ForestCheck speichert die Aufnahme lokal. Der Beispielwald hat einen getrennten Speicher.
+        Beim Import ersetzen Punkte mit demselben Bestand und derselben Punktnummer die vorhandenen Punkte samt Bäumen. Sichere vorher deine Aufnahme.</p>
       <p id="s-stand" aria-live="polite"></p>
-      <p class="hinweis">Alles in einer Datei (<code>wzp_test_mb1_sicherung_….json</code>). Zurückholen unter „Importieren“.</p>
+      <p class="hinweis">Die JSON-Datei kannst du unter „Importieren“ wieder einlesen.</p>
       <div class="knopfzeile">
         <button type="button" class="haupt" id="s-sichern">Sicherung jetzt …</button>
       </div>
       <p class="hinweis" id="s-speicher"></p>
+    </div>
+    <div class="karte">
+      <h3>Offline-Nutzung und App-Name</h3>
+      <p id="mb-offline" class="hinweis" role="status">Die Offline-Fassung wird geprüft …</p>
+      <button type="button" class="klein" id="fc-name-check" aria-describedby="fc-name-status">Namensaktualisierung prüfen</button>
+      <p id="fc-name-status" class="hinweis" role="status"></p>
     </div>
     <div class="karte">
       <h3>Exportieren</h3>
@@ -973,10 +1409,16 @@
         <button type="button" id="x-zip">Alles als ZIP</button>
       </div>
       <p class="hinweis">Alle CSV, GeoJSON und eine Sicherung in einer Datei – entpackt der Ordner für Auswertung und QGIS.</p>
+      <details class="aufklapp">
+        <summary>CSV im bisherigen MB1-Format</summary>
+        <p class="hinweis">Unveränderte Spaltenfolge von 1.32.2_FC für bestehende Auswertungen. Für alle neuen Felder die normale Sicherung oder die normalen CSV-Dateien verwenden.</p>
+        <div class="knopfzeile"><button type="button" id="fc-old-p">Punkte · MB1</button><button type="button" id="fc-old-b">Bäume · MB1</button></div>
+      </details>
       <p class="hinweis">Einzeln: Semikolon, Dezimalkomma, UTF-8 – direkt lesbar mit <code>read.csv2()</code> in R und mit Excel.</p>
       <div class="knopfzeile">
         <button type="button" id="x-punkte">Punkte (wzp_punkte.csv)</button>
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
+        <button type="button" id="fc-export">Messvergleich (CSV)</button>
         <button type="button" id="x-ergebnisse">Ergebnisse (wzp_ergebnisse.csv)</button>
         <button type="button" id="x-rinde">Rindenmuster (wzp_rinde.csv)</button>
         <button type="button" id="x-struktur" hidden>Struktur (wzp_struktur.csv)</button>
@@ -1031,6 +1473,8 @@
     </div>
     <div class="karte">
       <h3>Importieren</h3>
+      <p class="hinweis">WZP-Sicherung oder Punkte- und Baum-CSV laden. Auch für ForestCheck 0.2 geeignet. Dessen Aufnahmen erhalten das Datum des ersten datierten Baums, sonst das Importdatum. Demo-Bestände bleiben separat gekennzeichnet.</p>
+      <button type="button" id="fc-old" class="klein">Frühere WZP-Punkte aus diesem Browser einlesen</button>
       <label for="i-dateien">Sicherung (.json) oder CSV-Dateien wählen (Punkte und Bäume zusammen, oder Gerät und Rindenmuster)</label>
       <input type="file" id="i-dateien" accept=".csv,.json,text/csv,text/plain,application/json" multiple>
       <p class="hinweis">Punkte mit gleichem Bestand und gleicher Punkt-Nr. werden ersetzt, samt ihren Bäumen. Andere Punkte bleiben.</p>
@@ -1085,7 +1529,7 @@
       </div>
       <h3 style="margin-top:1.2rem">Versuche</h3>
       <p class="hinweis">Was hier aus ist, erscheint weder im Kamera-Relaskop noch in der Hilfe.</p>
-      <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen (MB1)</label>
+      <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen</label>
       <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
       <label class="haken"><input type="checkbox" id="e-laser"> Laser am Handy verwenden</label>
       <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
@@ -1202,10 +1646,10 @@
 </div>
 
 <nav class="unten" aria-label="Bereiche">
-  <button type="button" data-ziel="b-punkt" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Punkt</span></button>
+  <button type="button" data-ziel="b-punkt" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Aufnahme</span></button>
   <button type="button" data-ziel="b-auswertung"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Auswertung</span></button>
   <button type="button" data-ziel="b-daten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Daten</span><span class="nav-marke" id="nav-sicherung" hidden></span></button>
-  <button type="button" data-ziel="b-einstellungen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Einstellungen</span></button>
+  <button type="button" aria-label="Einstellungen" title="Einstellungen" data-ziel="b-einstellungen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Einstellungen</span></button>
 </nav>
 
 <!-- ================= BLATT: QR-CODE ZEIGEN ================= -->
@@ -1434,7 +1878,7 @@
               <input type="text" id="p-n" inputmode="numeric" value="6" aria-describedby="p-n-fehler">
               <p class="fehlertext" id="p-n-fehler"></p>
             </div>
-            <p class="hinweis">6-Baum-Stichprobe nach Prodan: die n nächsten Bäume ab 7 cm BHD mit Abstand (bis Rinde) und Richtung. Kein Zählfaktor nötig.</p>
+            <p class="hinweis">Erfasse die n nächsten Bäume ab 7 cm BHD mit Abstand zur Rinde und Richtung. ForestCheck zählt jeden der n Bäume voll.</p>
           </div>
         </div>
         <div id="p-vf-kreis" hidden>
@@ -1667,6 +2111,26 @@
   </div>
 </dialog>
 
+<dialog id="fc-dialog" aria-labelledby="fc-heading">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.0_FC" width="32" height="32" alt="">
+    <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
+    <button type="button" id="fc-close" aria-label="Schließen">✕</button>
+  </div>
+  <div id="fc-pane"></div>
+</dialog>
+<div id="fc-xr" hidden>
+  <div id="fc-xr-top"><b id="fc-xr-tree"></b><div id="fc-xr-note"></div></div>
+  <div id="fc-aim"><i></i><i></i></div>
+  <div id="fc-xr-bottom">
+    <div id="fc-xr-data"></div>
+    <div class="fc-tools">
+      <button type="button" id="fc-xr-restart">Neu</button>
+      <button type="button" id="fc-xr-save" disabled>Merken</button>
+      <button type="button" id="fc-xr-end">Beenden</button>
+    </div>
+  </div>
+</div>
+
 <!-- ARCore-Kalibrierung: Überlagerung während der AR-Sitzung (dom-overlay) -->
 <div id="ar-ueber" class="ar-ueber" hidden>
   <p id="ar-text">ARCore misst …</p>
@@ -1701,12 +2165,16 @@
     <video id="k-video" playsinline muted></video>
     <canvas id="k-stand" hidden></canvas>
     <canvas id="k-overlay" aria-hidden="true"></canvas>
+    <div id="fc-live">
+      <b id="fc-live-state">Mehrbildmessung</b> <span id="fc-live-note"></span>
+      <div id="fc-live-meter"><i id="fc-fill"></i></div>
+    </div>
     <div class="k-zahl" id="k-zahl" aria-hidden="true"></div>
     <p class="k-hinweis" id="k-hinweis" aria-live="polite"></p>
     <div class="k-frage-bild" id="k-frage-bild" hidden>
       <ul id="k-frage-wzp">
         <li>Am Probepunkt bleiben, die Stammmitte in 1,30 m Höhe anpeilen und kurz ruhig halten.</li>
-        <li>Test MB1 zeigt bei stabiler Messung zwei türkise Stammränder. Beim Zählen wird der Winkel gespeichert.
+        <li>ForestCheck zeigt bei stabiler Messung zwei türkise Stammränder. Beim Zählen wird der Winkel gespeichert.
           Unter „BHD nachtragen“ kannst du die waagerechte Entfernung bis zur Rinde ergänzen.</li>
         <li><strong>Breiter</strong> als der Spalt → „Zählt (1)“.</li>
         <li><strong>Genau gleich</strong> breit → „Grenzbaum (½)“, danach am besten „Grenzbaum prüfen“ (Maßband).</li>
@@ -1756,6 +2224,11 @@
         <button type="button" id="k-messen-zurueck" class="k-zurueck" disabled aria-label="Letzten Baum zurücknehmen">↶<br>zurück</button>
       </div>
     </div>
+    <div class="k-zeile" id="fc-bar">
+      <button type="button" id="fc-dist">Distanz + BHD</button>
+      <button type="button" id="fc-cam-bt">Bluetooth</button>
+      <button type="button" id="fc-cam-plot">Baumplot</button>
+    </div>
     <div class="k-zeile" id="k-zaehl-knoepfe">
       <button type="button" class="haupt riesig" data-k-zaehlung="1">Zählt (1)</button>
       <button type="button" class="riesig" data-k-zaehlung="0.5">Grenzbaum (½)</button>
@@ -1776,6 +2249,10 @@
     </div>
   </div>
   <div class="k-feld" id="k-nach" hidden>
+    <div class="k-zeile" id="fc-nach-bar">
+      <select id="fc-jump" aria-label="Baum wählen"></select>
+      <button type="button" id="fc-nach-edit">Messwerte &amp; Plot</button>
+    </div>
     <p class="k-ergebnis" id="k-nach-text" aria-live="polite"></p>
     <div class="k-zeile k-messfelder">
       <button type="button" class="k-wert" id="k-nach-bhd" aria-pressed="true">BHD<strong>–</strong>cm</button>
@@ -2153,7 +2630,7 @@ const WZP = (function () {
   }
 
   /* ----- Weitere Verfahren am Punkt (statt Winkelzählprobe) -----
-     n Bäume, Standard 6 (Prodan 1968, Forst- u. Holzwirt 23: 225–226; Formeln nach Suzuki 2012, Uni Freiburg):
+     n Bäume, Standard 6. Radius und G nach Suzuki (2012). ForestCheck gewichtet bei N alle n Bäume gleich.
        r₆ = Abstand bis zur Mitte des 6. nächsten Baums (= Abstand bis Rinde + d₆/2), N/ha = 6 · 10 000 / (π · r₆²),
        G/ha = 2500 / r₆² · Σ d² (d in m) – jeder der 6 Bäume steht für 10 000 / (π · r₆²) Stämme je ha.
      Probekreis (fest oder konzentrisch): jeder Baum zählt im größten Kreis, dessen BHD-Schwelle er erreicht,
@@ -3425,6 +3902,210 @@ const ORT = (() => {
   function himmel(g) { return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(((g % 360) + 360) % 360 / 45) % 8]; }
   return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt, vorschlag, himmel };
 })();
+/* <fc-lab> ForestCheck. Nur Messhilfen, keine automatische Änderung der Inventur. */
+const FC = (() => {
+  const num = Number.isFinite, rad = Math.PI / 180;
+  const median = v => { const s = [...v].sort((a,b)=>a-b), i=s.length>>1; return !s.length ? null : s.length%2 ? s[i] : (s[i-1]+s[i])/2; };
+  const rnd = (v, n=5) => num(v) ? +v.toFixed(n) : null;
+  const range = {
+    fc_ref:[0,1], fc_laser_m:[0.05,60], fc_laser_grad:[-75,75], fc_offset_cm:[-50,50],
+    fc_ble_ms:[1,9e15], fc_ar_achse_m:[0.5,60], fc_ar_bhd_cm:[7,250], fc_ar_basis_m:[0.6,3],
+    fc_ar_n:[6,400], fc_ar_fehler_m:[0,1], fc_ar_winkel_grad:[2,180], fc_ar_faktor:[0.1,10],
+    fc_ar_rad:[0.000001,Math.PI], fc_ar_zeit:[1,9e15], fc_alt_pruefen:[0,1]
+  };
+  const keys = [...Object.keys(range),"fc_quelle","fc_alt_json"];
+  function read(r,zahl) {
+    const b={};
+    for (const [k,[a,z]] of Object.entries(range)) {
+      if (r[k] == null || r[k]==="") continue;
+      const n=zahl(r[k]);
+      if (!num(n)||n<a||n>z||(["fc_ref","fc_ar_n","fc_ble_ms","fc_ar_zeit","fc_alt_pruefen"].includes(k)&&!Number.isInteger(n))) throw Error(k+" ungültig");
+      b[k]=n;
+    }
+    if(r.fc_quelle){
+      if(!["hand","bosch","fc02"].includes(r.fc_quelle))throw Error("fc_quelle ungültig");
+      b.fc_quelle=r.fc_quelle;
+    }
+    if (r.fc_alt_json) {
+      if(typeof r.fc_alt_json!=="string"||r.fc_alt_json.length>16000||!r.fc_alt_json.startsWith("{")||!JSON.parse(r.fc_alt_json)?.sp) throw Error("0.2-Original ungültig");
+      b.fc_alt_json=r.fc_alt_json;
+    }
+    return b;
+  }
+  function write(b) {
+    const z={};
+    for(const k of keys) z[k]=num(b[k])?CSV.zahl(b[k]!==0&&Math.abs(b[k])<1e-6?b[k].toFixed(10):b[k]):b[k]??"";
+    return z;
+  }
+  // GLM 50-27 CG, Empfang nach matom-642/Bosch-GLM-BLE, protocol.py (68bc3c3).
+  // Nur am Gerät ausgelöste Ergebnisereignisse dürfen eine Distanz liefern.
+  function crc8(bytes) {
+    let v=0xaa;
+    for(const octet of bytes){
+      v^=octet;
+      for(let j=0;j<8;j++)v=((v<<1) ^ ((v&128)?0xa6:0))&255;
+    }
+    return v;
+  }
+  function glm(d) {
+    if(!d||d.byteLength!==20||[192,85,16,6].some((v,i)=>d.getUint8(i)!==v))return null;
+    if(crc8(new Uint8Array(d.buffer,d.byteOffset,19))!==d.getUint8(19))return null;
+    const m=d.getFloat32(7,true);
+    return m>=.04999&&m<=50.0001?rnd(m,4):null;
+  }
+  function glmReceiver(){
+    let rest=new Uint8Array(),last=-Infinity;
+    return function receive(view,now){
+      // Ein verspätetes Fragment darf keine neue Messung ergänzen.
+      if(now-last>1500)rest=new Uint8Array();
+      last=now;
+      const data=new Uint8Array(rest.length+view.byteLength);
+      data.set(rest);data.set(new Uint8Array(view.buffer,view.byteOffset,view.byteLength),rest.length);
+      const events=[];let i=0;
+      while(i<data.length){
+        const push=data[i]===192,n=push?3:2;
+        if(!push&&data[i]>31){events.push({type:"format"});i=data.length;break;}
+        if(data.length-i<n)break;
+        const len=data[i+n-1],end=i+n+len+1;
+        if(end>data.length)break;
+        if(crc8(data.subarray(i,end-1))!==data[end-1]){
+          events.push({type:"crc"});i=data.length;break;
+        }
+        const cmd=data[i+1],kind=data[i+n];
+        if(!push)events.push({type:data[i]?"error":"reply",status:data[i]});
+        else if(cmd===17&&!len)events.push({type:"heartbeat"});
+        else if(cmd===85&&len===16){
+          const counter=data[i+5];
+          if(kind===2)events.push({type:"status",on:data[i+4]===1,counter});
+          else if(kind===254)events.push({type:"error",counter});
+          else {
+            const m=glm(new DataView(data.buffer,i,end-i));
+            events.push(m==null?{type:"format"}:{type:"distance",m,counter});
+          }
+        }else events.push({type:"format"});
+        i=end;
+      }
+      rest=data.slice(i);
+      return events;
+    };
+  }
+  function horizontal(m,grad=0,offset=0) {
+    if(![m,grad,offset].every(num)||m<0.05||m>60||Math.abs(grad)>75||Math.abs(offset)>50)return null;
+    const h=(m+offset/100)*Math.cos(grad*rad);
+    return h>=.5&&h<=60?rnd(h,6):null;
+  }
+  function ref(b) {return ["kluppe","umfang"].includes(b.bhd_quelle)&&b.bhd_cm>=7&&b.bhd_cm<=250;}
+  function raw(b) {
+    return b.mb_status==="stabil"?MEHRBILD.bhd(b.mb_rinde_h_m,b.mb_winkel_rad):null;
+  }
+  function usable(b) {
+    const d=raw(b);
+    return ref(b)&&b.mb_neigung_grad!=null&&b.mb_f_px>0&&b.mb_bilder>=4&&b.mb_streifen>=5&&
+      d>=7&&d<=250&&Math.abs(b.bhd_cm/d-1)<=.35&&!b.fc_alt_pruefen;
+  }
+  // Lokale, robuste Skalierung. Ein Baum darf nie seinen eigenen Vergleichswert kalibrieren.
+  function model(bs,b) {
+    const d=raw(b), ratios=[];
+    for(const x of bs){
+      if(x===b||(b.id!=null&&x.id===b.id)||x.fc_ref!==1||!usable(x)||!(b.mb_f_px>0)||Math.abs(x.mb_f_px/b.mb_f_px-1)>.02)continue;
+      ratios.push(x.bhd_cm/raw(x));
+    }
+    const n=ratios.length, med=median(ratios), mad=n?median(ratios.map(x=>Math.abs(x-med))):null;
+    const valid=n>=5&&Math.abs(med-1)<=.20&&mad<=.08;
+    const factor=valid?1+(med-1)*n/(n+5):null;
+    const estimate=factor!=null&&d!=null&&b.mb_neigung_grad!=null?rnd(d*factor,2):null;
+    return {n,mad:rnd(mad),factor:rnd(factor),estimate:estimate>=7&&estimate<=250?estimate:null};
+  }
+  function axis(b) {
+    if(b.mb_rinde_h_m>0&&ref(b))return {m:b.mb_rinde_h_m+b.bhd_cm/200,src:"Rinde + Radius",uncertain:false};
+    if(b.abstand_h_m>0)return {m:b.abstand_h_m,src:"Achse",uncertain:!!(b.bhd_quelle==="arcore"||b.fc_alt_pruefen)};
+    if(b.fc_ar_achse_m>0)return {m:b.fc_ar_achse_m,src:"AR",uncertain:true};
+    const d=b.bhd_cm||raw(b);
+    if(b.mb_rinde_h_m>0&&d>0)return {m:b.mb_rinde_h_m+d/200,src:"geschätzt",uncertain:true};
+    return {m:null,src:"offen",uncertain:true};
+  }
+  function category(b) {
+    const a=axis(b);
+    if(b.fc_alt_pruefen||b.warnung)return "prüfen";
+    if(ref(b)&&b.bhd_cm<=30)return "aus";
+    if(a.m>7+1e-9&&!a.uncertain)return "aus";
+    if(!ref(b)||a.m==null||a.uncertain||b.zaehlung!==1||b.fc_alt_pruefen||b.warnung)return "prüfen";
+    return "in";
+  }
+  function seven(p,bs) {
+    const inside=bs.filter(b=>category(b)==="in"), pending=bs.filter(b=>category(b)==="prüfen");
+    const count=inside.length, q=inside.reduce((s,b)=>s+b.bhd_cm**2,0), area=Math.PI*49;
+    const coverage=p.k>0&&30/(2*Math.sqrt(p.k))>=7&&(!p.hang_grad||!!p.hang_durch_geraet);
+    return {inside,pending,count,coverage,dg:count?Math.sqrt(q/count):null,
+      G:q*Math.PI/4/area,N:count*10000/area};
+  }
+  // Horizontaler Strahl aus einem Pixel der AR-Kamera. Lokale Achsen x,z in Metern.
+  function ray(m,u=0,v=0) {
+    const x=m[0]*u+m[4]*v-m[8], z=m[2]*u+m[6]*v-m[10], l=Math.hypot(x,z);
+    if(!(l>.8))return null;
+    return {x:m[12],z:m[14],dx:x/l,dz:z/l};
+  }
+  function angle(a,b) { return Math.atan2(Math.abs(a.dx*b.dz-a.dz*b.dx),a.dx*b.dx+a.dz*b.dz); }
+  // Schnitt der Peilstrahlen über das Minimum der quadratischen Querabstände.
+  function fit(a) {
+    let xx=0,xz=0,zz=0,h=0,j=0;
+    for(const q of a) {
+      const u=-q.dz,v=q.dx,r=u*q.x+v*q.z;
+      xx+=u*u;xz+=u*v;zz+=v*v;h+=u*r;j+=v*r;
+    }
+    const det=xx*zz-xz*xz;
+    return det>1e-7?{x:(zz*h-xz*j)/det,z:(xx*j-xz*h)/det}:null;
+  }
+  function adjusted(k,center,here) {
+    const s=Math.sqrt(k)*center/(100*here);
+    return s>0&&s<1?2*Math.asin(s):null;
+  }
+  function solve(series,origin,now,k,storedAngle=null) {
+    const fail=reason=>({ok:false,reason});
+    const rows=series.filter(q=>q&&[q.x,q.z,q.dx,q.dz].every(num)&&Math.abs(Math.hypot(q.dx,q.dz)-1)<1e-3);
+    if(rows.length<6||!origin||!now)return fail("Mindestens 6 Positionen erfassen");
+    const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+    const residual=(t,q)=>Math.abs((t.x-q.x)*q.dz-(t.z-q.z)*q.dx);
+    // Robuster Start durch Strahlpaare, damit eine einzelne Fehlpeilung die Lösung nicht kippt.
+    let best=null, err=Infinity;
+    const step=Math.max(1,Math.floor(rows.length/12));
+    for(let i=0;i<rows.length;i+=step)for(let j=i+1;j<rows.length;j+=step){
+      if(dist(rows[i],rows[j])<.45)continue;
+      const t=fit([rows[i],rows[j]]);if(!t)continue;
+      const e=median(rows.map(q=>residual(t,q)));
+      if(e<err){best=t;err=e;}
+    }
+    if(!best)return fail("Weiter seitlich gehen");
+    const valid=rows.filter(q=>residual(best,q)<=Math.min(.15,Math.max(.035,3*err)));
+    if(valid.length<Math.max(6,rows.length*.75))return fail("Peilungen streuen zu stark");
+    const pos=fit(valid);if(!pos)return fail("Keine Schnittlösung");
+    const center=dist(origin,pos), here=dist(now,pos);
+    if(!(center>=.5&&center<=60&&here>=.5&&here<=60)||valid.some(q=>(pos.x-q.x)*q.dx+(pos.z-q.z)*q.dz<=0))return fail("Achse nicht eindeutig vor der Kamera");
+    const along=q=>((q.x-origin.x)*(pos.z-origin.z)-(q.z-origin.z)*(pos.x-origin.x))/center;
+    const proj=valid.map(along),basis=Math.max(...proj)-Math.min(...proj);
+    const left=valid[proj.indexOf(Math.min(...proj))],right=valid[proj.indexOf(Math.max(...proj))],par=angle(left,right)/rad;
+    if(basis<.6||basis>3||par<2)return fail("Mehr seitlicher Versatz nötig");
+    const rms=Math.sqrt(valid.reduce((s,q)=>s+residual(pos,q)**2,0)/valid.length);
+    if(rms>Math.min(.08,center*.008)||residual(pos,now)>.14||!valid.includes(now))return fail("Stammmitte neu anpeilen");
+    const widths=valid.filter(q=>q.width>0&&q.width<Math.PI).map(q=>200*dist(q,pos)*Math.sin(q.width/2));
+    const mb=widths.length>=4?median(widths):null, stable=mb&&median(widths.map(d=>Math.abs(d/mb-1)))<=.1;
+    const d=stable?mb:storedAngle>0&&storedAngle<Math.PI?200*center*Math.sin(storedAngle/2):null;
+    const gap=adjusted(k,center,here), factor=center/here;
+    if(!gap||factor<.1||factor>10)return fail("Standort zu weit vom Punkt entfernt");
+    const bhd=d>=7&&d<=250?rnd(d,2):null;
+    return {ok:true,center,here,basis,par,rms,n:valid.length,bhd,auto:!!stable,gap,factor,
+      ratio:bhd==null?null:bhd/(2*Math.sqrt(k)*center),pos};
+  }
+  function arFields(s,stamp) {
+    if(!s?.ok)return {};
+    return {fc_ar_achse_m:rnd(s.center),fc_ar_basis_m:rnd(s.basis),fc_ar_n:s.n,fc_ar_fehler_m:rnd(s.rms),
+      fc_ar_winkel_grad:rnd(s.par),fc_ar_faktor:rnd(s.factor),fc_ar_zeit:stamp,
+      fc_ar_bhd_cm:s.bhd,fc_ar_rad:s.auto&&s.bhd?rnd(2*Math.asin(s.bhd/(200*s.center)),8):null};
+  }
+  return {keys,read,write,glm,glmReceiver,crc8,horizontal,ref,raw,usable,model,axis,category,seven,ray,angle,solve,adjusted,arFields};
+})();
+/* </fc-lab> */
+
 /* Mehrbildversuch MB1. Messwerte sind Zusatzdaten. WZP-Zählung, Grundfläche und
    manuell gemessener BHD bleiben unabhängig von der optischen Schätzung. */
 const MEHRBILD = (() => {
@@ -3499,7 +4180,7 @@ const MEHRBILD = (() => {
       return { v, l: p.x - b/2, r: p.x + b/2, rad, anzahl: gut.length,
         mad: median(gut.map(e => Math.abs(e.v - v))), zustand: v > 1.05 ? "breiter" : v < 0.95 ? "schmaler" : "grenz" };
     }
-    return { neu, reset };
+    return { neu, reset, anzahl:()=>a.length };
   }
 
   // Rohdaten bleiben auch erhalten, wenn die Kluppe später einen anderen
@@ -3521,9 +4202,9 @@ const MEHRBILD = (() => {
     if (!(abstand >= 0.5 && abstand <= 60 && rad > 0 && rad < Math.PI)) return null;
     return rund(MESSUNG.bhdAusLaser(abstand, rad)?.bhd_cm, 2);
   }
-  const spalten = ["mb_status", ...Object.keys(grenzen), "mb_einzel_cm", "mb_bhd_cm"];
+  const spalten = ["mb_status", ...Object.keys(grenzen), "mb_einzel_cm", "mb_bhd_cm", ...FC.keys];
   function ausgabe(b) {
-    const felder = { mb_status: b.mb_status || "" };
+    const felder = { mb_status: b.mb_status || "", ...FC.write(b) };
     for (const name of Object.keys(grenzen)) {
       const v = b[name];
       // Das Zahlenfeld der App liest Dezimalstellen, keine Exponentialschreibweise.
@@ -3535,7 +4216,7 @@ const MEHRBILD = (() => {
   }
   // Nur Rohdaten importieren. Abgeleitete BHD-Werte werden immer neu berechnet.
   function einlesen(r, zahl) {
-    const b = {};
+    const b = FC.read(r,zahl);
     if (r.mb_status) {
       if (!status.includes(r.mb_status)) throw new Error("mb_status ungültig");
       b.mb_status = r.mb_status;
@@ -3559,9 +4240,10 @@ const MEHRBILD = (() => {
 /* ---------- 3c. SPEICHER, CSV, OBERFLÄCHE ---------- */
 (function () {
   if (typeof document === "undefined") return;   // für Tests ohne Seite
-  const SCHLUESSEL = "wzp.test.mb.v1";
+  const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
+  const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.32.2_FC";
+  const VERSIONSNUMMER = "1.33.0_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -3593,9 +4275,9 @@ const MEHRBILD = (() => {
     }
   }
   function speichern() {
-    if (!speicherOk) return;
+    if (!speicherOk) return false;
     daten.offen = aktuellerPunkt;   // nach dem Neuladen wieder denselben Punkt zeigen
-    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); }
+    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); return true; }
     catch (e) { zeigeSpeicherwarnung("Speichern fehlgeschlagen (Speicher voll oder gesperrt). Bitte sofort exportieren."); }
   }
   function zeigeSpeicherwarnung(text) { const w = $("speicherwarnung"); w.textContent = text; w.hidden = false; }
@@ -3664,6 +4346,7 @@ const MEHRBILD = (() => {
   document.body.dataset.seite = aktiveSeite;
   function seiteAktiv(id) {
     if (id === aktiveSeite) return;
+    dockEnd();
     aktiveSeite = id; document.body.dataset.seite = id;
     document.querySelectorAll("nav.unten button").forEach((x) => {
       if (x.dataset.ziel === id) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
@@ -3689,8 +4372,9 @@ const MEHRBILD = (() => {
 
   /* ----- Seitenleiste (Punkte) ----- */
   const leiste = $("seitenleiste"), schleier = $("schleier");
-  const breit = () => matchMedia("(min-width: 960px)").matches;
+  const breit = () => matchMedia("(min-width: 860px)").matches;
   function leisteAuf() {
+    dockEnd();
     if (typeof hilfeZu === "function") hilfeZu();
     leiste.classList.add("offen"); schleier.hidden = false; $("leiste-auf").setAttribute("aria-expanded", "true");
     const ziel = leiste.querySelector('[aria-current="true"] .oeffnen') || $("leiste-neu"); ziel.focus();
@@ -3704,6 +4388,7 @@ const MEHRBILD = (() => {
   /* Handbuch: öffnet an der Stelle, die zu dem passt, was gerade zu sehen ist (hilfeKapitel) */
   const hilfe = $("handbuch");
   function hilfeAuf(kapitel) {
+    dockEnd();
     leisteZu();
     const modus = document.documentElement.dataset.modus || "";
     const ziel = "handbuch.html" + (modus ? "?modus=" + modus : "") + "#" + (kapitel || hilfeKapitel());
@@ -3799,7 +4484,7 @@ const MEHRBILD = (() => {
   $("blatt-zu").addEventListener("click", blattZu);
   wischen($("blatt-griff"), { unten: blattZu }); wischen(blatt.querySelector(".blatt-kopf"), { unten: blattZu });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key !== "Escape" || !$("kamera").hidden) return;
+    if (ev.key !== "Escape" || !$("kamera").hidden || $("fc-dialog").open) return;
     if (blattOffen()) { ev.preventDefault(); blattZu(); } else if (leiste.classList.contains("offen")) { ev.preventDefault(); leisteZu(); }
     else if (!hilfe.hidden) { ev.preventDefault(); hilfeZu(); }
   });
@@ -3997,6 +4682,7 @@ const MEHRBILD = (() => {
   $("p-abbrechen").addEventListener("click", blattZu);
 
   function punktZumBearbeiten(id) {
+    dockEnd();
     const p = daten.punkte.find((x) => x.id === id);
     ABLAGE.forEach((f) => { $("p-" + f).value = p[f] || ""; }); ablageListen();
     $("p-bestand").value = p.bestand; $("p-punkt").value = p.punkt; $("p-datum").value = p.datum;
@@ -4079,13 +4765,14 @@ const MEHRBILD = (() => {
   }
   merkZeichnen();
   function baumFormLeeren(artBehalten) {
+    trainingValue=null;
     if (!artBehalten) $("b-art").value = "";
     artKnopfZeigen();
     $("b-bhd").value = ""; $("b-hoehe").value = ""; $("b-abstand").value = ""; $("b-richtung").value = "";
     baumBearbeiten = null; $("b-abbrechen").hidden = true;
     if (typeof wahlKnoepfe === "function") merkSetzen(null);
     ["b-art", "b-bhd", "b-hoehe", "b-abstand", "b-richtung"].forEach((id) => feldFehler($(id), ""));
-    if (typeof aktPunkt === "function" && aktPunkt()) baumFormVerfahren(aktPunkt());
+    if (typeof aktPunkt === "function" && aktPunkt()) {baumFormVerfahren(aktPunkt());fcViewState();}
   }
   /* ----- Baumart wählen: Suche, grobe Filter, Blattbilder -----
      Blattbilder (blaetter/KÜRZEL.webp): Blatt und Frucht, KI-erzeugt, 160 × 160 px. Hauptbaumarten = Arten mit Formhöhen-Tarif (WZP.FH_ARTEN).
@@ -4118,7 +4805,9 @@ const MEHRBILD = (() => {
   function artKnopfZeigen() {
     const c = $("b-art").value, a = ARTEN.get(c), k = $("b-art-knopf");
     k.replaceChildren(a ? blattBild(c) : el("span", { class: "art-bild leer", text: "?" }),
-      el("span", { class: "art-txt" }, el("b", { text: a ? `${c} – ${a.name}` : "Baumart wählen" }), el("small", { text: a ? a.lat || (a.nadel ? "Nadelholz" : "Laubholz") : "Suche und Filter, mit Blattbildern" })));
+      el("span", { class: "art-txt" }, el("b", { text: a ? a.name : "Wählen …" }), el("small", { text: a ? a.lat || (a.nadel ? "Nadelholz" : "Laubholz") : "Suche und Filter, mit Blattbildern" })));
+    k.style.setProperty("--tree",a?artFarbe(c):"var(--rand)");
+    if(dockPoint)$("k-art").value=c;
     k.setAttribute("aria-label", a ? `Baumart: ${a.name} – ändern` : "Baumart wählen");
     const box = $("b-art-schnell"), arten = schnellArten(5);
     box.replaceChildren(...arten.map((code) => {
@@ -4200,10 +4889,14 @@ const MEHRBILD = (() => {
   /** Baum eintragen: bei n Bäumen und Probekreis mit Abstand und Richtung, ein Knopf „Übernehmen“ */
   function baumFormVerfahren(p) {
     const vf = WZP.verfahren(p);
-    $("b-lage").hidden = vf === "wzp";
-    $("b-zaehlt").textContent = vf === "wzp" ? "Zählt (1)" : baumBearbeiten ? "Speichern" : "Übernehmen";
+    $("b-lage").hidden = false;
+    $("fc-skip").hidden=!!baumBearbeiten;
+    $("b-grenz").textContent=baumBearbeiten?"Speichern · ½":"½ Grenzbaum";
+    $("b-bhd").placeholder=vf==="wzp"?"optional":"Pflicht";
+    $("b-abstand").placeholder=vf==="sechs"?"Pflicht":"optional";
+    $("b-zaehlt").textContent = vf === "wzp" ? (baumBearbeiten?"Speichern · 1":"✓ Zählt +1") : baumBearbeiten ? "Speichern" : "Übernehmen";
     $("b-bhd-hinweis").textContent = vf === "wzp" ? "7–250" : "7–250, nötig";
-    $("b-abstand-hinweis").textContent = vf === "sechs" ? "nötig: Maßband oder Laser, vom Punkt" : "vom Punkt; leer = steht sicher im Kreis";
+    $("b-abstand-hinweis").textContent = vf === "wzp" ? "waagerecht vom Punkt · optional" : vf === "sechs" ? "nötig: Maßband oder Laser, vom Punkt" : "vom Punkt; leer = steht sicher im Kreis";
     baumPruefen();
   }
   const mText = (m) => fmt(m, Math.abs(m % 1) > 1e-9 ? 2 : 0) + " m";
@@ -4242,7 +4935,20 @@ const MEHRBILD = (() => {
   /** Probekreis / n Bäume: gleich beim Tippen zeigen, ob und wo der Baum zählt (oder warum nicht) */
   function baumPruefen() {
     const p = aktPunkt(), aus = $("b-pruef");
-    if (!p || WZP.verfahren(p) === "wzp") { aus.hidden = true; return null; }
+    if (!p) { aus.hidden = true; return null; }
+    if (WZP.verfahren(p)==="wzp"){
+      const d=zahlLesen($("b-bhd").value),r=zahlLesen($("b-abstand").value);
+      aus.hidden=false;
+      if(!(d>=7&&d<=250&&r>=.5&&r<=60)){
+        aus.classList.remove("nein");aus.textContent="Am Spalt entscheiden oder Rindenabstand (horizontal) und BHD eingeben.";
+        return null;
+      }
+      const m=r+d/200,g=WZP.grenzkreisRadius(d,p.k),edge=Math.abs(m-g)<.005;
+      aus.classList.toggle("nein",m>g&&!edge);
+      aus.replaceChildren(el("strong",{text:edge?"Grenze prüfen":m<=g?"✓ Baum zählt":"Außerhalb"}),document.createTextNode(" "),
+        el("span",{text:"Achse "+fmt(m,2)+" m · Grenze "+fmt(g,2)+" m"}));
+      return {nein:m>g&&!edge};
+    }
     const bhd = zahlLesen($("b-bhd").value), ab = zahlLesen($("b-abstand").value);
     const { text, nein } = vfPruefung(p, bhd, abstandMitte(p, ab > 0 ? ab : null, bhd), baumBearbeiten);
     aus.hidden = !text; aus.textContent = text; aus.classList.toggle("nein", nein);
@@ -4282,24 +4988,50 @@ const MEHRBILD = (() => {
     const zaehlung = vf === "wzp" ? Number(knopf ? knopf.dataset.zaehlung : 1) : 1;
     const art = $("b-art").value;
     const bhd = zahlLesen($("b-bhd").value), h = zahlLesen($("b-hoehe").value);
-    const ab = vf === "wzp" ? null : zahlLesen($("b-abstand").value), ri = vf === "wzp" ? null : zahlLesen($("b-richtung").value);
+    const ab=zahlLesen($("b-abstand").value),ri=zahlLesen($("b-richtung").value);
     let ok = true;
     ok &= feldFehler($("b-art"), ARTEN.has(art) ? "" : "Bitte Baumart wählen.");
     ok &= feldFehler($("b-bhd"), bhd === null ? (vf === "wzp" ? "" : "BHD nötig (7 bis 250 cm).") : bhd >= 7 && bhd <= 250 ? "" : "BHD 7 bis 250 cm (Komma oder Punkt)" + (vf === "wzp" ? " oder leer." : "."));
     ok &= feldFehler($("b-hoehe"), h === null || (h >= 1.3 && h <= 70) ? "" : "Höhe 1,3 bis 70 m oder leer.");
-    if (vf !== "wzp") {
+    if (vf==="wzp"){
+      ok &= feldFehler($("b-abstand"),ab==null||ab>=.5&&ab<=60?"":"0,5 bis 60 m oder leer.");
+      ok &= feldFehler($("b-richtung"),ri==null||ri>=0&&ri<360?"":"Richtung 0 bis unter 360° oder leer.");
+    } else {
       ok &= feldFehler($("b-abstand"), ab === null ? (vf === "sechs" ? "Abstand nötig." : "") : ab >= 0 && ab <= 60 ? "" : "Abstand 0 bis 60 m.");
       ok &= feldFehler($("b-richtung"), ri === null || (ri >= 0 && ri < 360) ? "" : "Richtung 0 bis 359° oder leer.");
     }
     if (!ok) { bf.querySelector("[aria-invalid=true]").focus(); return; }
-    if (vf !== "wzp") { const pr = baumPruefen(); if (pr && pr.nein && !(await rueckfrage($("b-pruef").textContent + " Trotzdem eintragen?", "Trotzdem eintragen"))) return; }
     const werte = { baumart: art, zaehlung, bhd_cm: bhd, bhd_quelle: bhd == null ? "" : "kluppe", hoehe_m: h, ...merkWerte() };
     if (vf !== "wzp") Object.assign(werte, { abstand_m: ab, abstand_h_m: abstandMitte(pA, ab, bhd), richtung_grad: ri });
+    else {
+      werte.richtung_grad=ri;
+      if(ab!=null){werte.mb_rinde_h_m=ab;werte.fc_quelle="hand";}
+    }
+    if(!baumBearbeiten&&fcDemo&&trainingValue!=null&&bhd===trainingValue)werte.bhd_quelle="berechnet";
+    if(!baumBearbeiten&&dockPoint===pA&&kam.stream){
+      if(ri==null)werte.richtung_grad=richtungJetzt();
+      if(vf==="wzp"&&kantenAn()){
+        const fresh=kantenFrisch(),series=fresh?kam.kanten:null;
+        Object.assign(werte,MEHRBILD.protokoll(fresh?kam.einzel:null,series,fPx(),pA.k));
+        if(series)Object.assign(werte,{kanten_v:+series.v.toFixed(3),kanten_hinweis:series.zustand});
+      }
+    }
+    const pr=baumPruefen();
+    if(pr?.nein&&!await rueckfrage($("b-pruef").textContent+" Trotzdem eintragen?", "Trotzdem eintragen"))return;
+    if(pA!==aktPunkt())return;
     const warn = baumWarnungen(aktuellerPunkt, art, bhd, h, baumBearbeiten);
     if (warn.length && !(await warnFrage(warn))) return;
     werte.warnung = warn.length ? warn.join(" ") : null;          // bestätigter Ausreißer, steht im Export
     if (baumBearbeiten) {
-      Object.assign(daten.baeume.find((b) => b.id === baumBearbeiten), werte);
+      const altBaum=daten.baeume.find((b) => b.id === baumBearbeiten);
+      if(altBaum.bhd_cm===bhd)werte.bhd_quelle=altBaum.bhd_quelle;
+      else {delete altBaum.fc_ref;delete altBaum.bhd_blick;}
+      if(vf==="wzp"){
+        if((altBaum.mb_rinde_h_m??null)!==ab){
+          for(const k of ["fc_ref","fc_laser_m","fc_laser_grad","fc_offset_cm","fc_ble_ms","fc_quelle","mb_rinde_h_m"])delete altBaum[k];
+        } else delete werte.fc_quelle;
+      }
+      Object.assign(altBaum, werte);
       melde("Baum gespeichert.");
     } else {
       const nr = daten.baeume.filter((b) => b.punktId === aktuellerPunkt).reduce((m, b) => Math.max(m, b.nr), 0) + 1;
@@ -4307,8 +5039,9 @@ const MEHRBILD = (() => {
       melde(`Baum ${nr} (${art}${vf === "wzp" ? ", " + (zaehlung === 1 ? "zählt" : "Grenzbaum") : ""}) eingetragen.`);
     }
     daten.zuletzt = [art, ...daten.zuletzt.filter((c) => c !== art)].slice(0, 6);
+    if(dockPoint)kantenReset();
     speichern(); artenAuswahlFuellen(); baumFormLeeren(true); zeichneAlles();
-    $("b-bhd").focus();
+    if(!dockPoint&&!fcDemo&&breit())$("b-bhd").focus({preventScroll:true});
   });
   /* Zusatzaufnahmen am Punkt (Struktur, Verjüngung, Totholz): eigene Karten unter „Gezählte Bäume“, nur wenn beim Punkt angehakt */
   const zPunkt = () => daten.punkte.find((x) => x.id === aktuellerPunkt) || null;
@@ -4724,14 +5457,16 @@ const MEHRBILD = (() => {
 
   $("ap-bearbeiten").addEventListener("click", () => { if (aktuellerPunkt) punktZumBearbeiten(aktuellerPunkt); });
   function baumZumBearbeiten(id) {
+    dockEnd();trainingValue=null;
     const b = daten.baeume.find((x) => x.id === id);
     $("b-art").value = b.baumart; artKnopfZeigen();
     $("b-bhd").value = b.bhd_cm == null ? "" : String(b.bhd_cm).replace(".", ",");
     $("b-hoehe").value = b.hoehe_m == null ? "" : String(b.hoehe_m).replace(".", ",");
-    $("b-abstand").value = b.abstand_m == null ? "" : String(b.abstand_m).replace(".", ",");
-    $("b-richtung").value = b.richtung_grad == null ? "" : String(Math.round(b.richtung_grad));
+    const distForm=fcIsWzp(aktPunkt())?b.mb_rinde_h_m:b.abstand_m;
+    $("b-abstand").value=distForm==null?"":String(distForm).replace(".",",");
+    $("b-richtung").value=b.richtung_grad==null?"":String(b.richtung_grad).replace(".",",");
     merkSetzen(b); if (merkText(b)) $("b-merk-auf").open = true;
-    baumBearbeiten = id; $("b-abbrechen").hidden = false;
+    baumBearbeiten = id; $("b-abbrechen").hidden = false;fcViewState();
     const vfB = WZP.verfahren(aktPunkt()); baumFormVerfahren(aktPunkt());
     melde(vfB === "wzp" ? `Baum ${b.nr} bearbeiten: Werte ändern, dann „Zählt (1)“ oder „Grenzbaum (½)“.` : `Baum ${b.nr} bearbeiten: Werte ändern, dann „Speichern“.`);
     $("baum-form").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -4986,14 +5721,10 @@ const MEHRBILD = (() => {
   function zeichneAktuellenPunkt() {
     const karte = $("aktueller-punkt");
     const p = daten.punkte.find((x) => x.id === aktuellerPunkt);
-    const vfKopf = WZP.verfahren(p);
-$("kopf-verfahren").textContent = !p ? "" :
-  vfKopf === "sechs" ? `${WZP.nBaeume(p)}-Baum` :
-  vfKopf === "kreis" ? "Probekreis" :
-  "WZP";
     $("leer-punkt").hidden = !!p;
     $("kopf-punkt").hidden = !p;
-    if (!p) { karte.hidden = true; return; }
+    if(dockPoint&&(p!==dockPoint||dockPoint.k!==kam.dockK||WZP.verfahren(p)!==kam.dockVf))dockEnd();
+    if (!p) { karte.hidden=true; $("kopf-verfahren").textContent=""; $("fc-connect").hidden=!fcBle; return; }
     karte.hidden = false;
     $("kopf-punkt").textContent = `P ${p.punkt} · ${p.bestand}`;
     $("kopf-punkt").setAttribute("aria-label", `Aktueller Punkt ${p.punkt}, Bestand ${p.bestand} – alle Punkte zeigen`);
@@ -5006,13 +5737,15 @@ $("kopf-verfahren").textContent = !p ? "" :
     const abl = ablageText(p);
     gpsZeigen(); plotZeichnen();
     const vf = WZP.verfahren(p); $("aktueller-punkt").dataset.vf = vf;
-    $("k-oeffnen-text").textContent = vf === "wzp" ? "Kamera-Relaskop" : vf === "sechs" ? `Kamera: ${WZP.nBaeume(p)} Bäume messen` : "Kamera: Bäume im Kreis messen";
+    fcPanel(p);
+    $("ap-nachtragen").textContent=vf==="wzp"?"BHD & Höhe · Baum wählen":"BHD und Höhen nachtragen";
+    $("k-oeffnen-text").textContent = vf === "wzp" ? "Kamera-Relaskop · Mehrbild" : vf === "sechs" ? `Kamera: ${WZP.nBaeume(p)} Bäume messen` : "Kamera: Bäume im Kreis messen";
     $("ap-info").textContent = `${abl ? abl + " · " : ""}${datumText(p.datum)} · ${verfahrenText(p)} · ${hang}${p.notiz ? " · " + p.notiz : ""}`;
     const bestandBaeume = baeumeDesBestands(p.bestand);
     const kurven = WZP.hoehenkurven(bestandBaeume);
     const eigene = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
     const e = WZP.punktAuswerten(p, eigene, kurven, formzahl);
-    baumFormVerfahren(p); zusatzZeichnen(p);
+    baumFormVerfahren(p); zusatzZeichnen(p);fcSummary(p,eigene,e);
     if (vf === "wzp") {
       $("ap-zaehlstand").textContent = `Zählung ${fmt(e.zaehlung, 1)} → G ${fmt(e.G, 1)} m²/ha`;
       $("ap-kacheln").replaceChildren(
@@ -5226,7 +5959,7 @@ $("kopf-verfahren").textContent = !p ? "" :
   let hellErzwingen = false;                     // für den Bild-Export: immer helle Farben
   function farbe(name, ersatz) { return hellErzwingen ? ersatz : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || ersatz; }
   /** Farbe je Baumartengruppe (Transfergruppe des DSW-Schlüssels) */
-  const GRUPPEN_FARBE = { EI: "#8b5a2b", RB: "#d4a017", HL: "#7a9a3a", WL: "#a5d46a", ER: "#4f7f9f", FI: "#1b5e20", KI: "#b03a2e",
+  const GRUPPEN_FARBE = { EI: "#db972d", RB: "#157d61", HL: "#7a9a3a", WL: "#a5d46a", ER: "#4f7f9f", FI: "#1b5e20", KI: "#4578b0",
     LA: "#e8879a", DG: "#6a3d9a", SN: "#00838f" };
   const GRUPPEN_NAME = { EI: "Eiche", RB: "Buche", HL: "sonst. Hartlaubholz", WL: "Weichlaubholz", ER: "Erle", FI: "Fichte", KI: "Kiefer",
     LA: "Lärche", DG: "Douglasie", SN: "sonst. Nadelholz" };
@@ -5414,8 +6147,15 @@ $("kopf-verfahren").textContent = !p ? "" :
     const VERGR = 5;                                   // Stammkreise 5-fach vergrößert, sonst wären sie kaum zu sehen
     const bs = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
     const mitR = bs.filter((b) => b.richtung_grad != null);
+    if(!nurBild){
+      const wzp=fcIsWzp(p);
+      $("fc-chart").hidden=!wzp;
+      $("fc-expand").hidden=!wzp;
+      cv.setAttribute("aria-hidden",String(wzp));
+      if(wzp)fcChart($("fc-chart"),p,bs,fcSelect);
+    }
     const lage = mitR.map((b) => {
-      const ab = b.abstand_h_m ?? b.abstand_m ?? null;
+      const ab = (fcIsWzp(p) ? FC.axis(b).m : b.abstand_h_m) ?? b.abstand_m ?? null;
       return { b, ab, grenz: grenzAbstand(p, b) };
     });
     const vfP = WZP.verfahren(p), eP = vfP === "wzp" ? null : WZP.punktAuswerten(p, bs, { jeArt: {}, alle: null }, () => 0.5);
@@ -5491,7 +6231,7 @@ $("kopf-verfahren").textContent = !p ? "" :
       el("i", { style: `background:${GRUPPEN_FARBE[g] || "#888"}` }), document.createTextNode(GRUPPEN_NAME[g] || g + " ")))));
     if (vfP === "kreis") teile.push(el("p", { class: "hinweis", text: `Orange: ${kreisR.length > 1 ? "Kreise (voll K1, gestrichelt weitere) mit BHD-Schwelle" : "Probekreis"}. Blass: zählt nicht (außerhalb oder unter der Schwelle).` }));
     if (vfP === "sechs") teile.push(el("p", { class: "hinweis", text: eP.r6 != null ? `Orange: Kreis bis zur Mitte des ${WZP.nBaeume(p)}. Baums (r = ${fmt(eP.r6, 2)} m). Blass: weiter weg, zählt nicht.` : `Kreis erscheint, sobald ${WZP.nBaeume(p)} Bäume mit Abstand eingetragen sind.` }));
-    if (mitR.length && vfP === "wzp") teile.push(el("p", { class: "hinweis", text: `Voller Kreis: Abstand gemessen, steht dort. Heller Kreis: Abstand unbekannt, der Baum steht irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k). Kreisgröße nach BHD, ${VERGR}-fach vergrößert.` +
+    if (mitR.length && vfP === "wzp") teile.push(el("p", { class: "hinweis", text: `Voller Kreis mit Achsabstand. Blasse Kreise sind unsicher. Bei fehlender Entfernung steht der Baum irgendwo auf der gestrichelten Linie, höchstens am Grenzabstand (BHD und k). Kreisgröße nach BHD, ${VERGR}-fach vergrößert.` +
       (mitR.some((b) => Array.isArray(b.bhd_blick)) ? " Orange Striche am Baum: mit ARCore gemessene Durchmesser (Kreuzkluppung)." : "") }));
     if (ohne) teile.push(el("p", { class: "hinweis", text: `${ohne} ${ohne === 1 ? "Baum" : "Bäume"} ohne Richtung (ohne Kompass oder von Hand eingetragen).` }));
     if (gemessen.length) teile.push(el("p", {}, el("strong", { text: "Wiederfinden: " }), document.createTextNode(gemessen.map((l) =>
@@ -5508,7 +6248,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     const pk = $("ap-plot-karte"), griff = pk.querySelector("summary");
     let gewischt = false;
     const plotBreit = () => { if (breit() && !pk.open) pk.open = true; };
-    matchMedia("(min-width: 960px)").addEventListener("change", (ev) => { pk.open = ev.matches; });
+    matchMedia("(min-width: 860px)").addEventListener("change", (ev) => { pk.open = ev.matches; });
     plotBreit();
     const merke = () => { gewischt = true; setTimeout(() => { gewischt = false; }, 400); };   // Klick direkt nach dem Wischen nicht noch einmal umschalten
     wischen(griff, { oben: () => { merke(); if (!breit()) pk.open = true; }, unten: () => { merke(); if (!breit()) pk.open = false; } });
@@ -5625,6 +6365,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     else { const p = daten.punkte.find((x) => x.id === aktuellerPunkt); if (p) sel.value = p.bestand; }
     const ziel = $("a-inhalt"); ziel.replaceChildren();
     if (!liste.length) { ziel.append(el("p", { class: "leer", text: "Noch keine Daten." })); return; }
+    fcStand(sel.value,ziel);
     const bestand = sel.value;
     const fl = daten.bestaende[bestand] ? daten.bestaende[bestand].flaeche_ha : null;
     $("a-flaeche").value = fl == null ? "" : String(fl).replace(".", ",");
@@ -5701,7 +6442,7 @@ $("kopf-verfahren").textContent = !p ? "" :
   /** Verfahren eines Bestands kurz: „WZP k 4“, „6 Bäume“, „Probekreis 6/7 · 12/30“ */
   function vfKurz(v) {
     return v.verfahren === "wzp" ? "WZP k " + v.ks.map((k) => kText(k)).join(" / ")
-      : v.verfahren === "sechs" ? v.ns.join(" / ") + " Bäume (Prodan)"
+      : v.verfahren === "sechs" ? v.ns.join(" / ") + " Bäume (voll gezählt)"
         : "Probekreis " + v.kreise.map((t) => t.split("|").map((x) => { const [r, ab] = x.split("/"); return `${r.replace(".", ",")} m ab ${ab} cm`; }).join(" + ")).join(" / ");
   }
   const kiText = (s, dez) => s && s.se != null ? "± " + fmt(s.ki_oben - s.mittel, dez) : "–";
@@ -5711,7 +6452,7 @@ $("kopf-verfahren").textContent = !p ? "" :
         el("thead", {}, el("tr", {}, ...["Verfahren", "Punkte", "G m²/ha", "95 %", "N /ha", "95 %"].map((k) => el("th", { scope: "col", text: k })))),
         el("tbody", {}, ...e.jeVerfahren.map((v) => el("tr", {}, el("th", { scope: "row", text: vfKurz(v) }), el("td", { text: String(v.punkte) }),
           el("td", { text: v.G ? fmt(v.G.mittel, 1) : "–" }), el("td", { text: kiText(v.G, 1) }), el("td", { text: v.N ? fmt(v.N.mittel, 0) : "–" }), el("td", { text: kiText(v.N, 0) })))))),
-      el("p", { class: "hinweis", text: "Oben stehen die Mittel über alle Punkte – jedes Verfahren schätzt dieselben Werte je ha. 6 Bäume: N = n · 10 000 / (π r²), r = Abstand bis Mitte des n-ten Baums (Prodan 1968). Probekreis: jeder Baum × 10 000 / (π r²) seines Kreises." }));
+      el("p", { class: "hinweis", text: "Die Übersicht mittelt alle Punkte. Bei der n-Baum-Probe zählt auch der letzte Baum voll. N = n · 10 000 / (π r²) mit dem horizontalen Abstand r zur Achse des n-ten Baums. Im Probekreis zählt jeder Baum mit 10 000 / (π r²) für seinen Kreis." }));
     return t;
   }
   /** Auszeigeliste: alle ausgezeichneten Bäume des Bestands, nach Punkt */
@@ -6140,7 +6881,7 @@ $("kopf-verfahren").textContent = !p ? "" :
       if (e.jeVerfahren.length > 1) zeilen.push(["Bestand (Mittel aller Punkte)", String(e.punkteAnzahl), e.st.G ? fmt(e.st.G.mittel, 1) : "–", ki(e.st.G, 1), e.st.N ? fmt(e.st.N.mittel, 0) : "–", ki(e.st.N, 0), fmt(e.dg, 1)]);
       inhalt.push(el("h2", { text: "Stammzahl und Grundfläche je Verfahren" }),
         heftTabelle(["Verfahren", "Punkte", "G m²/ha", "± 95 %", "N /ha", "± 95 %", "dg cm"], zeilen, [1, 2, 3, 4, 5, 6]),
-        el("p", { class: "heft-fuss", text: "Jeder Punkt liefert Werte je ha nach seinem Verfahren; der Bestand ist das Mittel der Punkte. 6 Bäume: N = n · 10 000 / (π r²), r bis Mitte des n-ten Baums (Prodan 1968). Probekreis: 10 000 / (π r²) je Baum seines Kreises." }));
+        el("p", { class: "heft-fuss", text: "Der Bestandswert ist das Mittel der Punkte. Bei der n-Baum-Probe gilt N = n · 10 000 / (π r²). Alle n Bäume zählen voll, r reicht bis zur Achse des n-ten Baums. Im Probekreis gilt 10 000 / (π r²) je Baum seines Kreises." }));
     }
     if (z.struktur) {
       const st = z.struktur, w = (x) => x ? fmt(x.mittel, 2) : "–";
@@ -6327,14 +7068,14 @@ $("kopf-verfahren").textContent = !p ? "" :
   /* Weitere Verfahren und Zusatzaufnahmen: Spalten am Ende von wzp_punkte.csv, eigene Dateien für Struktur, Verjüngung, Totholz */
   const ZUSATZ_FELDER = ["struktur", "verjuengung", "totholz"];
   const PUNKT_VF_KOPF = ["verfahren", "n_baeume", "kreise", "r6_m", "zusatz", "vj_r1_m", "totholz_art", "totholz_r_m", "totholz_linien_grad", "totholz_linie_m",
-    "struktur_M", "struktur_T", "struktur_W"];
+    "struktur_M", "struktur_T", "struktur_W", "fc_alt_punkt", "rundum"];
   const thAufbauVon = (p) => (p.zusatz && p.zusatz.totholz ? Object.assign({}, TH_START, p.totholz || {}) : null);
   function punktVfFelder(p, baeume) {
     const vf = WZP.verfahren(p), a = thAufbauVon(p), z = p.zusatz || {};
     const sr = vf === "sechs" ? WZP.sechsRadius(baeume.filter((b) => b.punktId === p.id), WZP.nBaeume(p)) : null;
     const st = z.struktur && p.struktur ? WZP.strukturWerte(p.struktur.bezug, p.struktur.nachbarn) : null;
     const r3 = (x) => (x == null ? "" : CSV.zahl(Math.round(x * 1000) / 1000));
-    return { verfahren: vf, n_baeume: vf === "sechs" ? CSV.zahl(WZP.nBaeume(p)) : "", kreise: vf === "kreis" ? WZP.kreiseText(p.kreise) : "",
+    return { rundum:CSV.zahl(p.rundum),fc_alt_punkt:p.fc_alt_punkt||"", verfahren: vf, n_baeume: vf === "sechs" ? CSV.zahl(WZP.nBaeume(p)) : "", kreise: vf === "kreis" ? WZP.kreiseText(p.kreise) : "",
       r6_m: sr ? CSV.zahl(Math.round(sr.r6 * 100) / 100) : "", zusatz: ZUSATZ_FELDER.filter((f) => z[f]).join("|"),
       vj_r1_m: z.verjuengung ? CSV.zahl(p.vj_r1 === 2 ? 2 : 1) : "", totholz_art: a ? a.art : "", totholz_r_m: a && a.art === "kreis" ? CSV.zahl(a.r) : "",
       totholz_linien_grad: a && a.art === "linie" ? a.linien.join("|") : "", totholz_linie_m: a && a.art === "linie" ? CSV.zahl(a.laenge) : "",
@@ -6406,7 +7147,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     for (const p of sortiertePunkte()) {
       const eigene = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
       const ze = new Map(WZP.punktAuswerten(p, eigene, kurve(p.bestand), formzahl).zeilen.map((z) => [z.baum, z]));
-      eigene.forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))), warnung: b.warnung || "",
+      eigene.forEach((b) => zeilen.push({ ...fmFelder(fmBaum(b, kurve(p.bestand))), fc_formzahl_eigen: daten.formzahlen?.[b.baumart]!=null?"1":"", warnung: b.warnung || "",
         merkmale: (b.merkmale || []).join("|"), kronenbruch: b.kronenbruch ? String(b.kronenbruch) : "", guete: b.guete || "", auszeichnen: b.auszeichnen || "",
         kreis: ze.get(b) && ze.get(b).kreis != null ? String(ze.get(b).kreis + 1) : "", faktor_ha: ze.get(b) && ze.get(b).n != null ? CSV.zahl(Math.round(ze.get(b).n * 1000) / 1000) : "",
         bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung),
@@ -6415,7 +7156,7 @@ $("kopf-verfahren").textContent = !p ? "" :
         ...MEHRBILD.ausgabe(b), richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
       }));
     }
-    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten], zeilen);
+    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten,"fc_formzahl_eigen"], zeilen);
   }
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
   $("x-struktur").addEventListener("click", () => herunterladen("wzp_struktur.csv", csvStruktur()));
@@ -6619,6 +7360,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     knopf.disabled = false;
     const BOM = "\ufeff", d = heute(), f = [
       { name: "wzp_punkte.csv", text: BOM + csvPunkte(plots) }, { name: "wzp_baeume.csv", text: BOM + csvBaeume() },
+      { name:"forestcheck_vergleich.csv",text:BOM+fcData() },
       { name: "wzp_ergebnisse.csv", text: BOM + csvErgebnisse() }];
     if (lernsatz.beispiele.length) f.push({ name: "wzp_rinde.csv", text: BOM + rindeCsv(lernsatz.beispiele, false) });
     if (strukturZeilen(daten.punkte).length) f.push({ name: "wzp_struktur.csv", text: BOM + csvStruktur() });
@@ -6897,6 +7639,7 @@ $("kopf-verfahren").textContent = !p ? "" :
   /** Sicherungsdatei → Zeilen wie aus den CSV-Dateien (dieselbe Prüfung wie beim CSV-Import). Wirft bei falschem Format. */
   function sicherungLesen(text) {
     let s; try { s = JSON.parse(text); } catch (e) { throw new Error("keine lesbare Sicherungsdatei"); }
+    if(s&&["ForestCheck.WZP.1","ForestCheck.WZP.2"].includes(s.format))s=fcLegacy(s);
     const d = s && s.daten;
     if (!s || s.format !== "wzp-sicherung-1" || !d || !Array.isArray(d.punkte) || !Array.isArray(d.baeume)) throw new Error("keine Sicherung der WZP-App");
     const best = d.bestaende || {}, vonId = new Map(d.punkte.map((q) => [q.id, q]));
@@ -6918,7 +7661,8 @@ $("kopf-verfahren").textContent = !p ? "" :
   /* ----- Import ----- */
   $("i-dateien").addEventListener("change", async (ev) => {
     const bericht = $("i-bericht"); bericht.replaceChildren();
-    const dateien = [...ev.target.files]; ev.target.value = "";
+    let dateien=[...ev.target.files];ev.target.value="";
+    try{dateien=await fcFiles(dateien);}catch(e){bericht.append(el("p",{class:"warnung",text:"Nicht importiert. "+e.message}));return;}
     if (!dateien.length) return;
     const fehler = []; let punkteRoh = null, baeumeRoh = null;
     const zusatzRoh = {};                              // struktur, verjuengung, totholz: { name, zeilen }
@@ -6928,6 +7672,7 @@ $("kopf-verfahren").textContent = !p ? "" :
       const text = await f.text();
       if (/^\s*\{/.test(text)) {                       // Sicherung (eine Datei)
         try {
+          if(sicherung||dateien.length!==1)throw Error("Eine JSON-Sicherung bitte einzeln laden.");
           sicherung = sicherungLesen(text);
           punkteRoh = { name: f.name, zeilen: sicherung.punkte, kopf: [...PUNKT_KOPF] };
           baeumeRoh = { name: f.name, zeilen: sicherung.baeume, kopf: [...BAUM_KOPF] };
@@ -6937,6 +7682,8 @@ $("kopf-verfahren").textContent = !p ? "" :
         continue;
       }
       const { kopf, zeilen } = CSV.lesen(text);
+      if(kopf.includes("modell_version")&&kopf.includes("klasse_7m"))continue;
+      if(kopf.includes("zaehlung")&&baeumeRoh||kopf.includes("hang_durch_geraet")&&punkteRoh){fehler.push("Nur eine Punkte- und eine Baum-Datei auf einmal wählen.");continue;}
       if (kopf.includes("schluessel") && kopf.includes("wert")) {
         try { Object.assign(angebot, geraetAusCsv(zeilen)); } catch (e) { fehler.push(`${f.name}: ${e.message}`); }
         continue;
@@ -6964,7 +7711,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     if (punkteRoh && fehlend(punkteRoh, PUNKT_KOPF).length) fehler.push(`${punkteRoh.name}: Spalten fehlen: ${fehlend(punkteRoh, PUNKT_KOPF).join(", ")}`);
     if (baeumeRoh && fehlend(baeumeRoh, BAUM_KOPF).length) fehler.push(`${baeumeRoh.name}: Spalten fehlen: ${fehlend(baeumeRoh, BAUM_KOPF).join(", ")}`);
     const zahl = (t) => zahlLesen(t);
-    const neuP = [], neuB = [], flaechen = {};
+    const neuP = [], neuB = [], flaechen = {}, fzCsv = {};
     if (!fehler.length && punkteRoh) punkteRoh.zeilen.forEach((r, i) => {
       const zeile = `${punkteRoh.name}, Zeile ${i + 2}`;
       const p = { bestand: r.bestand, punkt: zahl(r.punkt), datum: r.datum, k: zahl(r.k), hang_grad: zahl(r.hang_grad),
@@ -6977,6 +7724,10 @@ $("kopf-verfahren").textContent = !p ? "" :
           const g = zahl(r.gps_genau_m), n = zahl(r.gps_n);
           if (g !== null && g >= 0) p.gps_genau_m = g; if (Number.isInteger(n) && n > 0) p.gps_n = n;
         } else fehler.push(`${zeile}: lat/lon außerhalb der Erde.`);
+      }
+      if(r.fc_alt_punkt){
+        try{if(r.fc_alt_punkt.length>8192||!r.fc_alt_punkt.startsWith("{")||!JSON.parse(r.fc_alt_punkt)?.stand)throw Error();p.fc_alt_punkt=r.fc_alt_punkt;}
+        catch{fehler.push(zeile+" · ungültige Originalangaben.");}
       }
       const rundum = zahl(r.rundum); if (rundum >= 0 && rundum <= 100 && rundum !== null) p.rundum = rundum;
       const vf = (r.verfahren || "wzp").trim();
@@ -7016,6 +7767,13 @@ $("kopf-verfahren").textContent = !p ? "" :
       const b = { bestand: r.bestand, punkt: zahl(r.punkt), nr: zahl(r.nr), baumart: r.baumart, zaehlung: zahl(r.zaehlung),
         bhd_cm: zahl(r.bhd_cm), bhd_quelle: r.bhd_quelle || "", abstand_m: zahl(r.abstand_m), abstand_h_m: zahl(r.abstand_h_m), hoehe_m: zahl(r.hoehe_m),
         richtung_grad: r.richtung_grad == null ? null : zahl(r.richtung_grad) };
+      if(!sicherung&&ARTEN.has(b.baumart)&&r.formzahl!=null&&r.formzahl!==""){
+        const a=ARTEN.get(b.baumart),f=zahl(r.formzahl),eigen=r.fc_formzahl_eigen==="1"||r.fm_quelle==="formzahl"||Math.abs(f-formzahlStart(b.baumart,a.gruppe,a.lat))>1e-8;
+        if(eigen){
+          if(!(f>.2&&f<.9)||fzCsv[b.baumart]!=null&&fzCsv[b.baumart]!==f)fehler.push(zeile+" · Formzahl ungültig oder uneinheitlich.");
+          else fzCsv[b.baumart]=f;
+        }
+      }
       try { Object.assign(b, MEHRBILD.einlesen(r, zahl)); }
       catch (e) { fehler.push(`${zeile} • ${e.message}`); }
       const blick = blickLesen(r.bhd_blick_grad); if (blick) b.bhd_blick = blick;
@@ -7069,6 +7827,9 @@ $("kopf-verfahren").textContent = !p ? "" :
         neuZ.totholz.push(x);
       }
     });
+    for (const [label,keys] of [["Punkt",neuP.map(p=>JSON.stringify([p.bestand,p.punkt]))],["Baum",neuB.map(b=>JSON.stringify([b.bestand,b.punkt,b.nr]))]]){
+      if(new Set(keys).size!==keys.length)fehler.push(label+" mehrfach vorhanden. Bitte eindeutige Nummern verwenden.");
+    }
     if (fehler.length) {
       bericht.append(el("p", { class: "warnung", text: `Nichts importiert – ${fehler.length} Fehler:` }),
         el("ul", {}, ...fehler.slice(0, 15).map((f) => el("li", { text: f }))));
@@ -7077,6 +7838,18 @@ $("kopf-verfahren").textContent = !p ? "" :
     // Zusammenführen: betroffene Punkte ersetzen (samt Bäumen)
     const schluessel = (b, p) => b + "\u0000" + p;
     const betroffen = new Set((punkteRoh ? neuP : neuB).map((x) => schluessel(x.bestand, x.punkt)));
+    const ersetzt=daten.punkte.filter(p=>betroffen.has(schluessel(p.bestand,p.punkt)));
+    if(ersetzt.length){
+      const beschr=ersetzt.slice(0,4).map(p=>p.bestand+" / "+p.punkt).join(", ");
+      if(!await rueckfrage(`${ersetzt.length} vorhandene Punkte betreffen den Import (${beschr}). ${baeumeRoh?"Vorhandene Baumlisten werden ersetzt.":"Ohne Baum-CSV bleiben die bisherigen Bäume erhalten."} Fortfahren?`,"Importieren")){
+        bericht.append(el("p",{text:"Abgebrochen. Keine Punkte oder Bäume verändert."}));return;
+      }
+    }
+    const neueFz=sicherung?sicherung.formzahlen:fzCsv;
+    const konflikte=Object.entries(neueFz).filter(([a,f])=>daten.formzahlen[a]!=null&&daten.formzahlen[a]!==f);
+    if(konflikte.length&&!await rueckfrage("Eigene Formzahlen für "+konflikte.map(([a])=>a).join(", ")+" weichen ab. Für alle Bestände ersetzen?","Ersetzen")){bericht.append(el("p",{text:"Abgebrochen. Keine Daten verändert."}));return;}
+    const vorher=JSON.stringify(daten);
+    Object.assign(daten.formzahlen,fzCsv);
     const idVon = {};
     for (const p of daten.punkte) idVon[schluessel(p.bestand, p.punkt)] = p.id;
     for (const k of Object.keys(idVon)) if (!betroffen.has(k) && punkteRoh) delete idVon[k];
@@ -7085,7 +7858,7 @@ $("kopf-verfahren").textContent = !p ? "" :
       for (const p of neuP) { const k = schluessel(p.bestand, p.punkt); const id = idVon[k] || neueId(); idVon[k] = id; daten.punkte.push({ id, ...p }); }
     }
     const betroffeneIds = new Set([...betroffen].map((k) => idVon[k]));
-    if (baeumeRoh || punkteRoh) daten.baeume = daten.baeume.filter((b) => !betroffeneIds.has(b.punktId));
+    if (baeumeRoh) daten.baeume = daten.baeume.filter((b) => !betroffeneIds.has(b.punktId));
     for (const b of neuB) {
       const { bestand, punkt, ...rest } = b;
       daten.baeume.push({ id: neueId(), punktId: idVon[schluessel(bestand, punkt)], ...rest });
@@ -7119,8 +7892,9 @@ $("kopf-verfahren").textContent = !p ? "" :
       for (const q of daten.punkte) if (betroffeneIds.has(q.id)) sig[q.id] = punktSig(q);
       daten.sicherung = { zeit: daten.sicherung ? daten.sicherung.zeit : null, sig };
     }
-    speichern(); artenAuswahlFuellen(); zeichneAlles();
-    bericht.append(el("p", { text: `Importiert: ${neuP.length} Punkte, ${neuB.length} Bäume` + (zusatzN ? `, ${zusatzN} Zusatz-Einträge` : "") + "." + (punkteRoh && !baeumeRoh ? " Hinweis: Ohne Bäume-Datei haben die ersetzten Punkte jetzt keine Bäume." : "") }));
+    if(!speichern()){daten=JSON.parse(vorher);bericht.append(el("p",{class:"warnung",text:"Speichern fehlgeschlagen. Import zurückgenommen."}));return;}
+    artenAuswahlFuellen(); baumFormLeeren(false); zeichneAlles();
+    bericht.append(el("p", { text: `Importiert: ${neuP.length} ${neuP.length===1?"Punkt":"Punkte"}, ${neuB.length} ${neuB.length===1?"Baum":"Bäume"}` + (zusatzN ? `, ${zusatzN} Zusatz-Einträge` : "") + "." + (punkteRoh && !baeumeRoh ? " Hinweis: Ohne Baum-CSV bleiben die bisherigen Bäume erhalten." : "") }));
   });
 
   $("x-alles-loeschen").addEventListener("click", async () => {
@@ -7156,7 +7930,7 @@ $("kopf-verfahren").textContent = !p ? "" :
      Lochkamera-Modell, Formeln in MESSUNG. Koordinaten von Bildpunkten: Pixel des Videobilds relativ zur Bildmitte.
      Kalibrierung und Fadenkreuz werden je Gerät gespeichert, bezogen auf die lange Bildseite (L),
      damit Hoch- und Querformat dieselben Werte nutzen. */
-  const GERAET_SCHLUESSEL = "wzp.test.mb.geraet.v1";
+  const GERAET_SCHLUESSEL = fcDemo?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1";
   let geraet = { kamera: null, laser_an: false, bhd_berechnen: false, rinde_sammeln: false, fadenkreuz: null };
   try { const g = JSON.parse(localStorage.getItem(GERAET_SCHLUESSEL) || "null"); if (g) geraet = Object.assign(geraet, g); } catch (e) { /* Startwerte */ }
   function geraetSpeichern() { try { localStorage.setItem(GERAET_SCHLUESSEL, JSON.stringify(geraet)); } catch (e) { melde("Geräte-Einstellung konnte nicht gespeichert werden."); } }
@@ -7259,7 +8033,7 @@ $("kopf-verfahren").textContent = !p ? "" :
         ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 2; ctx.stroke();
       }
     });
-    if ((kam.modus === "zaehlen" || kam.modus === "nach") && kam.richtung != null && p) zeichneRichtung(ctx, box, p);
+    if ((kam.modus === "zaehlen" || kam.modus === "nach") && kam.richtung != null && p && !dockPoint) zeichneRichtung(ctx, box, p);
     if (kam.modus === "zaehlen" && kantenAn() && !kam.angehalten && kam.stream && f && (!p || WZP.verfahren(p) === "wzp")) {
       const k = kam.kanten, farbe = k ? SPALT_FARBE[k.zustand] : "#ccc";
       if (k) { const [xl] = aufSchirm(k.l, 0), [xr] = aufSchirm(k.r, 0); linie(xl, my - 40, xl, my + 40, "#00e5ff", 2); linie(xr, my - 40, xr, my + 40, "#00e5ff", 2); }
@@ -7487,15 +8261,19 @@ $("kopf-verfahren").textContent = !p ? "" :
 
   /* Kamera starten / stoppen */
   async function kameraStarten() {
+    const epoch=++cameraEpoch;
     hinweis("Kamera wird gestartet …");
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       hinweis("Kamera nicht verfügbar: Die Seite muss über https:// oder http://localhost geöffnet sein (nicht als Datei).");
       return false;
     }
     try {
-      kam.stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false,
         video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if(epoch!==cameraEpoch||!kam.offen||document.hidden){stream.getTracks().forEach(t=>t.stop());return false;}
+      kam.stream=stream;
     } catch (e) {
+      if(epoch!==cameraEpoch)return false;
       hinweis(e && e.name === "NotAllowedError" ? "Kamera-Zugriff verweigert – in den Browser-Einstellungen für diese Seite erlauben."
         : e && e.name === "NotFoundError" ? "Keine Kamera gefunden." : "Kamera konnte nicht gestartet werden (" + (e && e.name || "Fehler") + ").");
       return false;
@@ -7509,13 +8287,17 @@ $("kopf-verfahren").textContent = !p ? "" :
         await kam.track.applyConstraints({ advanced: [{ zoom: soll }] });
       }
     } catch (e) { /* ohne Zoom-Steuerung weiter */ }
+    if(epoch!==cameraEpoch)return false;
     video.srcObject = kam.stream;
     await new Promise((ok) => { if (video.readyState >= 1) ok(); else video.addEventListener("loadedmetadata", ok, { once: true }); });
+    if(epoch!==cameraEpoch)return false;
     try { await video.play(); } catch (e) { /* stumm, sollte laufen */ }
+    if(epoch!==cameraEpoch)return false;
     pruefeKalibrierung(); geometrie(); ansicht();
     return true;
   }
   function kameraStoppen() {
+    cameraEpoch++;
     kantenReset();
     if (kam.stream) kam.stream.getTracks().forEach((t) => t.stop());
     kam.stream = null; kam.track = null; video.srcObject = null;
@@ -7561,7 +8343,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     $("k-titel").textContent = m === "kalibrieren" ? "Kamera kalibrieren" : m === "fadenkreuz" ? "Fadenkreuz justieren"
       : p ? `P ${p.punkt} · ${vfK === "wzp" ? "k " + kText(p.k) : vfK === "sechs" ? WZP.nBaeume(p) + " Bäume" : "Probekreis"}` : "Kamera-Relaskop";
     if (!kam.stream) { zeichneOverlay(); return; }
-    if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk && vfK === "wzp") hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + " Ohne Kalibrierung kein Spalt – unten „Jetzt kalibrieren“.");
+    if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk && vfK === "wzp") hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + (dockPoint?" Zum Kalibrieren Vollbild öffnen.":" Ohne Kalibrierung kein Spalt – unten „Jetzt kalibrieren“."));
     else if (m === "laser" && !geraet.fadenkreuz) hinweis("Fadenkreuz nicht justiert – es steht in der Bildmitte. Unter Einstellungen justieren.");
     else if (m === "kalibrieren") hinweis(kam.angehalten ? (kam.taps.length < 2 ? (kam.kalHinweis ? kam.kalHinweis + " " : "") + `Kante ${kam.taps.length + 1} von 2 antippen.` : kam.kalHinweis)
       : "Gegenstand in die Bildmitte (Kreuz), dann „Bild anhalten“.");
@@ -7728,7 +8510,8 @@ $("kopf-verfahren").textContent = !p ? "" :
     kam.kalHinweis = "Alle vier Blattkanten gefunden – mit der Lupe prüfen, bei Bedarf ziehen. Dann „Messung übernehmen“.";
   }
 
-  async function kameraOeffnen(modus) {
+  async function kameraOeffnen(modus,docked=false) {
+    if(!docked)dockEnd();
     if ((modus === "zaehlen" || modus === "laser" || modus === "nach" || modus === "grenz") && !aktPunkt()) { melde("Erst einen Punkt anlegen oder öffnen."); return; }
     kam.fokusZurueck = document.activeElement;
     kam.offen = true; kam.modus = modus; kam.angehalten = false; kam.taps = []; kam.sitzung = []; kam.angesehen = 0; kam.fkMessungen = [];
@@ -7742,6 +8525,13 @@ $("kopf-verfahren").textContent = !p ? "" :
     $("k-bhd").value = ""; $("k-abstand").value = ""; $("k-fk-abstand").value = "";
     $("k-laser-ergebnis").textContent = ""; $("k-laser-warnung").hidden = true; $("k-kal-ergebnis").textContent = ""; $("k-fk-ergebnis").textContent = "";
     $("k-sensor").hidden = !sensorFreigabeNoetig;
+    if(docked){
+      kam.dockK=dockPoint.k;kam.dockVf=WZP.verfahren(dockPoint);
+      kam.kalibriertOk=false;kam.geo=null;frageZeigen(false);mehrZeigen(false);
+      fcViewState();ansicht();
+      await kameraStarten();
+      return;
+    }
     document.querySelectorAll("body > header, body > nav, body > .rahmen, #blatt-punkt, #speicherwarnung").forEach((e) => { e.inert = true; });
     $("kamera").hidden = false;
     mehrZeigen(false); frageZeigen(false);
@@ -7838,6 +8628,7 @@ $("kopf-verfahren").textContent = !p ? "" :
   if (window.ResizeObserver) new ResizeObserver(() => { if (kam.offen) { geometrie(); zeichneOverlay(); } }).observe($("k-bild"));
   document.addEventListener("visibilitychange", () => {
     if (!kam.offen) return;
+    if(document.hidden&&dockPoint){dockEnd();return;}
     if (document.hidden) kameraStoppen();
     else { wachHalten(true); if (!kam.stream) kameraStarten(); }
   });
@@ -8212,6 +9003,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     nach.hoehe = b && b.hoehe_m != null ? String(b.hoehe_m).replace(".", ",") : "";
     nach.rinde = b && b.mb_rinde_h_m != null ? String(b.mb_rinde_h_m).replace(".", ",") : "";
     nach.frisch = { bhd: true, hoehe: true, umfang: true, rinde: true }; nach.umfang = "";
+    if(typeof fcNach==="function")fcNach();
   }
   function nachStart(direkt, zielId) {
     const p = aktPunkt(); if (!p) return false;
@@ -8262,7 +9054,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     if (wzp && nach.feld === "rinde") mb = "Waagerecht vom Probepunkt bis zur Rinde in 1,30 m Höhe. ";
     if (wzp && distanz != null && !(distanz >= 0.5 && distanz <= 60)) mb += "Bitte 0,5 bis 60 m eingeben.";
     else if (vorschlag != null) {
-      mb += `MB1 ≈ ${fmt(vorschlag, 1)} cm · ${b.mb_bilder} Bilder` +
+      mb += `Optisch ≈ ${fmt(vorschlag, 1)} cm · ${b.mb_bilder} Bilder` +
         (b.mb_neigung_grad == null ? " · 0° angenommen" : "") +
         (vorschlag < 7 || vorschlag > 250 ? " · Werte prüfen" : " · separater Vorschlag");
     } else if (wzp && b.mb_winkel_rad) mb += "Für den BHD-Vergleich den Abstand unter „Rinde“ ergänzen.";
@@ -8302,11 +9094,13 @@ $("kopf-verfahren").textContent = !p ? "" :
       if (warn.length && !(await warnFrage(warn))) return false;
       b.warnung = warn.length ? warn.join(" ") : null;
     }
-    if (bhd !== b.bhd_cm) { b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : zahlLesen(nach.umfang) > 0 ? "umfang" : "kluppe"; delete b.bhd_blick; }
+    if (bhd !== b.bhd_cm) { delete b.fc_ref; b.bhd_cm = bhd; b.bhd_quelle = bhd == null ? "" : zahlLesen(nach.umfang) > 0 ? "umfang" : "kluppe"; delete b.bhd_blick; }
     b.hoehe_m = h;
     if (!nach.frisch.rinde) {
-      if (rinde == null) delete b.mb_rinde_h_m;
-      else b.mb_rinde_h_m = rinde;
+      if(rinde!==b.mb_rinde_h_m){
+        for(const key of ["fc_ref","fc_laser_m","fc_laser_grad","fc_offset_cm","fc_ble_ms","fc_quelle"])delete b[key];
+        if(rinde==null)delete b.mb_rinde_h_m;else{b.mb_rinde_h_m=rinde;b.fc_quelle="hand";}
+      }
     }
     speichern(); zeichneAlles();
     return true;
@@ -8334,7 +9128,11 @@ $("kopf-verfahren").textContent = !p ? "" :
     am.ziel = nach.id; $("k-am-ende").textContent = "Zurück zum Nachtragen"; amStart();
   });
   $("k-nach-start").addEventListener("click", () => { if (nachStart(false)) { kam.modus = "nach"; anhalten(false); } });
-  $("ap-nachtragen").addEventListener("click", () => { if (nachStart(true)) kameraOeffnen("nach"); });
+  $("ap-nachtragen").addEventListener("click", () => {
+    const p=aktPunkt(),bs=fcTrees(p);
+    if(fcIsWzp(p)&&bs.length)fcEdit((bs.find(b=>b.bhd_cm==null)||bs[0]).id);
+    else if(nachStart(true))kameraOeffnen("nach");
+  });
 
   /* ----- Grenzbaum mit dem Maßband prüfen: zählt, wenn waagerechter Abstand zur Stammmitte ≤ 50 · BHD / √k ----- */
   const grenz = { id: null, feld: "bhd", bhd: "", abstand: "", frisch: {}, direkt: false, erg: null };
@@ -9303,7 +10101,7 @@ $("kopf-verfahren").textContent = !p ? "" :
   $("e-fadenkreuz").addEventListener("click", () => kameraOeffnen("fadenkreuz"));
 
   /* Rindenmuster (Stufe 6): nur Zahlen speichern, nie das Bild */
-  const RINDE_SCHLUESSEL = "wzp.test.mb.rinde.v1";
+  const RINDE_SCHLUESSEL = fcDemo?"wzp.test.mb.demo.rinde.v1":"wzp.test.mb.rinde.v1";
   let lernsatz = { schema_version: 1, beispiele: [] };
   try { const l = JSON.parse(localStorage.getItem(RINDE_SCHLUESSEL) || "null"); if (l && Array.isArray(l.beispiele)) lernsatz = l; } catch (e) { /* leer */ }
   let rindePruefung = null;
@@ -9448,6 +10246,7 @@ $("kopf-verfahren").textContent = !p ? "" :
       (k.quelle === "arcore" ? ", mit ARCore" : "") + (k.messungen ? `, ${k.messungen.length} Messung${k.messungen.length > 1 ? "en" : ""}` + (k.abweichung != null ? `, Abweichung ${fmt(k.abweichung * 100, 1)} %` : "") : "") + ")."
       : "Kamera noch nicht kalibriert.";
     $("ap-kal-fehlt").hidden = !!k;
+    if(aktPunkt())fcPanel(aktPunkt());
     $("e-laser").checked = !!geraet.laser_an;
     $("e-kanten").checked = kantenAn(); $("e-arcore").checked = arcoreAn(); $("e-gps").checked = geraet.gps !== false;
     const an = { kanten: kantenAn(), arcore: arcoreAn(), laser: !!geraet.laser_an, rinde: !!geraet.rinde_sammeln };
@@ -9755,6 +10554,782 @@ $("kopf-verfahren").textContent = !p ? "" :
   $("scanner-zu").addEventListener("click", scannerZu);
   $("scanner-fertig").addEventListener("click", () => { const g = gesammelt.get(scan.gruppe); scannerZu(); if (g) nehmenZeigen(angebotAus(g)); });
 
+  /* ForestCheck Messplatz – in der App, im Kamera-Relaskop und im Baumplot dieselben Baum-IDs. */
+  const fcDlg=$("fc-dialog"), fcPane=$("fc-pane");
+  let fcMode="", fcTarget=null, fcDirty=false, fcAccept=null, fcEpoch=0;
+  const fcTrees=p=>daten.baeume.filter(b=>p&&b.punktId===p.id).sort((a,b)=>a.nr-b.nr);
+  const fcTree=id=>fcTrees(aktPunkt()).find(b=>b.id===id);
+  const fcIsWzp=p=>!!p&&WZP.verfahren(p)==="wzp";
+  const fcTxt=(v,n=1,unit="")=>Number.isFinite(v)?fmt(v,n)+unit:"–";
+  const fcP=t=>el("p",{text:t});
+  const fcBox=(...children)=>el("div",{class:"fc-readout"},...children);
+  const fcLine=(...children)=>el("div",{class:"fc-commands"},...children);
+  function fcBtn(t,fn,cl="") {
+    const b=el("button",{type:"button",class:cl,text:t});
+    b.addEventListener("click",fn);return b;
+  }
+  function fcInput(title,id,v,unit="decimal"){
+    const input=el("input",{id,type:"text",inputmode:unit,autocomplete:"off",placeholder:"–"});
+    input.value=v==null?"":String(v).replace(".",",");
+    return el("label",{text:title},input);
+  }
+  function fcShow(mode,title,id=null){
+    if(mode!=="dist")dockEnd();
+    ++fcEpoch;fcAccept=null;fcMode=mode;fcTarget=id;fcDirty=false;
+    const p=aktPunkt();
+    $("fc-caption").textContent=p?`${p.bestand} · Punkt ${p.punkt} · ${verfahrenText(p)}`:"ForestCheck";
+    $("fc-heading").textContent=title;
+    fcPane.replaceChildren();fcPane.scrollTop=0;
+    if(!fcDlg.open)fcDlg.showModal();
+  }
+  function fcHide(){
+    fcDirty=false;fcAccept=null;fcTarget=null;fcMode="";fcEpoch++;if(fcDlg.open)fcDlg.close();
+  }
+  async function fcLeave(fn){
+    if(fcDirty&&!(await rueckfrage("Ungespeicherte Eingaben verwerfen?","Verwerfen")))return;
+    fn();
+  }
+  $("fc-close").onclick=()=>fcLeave(fcHide);
+  fcDlg.addEventListener("cancel",e=>{e.preventDefault();fcLeave(fcHide);});
+  fcDlg.addEventListener("keydown",e=>e.stopPropagation());
+  function fcPanel(p){
+    $("fc-work").hidden=!fcIsWzp(p);
+    if(!fcIsWzp(p))return;
+    const bs=fcTrees(p),s=FC.seven(p,bs),n=bs.filter(b=>b.mb_status==="stabil").length;
+    $("fc-ready").textContent=!kantenAn()?"Kanten aus":geraet.kamera?"Kalibriert":"Kalibrierung offen";
+    $("fc-seven-label").textContent=`${s.count} sicher · ${s.pending.length} prüfen`;
+    const refs=daten.baeume.filter(b=>b.fc_ref===1&&FC.usable(b));
+    $("fc-learn-label").textContent=`${refs.length} Referenzen`;
+    $("fc-progress").textContent=bs.length?`${n}/${bs.length} mit stabilem Winkel · ${bs.filter(b=>b.mb_rinde_h_m!=null).length} Rindenabstände · ${bs.filter(b=>b.fc_ar_achse_m).length} AR-Peilungen`:"Vom Mittelpunkt zählen. Später einen Baum im Plot antippen und Messwerte ergänzen.";
+    $("fc-side").disabled=!bs.length;
+    $("fc-side").title=bs.length?"Baum für die räumliche Messung auswählen":"Erst einen Baum aufnehmen";
+    fcBTLabel();
+  }
+  function fcChart(container,p,bs,choose,selected=null){
+    const ns="http://www.w3.org/2000/svg";
+    function svg(tag,a,t){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(a))n.setAttribute(k,v);if(t!=null)n.textContent=t;return n;}
+    const v=svg("svg",{viewBox:"0 0 340 304",role:"group","aria-label":"Interaktiver Baumplot mit Norden oben"});
+    const t=(x,y,s,c="",fill="currentColor")=>svg("text",{x,y,"text-anchor":"middle",class:c,fill},s);
+    const circle=(r,fill,stroke,more={})=>svg("circle",{cx:170,cy:152,r,fill,stroke,...more});
+    const marks=bs.filter(b=>Number.isFinite(b.richtung_grad)).map(b=>({b,axis:FC.axis(b),fallback:grenzAbstand(p,b)}));
+    const max=Math.max(10,...marks.map(q=>q.axis.m??q.fallback??0)),step=Math.ceil(max/15)*5,scale=119/(3*step);
+    const xy=(a,r)=>[170+Math.sin(a*Math.PI/180)*r,152-Math.cos(a*Math.PI/180)*r];
+    v.append(circle(121,"var(--fl)","var(--rand)"));
+    const active=marks.find(q=>q.b.id===selected);
+    if(active) {
+      const a=active.b.richtung_grad;
+      v.append(svg("path",{d:`M170 152 L${xy(a-11,120).join(" ")} A120 120 0 0 1 ${xy(a+11,120).join(" ")} Z`,fill:"#fb9635",opacity:".19"}));
+    }
+    for(let i=0;i<72;i++){
+      const [x1,y1]=xy(i*5,122),[x2,y2]=xy(i*5,i%9===0?130:i%3===0?127:124);
+      v.append(svg("line",{x1,y1,x2,y2,stroke:"#88a99e"}));
+    }
+    v.append(svg("path",{d:"M51 152H289 M170 33V271",stroke:"var(--rand)","stroke-dasharray":"3 3"}));
+    for(let i=1;i<=3;i++)v.append(circle(i*step*scale,"none","#98b0aa",{"stroke-dasharray":"3 4"}),t(170+i*step*scale-7,146,i*step+" m"));
+    if(fcIsWzp(p))v.append(circle(7*scale,"none","#d77925",{"stroke-dasharray":"4 3","stroke-width":1.6}),t(153,149-7*scale,"7 m","","#c97120"));
+    ["N","O","S","W"].forEach((s,i)=>{const [x,y]=xy(i*90,141);v.append(t(x,y+4,s,"fc-dir"));});
+    v.append(svg("path",{d:"M170 18L166 27H174Z",fill:"#ed812d"}),circle(7,"white","#145944"),circle(4,"#145944","none"));
+    const positions=marks.map(({b,axis,fallback})=>{
+      const [x,y]=xy(b.richtung_grad,(axis.m??fallback??(step*2.85))*scale);
+      return {x,y,b,axis};
+    });
+    for(const {x,y,b,axis} of positions){
+      const other=positions.filter(q=>Math.hypot(q.x-x,q.y-y)<18).map(q=>q.b);
+      const g=svg("g",{transform:`translate(${x} ${y})`,role:"button",tabindex:0,class:"fc-tree","aria-label":`Baum ${b.nr} · ${artName(b.baumart)} bearbeiten`});
+      g.append(svg("title",{},`Nr. ${b.nr} · ${b.baumart} · ${fcTxt(b.bhd_cm,1," cm")} · ${fcTxt(axis.m,2," m")}`));
+      const r=Math.max(10,Math.min(16,(b.bhd_cm||24)*.29));
+      g.append(svg("circle",{r:19,fill:"transparent"}));
+      if(b.bhd_quelle==="arcore"&&Array.isArray(b.bhd_blick)){
+        for(const deg of b.bhd_blick.filter(Number.isFinite)){
+          const u=Math.cos(deg*Math.PI/180)*(r+6),v=Math.sin(deg*Math.PI/180)*(r+6);
+          g.append(svg("line",{x1:-u,y1:-v,x2:u,y2:v,stroke:"#ef8127","stroke-width":3}));
+        }
+      }
+      if(b.id===selected)g.append(svg("circle",{r:r+4,fill:"none",stroke:"#ee8024","stroke-width":3}));
+      g.append(svg("circle",{class:"disc",r,fill:artFarbe(b.baumart),"fill-opacity":axis.m==null?.19:axis.uncertain?.5:1,stroke:"var(--text)","stroke-width":1.3,"stroke-dasharray":b.zaehlung===.5||axis.m==null?"3 2":"none"}));
+      const label=t(0,4,b.nr,"fc-num","#122c24");label.setAttribute("style","paint-order:stroke;stroke:#fff;stroke-width:2.5px");g.append(label);
+      const pick=()=>other.length>1?fcOverlap(other,choose):choose(b);
+      g.addEventListener("click",pick);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+      v.append(g);
+    }
+    if(!positions.length)v.append(t(170,189,bs.length?"Richtung in der Liste ergänzen":"Noch keine Bäume"));
+    container.replaceChildren(v);
+  }
+  function fcRows(bs,choose){
+    return el("div",{class:"fc-list"},...bs.map(b=>{
+      const a=FC.axis(b),r=fcBtn("",()=>choose(b));
+      const nr=el("span",{class:"fc-nr",text:b.nr});nr.style.setProperty("--tree",artFarbe(b.baumart));
+      r.append(nr,el("span",{text:b.baumart+(b.zaehlung===.5?" · ½":"")},
+          el("small",{text:`${fcTxt(b.richtung_grad,1,"°")} · ${fcTxt(a.m,2," m")}${a.uncertain&&a.m?" ≈":""}`})),
+        el("span",{text:fcTxt(b.bhd_cm,1," cm")},el("small",{text:fcTxt(b.hoehe_m,1," m")+" Höhe"})));
+      return r;
+    }));
+  }
+  function fcOverlap(bs,choose){
+    fcShow("wahl","Bäume liegen übereinander");fcPane.append(fcP("Wähle die Nummer des gesuchten Baums."),fcRows(bs,choose));
+  }
+  function fcSelect(b) {
+    if(!fcTree(b.id))return;
+    if(!fcIsWzp(aktPunkt())){fcHide();if(!breit())$("ap-plot-karte").open=false;baumZumBearbeiten(b.id);return;}
+    fcEdit(b.id);
+  }
+  function fcPlot(ar=false){
+    const p=aktPunkt();if(!p)return;
+    const bs=fcTrees(p),choose=ar?b=>fcGuide(b.id):fcSelect;
+    fcShow(ar?"arwahl":"plot",ar?"Seitgang · Baum wählen":"Baumplot");
+    const box=el("div",{class:"fc-chart",id:"fc-big"});
+    fcChart(box,p,bs,choose);
+    const legends=el("div",{class:"fc-legend"});
+    for(const art of new Set(bs.map(b=>b.baumart))){const z=el("span",{text:art});z.style.setProperty("--tree",artFarbe(art));legends.append(z);}
+    fcPane.append(box,legends,fcP("Baum zum Auswählen antippen. "+(fcIsWzp(p)?"Orange zeigt 7 m. ":"")+"Blasse Kreise markieren unsichere oder fehlende Distanzen. Bäume ohne Richtung stehen in der Liste."),fcRows(bs,choose));
+  }
+  $("fc-map").onclick=()=>fcPlot();
+  $("fc-expand").onclick=()=>fcPlot();
+  $("fc-side").onclick=()=>fcPlot(true);
+  function fcSeven(){
+    const p=aktPunkt(),bs=fcTrees(p),s=FC.seven(p,bs);
+    fcShow("sieben","7 m · BHD über 30 cm");
+    fcPane.append(fcBox(el("strong",{class:"fc-main",text:`${s.count} sicher · ${s.pending.length} zu prüfen`}),document.createTextNode(`Quadratischer Mitteldurchmesser der sicheren Treffer · ${fcTxt(s.dg,1," cm")}`)),
+      fcP("Nur erfasste WZP-Bäume. Die Stammachse darf höchstens 7,00 m vom Punkt entfernt sein. 30,0 cm genügt nicht. Fehlende, geschätzte und unklare Messungen bitte nachprüfen."));
+    if(!s.coverage)fcPane.append(fcP("Zählfaktor oder Hang kann die Menge unvollständig machen. Den Bereich gesondert kontrollieren."));
+    if(s.pending.length)fcPane.append(el("h3",{text:"Zur Kontrolle"}),fcRows(s.pending,fcSelect));
+    if(s.inside.length)fcPane.append(el("h3",{text:"Innerhalb der Grenzen"}),fcRows(s.inside,fcSelect));
+    if(s.count&&s.coverage&&!s.pending.length)fcPane.append(fcP(`Nur bei vollständiger Erfassung des Kreises entsprechen die Treffer ${fmt(s.N,1)} Stämmen/ha und ${fmt(s.G,2)} m²/ha für diese Teilmenge. Keine Verrechnung mit der WZP.`));
+    fcPane.append(fcLine(fcBtn("Alle Bäume",()=>fcPlot())));
+  }
+  $("fc-seven").onclick=fcSeven;
+  function fcLearn(){
+    fcShow("modell","Lokales BHD-Modell");
+    const refs=daten.baeume.filter(b=>b.fc_ref===1&&FC.usable(b));
+    fcPane.append(fcBox(el("strong",{text:refs.length+" bestätigte Referenzen auf diesem Gerät"})),
+      fcP("Im Baumeditor einen stabilen Winkel, den waagerechten Rindenabstand und einen unabhängigen Klupp- oder Umfangswert ergänzen. Das Referenzfeld erst nach Kontrolle anhaken."),
+      fcP("Ab fünf anderen passenden Referenzen korrigiert die App den optischen BHD mit einem gedämpften Median der Durchmesserverhältnisse. Nur Bilder mit ähnlicher Brennweite in Pixeln (±2 %) werden verglichen. Aktueller Baum und starke Abweichungen bleiben außen vor."),
+      fcP("Bei hoher Streuung bleibt der Vorschlag leer. Die Korrektur lernt aus den Freigaben neu. Bisherige Messwerte bleiben erhalten. Nur Messungen derselben Kamera freigeben, auch nach einem Import."),
+      fcLine(fcBtn("Referenzen für diesen Punkt",()=>fcPlot()),fcBtn("Freigaben zurücksetzen",async()=>{
+        if(!await rueckfrage("Alle Referenzfreigaben auf diesem Gerät aufheben? Die Messdaten bleiben erhalten.","Zurücksetzen"))return;
+        for(const b of daten.baeume)delete b.fc_ref;speichern();zeichneAlles();fcLearn();
+      })));
+    fcPane.append(fcRows(refs.filter(b=>b.punktId===aktPunkt()?.id),fcSelect));
+  }
+  $("fc-learn").onclick=fcLearn;
+  function fcEdit(id) {
+    const p=aktPunkt(),bs=fcTrees(p),b=fcTree(id);
+    if(!b||!p)return;
+    const i=bs.indexOf(b);
+    fcShow("edit",`Baum ${b.nr} · ${b.baumart}`,id);
+    const skip=el("select",{"aria-label":"Baum auswählen"},...bs.map(x=>el("option",{value:x.id,text:`Nr. ${x.nr} · ${x.baumart} · ${fcTxt(x.bhd_cm,1," cm")}`})));
+    skip.value=id;
+    skip.onchange=()=>{const v=skip.value;skip.value=id;fcLeave(()=>fcEdit(v));};
+    const art=el("select",{"aria-label":"Baumart"},...[...ARTEN].map(([key])=>el("option",{value:key,text:artName(key)})));
+    art.value=b.baumart;
+    const wt=el("select",{"aria-label":"Zählung"},el("option",{value:"1",text:"Zählt · 1"}),el("option",{value:"0.5",text:"Grenzbaum · ½"})); wt.value=String(b.zaehlung);
+    const report=fcBox(),error=el("div",{class:"fc-warn",role:"alert"}),ref=el("input",{type:"checkbox",id:"fc-ref"});
+    const plot=el("div",{class:"fc-chart fc-minimap"});
+    fcChart(plot,p,bs,x=>fcLeave(()=>fcEdit(x.id)),id);
+    const values=el("div",{class:"fc-grid"},
+      fcInput("BHD · cm","fc-d",b.bhd_cm),fcInput("Höhe · m","fc-height",b.hoehe_m),
+      fcInput("Bis Rinde horizontal · m","fc-r",b.mb_rinde_h_m),fcInput("Richtung · °","fc-dir",b.richtung_grad),
+      fcInput("Umfang · cm","fc-u",null),el("label",{text:"Wertung"},wt));
+    const details=el("details",{},el("summary",{text:"Baumart und Position im Plot"}),el("label",{text:"Baumart"},art),plot);
+    const prev=fcBtn("‹ Zurück",()=>save(i-1)),next=fcBtn(i===bs.length-1?"Fertig":"Weiter ›",()=>save(i+1),"fc-save");prev.disabled=!i;
+    const ble=fcBtn("Bosch-Wert",()=>fcConnect()),bt=el("div",{class:"fc-note",id:"fc-editor-bt",role:"status"});
+    const source=el("div",{class:"fc-note"});
+    const reference=el("label",{class:"fc-mark"},ref,document.createTextNode("Kluppe und Abstand als Referenz bestätigen"));
+    const accept=fcBtn("Vorschlag übernehmen",()=>{
+      const v=draft(), d=FC.raw(v)??v.fc_ar_bhd_cm;
+      if(FC.ref(b)||v.bhd_cm!=null||!(d>=7&&d<=250))return;
+      $("fc-d").value=String(d).replace(".",",");method=FC.raw(v)!=null?"berechnet":"arcore";ref.checked=false;fcDirty=true;refresh();
+    });
+    ble.id="fc-editor-laser";
+    let method=b.bhd_quelle||"", laser=null, manualDist=false, changedD=false;
+    fcPane.append(skip,report,source,values,fcLine(accept,ble),bt,reference,details,error,
+      fcLine(prev,fcBtn("Speichern",()=>save(null)),next),
+      fcLine(fcBtn("Baumplot",()=>fcLeave(()=>fcPlot())),fcBtn("AR · Seitgang",()=>fcLeave(()=>fcGuide(id))),
+        fcBtn("Mit Kamera",async()=>{if(await save(null)&&nachStart(true,id))kameraOeffnen("nach");})));
+    function val(key){return zahlLesen($(key).value);}
+    function draft(){
+      const d=val("fc-d"),r=val("fc-r");
+      const x={...b,bhd_cm:d,bhd_quelle:d==null?"":method,hoehe_m:val("fc-height"),richtung_grad:val("fc-dir"),baumart:art.value,zaehlung:+wt.value};
+      if(manualDist||laser){
+        for(const k of ["fc_laser_m","fc_laser_grad","fc_offset_cm","fc_ble_ms","fc_quelle","mb_rinde_h_m"])delete x[k];
+        if(laser)Object.assign(x,laser);
+        else if(r!=null)Object.assign(x,{mb_rinde_h_m:r,fc_quelle:"hand"});
+      }
+      if(ref.checked&&FC.usable(x))x.fc_ref=1;else delete x.fc_ref;
+      return x;
+    }
+    function refresh(){
+      const x=draft(),a=FC.axis(x),raw=FC.raw(x),m=FC.model(daten.baeume,x),r=FC.category(x);
+      const text=[`Achse ${fcTxt(a.m,2," m")} · 7 m / >30 cm · ${r==="in"?"Treffer":r==="aus"?"außerhalb":"prüfen"}`,
+        x.mb_winkel_rad?`${x.mb_bilder} Bilder · ${x.mb_streifen}/7 Streifen · ${fcTxt(x.mb_winkel_rad*180/Math.PI,3,"°")}${x.mb_neigung_grad==null?" · Neigung 0° angenommen":""}`:"Kein stabiler Bildwinkel. Abstand und Kluppe sind auch einzeln möglich.",
+        `Modell ${fcTxt(m.estimate,1," cm")} · ${m.n} andere Referenzen`];
+      if(x.fc_ar_achse_m)text.push(`AR · ${fcTxt(x.fc_ar_achse_m,2," m")} · BHD ${fcTxt(x.fc_ar_bhd_cm,1," cm")} · ${x.fc_ar_n} Peilungen`);
+      if(x.fc_quelle==="bosch")text.push(`Bosch · ${fcTxt(x.fc_laser_m,4," m")} · Neigung ${fcTxt(x.fc_laser_grad,1,"°")}`);
+      report.replaceChildren(el("strong",{class:"fc-main",text:`Optischer BHD ${fcTxt(raw,1," cm")}`}),...text.map(t=>el("div",{text:t})));
+      source.textContent=`Gespeicherte BHD-Quelle · ${x.bhd_quelle||"offen"}${x.abstand_h_m!=null?" · ursprüngliche Achse "+fmt(x.abstand_h_m,2)+" m":""}`;
+      ref.disabled=!FC.usable(x);if(ref.disabled)ref.checked=false;
+      const d=raw??x.fc_ar_bhd_cm;accept.disabled=!(d>=7&&d<=250)||x.bhd_cm!=null||FC.ref(b);
+      ble.textContent=fcBle?.ready?"Laser bereit":"Laser verbinden";
+    }
+    async function save(dest){
+      if(fcTree(id)!==b||fcTarget!==id)return false;
+      const x=draft();
+      const specs=[["fc-d",7,250,"BHD"],["fc-height",1.3,70,"Höhe"],["fc-r",.5,60,"Rindenabstand"],["fc-dir",0,359.999999,"Richtung"],["fc-u",7*Math.PI,250*Math.PI,"Umfang"]];
+      for(const [key,lo,hi,name] of specs){
+        const n=val(key),bad=n!==null&&!(n>=lo&&n<=hi);$(key).setAttribute("aria-invalid",String(bad));
+        if(bad){error.textContent=`${name} prüfen · ${fmt(lo,2)} bis ${key==="fc-dir"?"unter 360":fmt(hi,2)} oder leer.`;$(key).focus();return false;}
+      }
+      if(!ARTEN.has(x.baumart)){error.textContent="Baumart fehlt.";return false;}
+      if(changedD||x.bhd_cm!==b.bhd_cm)delete x.bhd_blick;
+      if(changedD||x.hoehe_m!==b.hoehe_m||x.baumart!==b.baumart){
+        const warn=baumWarnungen(p.id,x.baumart,x.bhd_cm,x.hoehe_m,id);
+        if(warn.length&&!(await warnFrage(warn)))return false;x.warnung=warn.join(" ")||null;
+      }
+      if(fcTarget!==id||fcTree(id)!==b)return false;
+      if(fcDirty){
+        const old={...b};for(const k of Object.keys(b))if(!(k in x))delete b[k];Object.assign(b,x);
+        if(!speichern()){for(const k of Object.keys(b))delete b[k];Object.assign(b,old);error.textContent="Speichern fehlgeschlagen. Bitte Speicherplatz und Sicherung prüfen.";return false;}
+        zeichneAlles();
+      }
+      if(dest!=null&&bs[dest])fcEdit(bs[dest].id);else fcHide();
+      return true;
+    }
+    for(const input of [art,wt,ref,...values.querySelectorAll("input")]){
+      input.addEventListener("input",()=>{
+        fcDirty=true;error.textContent="";
+        if(input.id==="fc-r"){laser=null;manualDist=true;ref.checked=false;}
+        if(input.id==="fc-d"){changedD=true;method="kluppe";$("fc-u").value="";ref.checked=false;}
+        if(input.id==="fc-u"){changedD=true;method="umfang";const u=val("fc-u");$("fc-d").value=u>0?String(+(u/Math.PI).toFixed(2)).replace(".",","):"";ref.checked=false;}
+        refresh();
+      });
+    }
+    fcAccept=q=>{
+      if(fcTree(id)!==b)return;
+      laser=q;manualDist=false;fcDirty=true;ref.checked=false;$("fc-r").value=String(q.mb_rinde_h_m).replace(".",",");refresh();
+    };
+    ref.checked=b.fc_ref===1;refresh();fcBTLabel();
+  }
+  function fcCompatible(t,isTree){
+    const {kopf,zeilen}=CSV.lesen(t);
+    const alt=kopf.filter(k=>!k.startsWith("fc_")&&(isTree||k!=="rundum"));
+    return CSV.schreiben(alt,zeilen);
+  }
+  $("fc-old-p").onclick=()=>herunterladen("wzp_punkte.csv",fcCompatible(csvPunkte(),false));
+  $("fc-old-b").onclick=()=>herunterladen("wzp_baeume.csv",fcCompatible(csvBaeume(),true));
+  function fcData(){
+    const rows=[];
+    for(const p of sortiertePunkte())if(fcIsWzp(p))for(const b of fcTrees(p)){
+      const m=FC.model(daten.baeume,b),a=FC.axis(b);
+      rows.push({bestand:p.bestand,punkt:p.punkt,nr:b.nr,baumart:b.baumart,zaehlung:CSV.zahl(b.zaehlung),bhd_cm:CSV.zahl(b.bhd_cm),
+        bhd_quelle:b.bhd_quelle,hoehe_m:CSV.zahl(b.hoehe_m),achse_m:CSV.zahl(a.m==null?null:+a.m.toFixed(5)),achse_quelle:a.src,
+        klasse_7m:FC.category(b),modell_version:"median-1",modell_n:m.n,modell_faktor:CSV.zahl(m.factor),modell_cm:CSV.zahl(m.estimate),...MEHRBILD.ausgabe(b)});
+    }
+    return CSV.schreiben(["bestand","punkt","nr","baumart","zaehlung","bhd_cm","bhd_quelle","hoehe_m","achse_m","achse_quelle","klasse_7m","modell_version","modell_n","modell_faktor","modell_cm",...MEHRBILD.spalten],rows);
+  }
+  $("fc-export").onclick=()=>herunterladen("forestcheck_vergleich.csv",fcData());
+  function fcStand(bestand,ziel){
+    const ps=daten.punkte.filter(p=>p.bestand===bestand&&fcIsWzp(p));if(!ps.length)return;
+    const items=ps.map(p=>{const s=FC.seven(p,fcTrees(p));return fcBtn(`P ${p.punkt} · ${s.count} sicher · ${s.pending.length} prüfen`,()=>{punktZeigen(p.id,false);fcSeven();});});
+    ziel.append(el("section",{class:"karte"},el("h3",{text:"7 m · BHD über 30 cm"}),fcP("Teilauswahl der erfassten WZP-Bäume je Punkt. Antippen zum Nachprüfen."),fcLine(...items)));
+  }
+  function fcNach(){
+    const sel=$("fc-jump"),bs=fcTrees(aktPunkt());
+    sel.replaceChildren(...bs.map(x=>el("option",{value:x.id,text:`Nr. ${x.nr} · ${x.baumart}`})));
+    sel.value=nach.id||"";sel.onchange=async()=>{const to=sel.value;sel.value=nach.id||"";if(await nachSpeichern()){nachGehe(nach.liste.indexOf(to));nachText();zeichneOverlay();}};
+  }
+  $("fc-nach-edit").onclick=async()=>{const id=nach.id;if(!id||!(await nachSpeichern()))return;kameraSchliessen();fcEdit(id);};
+  $("fc-cam-plot").onclick=()=>{if(!fcTrees(aktPunkt()).length){melde("Erst einen Baum aufnehmen.");return;}kameraSchliessen();fcPlot();};
+
+  /* Messleiste. Die optische Entscheidung bleibt unabhängig von der Zähltaste. */
+  function fcLive() {
+    if(dockPoint)fcReading();
+    if(!kam.offen||kam.modus!=="zaehlen"||!fcIsWzp(aktPunkt()))return;
+    const k=kantenFrisch()?kam.kanten:null,e=kantenFrisch()?kam.einzel:null;
+    const state=!kantenAn()?"Kanten aus":!kam.stream?"Kamera inaktiv":!fPx()?"Kalibrierung fehlt":
+      k?k.zustand==="grenz"?"Grenze prüfen":k.zustand==="breiter"?"Breiter als Spalt":"Schmaler als Spalt":e?"Kurz ruhig halten":"Stamm mittig anpeilen";
+    $("fc-live-state").textContent=state;
+    $("fc-live-note").textContent=k?`${fmt(k.v,2)} × Spalt · ${k.anzahl} Bilder · ${e?.streifen||0}/7 Streifen`:
+      !kantenAn()?"In Einstellungen aktivieren":!fPx()?"Winkel und BHD noch nicht verfügbar":`1,30 m · ${e?.streifen||0}/7 Streifen · ${folge.anzahl()}/4 Bilder`;
+    $("fc-fill").style.width=Math.min(100,(k?6:folge.anzahl())*100/(k?6:4))+"%";
+    $("fc-fill").style.background=k?"#66edc9":"#ff9c52";
+  }
+  setInterval(fcLive,180);
+  function fcDistance(raw=null){
+    if(!kam.offen||kam.modus!=="zaehlen"||fcDlg.open||!fcIsWzp(aktPunkt()))return;
+    if(dockPoint&&raw!=null){
+      if($("b-abstand").value||$("b-bhd").value||$("b-richtung").value||$("b-hoehe").value||merkText(merkWerte())){
+        fcNotice("Eingaben vorhanden. Vor der Lasermessung abschließen oder auslassen.");return;
+      }
+    }
+    const p=aktPunkt(),species=dockPoint?$("b-art").value:$("k-art").value,angle=kantenFrisch()?kam.kanten:null;
+    const m=kantenAn()?MEHRBILD.protokoll(kantenFrisch()?kam.einzel:null,angle,fPx(),p.k):{};
+    const heading=richtungJetzt(),stamp=Date.now();
+    const art=el("select",{"aria-label":"Baumart"},el("option",{value:"",text:"Baumart wählen …"}),...[...ARTEN.keys()].map(c=>el("option",{value:c,text:artName(c)})));
+    art.value=species;
+    fcShow("dist",raw==null?"Abstand und BHD":"Bosch · Einzelmessung");
+    const note=fcBox(),error=el("div",{class:"fc-warn",role:"alert"});
+    const input=fcInput(raw==null?"Rinde · horizontal in m":"Laseranzeige · m","fc-range",raw);
+    if(raw!=null)input.querySelector("input").readOnly=true;
+    const fields=el("div",{class:"fc-grid"},input,fcInput("Kluppe · cm, optional","fc-clamp",null),
+      fcInput("Neigung · °","fc-tilt",raw!=null&&Number.isFinite(kam.neigung)?+kam.neigung.toFixed(1):0),fcInput("Versatz · cm","fc-offset",0));
+    fcPane.append(note,el("label",{text:"Baumart"},art),fields,fcP((raw==null?"Für einen bereits horizontalen Abstand Neigung und Versatz auf 0 lassen.":"Wert mit der Laseranzeige vergleichen und Neigung kontrollieren. Die App verwendet den Winkel bei Empfang.")+" Ziel ist die Rindenvorderseite in 1,30 m Höhe. Positiver Versatz verlängert den Messweg."),
+      error,fcLine(fcBtn("Grenzbaum · ½",()=>commit(.5)),fcBtn("Zählt · 1",()=>commit(1),"fc-save")));
+    function result(){
+      const [a,grad,off,d]=["fc-range","fc-tilt","fc-offset","fc-clamp"].map(k=>zahlLesen($(k).value));
+      const h=FC.horizontal(a,grad,off),opt=MEHRBILD.bhd(h,m.mb_winkel_rad);
+      return {a,grad,off,d,h,opt};
+    }
+    function refresh(){
+      const {d,h,opt}=result(),v=d??opt,axis=h&&v>0?h+v/200:null;
+      note.replaceChildren(el("strong",{class:"fc-main",text:`Optischer BHD ${fcTxt(opt,1," cm")}`}),
+        el("div",{text:`${angle?fmt(angle.v,2)+" × Spalt · "+angle.anzahl+" Bilder":"Kein stabiler Winkel"} · Rinde ${fcTxt(h,2," m")}`}),
+        el("div",{text:axis?`Achse ${fmt(axis,2)} m · Grenzabstand ${fmt(WZP.grenzkreisRadius(v,p.k),2)} m`:"Optische Werte bleiben getrennt von der Kluppe."}));
+    }
+    function commit(weight){
+      const {a,grad,off,d,h}=result();
+      if(!ARTEN.has(art.value)){error.textContent="Baumart wählen.";return;}
+      if(p!==aktPunkt()||kam.modus!=="zaehlen"||!kam.offen||Date.now()-stamp>120000){error.textContent="Messung abgelaufen. Schließen und neu messen.";return;}
+      if(h==null||d!=null&&!(d>=7&&d<=250)){error.textContent="Rinde horizontal 0,5–60 m, Neigung ±75°, Versatz ±50 cm. Kluppe 7–250 cm oder leer.";return;}
+      const b=baumHinzufuegen({baumart:art.value,zaehlung:weight,bhd_cm:d,bhd_quelle:d==null?"":"kluppe",
+        richtung_grad:heading,...m,mb_rinde_h_m:h,fc_quelle:raw==null?"hand":"bosch",fc_laser_m:a,fc_offset_cm:off,fc_laser_grad:grad,
+        ...(raw!=null?{fc_ble_ms:stamp}:{}),...(angle?{kanten_v:+angle.v.toFixed(3),kanten_hinweis:angle.zustand}:{})});
+      $("k-art").value=b.baumart;if(dockPoint){$("b-art").value=b.baumart;baumFormLeeren(true);}fcHide();kantenReset();ansicht();zahlZeigen(true);vib(35);
+    }
+    fields.addEventListener("input",()=>{fcDirty=true;refresh();});refresh();
+    if(raw==null)$("fc-range").focus();
+  }
+  $("fc-dist").onclick=()=>fcDistance();
+  /* Bluetooth-Empfänger aus ForestCheck 0.2. Ein Messwert wird erst nach Prüfung gespeichert. */
+  const fcService="02a6c0d0-0451-4000-b000-fb3210111989", fcChar="02a6c0d1-0451-4000-b000-fb3210111989";
+  let fcBle=null,fcBTText="",fcBusy=false;
+  function fcBTLabel(){
+    const label=fcBle?.ready?"Laser trennen":fcBle?"Verbinde …":"Laser verbinden";
+    $("fc-connect-label").textContent=label;
+    $("fc-connect").setAttribute("aria-label",label);
+    $("fc-connect").setAttribute("aria-pressed",String(!!fcBle?.ready));
+    $("fc-connect").title=fcDemo?"Im Beispielwald ist Bluetooth deaktiviert":label;
+    $("fc-connect").disabled=fcDemo;
+    $("fc-connect").hidden=!fcIsWzp(aktPunkt())&&!fcBle;
+    $("fc-cam-bt").textContent=fcBle?.ready?"BLE bereit":"Bluetooth";
+    $("fc-bt-note").textContent=fcBTText;
+    if($("fc-editor-bt"))$("fc-editor-bt").textContent=fcBTText;
+    if($("fc-editor-laser"))$("fc-editor-laser").textContent=label;
+  }
+  function fcNotice(t){
+    fcBTText=t;fcBTLabel();
+    if(kam.offen||!fcDlg.open)melde(t);
+  }
+  function fcDisconnect(){
+    const old=fcBle;fcBle=null;
+    old?.ch?.removeEventListener("characteristicvaluechanged",fcReceive);
+    old?.device?.removeEventListener("gattserverdisconnected",fcDisconnect);
+    if(old?.device?.gatt?.connected)old.device.gatt.disconnect();
+    fcNotice("Laser getrennt. Handeingabe bleibt verfügbar.");
+  }
+  async function fcReceive(ev) {
+    const link=fcBle,time=Date.now();
+    if(!link||link.ch!==ev.target)return;
+    const frames=link.receive(ev.target.value,time);
+    // Vor dem Abschluss des Schreibens kann die Statusantwort schon eintreffen.
+    if(frames.some(f=>f.type==="error"&&f.status)){
+      fcDisconnect();fcNotice("GLM lehnt die Anfrage ab. Handeingabe verwenden.");return;
+    }
+    const items=frames.filter(f=>!["reply","heartbeat","status"].includes(f.type));
+    if(!items.length||!link.ready||document.hidden||fcBusy||$("rueckfrage").open)return;
+    if(items.length!==1){fcNotice("Mehrere GLM-Ereignisse. Bitte einzeln neu messen.");return;}
+    const {type,m,counter}=items[0];
+    if(type!=="distance"){
+      fcNotice(type==="crc"?"GLM-Prüfsumme falsch. Neu messen.":type==="error"?"GLM-Messung fehlgeschlagen.":"Unbekanntes Messformat verworfen.");return;
+    }
+    if(link.lastCounter===counter&&link.lastValue===m&&time-link.lastTime<2500)return;
+    Object.assign(link,{lastCounter:counter,lastValue:m,lastTime:time});
+    if(fcDlg.open&&fcMode==="edit"&&fcAccept){
+      const accept=fcAccept,epoch=fcEpoch;fcBusy=true;
+      try{
+        const ok=await rueckfrage(`Bosch · ${fmt(m,4)} m. Nur für eine waagerechte Strecke vom Probepunkt bis zur Rinde. Wert für Baum ${fcTree(fcTarget)?.nr} übernehmen und vorhandenen Rindenabstand ersetzen?`,"Wert übernehmen");
+        if(ok&&fcEpoch===epoch&&fcAccept===accept&&Date.now()-time<=120000&&fcBle?.ch===ev.target&&FC.horizontal(m)!=null)
+          accept({mb_rinde_h_m:m,fc_laser_m:m,fc_quelle:"bosch",fc_ble_ms:time,fc_laser_grad:0,fc_offset_cm:0});
+        else if(ok)fcNotice("Wert nicht gültig oder Messung abgelaufen.");
+      }finally{fcBusy=false;}
+    }else if(!fcDlg.open&&kam.offen&&kam.modus==="zaehlen"&&fcIsWzp(aktPunkt())&&!kam.angehalten)fcDistance(m);
+    else fcNotice("Wert verworfen. Erst einen Baum oder das Relaskop öffnen.");
+  }
+  async function fcConnect(){
+    if(fcDemo){fcNotice("Im Beispielwald ist der echte Laser deaktiviert.");return;}
+    if(fcBle){fcDisconnect();return;}
+    if(!window.isSecureContext||!navigator.bluetooth?.requestDevice){fcNotice("Web Bluetooth fehlt. Rindenabstand von Hand eintragen.");return;}
+    const link={receive:FC.glmReceiver()};fcBle=link;fcBTLabel();
+    try{
+      const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GLM"},{namePrefix:"Bosch GLM"},{services:[fcService]}],optionalServices:[fcService]});
+      if(fcBle!==link)return;
+      link.device=dev;dev.addEventListener("gattserverdisconnected",fcDisconnect);
+      const g=await dev.gatt.connect();
+      if(fcBle!==link){g.disconnect();return;}
+      const svc=await g.getPrimaryService(fcService),ch=await svc.getCharacteristic(fcChar);
+      if(fcBle!==link)return;
+      link.ch=ch;ch.addEventListener("characteristicvaluechanged",fcReceive);
+      await ch.startNotifications();await new Promise(r=>setTimeout(r,500));
+      if(fcBle!==link)return;
+      const init=Uint8Array.of(192,85,2,1,0,26);
+      if(ch.writeValueWithResponse&&ch.properties.write)await ch.writeValueWithResponse(init);
+      else if(ch.writeValueWithoutResponse&&ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(init);
+      else await ch.writeValue(init);
+      if(fcBle!==link)return;
+      link.ready=true;fcNotice("GLM · Experimenteller Empfang aktiv. Einzelmessung am Gerät auslösen und Anzeige vergleichen.");
+    }catch(e){if(fcBle===link){fcDisconnect();fcNotice(e.name==="NotFoundError"?"Keine Geräteauswahl.":"Verbindung fehlgeschlagen. Versuch für GLM 50-27 CG. Handeingabe möglich.");}}
+  }
+  $("fc-connect").onclick=$("fc-cam-bt").onclick=fcConnect;
+  window.addEventListener("pagehide",()=>{if(fcBle)fcDisconnect();});
+
+  /* Seitgang für einen bereits gezählten Baum. Die erste Pose gehört zum Probepunkt.
+     Die Lage der Stammachse folgt nur aus unabhängigen seitlichen Peilungen. */
+  function fcGuide(id) {
+    const b=fcTree(id);if(!b)return;
+    fcShow("ar","Seitgang · Nr. "+b.nr+" · "+b.baumart,id);
+    const start=fcBtn("Am Probepunkt starten",()=>fcRunXR(id),"fc-save");
+    const report=fcBox(),can=!!(window.isSecureContext&&navigator.xr?.requestSession&&navigator.xr?.isSessionSupported&&arcoreAn());
+    fcPane.append(fcP("1. Am ursprünglichen Probepunkt die Stammmitte in Brusthöhe anvisieren. Die erste gültige Kameralage legt den Nullpunkt fest."),
+      fcP("2. Den gleichen Stamm weiter mittig anvisieren und 1–2 m seitlich gehen. Das Gerät aufrecht halten. Die Messung sammelt Peilungen automatisch."),
+      fcP("3. Orange markiert den korrigierten Spalt. Türkis zeigt erkannte Kanten. Ohne kameraseitige Kanten dient das Kreuz als manuelle Peilhilfe. „Merken“ speichert nur den Vergleichswert."),
+      fcBox(el("strong",{text:"Versuch · freie Strecke wählen"}),document.createTextNode(" Bei verdecktem Stamm, Zielwechsel oder unsicherem Stand abbrechen. Die WZP-Entscheidung am Mittelpunkt bleibt erhalten.")),
+      report,fcLine(fcBtn("Zum Baum",()=>fcEdit(id)),start));
+    start.disabled=true;
+    report.textContent=can?"AR-Verfügbarkeit wird geprüft …":arcoreAn()?"Kein WebXR. Nutze Rindenabstand und Kluppe.":"ARCore in den Einstellungen ausgeschaltet.";
+    if(can)navigator.xr.isSessionSupported("immersive-ar").then(ok=>{
+      start.disabled=!ok;report.textContent=ok?"AR verfügbar. Kamerazugriff und Positionsverfolgung werden beim Start geprüft.":"Dieses Gerät bietet keine AR-Sitzung an.";
+    }).catch(()=>{report.textContent="AR-Verfügbarkeit nicht feststellbar. Handeingabe möglich.";});
+  }
+  // Kameratextur nur während des XR-Frames über einen eigenen WebGL-Puffer abtasten.
+  function fcSampler(gl) {
+    const program=gl.createProgram();
+    function shader(type,src){
+      const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error("Shader");
+      gl.attachShader(program,s);gl.deleteShader(s);
+    }
+    shader(gl.VERTEX_SHADER,"attribute vec2 p;uniform vec2 cen,scale;varying vec2 uv;void main(){uv=cen+p*scale;gl_Position=vec4(p,0.,1.);}");
+    shader(gl.FRAGMENT_SHADER,"precision mediump float;uniform sampler2D camera;varying vec2 uv;void main(){gl_FragColor=texture2D(camera,uv);}");
+    gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("WebGL");
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const pos=gl.getAttribLocation(program,"p"),cen=gl.getUniformLocation(program,"cen"),scale=gl.getUniformLocation(program,"scale");
+    const fb=gl.createFramebuffer(),rb=gl.createRenderbuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
+    gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA4,960,140);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rb);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Bildpuffer");
+    const pixels=new Uint8Array(960*140*4);
+    return function sample(tex,P,cam,k){
+      const f=cam.width*P[0]/2,sp=MESSUNG.spaltPx(k,f);
+      const w=Math.min(960,cam.width,Math.max(160,Math.round(9*sp))),h=7*Math.max(1,Math.min(20,Math.round(sp/5)));
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+      gl.uniform2f(cen,(1-P[8])/2,(1-P[9])/2);gl.uniform2f(scale,w/(2*cam.width),h/(2*cam.height));
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);const a=pixels.subarray(0,w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
+      if(gl.getError()!==gl.NO_ERROR)return null;
+      const e=MEHRBILD.streifen(a,w,h,sp);
+      return e?{x:e.x/f,b:e.b/f}:null;
+    };
+  }
+  let fcXRActive=false;
+  async function fcRunXR(id) {
+    const p=aktPunkt(),b=fcTree(id);if(!b||fcXRActive||!fcIsWzp(p))return;
+    fcXRActive=true;fcHide();
+    const root=$("fc-xr"),save=$("fc-xr-save"),note=$("fc-xr-note"),data=$("fc-xr-data"),aim=$("fc-aim");
+    let session=null,done=false,origin=null,points=[],last=-1,good=null,stamp=0,reply=null,reason="",lastPose=0,resetNeeded=false;
+    const reset=()=>{points=[];origin=null;good=null;last=-1;resetNeeded=false;save.disabled=true;data.textContent="Am Punkt auf den Stamm zielen.";};
+    const lost=()=>{resetNeeded=true;good=null;save.disabled=true;note.textContent="Position verloren. Zum Probepunkt zurück und „Neu“ antippen.";data.textContent="Keine gültige Peilung";};
+    const stop=async()=>{if(session&&!done)try{await session.end();}catch{}};
+    function clean(){
+      done=true;root.hidden=true;fcXRActive=false;
+      save.onclick=$("fc-xr-end").onclick=$("fc-xr-restart").onclick=null;
+      if(reply&&fcTree(id)===b&&p===aktPunkt()){
+        const before={...b};Object.assign(b,reply);
+        if(!speichern()){for(const k of Object.keys(reply))if(!(k in before))delete b[k];Object.assign(b,before);reason="Speichern fehlgeschlagen.";}
+        zeichneAlles();
+      }
+      if(fcTree(id)===b)fcEdit(id);
+      if(reason)fcPane.prepend(fcP(reason));
+    }
+    reset();
+    try {
+      session=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["local","dom-overlay"],optionalFeatures:["camera-access"],domOverlay:{root}});
+      const ended=new Promise(resolve=>session.addEventListener("end",()=>{done=true;resolve();},{once:true}));
+      $("fc-xr-tree").textContent=`Nr. ${b.nr} · ${b.baumart} · k ${kText(p.k)}`;
+      note.textContent="AR startet …";root.hidden=false;
+      $("fc-xr-end").onclick=stop;$("fc-xr-restart").onclick=reset;
+      save.onclick=()=>{if(!good||resetNeeded||performance.now()-stamp>500||document.hidden)return;reply=FC.arFields(good,Date.now());stop();};
+      const gl=document.createElement("canvas").getContext("webgl",{alpha:true,xrCompatible:true});
+      if(!gl)throw Error("WebGL fehlt");
+      await gl.makeXRCompatible();
+      const layer=new XRWebGLLayer(session,gl);session.updateRenderState({baseLayer:layer});
+      const space=await session.requestReferenceSpace("local");
+      space.addEventListener("reset",lost);
+      session.addEventListener("visibilitychange",()=>{if(session.visibilityState!=="visible")lost();});
+      let binding=null,sample=null;
+      try{binding=new XRWebGLBinding(session,gl);sample=fcSampler(gl);}catch{binding=null;}
+      function draw(t,frame) {
+        if(done)return;
+        try{
+          function clear(){gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.viewport(0,0,layer.framebufferWidth,layer.framebufferHeight);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
+          clear();
+          if(resetNeeded||t-last<100&&last>=0)return;
+          last=t;
+          const pose=frame.getViewerPose(space),view=pose?.views[0];
+          if(!view||pose.emulatedPosition){
+            good=null;save.disabled=true;
+            if(origin&&t-lastPose>450)lost();else note.textContent="Suche Kameraposition …";return;
+          }
+          if(origin&&t-lastPose>700){lost();return;}lastPose=t;
+          const m=view.transform.matrix,P=view.projectionMatrix,W=root.clientWidth,H=root.clientHeight;
+          const fx=P[0]*W/2, cx=(1-P[8])*W/2;
+          aim.style.left=cx+"px";aim.style.top=(1+P[9])*H/2+"px";
+          good=null;save.disabled=true;
+          if(Math.abs(m[1])>.15||Math.abs(m[9])>.4){note.textContent="Handy aufrecht und annähernd waagerecht halten.";return;}
+          if(!origin)origin={x:m[12],z:m[14]};
+          const offset=Math.hypot(m[12]-origin.x,m[14]-origin.z);
+          if(offset>2.6){lost();return;}
+          let e=null;
+          try{if(binding&&sample&&view.camera){const tex=binding.getCameraImage(view.camera);if(tex)e=sample(tex,P,view.camera,p.k);}}catch{sample=null;}
+          clear();
+          const q=FC.ray(m,e?.x||0);if(!q)return;
+          if(e){
+            const left=FC.ray(m,e.x-e.b/2),right=FC.ray(m,e.x+e.b/2);
+            if(left&&right)q.width=FC.angle(left,right);
+          }
+          if(points.some(x=>Math.hypot(q.x-x.x,q.z-x.z)<.06)){
+            const i=points.findIndex(x=>Math.hypot(q.x-x.x,q.z-x.z)<.06);
+            if(i===0&&points.length>1&&offset<.05){note.textContent="Zur Seite gehen und dieselbe Stammmitte verfolgen.";return;}
+            points[i]=q;
+          }else if(points.length<400)points.push(q);
+          const s=FC.solve(points,origin,q,p.k,b.mb_winkel_rad);
+          const gap=s.ok?s.gap:2*Math.asin(Math.sqrt(p.k)/100);
+          aim.style.width=(2*fx*Math.tan(gap/2)*Math.hypot(m[8],m[10]))+"px";
+          for(let j=0;j<2;j++){const bar=aim.children[j];bar.hidden=!e;if(e)bar.style.left=`calc(50% + ${fx*(e.x+(j-.5)*e.b)}px)`;}
+          const mode=e?"Kanten aktiv":"Kreuz mittig halten";
+          note.textContent=`${mode} · ${fmt(offset,2)} m vom Punkt · ${points.length} Positionen`;
+          if(s.ok){
+            good=s;stamp=performance.now();save.disabled=false;
+            data.textContent=`Vom Punkt ${fmt(s.center,2)} m · hier ${fmt(s.here,2)} m · Spaltfaktor ${fmt(s.factor,3)} · BHD ${fcTxt(s.bhd,1," cm")}${s.bhd?(s.auto?" (AR-Kanten)":" (Punktwinkel)"):""} · Querrest ${fmt(100*s.rms,1)} cm`;
+          }else data.textContent=`${s.reason} · Spalt noch ohne Korrektur`;
+        }catch(e){reason="AR-Messung gestoppt. "+e.message;stop();}
+        finally{if(!done)session.requestAnimationFrame(draw);}
+      }
+      session.requestAnimationFrame(draw);await ended;
+    } catch(e){reason="AR-Start nicht möglich. "+(e.message||e.name)+" · Abstand und Kluppe bleiben verfügbar.";await stop();}
+    finally{clean();}
+  }
+
+  /* Importbrücke für den separaten Laserprototyp 0.2. Die Quelle bleibt als Rohwert erhalten. */
+  function fcLegacy(s) {
+    if(!["ForestCheck.WZP.1","ForestCheck.WZP.2"].includes(s?.format)||!["demo","field"].includes(s.mode)||!Array.isArray(s.data?.ps))throw Error("Ungültige ForestCheck-Sicherung");
+    const a={Rotbuche:"RBU",Waldkiefer:"GKI",Fichte:"GFI",Stieleiche:"SEI",Traubeneiche:"TEI",Hainbuche:"HBU",Bergahorn:"BAH",Sandbirke:"GBI",Schwarzerle:"RER",Esche:"GES",Douglasie:"GDG",Lärche:"ELA"};
+    const d={punkte:[],baeume:[],bestaende:{},formzahlen:{}},seen=new Set();
+    s.data.ps.forEach((p,i)=>{
+      const stand=(s.mode==="demo"?"Demo · ":"")+String(p.stand||"").trim(),nr=Number(p.id);
+      if(!p.stand||!Array.isArray(p.trees)||!Number.isInteger(nr)||nr<=0||seen.has(JSON.stringify([stand,nr])))throw Error("Eindeutige numerische Punktnummern und Baumlisten erforderlich.");
+      seen.add(JSON.stringify([stand,nr]));
+      const id="alt-"+i,date=p.trees.find(t=>/^\d{4}-\d\d-\d\d/.test(t.time||""))?.time?.slice(0,10)||heute();
+      d.punkte.push({id,datum:date,bestand:stand,punkt:nr,k:p.k,verfahren:"wzp",hang_grad:0,notiz:p.note||"",
+        fc_alt_punkt:JSON.stringify({id:p.id,stand:p.stand,mode:s.mode,zero:!!p.zero,example:!!p.example,note:p.note||""})});
+      p.trees.forEach((t,j)=>{
+        const code=Object.hasOwn(a,t.sp)?a[t.sp]:ARTEN.has(t.sp)?t.sp:[...ARTEN.values()].find(x=>x.name===t.sp)?.code;
+        if(!code)throw Error("Baumart nicht zugeordnet · "+t.sp);
+        const b={punktId:id,nr:j+1,baumart:code,zaehlung:t.w,bhd_cm:t.d??null,bhd_quelle:t.d==null?"":t.method==="Manuell"?"":"berechnet",
+          abstand_h_m:t.axis??null,richtung_grad:t.az??null,fc_quelle:"fc02",fc_alt_json:JSON.stringify(t),
+          fc_alt_pruefen:t.review||s.format==="ForestCheck.WZP.1"&&t.tilt&&t.frame?1:0};
+        if(t.ref==="Rinde"&&t.s>0){
+          const h=FC.horizontal(t.s,t.tilt??0,t.offset??0);if(h!=null)b.mb_rinde_h_m=h;
+        }
+        d.baeume.push(b);
+      });
+    });
+    return {format:"wzp-sicherung-1",daten:d};
+  }
+  async function fcFiles(files){
+    const src=[];
+    for(const f of files){
+      const text=await f.text();src.push({name:f.name,text:async()=>text,raw:text});
+    }
+    const selected=src.filter(f=>/^\uFEFF?"?Modus"?;"?Bestand"?;/i.test(f.raw));
+    if(!selected.length)return src;
+    if(selected.length!==src.length)throw Error("Die CSV-Dateien aus 0.2 bitte separat zusammen auswählen.");
+    const ps=new Map(),num=zahlLesen;
+    let mode=null;
+    for(const f of selected){
+      const {kopf,zeilen}=CSV.lesen(f.raw),trees=kopf.includes("Wertung");
+      if(!trees&&!kopf.includes("Status"))throw Error("Unbekannte Tabelle · "+f.name);
+      for(const row of zeilen){
+        const m=row.Modus==="Demo"?"demo":row.Modus==="Feld"?"field":null;
+        if(!m||mode&&mode!==m)throw Error("Demo und Feld getrennt einlesen.");mode=m;
+        const key=JSON.stringify([row.Bestand,row.Punkt]);
+        if(!ps.has(key))ps.set(key,{stand:row.Bestand,id:row.Punkt,k:num(row.ZF),trees:[]});
+        const p=ps.get(key);if(p.k!==num(row.ZF))throw Error("Zählfaktoren stimmen nicht überein.");
+        if(!trees){p.note=row.Notiz;p.zero=row.Status==="Nullaufnahme";p.count=num(row.Baeume);continue;}
+        const n=num(row.Baum);
+        if(!Number.isInteger(n)||n<1||n>50000||p.trees[n-1])throw Error("Doppelte oder ungültige Baumnummer.");
+        const t={sp:row.Art,w:num(row.Wertung),d:num(row.BHD_cm),axis:num(row.Achse_horizontal_m),az:num(row.Azimut_grad),
+          tilt:num(row.Zielneigung_grad),s:num(row.Rohdistanz_m),ref:row.Ziel,offset:num(row.Versatz_cm),src:row.Distanzquelle,
+          method:row.BHD_Quelle,time:row.Zeit_UTC,review:row.Pruefen_Altwert==="1",original:row};
+        if(Object.values(t).some(Number.isNaN))throw Error("Ungültige Messwerte in "+f.name);
+        p.trees[n-1]=t;
+      }
+    }
+    for(const p of ps.values())if(p.trees.length!==p.trees.filter(Boolean).length||p.count!=null&&p.count!==p.trees.length)throw Error("Unvollständige Bäume. Punkte.csv und Baeume.csv gemeinsam laden.");
+    const text=JSON.stringify({format:"ForestCheck.WZP.2",mode,data:{ps:[...ps.values()]}});
+    return [{name:"ForestCheck 0.2",text:async()=>text}];
+  }
+  $("fc-old").onclick=async()=>{
+    try{
+      const data=JSON.parse(localStorage.getItem("wzp.test.v1")||"null");
+      if(!Array.isArray(data?.punkte)||!data.punkte.length){melde("Keine früheren WZP-Punkte in diesem Browser gefunden.");return;}
+      if(!await rueckfrage("Frühere WZP-Punkte aus diesem Browser einlesen? Gleiche Bestände und Punktnummern werden vor Übernahme angezeigt.","Einlesen"))return;
+      const file=new File([JSON.stringify({format:"wzp-sicherung-1",daten:data})],"WZP-Test.json",{type:"application/json"});
+      const dt=new DataTransfer();dt.items.add(file);$("i-dateien").files=dt.files;$("i-dateien").dispatchEvent(new Event("change"));
+    }catch{melde("Bitte die JSON-Sicherung unter Importieren wählen.");}
+  };
+
+  /* Aufnahme: Der eingebettete Sucher verwendet dasselbe Video, denselben Sensor,
+     dieselbe Winkelkalibrierung und dieselbe Serie wie das Kamera-Relaskop. */
+  const fcView=$("fc-viewport"),fcVideoBox=$("k-bild"),fcAfter=fcVideoBox.nextElementSibling;
+  let dockPoint=null, cameraEpoch=0, fcZoom=4, trainingValue=null;
+  const fcEdges=[-.305,.305];
+  function dockEnd(){
+    if(!dockPoint)return;
+    dockPoint=null;
+    kameraStoppen();kam.offen=false;kam.geo=null;kam.kalibriertOk=false;
+    $("kamera").insertBefore(fcVideoBox,fcAfter);
+    fcView.classList.remove("stream");
+    fcViewState();
+  }
+  function fcViewState(){
+    const training=fcDemo&&!dockPoint&&!baumBearbeiten&&fcIsWzp(aktPunkt());
+    $("fc-rest").hidden=!!dockPoint||training;
+    $("fc-training").hidden=!training;
+    $("fc-start").querySelector("span").textContent=dockPoint?"Kamera aus":training?"Kamera":"Kamera starten";
+    $("fc-zoom").hidden=!dockPoint&&!training;
+    $("fc-contrast").hidden=!dockPoint;
+    fcView.classList.toggle("training",training);
+    fcView.dataset.wzp=String(fcIsWzp(aktPunkt()));
+    const zoom=dockPoint?kam.lupe:fcZoom;
+    [...$("fc-zoom").children].forEach((el,i)=>el.setAttribute("aria-pressed",String(i+1===zoom)));
+    if(training){
+      const scale=fcZoom/4;
+      fcView.style.setProperty("--a",(50+100*fcEdges[0]*scale)+"%");
+      fcView.style.setProperty("--b",(50+100*fcEdges[1]*scale)+"%");
+      fcView.style.setProperty("--sample",61*scale+"%");
+      fcView.style.setProperty("--gap",100*MESSUNG.spaltPx(aktPunkt().k,13.77)*scale+"%");
+    }
+    fcReading();
+  }
+  function fcReading(){
+    const training=!$("fc-training").hidden;
+    const dir=training?zahlLesen($("b-richtung").value):richtungJetzt();
+    const compass=["N","NO","O","SO","S","SW","W","NW"];
+    const az=dir!=null&&dir>=0&&dir<360?(Math.round(dir)%360)+"° "+compass[Math.round(dir/45)%8]:"–°";
+    if($("fc-az").textContent!==az)$("fc-az").textContent=az;
+    const rad=training?MESSUNG.winkelZwischen(...fcEdges,13.77):dockPoint&&kantenFrisch()?kam.kanten?.rad:null;
+    const opt=MEHRBILD.bhd(zahlLesen($("b-abstand").value),rad);
+    const label=training?"Übung":dockPoint?"Optisch":"";
+    const text=opt!=null?label+" · "+fmt(opt,1)+" cm":training?"Übung · Distanz eingeben":"";
+    if($("fc-measure").textContent!==text)$("fc-measure").textContent=text;
+    return opt;
+  }
+  function fcTraining(){
+    if($("fc-training").hidden)return;
+    const d=fcReading();
+    if(d==null||d<7||d>250){if(trainingValue!=null)$("b-bhd").value="";trainingValue=null;}
+    else {
+      trainingValue=+d.toFixed(1);
+      $("b-bhd").value=String(trainingValue).replace(".",",");
+    }
+    baumPruefen();
+  }
+  ["fc-left","fc-right"].forEach((id,i)=>{
+    const grip=$(id);
+    function edge(x){
+      fcEdges[i]=i?Math.min(.46,Math.max(.04,x)):Math.min(-.04,Math.max(-.46,x));
+      fcViewState();fcTraining();
+    }
+    grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);e.preventDefault();};
+    grip.onpointermove=e=>{
+      if(!grip.hasPointerCapture(e.pointerId))return;
+      const r=fcView.getBoundingClientRect();edge(( (e.clientX-r.left)/r.width-.5 )*4/fcZoom);
+    };
+    grip.onkeydown=e=>{
+      if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();edge(fcEdges[i]+(e.key==="ArrowLeft"?-.005:.005));}
+    };
+  });
+  $("b-abstand").addEventListener("input",()=>{if(trainingValue!=null)fcTraining();else fcReading();});
+  $("b-bhd").addEventListener("input",()=>{trainingValue=null;});
+  $("b-richtung").addEventListener("input",fcReading);
+  $("fc-start").onclick=async()=>{
+    if(dockPoint){dockEnd();return;}
+    if(baumBearbeiten){melde("Erst die Bearbeitung abschließen.");return;}
+    if(kam.offen||!aktPunkt())return;
+    if(!$("fc-training").hidden)baumFormLeeren(true);
+    dockPoint=aktPunkt();fcView.prepend(fcVideoBox);fcView.classList.add("stream");
+    await kameraOeffnen("zaehlen",true);
+  };
+  $("fc-wide").onclick=()=>$("k-oeffnen").click();
+  $("fc-contrast").onclick=()=>$("k-bildart").click();
+  [...$("fc-zoom").children].forEach((el,i)=>el.onclick=()=>{
+    if(dockPoint){kam.lupe=i+1;geometrie();zeichneOverlay();}
+    else fcZoom=i+1;
+    fcViewState();
+  });
+  window.addEventListener("pagehide",dockEnd);
+  $("fc-point").onclick=leisteAuf;
+  $("fc-edit-point").onclick=()=>$("ap-bearbeiten").click();
+  $("fc-all").onclick=()=>fcPlot();
+  $("fc-skip").onclick=()=>{baumFormLeeren(true);kantenReset();melde("Eingabe geleert. Kein Baum gespeichert.");};
+  for(const button of $("fc-k").querySelectorAll("button"))button.onclick=()=>{
+    const p=aktPunkt();if(!fcIsWzp(p))return;
+    const k=+button.dataset.faktor;
+    punktZumBearbeiten(p.id);
+    if(k)kSetzen(k);
+    else {pf.querySelector("input[value=eigen]").checked=true;$("p-k-eigen-feld").hidden=false;$("p-k-eigen").value=kText(p.k);}
+    kVorschlagZeigen();$("p-k-feld").scrollIntoView({block:"center"});
+  };
+  function fcSummary(p,bs,e){
+    const vf=WZP.verfahren(p),wzp=vf==="wzp",n=WZP.nBaeume(p);
+    $("fc-name").textContent=p.bestand+" · Punkt "+String(p.punkt).padStart(2,"0");
+    $("kopf-verfahren").textContent=wzp?"WZP":vf==="sechs"?n+"-Baum":"Probekreis";
+    $("fc-k").hidden=!wzp;
+    $("fc-connect").hidden=!wzp&&!fcBle;
+    if(wzp)for(const button of $("fc-k").querySelectorAll("button")){
+      const k=+button.dataset.faktor,active=k?p.k===k:!WZP.ZAEHLFAKTOREN.includes(p.k);
+      if(!k)button.textContent=active?kText(p.k):"+";
+      button.setAttribute("aria-pressed",String(active));
+    }
+    const metric=(label,v,u="")=>el("div",{},el("span",{text:label}),el("strong",{text:v}),el("small",{text:u}));
+    const count=vf==="sechs"?Math.min(n,bs.filter(b=>b.abstand_h_m!=null).length)+" / "+n:fmt(e.zaehlung,Number.isInteger(e.zaehlung)?0:1);
+    $("fc-kpi").replaceChildren(metric(vf==="sechs"?"Mit Abstand":"Gezählt",count),metric("Grundfläche G",fcTxt(e.G,1)," m²/ha"),metric("Stammzahl N",fcTxt(e.N,0)," /ha"));
+    $("fc-kpi").firstElementChild.append(el("small",{text:bs.length+" erfasst"}));
+    if(e.N==null)$("fc-kpi").lastElementChild.lastElementChild.textContent=vf==="sechs"?" offen":" BHD fehlt";
+    const last=$("fc-last");last.replaceChildren();
+    for(const b of bs.slice(-3).reverse()){
+      const a=FC.axis(b),btn=fcBtn("",()=>fcSelect(b));
+      btn.style.setProperty("--tree",artFarbe(b.baumart));
+      btn.append(el("small",{text:String(b.nr).padStart(2,"0")}),el("b",{text:(ARTEN.get(b.baumart)?.name||b.baumart)+(b.zaehlung===.5?" ½":"")}),
+        el("span",{text:fcTxt(b.bhd_cm,1," cm")}),el("span",{text:(a.uncertain&&a.m?"≈ ":"")+fcTxt(a.m,2," m")}),el("span",{text:"›"}));
+      last.append(btn);
+    }
+    if(!bs.length)last.append(fcP("Noch kein Baum erfasst."));
+    const legend=$("fc-key");legend.replaceChildren();
+    const byArt=new Map();
+    for(const b of bs)byArt.set(b.baumart,(byArt.get(b.baumart)||0)+1);
+    for(const [a,num] of byArt){
+      const item=el("span",{text:(ARTEN.get(a)?.name||a)+" "+num});
+      item.style.setProperty("--tree",artFarbe(a));legend.append(item);
+    }
+    const missing=bs.filter(b=>b.richtung_grad==null).length;
+    $("fc-missing").textContent=missing?missing+" ohne Richtung · in der Liste verfügbar":"";
+    fcViewState();
+  }
+
   /* ----- Start ----- */
   document.querySelectorAll("[data-winkel]").forEach((s) => { s.textContent = "(" + fmt(WZP.visierwinkelGrad(Number(s.dataset.winkel)), 2) + "°)"; });
   document.querySelectorAll('[data-tabelle="grenzkreis"]').forEach((tb) => tb.replaceChildren(...[20, 30, 40, 60].map((d) =>
@@ -9763,14 +11338,80 @@ $("kopf-verfahren").textContent = !p ? "" :
   document.querySelectorAll('[data-tabelle="zaehlung"]').forEach((tb) => tb.replaceChildren(...[10, 20, 30, 40].map((g) =>
     el("tr", {}, el("th", { scope: "row", text: String(g) }),
       ...WZP.ZAEHLFAKTOREN.map((k) => el("td", { class: "zahl", text: "≈ " + fmt(g / k, Number.isInteger(g / k) ? 0 : 1) }))))));
-  $("kopf-version").textContent = VERSIONSNUMMER;  
-  $("hilfe-auf").setAttribute("aria-label", "Handbuch öffnen – " + VERSION);
+  // Die vollständige Kennung bleibt im Sicherungsformat und im Offline-Cache erhalten.
+  $("kopf-version").textContent = VERSIONSNUMMER.replace(/_FC$/, "");
+  $("hilfe-auf").setAttribute("aria-label", "Handbuch öffnen – ForestCheck " + $("kopf-version").textContent);
   function netz() { $("netzstatus").textContent = navigator.onLine ? "" : "offline"; }
   window.addEventListener("online", netz); window.addEventListener("offline", netz); netz();
   laden();
+  $("fc-demo-head").hidden=!fcDemo;
+  $("fc-old").hidden=fcDemo;
+  if(fcDemo&&!daten.punkte.length&&speicherOk){
+    daten={"punkte":[{"id":"s1","verfahren":"wzp","punkt":1,"bestand":"Beispielwald","datum":"2026-12-13","k":4,"hang_grad":0,"hang_durch_geraet":false,"notiz":"Test; keine Feldaufnahme","forstamt":"Test-West","revier":"Nord","abteilung":"01a","rundum":100},{"id":"s2","verfahren":"wzp","punkt":2,"bestand":"Beispielwald","datum":"2026-12-13","k":2,"hang_grad":0,"hang_durch_geraet":false,"notiz":"Test; keine Feldaufnahme","forstamt":"Test-West","revier":"Nord","abteilung":"01a","rundum":100}],"baeume":[{"id":"b0","punktId":"s1","nr":1,"baumart":"RBU","bhd_cm":36,"bhd_quelle":"kluppe","hoehe_m":23.4,"richtung_grad":0,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":4e-08,"mb_neigung_grad":0,"mb_winkel_rad":0.04950456,"mb_einzel_rad":0.04999961,"mb_rinde_h_m":6.82,"kanten_v":1.238,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b1","punktId":"s1","nr":2,"baumart":"GKI","bhd_cm":33,"bhd_quelle":"kluppe","hoehe_m":21.45,"richtung_grad":35,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.04765794,"mb_einzel_rad":0.04813452,"mb_rinde_h_m":6.5,"kanten_v":1.191,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b2","punktId":"s1","nr":3,"baumart":"RBU","bhd_cm":30,"bhd_quelle":"kluppe","hoehe_m":19.5,"richtung_grad":64,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.05203501,"mb_einzel_rad":0.05255536,"mb_rinde_h_m":5.4,"kanten_v":1.301,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b3","punktId":"s1","nr":4,"baumart":"GFI","bhd_cm":40,"bhd_quelle":"kluppe","hoehe_m":26,"richtung_grad":137,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.04695267,"mb_einzel_rad":0.0474222,"mb_rinde_h_m":8,"kanten_v":1.174,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b4","punktId":"s1","nr":5,"baumart":"SEI","bhd_cm":37,"bhd_quelle":"kluppe","hoehe_m":24.05,"richtung_grad":182,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.06266902,"mb_einzel_rad":0.06329571,"mb_rinde_h_m":5.5,"kanten_v":1.567,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b5","punktId":"s1","nr":6,"baumart":"RBU","bhd_cm":41,"bhd_quelle":"kluppe","hoehe_m":26.65,"richtung_grad":220,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.05792261,"mb_einzel_rad":0.05850184,"mb_rinde_h_m":6.61,"kanten_v":1.448,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b6","punktId":"s1","nr":7,"baumart":"RBU","bhd_cm":39,"bhd_quelle":"kluppe","hoehe_m":25.35,"richtung_grad":220,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.05517434,"mb_einzel_rad":0.05572608,"mb_rinde_h_m":6.61,"kanten_v":1.379,"kanten_hinweis":"breiter"},{"id":"b7","punktId":"s1","nr":8,"baumart":"GFI","bhd_cm":null,"bhd_quelle":"","hoehe_m":null,"richtung_grad":280,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.04501307,"mb_einzel_rad":0.0454632,"mb_rinde_h_m":7.1,"kanten_v":1.125,"kanten_hinweis":"breiter","fc_quelle":"bosch","fc_laser_m":7.1,"fc_laser_grad":0,"fc_offset_cm":0,"fc_ble_ms":1797121500000,"fc_ar_achse_m":7.24,"fc_ar_n":13,"fc_ar_basis_m":1.04,"fc_ar_bhd_cm":33,"fc_ar_fehler_m":0.022,"fc_ar_winkel_grad":8,"fc_ar_faktor":0.98,"fc_ar_zeit":1797121510000},{"id":"b8","punktId":"s1","nr":9,"baumart":"GFI","bhd_cm":null,"bhd_quelle":"","hoehe_m":null,"richtung_grad":null,"zaehlung":0.5,"abstand_m":null,"abstand_h_m":null},{"id":"test2","punktId":"s2","nr":1,"baumart":"GKI","zaehlung":1,"bhd_cm":31.3,"bhd_quelle":"umfang","hoehe_m":22.3,"richtung_grad":45,"abstand_h_m":7.01,"abstand_m":6.8535}],"verjuengung":[],"totholz":[],"bestaende":{"Beispielwald":{"flaeche_ha":2.5,"hm_m":25}},"formzahlen":{"RBU":0.48},"schema_version":1,"zuletzt":["RBU","GKI","GFI","SEI"],"offen":"s1"};
+  }
   if (daten.offen && daten.punkte.some((q) => q.id === daten.offen)) aktuellerPunkt = daten.offen;
   artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); zeichneGeraet(); zeichneTeilen(); linkAusAdresse(); speicherSchuetzen();
-  if (breit()) leisteAuf();                            // Tablet: Punkte-Liste beim Start zeigen, danach nur über ☰
+  if(fcDemo&&fcIsWzp(aktPunkt())&&aktPunkt().id==="s1"){
+    $("b-art").value="RBU";artKnopfZeigen();$("b-richtung").value="68";$("b-abstand").value="8,7";
+    fcViewState();fcTraining();
+  }
+  // Der Name auf dem Startbildschirm selbst ist für eine Webseite nicht auslesbar.
+  const nameCheck = $("fc-name-check"), nameStatus = $("fc-name-status");
+  async function installationsnamePruefen() {
+    if (!window.isSecureContext || !location.protocol.startsWith("http")) {
+      return "Öffne ForestCheck über HTTPS oder localhost, um die Installation zu prüfen.";
+    }
+    const pfad = "./manifest.webmanifest";
+    const korrekt = m => m?.name === "ForestCheck" && m.short_name === "ForestCheck";
+    let hinweis = "Offline geprüft. ";
+    const sw = navigator.serviceWorker;
+    if (navigator.onLine) {
+      try {
+        const aktuell = await fetch(pfad, {
+          cache: "no-store", mode: "same-origin", redirect: "error", referrerPolicy: "no-referrer",
+          headers: { "X-ForestCheck": "name" }, signal: globalThis.AbortSignal?.timeout?.(6000)
+        });
+        if (!aktuell.ok || !korrekt(await aktuell.json().catch(() => null))) {
+          return "Die Installationsdaten auf dem Server passen nicht zu ForestCheck. Behalte deine Installation und prüfe sie später erneut.";
+        }
+        const reg = await sw?.getRegistration("./");
+        // Keinen übergeordneten oder fremden Worker aktualisieren.
+        if (reg?.scope === new URL("./", location.href).href &&
+            reg.active?.scriptURL === new URL("./sw.js", location.href).href) {
+          const vorher = reg.active;
+          await reg.update();
+          if (reg.installing || reg.waiting || reg.active !== vorher) {
+            return "Eine neue Fassung wird geladen. Schließe deine Eingabe ab und öffne ForestCheck nach der Aktualisierung erneut.";
+          }
+        }
+        hinweis = "";
+      } catch { /* Auch bei Netzproblemen die lokale Fassung prüfen. */ }
+    }
+    const antwort = await fetch(pfad, { cache: "no-cache" });
+    if (!antwort.ok) throw Error("Manifest fehlt");
+    const manifest = await antwort.json();
+    if (!korrekt(manifest)) {
+      return hinweis + "Der Installationsname weicht von ForestCheck ab. Öffne die App online erneut und prüfe sie nach der Aktualisierung.";
+    }
+    return hinweis + "Name und Kurzname der App lauten ForestCheck. Den Namen unter dem Symbol verwaltet dein Gerät. Behalte deine Installation und deine Browserdaten.";
+  }
+  nameCheck.addEventListener("click", async () => {
+    nameCheck.disabled = true;
+    nameStatus.textContent = "Die Installationsdaten werden geprüft …";
+    let timer;
+    try {
+      const frist = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("Zeitüberschreitung")), 15000);
+      });
+      nameStatus.textContent = await Promise.race([installationsnamePruefen(), frist]);
+    } catch {
+      nameStatus.textContent = "Die Installationsdaten sind gerade nicht verfügbar. Bitte später online erneut prüfen.";
+    } finally {
+      clearTimeout(timer);
+      nameCheck.disabled = false;
+    }
+  });
+
   const offlineStatus = $("mb-offline");
   if ("serviceWorker" in navigator && window.isSecureContext && location.protocol.startsWith("http")) {
     let timer;
@@ -9783,7 +11424,7 @@ $("kopf-verfahren").textContent = !p ? "" :
     navigator.serviceWorker.addEventListener("message", (ev) => {
       if (ev.source !== navigator.serviceWorker.controller || ev.data?.typ !== "mb1-vorrat") return;
       clearTimeout(timer);
-      offlineStatus.textContent = ev.data.ok ? "Test MB1 ist offline verfügbar." : "Offline-Dateien fehlen. Bitte online erneut öffnen.";
+      offlineStatus.textContent = ev.data.ok ? "ForestCheck ist offline verfügbar." : "Offline-Dateien fehlen. Bitte online erneut öffnen.";
     });
     vorraetePruefen();
     navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })

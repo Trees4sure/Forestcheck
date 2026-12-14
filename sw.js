@@ -1,7 +1,7 @@
-/* ForestCheck Test MB1. Bei jeder Änderung der ausgelieferten Dateien die Version erhöhen. */
+/* ForestCheck. Bei Änderungen der Offline-Dateien Version oder Cache-Revision erhöhen. */
 "use strict";
 const PRAEFIX = "forestcheck-mb1:" + self.registration.scope + ":";
-const VERSION = PRAEFIX + "1.32.2_FC";
+const VERSION = PRAEFIX + "1.33.0_FC-r3";
 const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./manifest.webmanifest", "./jsqr.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",
@@ -37,6 +37,10 @@ self.addEventListener("fetch", (ev) => {
   const url = new URL(ev.request.url);
   url.search = ""; url.hash = "";
   if (!URLS.has(url.href)) return;
+  // Nur die ausdrücklich angeforderte Gegenprobe soll direkt zum Server gehen.
+  // Das Installationsmanifest bleibt im normalen Betrieb auch offline verfügbar.
+  if (ev.request.headers.get("X-ForestCheck") === "name" &&
+      url.href === new URL("./manifest.webmanifest", self.registration.scope).href) return;
   ev.respondWith((async () => {
     const c = await caches.open(VERSION);
     const treffer = await c.match(url.href);
