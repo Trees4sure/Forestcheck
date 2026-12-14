@@ -2161,6 +2161,7 @@ header.kopf .kopf-logo{border-radius:9px}
     <button type="button" id="am-peil" class="haupt">Peilen (2 Standpunkte)</button>
     <button type="button" id="am-eins">Abstand messen</button>
     <button type="button" id="am-zwei">Höhe messen</button>
+    <button type="button" id="am-neu13" hidden>1,3 m neu</button>
     <button type="button" id="am-fertig">Fertig</button>
   </div>
 </div>
@@ -9612,6 +9613,9 @@ const MEHRBILD = (() => {
       try { quelle = await sitzung.requestHitTestSource({ space: betr, entityTypes: ["point"] }); }
       catch (e) { quelle = await sitzung.requestHitTestSource({ space: betr }); nurFlaechen = true; }
     } catch (e) { quelle = null; }
+    // Kontrolle der 1,3-m-Höhe: erkannte Bodenfläche (ARCore-Ebenen), unabhängig von Laub und Wurzelanlauf am Fuß
+    let quelleBoden = null;
+    if (kreuz) try { quelleBoden = await sitzung.requestHitTestSource({ space: await sitzung.requestReferenceSpace("viewer"), entityTypes: ["plane"] }); } catch (e) { quelleBoden = null; }
     let bindung = null;
     try { bindung = typeof XRWebGLBinding === "function" ? new XRWebGLBinding(sitzung, gl) : null; } catch (e) { bindung = null; }
     // Zeichnen: Kamerabild (live oder angehalten) mit Lupe um den Bildmittelpunkt
@@ -9641,9 +9645,9 @@ const MEHRBILD = (() => {
 
     const st = { zustand: "ziel", lupe: 1, werte: [], zeit: 0, proj: null, projStand: null, kam: null, kopie: null,
       mess: null, breite: null, kanten: [-20, 20], gezogen: new Set(), aktiv: 0, zug: null, bhdBild: null, stammFuss: null, fussY: null, hoehe: null, meldung: "", peil: null,
-      p13: null, linie: null, linieStand: null, kreuz: [], richtung: null };
-    if (kreuz) st.zustand = "fuss13";
-    const knopf = { lupe: $("am-lupe"), eins: $("am-eins"), zwei: $("am-zwei"), fertig: $("am-fertig"), peil: $("am-peil") };
+      p13: null, linie: null, linieStand: null, kreuz: [], richtung: null, boden: [], quelle13: "" };
+    if (kreuz) st.zustand = "stamm13";     // Standard: Handy am Stamm auf 1,3 m (JP 14.12.), Ausweich: Fuß antippen
+    const knopf = { lupe: $("am-lupe"), eins: $("am-eins"), zwei: $("am-zwei"), fertig: $("am-fertig"), peil: $("am-peil"), neu13: $("am-neu13") };
     const PEIL_FEHLER_GRAD = 0.5, PEIL_BASIS_MIN = 0.3;   // angenommener Richtungsfehler je Peilung; kleinste Basis in m
     knopf.lupe.hidden = !bindung;
     const median = (v) => { const a = [...v].sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
@@ -9669,22 +9673,38 @@ const MEHRBILD = (() => {
       const w = Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])) * 180 / Math.PI;
       return { w, abstand: Math.hypot(b[0], b[1]) };
     }
+    /* Bodenhöhe aus erkannten Flächen: Median der Treffer, die mindestens 0,5 m unter dem Handy lagen; mit xz nur in der Nähe (≤ 2,5 m) */
+    function bodenY(x, z) {
+      const b = st.boden.filter((w) => x == null || Math.hypot(w.x - x, w.z - z) <= 2.5);
+      return b.length >= 3 ? median(b.map((w) => w.y)) : null;
+    }
+    const H13_TOL = 0.10;                 // Kontrolle: Linie mehr als 10 cm neben 1,3 m über der Bodenfläche → Warnung
+    function kontrolle13() {
+      if (!st.p13) return "";
+      const b = bodenY(st.p13.x, st.p13.z);
+      const q = { handy: "Handy am Stamm", boden: "Bodenfläche am Fuß", fuss: "Treffer am Fuß" }[st.quelle13] || "";
+      if (b == null) return ` 1,3-m-Linie aus ${q}. Kontrolle: einmal kurz auf den Boden neben dem Stamm zielen.`;
+      const h = st.p13.y - b;
+      return Math.abs(h - 1.3) <= H13_TOL ? ` 1,3-m-Linie (${q}): ${fmt(h, 2)} m über dem Boden ✓.`
+        : ` ⚠ 1,3-m-Linie (${q}) liegt ${fmt(h, 2)} m über der erkannten Bodenfläche. Prüfen: Handy-Höhe am Stamm, Laub oder Hang? „1,3 m neu“ setzt sie neu.`;
+    }
     const kreuzMittel = () => st.kreuz.length ? st.kreuz.reduce((s, m) => s + m.bhd, 0) / st.kreuz.length : null;
     function kreuzText(t, live) {
       const r = richtungJetzt(); st.richtung = r;
       const blick = r == null ? "" : ` Blick ${fmt(r, 0)}° (${himmel(r)}).`;
-      if (st.zustand === "fuss13") return "1,3 m festlegen: Kreuz auf den Stammfuß (Bergseite), dann „Fuß hier“. " + live;
+      if (st.zustand === "stamm13") return "1,3 m festlegen: Handy senkrecht an den Stamm halten, Kamera (Oberkante) genau auf 1,3 m (z. B. Brusttasche, einmal mit dem Zollstock prüfen), dann „1,3 m hier“. Geht das nicht: „Über den Fuß“.";
+      if (st.zustand === "fuss13") return "1,3 m über den Fuß: Kreuz auf den Stammfuß (Bergseite), dann „Fuß hier“. Die App nimmt die erkannte Bodenfläche, sonst den Treffer am Fuß. " + live;
       if (st.zustand === "kanten" && st.gezogen.size >= 2)
         return `Stammränder prüfen, dann „Kanten fertig“. Messung ${Math.min(2, st.kreuz.length + 1)} von 2: BHD ${st.bhdBild == null ? "–" : fmt(st.bhdBild, 1)} cm.`;
       if (st.zustand !== "ziel") return t;
       const linie = st.p13 ? "Kreuz auf die orange 1,3-m-Linie in Stammmitte" : "Kreuz in 1,3 m Höhe auf die Stammmitte";
       if (!st.kreuz.length) {
         const gut = r != null && (Math.abs(((r + 180) % 180) - 90) >= 70);     // Blick etwa Nord oder Süd
-        return `Messung 1 von 2: 2–3 m vor den Stamm stellen, am besten Blick Nord oder Süd${r == null ? "" : gut ? " ✓" : ""}.${blick} ${linie}, dann „Abstand messen“.`;
+        return `Messung 1 von 2: 2–3 m vor den Stamm stellen, am besten Blick Nord oder Süd${r == null ? "" : gut ? " ✓" : ""}.${blick} ${linie}, dann „Abstand messen“.${kontrolle13()}`;
       }
       if (st.kreuz.length === 1) {
         const u = umDenBaum(), wt = u ? `Bisher ${fmt(u.w, 0)}° um den Baum${u.w >= 70 && u.w <= 110 ? " ✓" : ", Ziel 90°"}, ${fmt(u.abstand, 1)} m vom Stamm.` : "";
-        return `Messung 1: ${fmt(st.kreuz[0].bhd, 1)} cm. Messung 2: ein Viertel um den Baum gehen (Blick Ost oder West). ${wt}${blick} ${linie}, dann „Abstand messen“.`;
+        return `Messung 1: ${fmt(st.kreuz[0].bhd, 1)} cm. Messung 2: ein Viertel um den Baum gehen (Blick Ost oder West). ${wt}${blick} ${linie}, dann „Abstand messen“.${kontrolle13()}`;
       }
       const [a, b] = st.kreuz;
       return `Kreuzkluppung fertig: ${fmt(a.bhd, 1)} und ${fmt(b.bhd, 1)} cm → BHD ${fmt(kreuzMittel(), 1)} cm (${fmt(b.winkel, 0)}° auseinander). „Fertig“ zum Übernehmen, „Höhe messen“ für die Höhe.`;
@@ -9709,9 +9729,10 @@ const MEHRBILD = (() => {
       $("am-text").textContent = (st.meldung ? st.meldung + " " : "") + t + (!kreuz && gem.length && st.zustand !== "kanten" ? " · Gemessen: " + gem.join(", ") : "") +
         (!kreuz && st.zustand === "ziel" && entscheid() ? " · " + entscheid() : "");
       knopf.lupe.textContent = `Lupe ${st.lupe}×`;
-      knopf.eins.textContent = { ziel: "Abstand messen", kanten: "Kanten fertig", fuss: "Fuß hier", fuss13: "Fuß hier", spitze: "Spitze hier", peil2: "Abstand messen" }[st.zustand];
+      knopf.eins.textContent = { ziel: "Abstand messen", kanten: "Kanten fertig", fuss: "Fuß hier", fuss13: "Fuß hier", stamm13: "1,3 m hier", spitze: "Spitze hier", peil2: "Abstand messen" }[st.zustand];
       knopf.zwei.textContent = st.zustand === "ziel" ? "Höhe messen" : st.zustand === "kanten" ? "Neu zielen" : st.zustand === "peil2" ? "Abbrechen"
-        : st.zustand === "fuss13" ? "Ohne 1,3-m-Linie" : "Höhe abbrechen";
+        : st.zustand === "stamm13" ? "Über den Fuß" : st.zustand === "fuss13" ? "Ohne 1,3-m-Linie" : "Höhe abbrechen";
+      knopf.neu13.hidden = !(kreuz && st.p13 && st.zustand === "ziel");
       knopf.eins.hidden = st.zustand === "peil2" || (kreuz && st.zustand === "ziel" && st.kreuz.length >= 2);
       knopf.peil.hidden = kreuz || !(st.zustand === "ziel" || st.zustand === "peil2");
       knopf.peil.textContent = st.zustand === "peil2" ? "Peilung 2" : "Peilen (2 Standpunkte)";
@@ -9851,7 +9872,14 @@ const MEHRBILD = (() => {
         if (f.length < 3) { st.meldung = "Noch kein Abstand zum Fuß – Handy etwas seitwärts bewegen, Kreuz auf den Stammfuß."; text(); return; }
         const ys = f.map((w) => w.y), yM = median(ys), w = f.reduce((b, v) => (Math.abs(v.y - yM) < Math.abs(b.y - yM) ? v : b), f[0]);
         if (!(w.a >= 0.5 && w.a <= 8)) { st.meldung = `Fuß ${fmt(w.a, 1)} m entfernt – für die Kreuzkluppung 2–3 m an den Baum gehen.`; text(); return; }
-        st.p13 = { x: w.x, y: yM + 1.3, z: w.z }; st.fussY = yM; st.stammFuss = { x: w.x, z: w.z };
+        const yB = bodenY(w.x, w.z), y0 = yB != null ? yB : yM;
+        st.p13 = { x: w.x, y: y0 + 1.3, z: w.z }; st.fussY = y0; st.stammFuss = { x: w.x, z: w.z }; st.quelle13 = yB != null ? "boden" : "fuss";
+        if (yB != null && Math.abs(yB - yM) > H13_TOL) st.meldung = `Treffer am Fuß ${fmt(Math.abs(yM - yB) * 100, 0)} cm ${yM > yB ? "über" : "unter"} der Bodenfläche (Laub, Wurzelanlauf?) – die App nimmt die Bodenfläche.`;
+        st.zustand = "ziel";
+      }
+      else if (st.zustand === "stamm13") {        // Handy am Stamm: die Kamera selbst steht auf 1,3 m, ARCore kennt ihre Lage genau
+        if (!st.kam) { st.meldung = "ARCore hat noch keine Lage – Handy langsam bewegen."; text(); return; }
+        st.p13 = { x: st.kam.x, y: st.kam.y, z: st.kam.z }; st.fussY = st.kam.y - 1.3; st.stammFuss = { x: st.kam.x, z: st.kam.z }; st.quelle13 = "handy";
         st.zustand = "ziel";
       }
       else if (st.zustand === "fuss") {
@@ -9881,19 +9909,22 @@ const MEHRBILD = (() => {
       st.meldung = ""; st.werte = [];
       if (st.zustand === "ziel" && kreuz && st.fussY != null) st.zustand = "spitze";
       else if (st.zustand === "ziel") st.zustand = "fuss";
+      else if (st.zustand === "stamm13") st.zustand = "fuss13";
       else if (st.zustand === "fuss13") st.zustand = "ziel";
       else if (st.zustand === "kanten") { st.zustand = "ziel"; st.mess = null; st.bhdBild = null; st.kopie = null; }
       else { st.zustand = "ziel"; st.peil = null; }
       text();
     };
     let ende = false;
+    knopf.neu13.onclick = () => { st.meldung = ""; st.werte = []; st.p13 = null; st.linie = null; st.fussY = null; st.quelle13 = ""; st.zustand = "stamm13"; text(); };
     knopf.fertig.onclick = () => sitzung.end();
     return new Promise((fertig) => {
       sitzung.addEventListener("end", () => {
         ende = true; root.hidden = true;
         lw.onpointerdown = lw.onpointermove = lw.onpointerup = lw.onpointercancel = null;
         fertig({ mess: st.mess, bhdBild: st.mess ? st.bhdBild : null, breite: st.gezogen.size >= 2 ? st.breite : null, hoehe: st.hoehe, nurFlaechen, kamerabild: !!bindung,
-          kreuz: kreuz ? st.kreuz.map((m) => ({ bhd: m.bhd, blick: m.blick, winkel: m.winkel, a: m.a })) : null, mit13: !!st.p13 });
+          kreuz: kreuz ? st.kreuz.map((m) => ({ bhd: m.bhd, blick: m.blick, winkel: m.winkel, a: m.a })) : null, mit13: !!st.p13, quelle13: st.quelle13,
+          ueberBoden13: st.p13 && bodenY(st.p13.x, st.p13.z) != null ? st.p13.y - bodenY(st.p13.x, st.p13.z) : null });
       });
       const bild = (zeit, frame) => {
         if (ende) return;
@@ -9917,6 +9948,10 @@ const MEHRBILD = (() => {
             if (quelle) { const t = frame.getHitTestResults(quelle); const q = t.length ? t[0].getPose(raum) : null;
               if (q) w = { x: q.transform.position.x, y: q.transform.position.y, z: q.transform.position.z, quelle: nurFlaechen ? "ARCore-Flächen" : "ARCore-Punkte" }; }
           } catch (e) { w = null; }
+          try {
+            if (quelleBoden) { const t = frame.getHitTestResults(quelleBoden); const q = t.length ? t[0].getPose(raum) : null;
+              if (q && m[13] - q.transform.position.y >= 0.5) { st.boden.push({ x: q.transform.position.x, y: q.transform.position.y, z: q.transform.position.z }); if (st.boden.length > 60) st.boden.shift(); } }
+          } catch (e) { /* ohne Bodenfläche */ }
           try { const d = frame.getDepthInformation ? frame.getDepthInformation(sicht) : null;
             if (d) { const t = d.getDepthInMeters(st.proj.cx / W, st.proj.cy / H); if (t > 0) tiefe = t; } } catch (e) { tiefe = null; }
           // Tiefenkarte zuerst; der Treffer (Merkpunkt/Fläche) dient nur zur Gegenprobe
@@ -9977,6 +10012,8 @@ const MEHRBILD = (() => {
       else if (kr.length === 1) teile.push(`Nur eine Messung: BHD ${fmt(bhd, 1)} cm – für die Kreuzkluppung „Neu messen“ und von zwei Seiten messen`);
       else teile.push(bhd != null ? `BHD ${fmt(bhd, 1)} cm (aus dem Bild)` : "BHD nicht erkannt – Stammkanten ziehen oder neu messen");
       if (!e.mit13 && bhd != null) teile.push("ohne 1,3-m-Linie");
+      else if (e.mit13 && bhd != null) teile.push(`1,3 m aus ${{ handy: "Handy am Stamm", boden: "Bodenfläche", fuss: "Fußtreffer" }[e.quelle13] || "?"}` +
+        (e.ueberBoden13 != null ? `, ${fmt(e.ueberBoden13, 2)} m über Boden${Math.abs(e.ueberBoden13 - 1.3) > 0.1 ? " ⚠" : ""}` : ""));
       if (e.hoehe != null) teile.push(`Höhe ${fmt(e.hoehe, 1)} m`);
       aus.textContent = teile.join(" · ") + ".";
       if (z && z.bhd_cm != null && bhd != null && (z.bhd_quelle === "kluppe" || z.bhd_quelle === "umfang") && Math.abs(bhd / z.bhd_cm - 1) > 0.15) {
