@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.9_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.9_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.10_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.10_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -84,7 +84,7 @@
   html { font-size: 106.25%; height: 100%; overflow: hidden; }   /* sonst machen breite Tabellen die ganze Seite am Handy breiter als den Bildschirm */
   body {
     margin: 0; font-family: var(--schrift); background: var(--bg); color: var(--text); line-height: 1.45;
-    height: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    height: 100%; height: 100dvh; height: var(--app-h, 100dvh); display: flex; flex-direction: column; overflow: hidden;
   }
   .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
@@ -1095,6 +1095,16 @@ header.kopf .kopf-logo{border-radius:9px}
 :root[data-handschuh] :is(.chip,.k-chips button,.kamera .k-kal-liste button,button.klein){min-height:54px!important}
 </style>
 <script>
+  /* Höhe der App = sichtbarer Bereich (window.innerHeight). 100dvh war nach dem Neuladen am Handy manchmal zu groß:
+     dann rutschte die untere Leiste aus dem Bild und das Baumplot-Blatt lag über der Bedienung. */
+  (function () {
+    const setzen = () => { const h = window.innerHeight; if (h > 200) document.documentElement.style.setProperty("--app-h", h + "px"); };
+    setzen();
+    addEventListener("resize", setzen); addEventListener("orientationchange", () => setTimeout(setzen, 300)); addEventListener("pageshow", setzen);
+    addEventListener("load", () => { setzen(); setTimeout(setzen, 400); setTimeout(setzen, 1500); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(setzen, 100); });
+    if (window.visualViewport) visualViewport.addEventListener("resize", () => setTimeout(setzen, 50));
+  })();
   /* Hell oder dunkel nach Wahl auf diesem Gerät (sonst wie das Handy), vor dem ersten Zeichnen */
   try { const m = (JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
   try { if ((JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).handschuh) document.documentElement.dataset.handschuh = "1"; } catch (e) { /* ohne */ }
@@ -1106,7 +1116,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.9_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.10_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1143,8 +1153,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.9_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.9</small>
+      <img src="icons/logo-256.png?v=1.33.10_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.10</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1275,7 +1285,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.9</span>
+            <span id="fc-build">Version 1.33.10</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2224,7 +2234,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.9_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.10_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4489,7 +4499,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.9_FC";
+  const VERSIONSNUMMER = "1.33.10_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -4504,9 +4514,17 @@ const MEHRBILD = (() => {
     const b = crypto.getRandomValues(new Uint8Array(16));
     return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
+  /* Zweites Fenster oder zweiter Tab: vor jedem Schreiben prüfen, ob der Stand noch der zuletzt gelesene ist (aus 1.33.1). */
+  let letzterSpeicherstand = null;
+  function standUnveraendert() {
+    if (localStorage.getItem(SCHLUESSEL) === letzterSpeicherstand) return true;
+    speicherOk = false;
+    zeigeSpeicherwarnung("Der Datenstand hat sich in einem anderen Fenster geändert. Speichern hier angehalten. Diesen Stand vor dem Neuladen unter Daten als Datei sichern.");
+    return false;
+  }
   function laden() {
     let roh = null;
-    try { roh = localStorage.getItem(SCHLUESSEL); }
+    try { roh = letzterSpeicherstand = localStorage.getItem(SCHLUESSEL); }
     catch (e) { speicherOk = false; zeigeSpeicherwarnung("Dieser Browser erlaubt hier kein dauerhaftes Speichern. Daten gehen beim Schließen verloren – bitte regelmäßig exportieren."); return; }
     if (!roh) return;
     try {
@@ -4523,7 +4541,13 @@ const MEHRBILD = (() => {
   function speichern() {
     if (!speicherOk) return false;
     daten.offen = aktuellerPunkt;   // nach dem Neuladen wieder denselben Punkt zeigen
-    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); return true; }
+    try {
+      if (!standUnveraendert()) return false;
+      const text = JSON.stringify(daten);
+      localStorage.setItem(SCHLUESSEL, text);
+      letzterSpeicherstand = text;
+      return true;
+    }
     catch (e) { zeigeSpeicherwarnung("Speichern fehlgeschlagen (Speicher voll oder gesperrt). Bitte sofort exportieren."); }
   }
   function zeigeSpeicherwarnung(text) { const w = $("speicherwarnung"); w.textContent = text; w.hidden = false; }
@@ -4706,7 +4730,7 @@ const MEHRBILD = (() => {
 
   /* ----- Blatt: Neuer Punkt / Punkt bearbeiten ----- */
   const blatt = $("blatt-punkt");
-  let blattFokusZurueck = null;
+  let blattFokusZurueck = null, punktFokusTimer = 0;
   const blattOffen = () => !blatt.hidden;
   function blattAuf() {
     blattFokusZurueck = document.activeElement;
@@ -4714,9 +4738,14 @@ const MEHRBILD = (() => {
     blatt.hidden = false; blatt.classList.add("zu"); schleier.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => blatt.classList.remove("zu")));
     $("blatt-punkt-titel").textContent = punktBearbeiten ? "Punkt bearbeiten" : "Neuer Punkt";
-    setTimeout(() => $("p-bestand").focus({ preventScroll: true }), 50);
+    // Bei schneller Eingabe den Fokus im gewählten Feld lassen (sonst landete z. B. „12“ im Bestandsnamen; aus 1.33.1).
+    clearTimeout(punktFokusTimer);
+    punktFokusTimer = setTimeout(() => {
+      if (blattOffen() && !blatt.contains(document.activeElement) && hilfe.hidden) $("p-bestand").focus({ preventScroll: true });
+    }, 50);
   }
   function blattZu() {
+    clearTimeout(punktFokusTimer);
     if (!blattOffen()) return;
     blatt.classList.add("zu");
     setTimeout(() => { blatt.hidden = true; blatt.classList.remove("zu"); }, 220);
@@ -5068,9 +5097,11 @@ const MEHRBILD = (() => {
     aw.ziel = ziel; aw.fokusZurueck = document.activeElement;
     $("aw-suche").value = ""; $("artwahl").hidden = false; artwahlZeichnen();
     $("aw-liste").scrollTop = 0;
-    setTimeout(() => $("aw-zu").focus({ preventScroll: true }), 30);   // nicht gleich die Tastatur öffnen
+    clearTimeout(aw.fokusTimer);                    // nicht gleich die Tastatur öffnen, gewähltes Feld behalten (aus 1.33.1)
+    aw.fokusTimer = setTimeout(() => { if (!$("artwahl").hidden && !$("artwahl").contains(document.activeElement)) $("aw-zu").focus({ preventScroll: true }); }, 30);
   }
   function artwahlZu() {
+    clearTimeout(aw.fokusTimer);
     $("artwahl").hidden = true;
     if (aw.fokusZurueck && document.contains(aw.fokusZurueck)) aw.fokusZurueck.focus({ preventScroll: true });
   }
@@ -5196,7 +5227,11 @@ const MEHRBILD = (() => {
       return {nein:m>g&&!edge};
     }
     const bhd = zahlLesen($("b-bhd").value), ab = zahlLesen($("b-abstand").value);
-    const { text, nein } = vfPruefung(p, bhd, abstandMitte(p, ab > 0 ? ab : null, bhd), baumBearbeiten);
+    // Beim Bearbeiten ohne geänderten BHD und Abstand gilt der gespeicherte Achsabstand (z. B. aus ARCore; aus 1.33.1).
+    const alt = baumBearbeiten && daten.baeume.find((b) => b.id === baumBearbeiten);
+    const mitte = alt && (alt.bhd_cm ?? null) === bhd && (alt.abstand_m ?? null) === ab
+      ? alt.abstand_h_m : abstandMitte(p, ab >= 0 ? ab : null, bhd);
+    const { text, nein } = vfPruefung(p, bhd, mitte, baumBearbeiten);
     aus.hidden = !text; aus.textContent = text; aus.classList.toggle("nein", nein);
     return { nein };
   }
@@ -5270,7 +5305,10 @@ const MEHRBILD = (() => {
     werte.warnung = warn.length ? warn.join(" ") : null;          // bestätigter Ausreißer, steht im Export
     if (baumBearbeiten) {
       const altBaum=daten.baeume.find((b) => b.id === baumBearbeiten);
+      if (!altBaum) { melde("Baum nicht mehr vorhanden. Bitte die Liste prüfen."); return; }
       if(altBaum.bhd_cm===bhd)werte.bhd_quelle=altBaum.bhd_quelle;
+      // Eine Änderung nur der Höhe oder der Merkmale darf keinen gemessenen Abstand (z. B. ARCore) überschreiben (aus 1.33.1).
+      if (vf !== "wzp" && (altBaum.bhd_cm ?? null) === bhd && (altBaum.abstand_m ?? null) === ab) { delete werte.abstand_h_m; delete werte.abstand_m; }
       else {delete altBaum.fc_ref;delete altBaum.bhd_blick;}
       if(vf==="wzp"){
         if((altBaum.mb_rinde_h_m??null)!==ab){
@@ -8356,9 +8394,13 @@ const MEHRBILD = (() => {
 
   $("x-alles-loeschen").addEventListener("click", async () => {
     if (!(await rueckfrage("Alle Punkte, Bäume und Formzahlen dieses Geräts löschen? Die Kamera-Kalibrierung bleibt. Das lässt sich nicht rückgängig machen."))) return;
+    try {
+      if (speicherOk && !standUnveraendert()) return;
+      localStorage.removeItem(SCHLUESSEL);
+      letzterSpeicherstand = null;
+    } catch (e) { zeigeSpeicherwarnung("Die gespeicherten Daten konnten nicht gelöscht werden."); return; }
     daten = { schema_version: SCHEMA, punkte: [], baeume: [], verjuengung: [], totholz: [], bestaende: {}, formzahlen: {}, zuletzt: [] };
     aktuellerPunkt = null; speicherOk = true; $("speicherwarnung").hidden = true;
-    try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ }
     speichern(); artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); melde("Alle Daten gelöscht.");
   });
 
@@ -8837,8 +8879,8 @@ const MEHRBILD = (() => {
     $("k-lupe").textContent = `${kam.lupe}×`;
     $("k-fk-anhalten").textContent = kam.angehalten ? "Weiter filmen" : "Bild anhalten";
     $("k-laser-anleitung").textContent = kantenNoetig()
-      ? "Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Abstand eintippen, beide Stammkanten antippen."
-      : "Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Abstand und BHD (Kluppe) eintragen.";
+      ? "Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Strecke wie am Laser angezeigt eintippen (schräg, die App rechnet waagerecht), beide Stammkanten antippen."
+      : "Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Strecke wie am Laser angezeigt und BHD (Kluppe) eintragen.";
     $("k-fk-anleitung").textContent = kam.fkMessungen.length === 0
       ? "Messung 1: an eine Wand in etwa 5 m stellen, Laser auf die Wand, Abstand vom Laser ablesen."
       : "Messung 2: jetzt etwa 15 m von der Wand, gleich vorgehen.";
@@ -8910,6 +8952,10 @@ const MEHRBILD = (() => {
   }
 
   function anhalten(an) {
+    if (kam.modus === "laser") {                      // Altwerte vom letzten Baum nie übernahmebereit stehen lassen (aus 1.33.1)
+      if (an && (!video.videoWidth || video.readyState < 2)) { melde("Bitte auf das Kamerabild warten."); return; }
+      if (!an) { $("k-abstand").value = ""; $("k-bhd").value = ""; kam.neigungStand = null; }
+    }
     kantenReset();
     kam.angehalten = an; kam.taps = []; kam.aktiv = -1; kam.zug = null; kam.lupenOrt = null; kam.kalHinweis = "";
     if (an && video.videoWidth) {

@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.33.9_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.33.10_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.33.10_FC:** Datensicherheit aus 1.33.1: zweites offenes Fenster überschreibt keine neueren Daten mehr, Baum bearbeiten behält gemessenen Abstand und Quelle, Laser-Altwerte werden beim Wechsel geleert, Eingabefokus springt nicht mehr nach. jsQR-Lizenztext beigelegt. Untere Leiste nach Neuladen nicht mehr verdeckt (App-Höhe = sichtbarer Bereich).
 - **1.33.9_FC:** Rechenkern-Korrekturen aus ChatGPTs 1.33.1 übernommen (Prüfungen in tests/rechenkern.test.js): nötige Punktzahl als kleinstes n mit t · VK / √n ≤ Ziel (VK 5/8/10 % bei ±10 %: 4/5/7 statt 2/4/6); Laser und Kamera am Hang erst waagerecht projizieren, dann Radius (40,0 statt 39,9 cm; Grenzbaum 10,01 m zählt nicht mehr); H100 offen, wenn die Rangfolge unbekannt ist; Formhöhen-Tarif ohne Gesamtwert, wenn eine Art keinen Tarif hat; QR packt nur, wenn deflate-raw wirklich geht.
 - **1.33.8_FC:** Luftbild-Karte: Bestand mit nur einem GPS-Punkt landete weit daneben (Maßstab „1 m“, graue Fläche) – Startansicht jetzt richtig auf Zoom 17. Ohne Standort-Erlaubnis Hinweis, wie man sie gibt.
 - **1.33.7_FC:** Punktliste neu: je Bestand eine Karte mit Fortschritt, G ± Fehler und Knöpfen (Hin zum nächsten offenen Punkt, Auswertung, Bearbeiten); Status je Punkt (fertig, unfertig mit Grund, Nullaufnahme, geplante Rasterpunkte); Suche, Filter, Nach Nähe; Bearbeiten/Löschen per langem Druck. Neuer Schalter „Als Nullaufnahme markieren“ (Feld nullaufnahme, nur Anzeige, bleibt in der Sicherung).
