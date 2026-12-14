@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.33.3_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.33.4_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.33.4_FC:** QField-Paket: In jedem WZP-Grenzkreis steht der Baum als Punkt (gefüllt = innerhalb, zählt; weiß = außerhalb); Felder innen, baum_x, baum_y wie im QGIS-Skript.
 - **1.33.3_FC:** QField-Paket: WZP-Grenzkreise nur noch für Bäume mit gemessenem Abstand und Richtung; der Baum steht als Punkt im Kreis (drin = zählt).
 - **1.33.2_FC:** Feldtest 11.12.: 1,3-m-Linie mit Handy am Stamm (Ausweich: Fuß über Bodenfläche) und Kontrolle über die erkannte Bodenfläche; Nah-Nachtragen lässt den Abstand zur Mitte; Fläche und Raster in der App (Karte mit Luftbild, Umranden, Raster wie das QGIS-Skript, Austausch in beide Richtungen, „Hin“ und „Hier Punkt anlegen“); Einstellung Touch-Handschuhe; Strom sparen (Kamera ruht nach 60 s, GPS beim Zählen hört früher auf); Strukturstichprobe entfernt; „Nur Daten“ nur für QGIS; QField-Paket mit Luftbild (Esri), WZP-Grenzkreisen und Raster.
 - **1.33.1_FC:** 7-m-Auswahl mit frei wählbarer BHD-Schwelle (Standard 30 cm, im Blatt „7 m“ einstellbar); im Baumplot zeigt Antippen erst eine Kurzinfo (Nr., Art, BHD, Entfernung, Höhe, fm), der Stift öffnet die Bearbeitung.

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.3_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.3_FC">
-<title>Handbuch – ForestCheck · 1.33.3</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.33.4_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.4_FC">
+<title>Handbuch – ForestCheck · 1.33.4</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.33.3</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.33.4</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.3</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.4</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -465,7 +465,7 @@
     <li><strong>Sicherung:</strong> „Sicherung jetzt …“ schreibt eine .json-Datei mit allem; „Importieren“ liest sie wieder ein (auch auf einem anderen Gerät).
       Das Angebot, die Kalibrierung zu übernehmen, auf einem anderen Handymodell ablehnen.</li>
     <li><strong>Alles als ZIP:</strong> alle CSV- und GeoJSON-Dateien, Baumplots und Sicherung in einer Datei; zählt als Sicherung.</li>
-    <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, WZP-Grenzkreise ab 1:5 000 für Bäume mit gemessenem Abstand und Richtung – liegt der Baumpunkt im Kreis, zählt er, Bestände, Kreise, Totholz-Linien,
+    <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, WZP-Grenzkreise ab 1:5 000 für Bäume mit gemessenem Abstand und Richtung – der Baum steht als Punkt im Kreis: gefüllt = innerhalb, zählt; weiß = außerhalb, Bestände, Kreise, Totholz-Linien,
       Fläche für Raster und Rasterpunkte), Formularen mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
       Hintergrund wie im QGIS-Skript: Luftbild (Esri) an, OpenStreetMap aus, in Mecklenburg-Vorpommern dazu Luftbild MV (DOP, © GeoBasis-DE/M-V, CC BY 4.0, erst ab 1:25 000);
       oben in der Legende wechseln die Kartenthemen. Alle Hintergründe brauchen Internet.</li>
