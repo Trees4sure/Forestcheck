@@ -298,3 +298,23 @@ test("Merkmale und Auszeichnung je ha", () => {
   assert.deepStrictEqual(e.kronenbruch.map((x) => [x.code, x.N]), [[2, 25]]);
   assert.strictEqual(WZP.merkmaleAuswerten([z(10, 1, 1, {})], 1), null);
 });
+
+test("Raster in der Fläche: gleiche Punkte wie das QGIS-Skript raster_punkte.py", () => {
+  const ref = JSON.parse(fs.readFileSync(path.join(__dirname, "daten", "raster_referenz.json"), "utf8"));
+  const u = ORT.utm(51, 10, 32);
+  nahe(u.e, 570168.862, 0.002, "UTM E"); nahe(u.n, 5650300.787, 0.002, "UTM N");
+  const z = ORT.utmZurueck(u.e, u.n, 32); nahe(z.lat, 51, 1e-9, "zurück lat"); nahe(z.lon, 10, 1e-9, "zurück lon");
+  assert.strictEqual(ORT.utmZone([[[[11.99, 54], [12.02, 54], [12.02, 54.01], [11.99, 54]]]]), 33);   // Mitte 12,005° O
+  for (const f of ref.flaeche.features) {
+    const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    const ist = ORT.rasterPunkte(polys, f.properties.raster_m);
+    const soll = ref.raster.features.filter((x) => x.properties.bestand === f.properties.bestand);
+    assert.strictEqual(ist.length, soll.length, f.properties.bestand);
+    soll.forEach((x) => { const q = ist[x.properties.punkt - 1];
+      nahe(q.lon, x.geometry.coordinates[0], 1e-7, `${f.properties.bestand} P${x.properties.punkt} lon`); nahe(q.lat, x.geometry.coordinates[1], 1e-7, "lat"); });
+  }
+  // sehr kleine Fläche: ein Punkt, und der liegt drin
+  const klein = [[[[10, 51], [10.0002, 51], [10.0002, 51.0001], [10, 51.0001], [10, 51]]]];
+  const e = ORT.rasterPunkte(klein, 100); assert.strictEqual(e.length, 1);
+  assert.ok(ORT.inFlaeche(e[0].lon, e[0].lat, klein));
+});

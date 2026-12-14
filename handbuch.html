@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.1_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.1_FC">
-<title>Handbuch – ForestCheck · 1.33.1</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.33.2_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.2_FC">
+<title>Handbuch – ForestCheck · 1.33.2</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.33.1</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.33.2</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.1</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.2</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -129,6 +129,13 @@
   <p><strong>Hin zu einem Punkt</strong> (z. B. für weitere Aufnahmen): am Punkt „Hin“ oder in der Karte „Hin zu P…“. Die App zeigt den Baumplot des Punkts mit deinem Standort (blau, „du“):
     der große orange Pfeil zeigt zur Mitte, der kleine zu Baum 1. Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden („N“ am Rand).
     Darunter Meter und Himmelsrichtung zur Mitte und zu Baum 1. Geht ohne Netz. Angekommen heißt: näher als die GPS-Genauigkeit (mind. 5 m).</p>
+  <p id="raster"><strong>Fläche und Raster:</strong> Auswertung → Karte → „Fläche und Raster …“ (oder Daten → „Fläche und Raster planen …“). Bestand und Rasterabstand eintragen,
+    die Fläche umranden: Ecken in die Karte tippen (Hintergrund Luftbild oder Karte, braucht Internet) oder vor Ort „Ecke hier (GPS)“ (geht offline). „Raster erzeugen“ legt die Punkte
+    in die Fläche: Gitter von der Mitte des Flächen-Rechtecks, Nummern von Nord nach Süd in Schlangenlinie, gerechnet in UTM 32 (ab 12° O UTM 33), genau wie das QGIS-Skript.
+    Rasterpunkt antippen: „Hin zu …“ führt hin, dort „Hier Punkt anlegen“ (Bestand, Nummer, Forstamt, Revier und Abteilung sind schon eingetragen). Aufgenommene Rasterpunkte werden grün.
+    Austausch mit QGIS in beide Richtungen: „Fläche und Raster (ZIP)“ gibt <code>wzp_flaeche.geojson</code>, <code>wzp_raster.geojson</code> und <code>wzp_raster.csv</code>;
+    „Fläche oder Raster laden“ nimmt dieselben Dateien aus QGIS auf (auch unter Daten → Import). Eine Fläche ohne Punkte rechnet die App selbst. Die Rasterpunkte sind nur ein Plan:
+    Auswertung und Exporte der Aufnahme ändern sich nicht. Sie stehen in der Sicherung, in „Alles als ZIP“ und im QField-Paket („Fläche für Raster“, „Rasterpunkte (geplant)“).</p>
   <p><strong>Bäume am Punkt wiederfinden:</strong> Unter dem Baumplot stehen die Bäume im Uhrzeigersinn ab Nord mit Art, BHD, Richtung und Abstand.
     „≤ … m“ heißt: Abstand nicht gemessen, der Baum steht höchstens bis zum Grenzkreis entfernt. ⚠ zeigt eine bestätigte Warnung (fragliche Messung).
     Baum antippen: der kleine Pfeil zeigt zu ihm. „Nr. … im Kamerabild suchen“ öffnet das Kamera-Relaskop am Punkt: unten steht, wie weit du dich nach links oder rechts drehen musst,
@@ -441,7 +448,8 @@
   <p class="bsp">Beispiel: G 33 m²/ha Lärche, hm 26 m → FH 11,5 → V ≈ 380 m³/ha.</p>
   <h3 id="karte">Karte und Baumplot</h3>
   <ul>
-    <li>Karte der Punkte (ohne Hintergrund, offline): Farbe nach G, antippen für Werte, „Punkt öffnen“, „Baumplot“, „Hin zu P…“, „In Maps“; dazu grobe Fläche und Punktabstand.</li>
+    <li>Karte der Punkte (ohne Hintergrund, offline): Farbe nach G, antippen für Werte, „Punkt öffnen“, „Baumplot“, „Hin zu P…“, „In Maps“; dazu grobe Fläche und Punktabstand.
+      „Fläche und Raster …“ öffnet die <a href="#raster">Rasterplanung</a> mit Luftbild.</li>
     <li>Baumplot am Punkt (am Handy aufklappen): Bäume von oben, Norden oben, Richtung vom Kompass. Mit Abstand steht der Baum fest (●), sonst auf der gestrichelten Linie
       bis zum Grenzabstand (○). Kreis = BHD × 5. Probekreise und der Radius bis zum n-ten Baum orange gestrichelt; Bäume, die nicht zählen, blass.</li>
   </ul>
@@ -457,10 +465,10 @@
     <li><strong>Sicherung:</strong> „Sicherung jetzt …“ schreibt eine .json-Datei mit allem; „Importieren“ liest sie wieder ein (auch auf einem anderen Gerät).
       Das Angebot, die Kalibrierung zu übernehmen, auf einem anderen Handymodell ablehnen.</li>
     <li><strong>Alles als ZIP:</strong> alle CSV- und GeoJSON-Dateien, Baumplots und Sicherung in einer Datei; zählt als Sicherung.</li>
-    <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, Bestände, Kreise, Totholz-Linien), Formularen
-      mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
-      Liegen Punkte in Mecklenburg-Vorpommern, ist das Luftbild MV (DOP, © GeoBasis-DE/M-V, CC BY 4.0) an und OpenStreetMap aus; oben in der Legende
-      wechseln die Kartenthemen „Luftbild“ und „OpenStreetMap“. Beide Hintergründe brauchen Internet.</li>
+    <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, WZP-Grenzkreise je Baum ab 1:5 000, Bestände, Kreise, Totholz-Linien,
+      Fläche für Raster und Rasterpunkte), Formularen mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
+      Hintergrund wie im QGIS-Skript: Luftbild (Esri) an, OpenStreetMap aus, in Mecklenburg-Vorpommern dazu Luftbild MV (DOP, © GeoBasis-DE/M-V, CC BY 4.0, erst ab 1:25 000);
+      oben in der Legende wechseln die Kartenthemen. Alle Hintergründe brauchen Internet.</li>
     <li><strong>Nur Daten für QGIS (ZIP ohne Projektdatei):</strong> für ein QGIS-Projekt am PC, in das du eigene Karten gelegt hast. In den Projektordner
       entpacken und Dateien ersetzen: Punkte, Bäume, Baumplots und Hefte werden neu, <code>wzp_auswertung.qgs</code> mit deinen Karten bleibt.
       Neue Baumarten erscheinen grau als „andere Baumarten“. Kommt eine ganz neue Ebene dazu (z. B. erstes Totholz), einmal das ganze Paket nehmen.
@@ -474,6 +482,9 @@
   <h2>8 Einstellungen und Versuche</h2>
   <ul>
     <li>Kamera kalibrieren (<a href="#kalibrieren">siehe oben</a>), Laser am Handy, ARCore am Baum ein/aus, eigene Formzahl je Art (Startwert aus BDAT), Darstellung Hell/Dunkel/Wie Gerät.</li>
+    <li><strong>Mit Touch-Handschuhen:</strong> Knöpfe, Felder und Haken werden etwa 1,5-mal so groß (mind. 66 statt 44 Pixel). Nur wenn eingeschaltet, sonst bleibt alles wie gewohnt.</li>
+    <li><strong>Strom sparen</strong> (immer an): Die Kamera ruht nach 60 s ohne Tippen und ohne Drehen (Bild aus, Bildschirm darf aus); „Kamera ruht“ antippen filmt weiter.
+      Das GPS beim Zählen hört auf, sobald das Mittel steht (30 Werte und ± 5 m oder besser), spätestens nach 3 Minuten.</li>
   </ul>
   <h3 id="rinde">Rindenmuster sammeln (Versuch)</h3>
   <ul>

@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.1_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.1_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.2_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.2_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1032,12 +1032,18 @@ header.kopf .kopf-logo{border-radius:9px}
 #fc-context button:hover,#fc-actions button:not(.haupt):hover{box-shadow:inset 0 0 0 1px var(--akzent-2)}
 @media(max-width:365px){#fc-actions{grid-template-columns:1fr 1.15fr 1fr}#fc-actions button{padding:3px}}
 
+.ra-karte{position:relative;margin:.4rem 0}
+.ra-text{margin:.3rem 0;font-weight:600}
+#ra-bild{display:block;width:100%;height:min(62vh,460px);border-radius:10px;background:#dfe5df;touch-action:none}
+.ra-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.ra-zoom button{min-width:44px;min-height:44px;padding:0;font-size:1.3rem;font-weight:700;background:rgba(255,255,255,.92);color:#17221b}
+.ra-quelle{position:absolute;left:6px;bottom:4px;margin:0;font-size:10px;color:#17221b;background:rgba(255,255,255,.75);padding:1px 4px;border-radius:4px}
 .k-ruhe{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.82);color:#fff;border:0;border-radius:0;font-size:1.1rem}
 .k-ruhe[hidden]{display:none}
 .k-ruhe span{font-size:.9rem;font-weight:400;opacity:.85}
 /* Touch-Handschuhe (Einstellung): Tippflächen ca. 1,5-mal so groß, sonst unverändert */
-:root[data-handschuh] :is(button,.knopf,select,input:not([type=checkbox]):not([type=radio]),.auswahl label,.haken,summary){min-height:66px!important;font-size:1.1em}
-:root[data-handschuh] :is(button,.knopf){min-width:66px;padding-inline:1.1rem}
+:root[data-handschuh] :is(button,.knopf,select,input:not([type=checkbox]):not([type=radio]),.auswahl label,.haken,summary):not(nav.unten *){min-height:66px!important;font-size:1.1em}
+:root[data-handschuh] :is(button,.knopf):not(nav.unten *){min-width:66px;padding-inline:1.1rem}
 :root[data-handschuh] :is(input[type=checkbox],input[type=radio]){width:32px!important;height:32px!important;flex:none}
 :root[data-handschuh] nav.unten button{min-height:66px!important}
 :root[data-handschuh] .kamera button.riesig,:root[data-handschuh] .kamera button.k-zurueck{min-height:100px!important}
@@ -1056,7 +1062,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.1_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.2_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1090,8 +1096,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.1_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.1</small>
+      <img src="icons/logo-256.png?v=1.33.2_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.2</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1221,7 +1227,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.1</span>
+            <span id="fc-build">Version 1.33.2</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1443,6 +1449,7 @@ header.kopf .kopf-logo{border-radius:9px}
     </div>
     <div class="karte">
       <h3>Für QField und QGIS</h3>
+      <div class="knopfzeile"><button type="button" id="x-raster">Fläche und Raster planen, mit QGIS tauschen …</button></div>
       <div class="knopfzeile">
         <button type="button" class="haupt" id="x-qfield">QField-Paket (ZIP)</button>
         <button type="button" id="x-qfield-daten">Nur Daten für QGIS (ZIP ohne Projektdatei)</button>
@@ -1491,7 +1498,7 @@ header.kopf .kopf-logo{border-radius:9px}
       <p class="hinweis">WZP-Sicherung oder Punkte- und Baum-CSV laden. Auch für ForestCheck 0.2 geeignet. Dessen Aufnahmen erhalten das Datum des ersten datierten Baums, sonst das Importdatum. Demo-Bestände bleiben separat gekennzeichnet.</p>
       <button type="button" id="fc-old" class="klein">Frühere WZP-Punkte aus diesem Browser einlesen</button>
       <label for="i-dateien">Sicherung (.json) oder CSV-Dateien wählen (Punkte und Bäume zusammen, oder Gerät und Rindenmuster)</label>
-      <input type="file" id="i-dateien" accept=".csv,.json,text/csv,text/plain,application/json" multiple>
+      <input type="file" id="i-dateien" accept=".csv,.json,.geojson,text/csv,text/plain,application/json" multiple>
       <p class="hinweis">Punkte mit gleichem Bestand und gleicher Punkt-Nr. werden ersetzt, samt ihren Bäumen. Andere Punkte bleiben.</p>
       <div id="i-bericht" aria-live="polite"></div>
     </div>
@@ -1713,6 +1720,48 @@ header.kopf .kopf-logo{border-radius:9px}
 </div>
 
 <!-- ================= BLATT: HIN ZU PUNKT ================= -->
+<div class="blatt" id="blatt-raster" role="dialog" aria-modal="true" aria-labelledby="blatt-raster-titel" hidden>
+  <div class="blatt-griff" aria-hidden="true"><span></span></div>
+  <div class="blatt-kopf">
+    <h2 id="blatt-raster-titel">Fläche und Raster</h2>
+    <button type="button" class="kopf-knopf" data-blatt-zu aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="blatt-inhalt">
+    <div class="raster zwei eng">
+      <div class="feld"><label for="ra-bestand">Bestand</label><input id="ra-bestand" list="ra-bestaende" autocomplete="off" maxlength="40"><datalist id="ra-bestaende"></datalist></div>
+      <div class="feld"><label for="ra-abstand">Rasterabstand (m)</label><input id="ra-abstand" inputmode="decimal" value="50"></div>
+    </div>
+    <div class="auswahl segment" id="ra-hg" role="radiogroup" aria-label="Hintergrund">
+      <label><input type="radio" name="ra-hg" value="luftbild" checked> Luftbild</label>
+      <label><input type="radio" name="ra-hg" value="osm"> Karte</label>
+      <label><input type="radio" name="ra-hg" value="ohne"> Ohne</label>
+    </div>
+    <div class="ra-karte">
+      <canvas id="ra-bild" role="img" aria-label="Karte: Fläche antippen zum Umranden, Rasterpunkte antippen für Hin"></canvas>
+      <div class="ra-zoom"><button type="button" id="ra-plus" aria-label="Näher">+</button><button type="button" id="ra-minus" aria-label="Weiter weg">−</button><button type="button" id="ra-ich" aria-label="Zu meinem Standort">◎</button></div>
+      <p class="ra-quelle" id="ra-quelle"></p>
+    </div>
+    <p class="ra-text" id="ra-text" aria-live="polite"></p>
+    <div id="ra-wahl"></div>
+    <div class="knopfzeile">
+      <button type="button" id="ra-ecke-gps">Ecke hier (GPS)</button>
+      <button type="button" id="ra-zurueck">Letzte Ecke weg</button>
+      <button type="button" id="ra-neu">Neu umranden</button>
+    </div>
+    <div class="knopfzeile"><button type="button" class="haupt" id="ra-erzeugen">Raster erzeugen</button></div>
+    <h3 class="hin-h">Austausch mit QGIS</h3>
+    <div class="knopfzeile">
+      <button type="button" id="ra-export">Fläche und Raster (ZIP)</button>
+      <label class="knopf" for="ra-import">Fläche oder Raster laden</label>
+      <input type="file" id="ra-import" accept=".geojson,.json,.csv,application/geo+json,application/json,text/csv" multiple hidden>
+    </div>
+    <p class="hinweis">Die ZIP enthält <code>wzp_flaeche.geojson</code>, <code>wzp_raster.geojson</code> und <code>wzp_raster.csv</code> (WGS 84). Das QGIS-Skript liest sie als
+      „Fläche für Raster“ und „Rasterpunkte (geplant)“ und schreibt dieselben Dateien; „laden“ nimmt sie hier wieder auf. Beide rechnen das Raster gleich:
+      UTM 32 (ab 12° O UTM 33), Gitter von der Mitte des Flächen-Rechtecks, Nummern von Nord nach Süd in Schlangenlinie.
+      Hintergrund braucht Internet (Luftbild: Esri World Imagery, Karte: OpenStreetMap). Ohne Netz: Ecken mit „Ecke hier (GPS)“ ablaufen.</p>
+    <div class="knopfzeile"><button type="button" id="ra-loeschen" class="klein">Fläche und Raster dieses Bestands löschen</button></div>
+  </div>
+</div>
 <div class="blatt" id="blatt-hin" role="dialog" aria-modal="true" aria-labelledby="blatt-hin-titel" hidden>
   <div class="blatt-griff" aria-hidden="true"><span></span></div>
   <div class="blatt-kopf">
@@ -2127,7 +2176,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.1_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.2_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -3917,7 +3966,107 @@ const ORT = (() => {
   }
   /** Himmelsrichtung als Kürzel für Grad (0 = Nord) */
   function himmel(g) { return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(((g % 360) + 360) % 360 / 45) % 8]; }
-  return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt, vorschlag, himmel };
+
+  /* UTM (GRS80, ETRS89 = WGS 84 auf Meterebene) nach Krüger, Reihen bis n⁶: Fehler unter 1 mm innerhalb der Zone.
+     zone 32 → EPSG:25832, 33 → EPSG:25833. Rückgabe {e, n} in m bzw. {lat, lon} in Grad. */
+  const UTM_A = 6378137, UTM_F = 1 / 298.257222101, UTM_K0 = 0.9996;
+  const UTM_N = UTM_F / (2 - UTM_F), UTM_AA = UTM_A / (1 + UTM_N) * (1 + UTM_N * UTM_N / 4 + UTM_N ** 4 / 64 + UTM_N ** 6 / 256);
+  const UTM_AL = [0, UTM_N / 2 - 2 * UTM_N ** 2 / 3 + 5 * UTM_N ** 3 / 16 + 41 * UTM_N ** 4 / 180 - 127 * UTM_N ** 5 / 288 + 7891 * UTM_N ** 6 / 37800,
+    13 * UTM_N ** 2 / 48 - 3 * UTM_N ** 3 / 5 + 557 * UTM_N ** 4 / 1440 + 281 * UTM_N ** 5 / 630 - 1983433 * UTM_N ** 6 / 1935360,
+    61 * UTM_N ** 3 / 240 - 103 * UTM_N ** 4 / 140 + 15061 * UTM_N ** 5 / 26880 + 167603 * UTM_N ** 6 / 181440,
+    49561 * UTM_N ** 4 / 161280 - 179 * UTM_N ** 5 / 168 + 6601661 * UTM_N ** 6 / 7257600,
+    34729 * UTM_N ** 5 / 80640 - 3418889 * UTM_N ** 6 / 1995840, 212378941 * UTM_N ** 6 / 319334400];
+  const UTM_BE = [0, UTM_N / 2 - 2 * UTM_N ** 2 / 3 + 37 * UTM_N ** 3 / 96 - UTM_N ** 4 / 360 - 81 * UTM_N ** 5 / 512 + 96199 * UTM_N ** 6 / 604800,
+    UTM_N ** 2 / 48 + UTM_N ** 3 / 15 - 437 * UTM_N ** 4 / 1440 + 46 * UTM_N ** 5 / 105 - 1118711 * UTM_N ** 6 / 3870720,
+    17 * UTM_N ** 3 / 480 - 37 * UTM_N ** 4 / 840 - 209 * UTM_N ** 5 / 4480 + 5569 * UTM_N ** 6 / 90720,
+    4397 * UTM_N ** 4 / 161280 - 11 * UTM_N ** 5 / 504 - 830251 * UTM_N ** 6 / 7257600,
+    4583 * UTM_N ** 5 / 161280 - 108847 * UTM_N ** 6 / 3991680, 20648693 * UTM_N ** 6 / 638668800];
+  function utm(lat, lon, zone) {
+    const phi = lat * RAD, lam = (lon - (zone * 6 - 183)) * RAD, e = Math.sqrt(UTM_F * (2 - UTM_F));
+    const t = Math.sinh(Math.atanh(Math.sin(phi)) - e * Math.atanh(e * Math.sin(phi)));
+    const xi = Math.atan2(t, Math.cos(lam)), eta = Math.atanh(Math.sin(lam) / Math.sqrt(1 + t * t));
+    let x = eta, y = xi;
+    for (let j = 1; j <= 6; j++) { x += UTM_AL[j] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); y += UTM_AL[j] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); }
+    return { e: 500000 + UTM_K0 * UTM_AA * x, n: UTM_K0 * UTM_AA * y };
+  }
+  function utmZurueck(e, n, zone) {
+    const xi = n / (UTM_K0 * UTM_AA), eta = (e - 500000) / (UTM_K0 * UTM_AA), ex = Math.sqrt(UTM_F * (2 - UTM_F));
+    let xs = xi, es = eta;
+    for (let j = 1; j <= 6; j++) { xs -= UTM_BE[j] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); es -= UTM_BE[j] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+    const tau0 = Math.sin(xs) / Math.sqrt(Math.sinh(es) ** 2 + Math.cos(xs) ** 2);
+    let tau = tau0;
+    for (let i = 0; i < 8; i++) {                // tan φ aus der konformen Breite (Newton)
+      const s = Math.sinh(ex * Math.atanh(ex * tau / Math.sqrt(1 + tau * tau)));
+      const ts = tau * Math.sqrt(1 + s * s) - s * Math.sqrt(1 + tau * tau);
+      const d = (tau0 - ts) / Math.sqrt(1 + ts * ts) * (1 + (1 - ex * ex) * tau * tau) / ((1 - ex * ex) * Math.sqrt(1 + tau * tau));
+      tau += d; if (Math.abs(d) < 1e-14) break;
+    }
+    return { lat: Math.atan(tau) / RAD, lon: (zone * 6 - 183) + Math.atan2(Math.sinh(es), Math.cos(xs)) / RAD };
+  }
+  /** Rechteck um Polygone [[ring, loch…], …], Ringe aus [lon, lat] */
+  function rechteck(polys, f = (q) => q) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const poly of polys) for (const r of poly) for (const q of r) { const [x, y] = f(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, y0, x1, y1 };
+  }
+  /** Punkt in Fläche (gerade-ungerade über alle Ringe, Löcher sind damit ausgenommen) */
+  function inFlaeche(x, y, polys) {
+    let drin = false;
+    for (const poly of polys) for (const r of poly) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i], [xj, yj] = r[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) drin = !drin;
+    }
+    return drin;
+  }
+  /** UTM-Zone für eine Fläche: 33 ab 12° O (Mitte des Rechtecks in WGS 84), sonst 32 – wie das QGIS-Skript raster_punkte.py */
+  function utmZone(polys) { const b = rechteck(polys); return (b.x0 + b.x1) / 2 >= 12 ? 33 : 32; }
+  /** Rasterpunkte in einer Fläche (polys: [[ring, loch…], …] aus [lon, lat]), abstand in m.
+      Regel wie raster_punkte.py: Gitter in UTM vom Mittelpunkt des Flächen-Rechtecks aus, nur Punkte in der Fläche,
+      Nummern Nord → Süd in Schlangenlinie (erste Zeile West → Ost); passt keiner: ein Punkt in der Fläche.
+      Ergebnis [{punkt, lat, lon}] auf 7 Stellen. */
+  function rasterPunkte(polys, abstand) {
+    if (!polys || !polys.length || !(abstand > 0)) return [];
+    const zone = utmZone(polys);
+    const pu = polys.map((poly) => poly.map((r) => r.map(([lon, lat]) => { const u = utm(lat, lon, zone); return [u.e, u.n]; })));
+    const b = rechteck(pu), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    const i0 = Math.floor((b.x0 - cx) / abstand), i1 = Math.ceil((b.x1 - cx) / abstand);
+    const j0 = Math.floor((b.y0 - cy) / abstand), j1 = Math.ceil((b.y1 - cy) / abstand);
+    const zeilen = [];
+    for (let j = j1; j >= j0; j--) {
+      const z = [];
+      for (let i = i0; i <= i1; i++) { const x = cx + i * abstand, y = cy + j * abstand; if (inFlaeche(x, y, pu)) z.push([x, y]); }
+      if (z.length) zeilen.push(z);
+    }
+    let pk = zeilen.flatMap((z, n) => (n % 2 ? [...z].reverse() : z));
+    if (!pk.length) pk = [innenPunkt(pu)];
+    const r7 = (w) => Math.round(w * 1e7) / 1e7;
+    return pk.map(([x, y], i) => { const g = utmZurueck(x, y, zone); return { punkt: i + 1, lat: r7(g.lat), lon: r7(g.lon) }; });
+  }
+  /** Ein Punkt sicher in der Fläche: Mitte des längsten Innenstücks auf der waagerechten Linie durch die Mitte (für sehr kleine Flächen) */
+  function innenPunkt(pu) {
+    const b = rechteck(pu), y = (b.y0 + b.y1) / 2, xs = [];
+    for (const poly of pu) for (const r of poly) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i], [xj, yj] = r[j];
+      if ((yi > y) !== (yj > y)) xs.push((xj - xi) * (y - yi) / (yj - yi) + xi);
+    }
+    xs.sort((u, v) => u - v);
+    let best = [(b.x0 + b.x1) / 2, y], w = -1;
+    for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; best = [(xs[i] + xs[i + 1]) / 2, y]; }
+    return best;
+  }
+  /** Fläche in ha (UTM) */
+  function flaecheHa(polys) {
+    const zone = utmZone(polys);
+    let aussen = 0, loch = 0;
+    for (const poly of polys) poly.forEach((r, k) => {
+      const u = r.map(([lon, lat]) => utm(lat, lon, zone)); let s = 0;
+      for (let i = 0, j = u.length - 1; i < u.length; j = i++) s += (u[j].e + u[i].e) * (u[j].n - u[i].n);
+      if (k === 0) aussen += Math.abs(s / 2); else loch += Math.abs(s / 2);
+    });
+    return (aussen - loch) / 10000;
+  }
+  return { lokal, abstandM, gpsMitteln, huelle, flaecheM2, raster, baumLage, gradText, versetzt, vorschlag, himmel,
+    utm, utmZurueck, utmZone, inFlaeche, rasterPunkte, flaecheHa };
 })();
 /* <fc-lab> ForestCheck. Nur Messhilfen, keine automatische Änderung der Inventur. */
 const FC = (() => {
@@ -4264,7 +4413,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.1_FC";
+  const VERSIONSNUMMER = "1.33.2_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5596,7 +5745,8 @@ const MEHRBILD = (() => {
   function hinZu(p) {
     if (!p || p.lat == null) return;
     hin.p = p; hin.pos = null; hin.ziel = null;
-    $("blatt-hin-titel").textContent = `Hin zu Punkt ${p.punkt} · ${p.bestand}`;
+    $("blatt-hin-titel").textContent = `Hin zu ${p.plan ? "Rasterpunkt" : "Punkt"} ${p.punkt} · ${p.bestand}`;
+    $("hin-oeffnen").textContent = p.plan && !daten.punkte.some((q) => q.bestand === p.bestand && q.punkt === p.punkt) ? "Hier Punkt anlegen" : "Punkt öffnen";
     $("hin-hinweis").textContent = (p.gps_genau_m != null ? `Der Punkt selbst ist auf ± ${fmt(p.gps_genau_m, 0)} m genau eingemessen. ` : "") +
       "Großer Pfeil: zur Mitte, kleiner Pfeil: zum gewählten Baum (Liste unten, sonst Baum 1). Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden.";
     blattZeigen(blaetter.hin); hinListe(); hinSuchText();
@@ -5658,7 +5808,8 @@ const MEHRBILD = (() => {
     const p = hin.p, w = hinWeg(), t = $("hin-text"); if (!p) return;
     if (!w) t.textContent = `Punkt ${p.punkt}: warte auf GPS …`;
     else t.textContent = w.m <= Math.max(5, hin.pos.genau || 0)
-      ? `Punkt ${p.punkt}: angekommen (GPS ± ${fmt(hin.pos.genau, 0)} m). Mitte nach Markierung oder Baumplot suchen.` + hinBaum1Text(true)
+      ? (p.plan ? `Rasterpunkt ${p.punkt}: angekommen (GPS ± ${fmt(hin.pos.genau, 0)} m). „Hier Punkt anlegen“.`
+        : `Punkt ${p.punkt}: angekommen (GPS ± ${fmt(hin.pos.genau, 0)} m). Mitte nach Markierung oder Baumplot suchen.` + hinBaum1Text(true))
       : `Mitte: noch ${fmt(w.m, 0)} m nach ${ORT.himmel(w.r)} (${fmt(w.r, 0)}°) · GPS ± ${fmt(hin.pos.genau, 0)} m` + hinBaum1Text();
     hinMalen();
   }
@@ -5740,7 +5891,12 @@ const MEHRBILD = (() => {
     blattVerbergen(blaetter.hin); punktZeigen(p.id);
     await kameraOeffnen("zaehlen"); kam.suchen = z ? z.b.id : null; zeichneOverlay();
   });
-  $("hin-oeffnen").addEventListener("click", () => { const p = hin.p; if (!p) return; blattVerbergen(blaetter.hin); punktZeigen(p.id); });
+  $("hin-oeffnen").addEventListener("click", () => {
+    const p = hin.p; if (!p) return;
+    const echt = p.plan ? daten.punkte.find((q) => q.bestand === p.bestand && q.punkt === p.punkt) : p;
+    if (!echt) { blattVerbergen(blaetter.hin); setTimeout(() => raPunktAnlegen(p), 0); return; }    // Rasterpunkt: hier anlegen
+    blattVerbergen(blaetter.hin); punktZeigen(echt.id);
+  });
   $("hin-maps").addEventListener("click", () => inMaps(hin.p));
 
   function zeichneAktuellenPunkt() {
@@ -6069,13 +6225,17 @@ const MEHRBILD = (() => {
     const k = el("div", { class: "karte" }, el("div", { class: "punktkopf" }, el("h3", { text: "Karte" }),
       el("div", { class: "knopfzeile karte-wahl", style: "margin:0" }, chip(false, "Dieser Bestand"), chip(true, "Alle Bestände"))));
     if (!mit.length) {
-      k.append(el("p", { class: "hinweis", text: "Noch kein Punkt mit GPS. Das GPS misst beim Zählen in der Kamera mit, oder am Punkt „GPS messen“ drücken." }));
+      const ra = el("button", { type: "button", class: "klein", text: "Fläche und Raster …" });
+      ra.addEventListener("click", () => rasterOeffnen(bestand));
+      k.append(el("p", { class: "hinweis", text: "Noch kein Punkt mit GPS. Das GPS misst beim Zählen in der Kamera mit, oder am Punkt „GPS messen“ drücken." }), el("div", { class: "knopfzeile" }, ra));
       return k;
     }
     const cv = el("canvas", { class: "ort-bild", role: "img", "aria-label": "Karte der Punkte, Norden oben. Punkt antippen für Werte." });
     const info = el("div", { class: "ort-info", "aria-live": "polite" });
     const sp = el("button", { type: "button", class: "klein", text: "Als Bild speichern" });
-    k.append(cv, info, el("div", { class: "knopfzeile" }, sp));
+    const ra = el("button", { type: "button", class: "klein", text: "Fläche und Raster …" });
+    ra.addEventListener("click", () => rasterOeffnen(karteZustand.alle ? null : bestand));
+    k.append(cv, info, el("div", { class: "knopfzeile" }, sp, ra));
     sp.addEventListener("click", () => bildSpeichern(malen, cv,
       karteZustand.alle ? "Karte aller Bestände" : `Karte · Bestand ${bestand} · ${mit.length} Punkte mit GPS`,
       karteZustand.alle ? "wzp_karte_alle.png" : `wzp_karte_${dateiTeil(bestand)}.png`));
@@ -7177,6 +7337,18 @@ const MEHRBILD = (() => {
   }
   const rnd = (w, d) => (w == null || !isFinite(w) ? null : Math.round(w * 10 ** d) / 10 ** d);
   const sammlung = (name, features) => ({ type: "FeatureCollection", name, crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } }, features });
+  /** WZP-Grenzkreise: je Baum mit BHD an WZP-Punkten mit GPS ein Kreis (36 Ecken, in UTM gerechnet) um den Punkt, r = BHD / (2 √k) m */
+  function geoGrenzkreise() {
+    const f = [], vonId = new Map(daten.punkte.map((p) => [p.id, p]));
+    for (const b of daten.baeume) {
+      const p = vonId.get(b.punktId); if (!p || p.lat == null || !(b.bhd_cm > 0) || WZP.verfahren(p) !== "wzp" || !(p.k > 0)) continue;
+      const r = b.bhd_cm / (2 * Math.sqrt(p.k)), zone = p.lon >= 12 ? 33 : 32, u = ORT.utm(p.lat, p.lon, zone), ring = [];
+      for (let i = 0; i <= 36; i++) { const w = (i % 36) / 36 * 2 * Math.PI, g = ORT.utmZurueck(u.e + r * Math.sin(w), u.n + r * Math.cos(w), zone); ring.push([rnd(g.lon, 7), rnd(g.lat, 7)]); }
+      f.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: { bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart,
+        bhd_cm: b.bhd_cm, k: p.k, grenz_m: Math.round(r * 100) / 100, abstand_m: b.abstand_h_m ?? b.abstand_m ?? null } });
+    }
+    return sammlung("wzp_grenzkreise", f);
+  }
   function geoPunkte() {
     const f = [];
     for (const b of bestandListe()) {
@@ -7305,7 +7477,8 @@ const MEHRBILD = (() => {
       ' "geraet": ' + JSON.stringify(stand.geraet)].join(",\n") + "\n}\n";
   }
   const sicherungStand = () => ({ format: "wzp-sicherung-1", app: VERSION, erstellt: new Date().toISOString(),
-    daten: { punkte: daten.punkte, baeume: daten.baeume, verjuengung: daten.verjuengung, totholz: daten.totholz, bestaende: daten.bestaende, formzahlen: daten.formzahlen },
+    daten: { punkte: daten.punkte, baeume: daten.baeume, verjuengung: daten.verjuengung, totholz: daten.totholz, bestaende: daten.bestaende, formzahlen: daten.formzahlen,
+      planung: daten.planung || { flaechen: [], raster: [] } },
     geraet: { kamera: geraet.kamera || null, fadenkreuz: geraet.fadenkreuz || null } });
   function alsGesichertMerken() {
     const sig = {}; for (const q of daten.punkte) sig[q.id] = punktSig(q);
@@ -7371,6 +7544,7 @@ const MEHRBILD = (() => {
     for (const [n, fn] of [["wzp_punkte", geoPunkte], ["wzp_bestaende", geoBestaende], ["wzp_baeume", geoBaeume], ["wzp_kreise", geoKreise], ["wzp_linien", geoLinien]]) {
       const g = fn(); if (g.features.length) f.push({ name: n + ".geojson", text: JSON.stringify(g, null, 1) });
     }
+    f.push(...rasterDateien());
     f.push({ name: `wzp_test_mb1_sicherung_${d}.json`, text: sicherungText(sicherungStand()) }, ...bilder);
     const name = `wzp_export_${d}.zip`;
     blobLaden(name, zipBauen(f));
@@ -7431,7 +7605,7 @@ const MEHRBILD = (() => {
     function ebene(l) {
       const geo = l.geom ? `geometry="${l.geom === "LineString" ? "Line" : l.geom}" wkbType="${l.geom}"` : `geometry="No geometry" wkbType="NoGeometry"`;
       const anh = Object.entries(l.anhang || {});
-      return `<maplayer type="vector" ${geo} labelsEnabled="${l.label ? 1 : 0}" readOnly="0" hasScaleBasedVisibilityFlag="0" minScale="100000000" maxScale="0" styleCategories="AllStyleCategories">` +
+      return `<maplayer type="vector" ${geo} labelsEnabled="${l.label ? 1 : 0}" readOnly="0" hasScaleBasedVisibilityFlag="${l.minScale ? 1 : 0}" minScale="${l.minScale || 100000000}" maxScale="0" styleCategories="AllStyleCategories">` +
         `<id>${lid(l.id)}</id><datasource>./${x(l.datei)}</datasource><layername>${x(l.name)}</layername>${srs(4326)}<provider encoding="UTF-8">ogr</provider>` +
         (l.renderer || "") + (l.label ? beschriftung(l.label[0], l.label[1]) : "") +
         `<customproperties><Option type="Map"><Option type="QString" value="copy" name="QFieldSync/action"/><Option type="QString" value="offline" name="QFieldSync/cloud_action"/></Option></customproperties>` +
@@ -7444,8 +7618,14 @@ const MEHRBILD = (() => {
       `<datasource>type=xyz&amp;url=https://tile.openstreetmap.org/%7Bz%7D/%7Bx%7D/%7By%7D.png&amp;zmax=19&amp;zmin=0</datasource><layername>OpenStreetMap</layername>${srs(3857)}` +
       `<provider>wms</provider><pipe><rasterrenderer type="singlebandcolordata" band="1" opacity="1" alphaBand="-1" nodataColor=""><rasterTransparency/></rasterrenderer>` +
       `<brightnesscontrast brightness="0" contrast="0" gamma="1"/><huesaturation saturation="0" grayscaleMode="0" colorizeOn="0"/><rasterresampler maxOversampling="2"/></pipe></maplayer>`;
-    /** Luftbild MV (DOP 20 cm, WMS des LAiV M-V, CC BY 4.0, Vermerk „© GeoBasis-DE/M-V“); braucht Internet */
-    const dopXml = (epsg) => `<maplayer type="raster" hasScaleBasedVisibilityFlag="0" minScale="100000000" maxScale="0" styleCategories="AllStyleCategories"><id>${lid("dop_mv")}</id>` +
+    /** Luftbild Esri World Imagery (Kacheln, wie qgis_projekt.py: beim Öffnen an); braucht Internet */
+    const esri = `<maplayer type="raster" hasScaleBasedVisibilityFlag="0" minScale="100000000" maxScale="0" styleCategories="AllStyleCategories"><id>${lid("esri")}</id>` +
+      `<datasource>type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>` +
+      `<layername>Luftbild (Esri)</layername>${srs(3857)}<attribution href="">Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community</attribution>` +
+      `<provider>wms</provider><pipe><rasterrenderer type="multibandcolor" opacity="1" alphaBand="-1" redBand="1" greenBand="2" blueBand="3" nodataColor=""><rasterTransparency/></rasterrenderer>` +
+      `<brightnesscontrast brightness="0" contrast="0" gamma="1"/><huesaturation saturation="0" grayscaleMode="0" colorizeOn="0"/><rasterresampler maxOversampling="2"/></pipe></maplayer>`;
+    /** Luftbild MV (DOP 20 cm, WMS des LAiV M-V, CC BY 4.0, Vermerk „© GeoBasis-DE/M-V“); braucht Internet; erst ab 1:25 000 */
+    const dopXml = (epsg) => `<maplayer type="raster" hasScaleBasedVisibilityFlag="1" minScale="25000" maxScale="0" styleCategories="AllStyleCategories"><id>${lid("dop_mv")}</id>` +
       `<datasource>contextualWMSLegend=0&amp;crs=EPSG:${epsg}&amp;dpiMode=7&amp;featureCount=10&amp;format=image/jpeg&amp;layers=mv_dop&amp;styles=&amp;url=https://www.geodaten-mv.de/dienste/adv_dop</datasource>` +
       `<layername>Luftbild MV (DOP)</layername>${srs(epsg)}<attribution href="">© GeoBasis-DE/M-V</attribution>` +
       `<provider>wms</provider><pipe><rasterrenderer type="multibandcolor" opacity="1" alphaBand="-1" redBand="1" greenBand="2" blueBand="3" nodataColor=""><rasterTransparency/></rasterrenderer>` +
@@ -7459,18 +7639,19 @@ const MEHRBILD = (() => {
       return `<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>\n<qgis projectname="WZP-Auswertung" version="3.34.0">\n<homePath path=""/><title>WZP-Auswertung</title>` +
         `<projectCrs>${crs}</projectCrs>\n<layer-tree-group>` + oben.map(baumLayer).join("") +
         (tabellen.length ? `<layer-tree-group name="Tabellen" checked="Qt::Checked" expanded="0">${tabellen.map((l) => baumLayer({ ...l, zu: true })).join("")}</layer-tree-group>` : "") +
-        `<layer-tree-layer id="${lid("osm")}" name="OpenStreetMap" checked="${dop ? "Qt::Unchecked" : "Qt::Checked"}" expanded="0" providerKey="wms" source=""/>` +
-        (dop ? `<layer-tree-layer id="${lid("dop_mv")}" name="Luftbild MV (DOP)" checked="Qt::Checked" expanded="0" providerKey="wms" source=""/>` : "") + `</layer-tree-group>\n` +
+        `<layer-tree-layer id="${lid("esri")}" name="Luftbild (Esri)" checked="Qt::Checked" expanded="0" providerKey="wms" source=""/>` +
+        `<layer-tree-layer id="${lid("osm")}" name="OpenStreetMap" checked="Qt::Unchecked" expanded="0" providerKey="wms" source=""/>` +
+        (dop ? `<layer-tree-layer id="${lid("dop_mv")}" name="Luftbild MV (DOP)" checked="Qt::Unchecked" expanded="0" providerKey="wms" source=""/>` : "") + `</layer-tree-group>\n` +
         `<relations>${beziehungen.map((b) => `<relation id="wzp_${b.eltern}_${b.kind}" name="${x(b.name)}" referencedLayer="${lid(b.eltern)}" referencingLayer="${lid(b.kind)}" strength="Association">` +
           b.felder.map((f) => `<fieldRef referencedField="${f}" referencingField="${f}"/>`).join("") + `</relation>`).join("")}</relations>\n` +
         `<mapcanvas name="theMapCanvas" annotationsVisible="1"><units>meters</units><extent><xmin>${x0}</xmin><ymin>${y0}</ymin><xmax>${x1}</xmax><ymax>${y1}</ymax></extent>` +
         `<rotation>0</rotation><destinationsrs>${crs}</destinationsrs></mapcanvas>\n` +
-        `<projectlayers>\n${alle.map((l) => ebene(l)).join("\n")}\n${osm}\n${dop ? dopXml(epsg) + "\n" : ""}</projectlayers>\n` +
-        `<layerorder>${[...alle].reverse().map((l) => `<layer id="${lid(l.id)}"/>`).join("")}<layer id="${lid("osm")}"/>${dop ? `<layer id="${lid("dop_mv")}"/>` : ""}</layerorder>\n` +
-        // Kartenthemen (in QField oben in der Legende): „Luftbild“ oder „OpenStreetMap“, jeweils mit allen Fachebenen
-        (dop ? `<visibility-presets>${[["Luftbild", "dop_mv"], ["OpenStreetMap", "osm"]].map(([n, h]) => `<visibility-preset name="${n}" has-expanded-info="1" has-checked-group-info="1">` +
+        `<projectlayers>\n${alle.map((l) => ebene(l)).join("\n")}\n${esri}\n${osm}\n${dop ? dopXml(epsg) + "\n" : ""}</projectlayers>\n` +
+        `<layerorder>${[...alle].reverse().map((l) => `<layer id="${lid(l.id)}"/>`).join("")}<layer id="${lid("esri")}"/><layer id="${lid("osm")}"/>${dop ? `<layer id="${lid("dop_mv")}"/>` : ""}</layerorder>\n` +
+        // Kartenthemen (in QField oben in der Legende), wie qgis_projekt.py: je Hintergrund eins, jeweils mit allen Fachebenen
+        `<visibility-presets>${[["Luftbild (Esri)", "esri"], ["OpenStreetMap", "osm"], ...(dop ? [["Luftbild MV (DOP)", "dop_mv"]] : [])].map(([n, h]) => `<visibility-preset name="${n}" has-expanded-info="1" has-checked-group-info="1">` +
           [...alle.map((l) => l.id), h].map((k) => `<layer id="${lid(k)}" visible="1" style="default" expanded="0"/>`).join("") +
-          (tabellen.length ? `<checked-group-nodes><checked-group-node id="Tabellen"/></checked-group-nodes>` : "<checked-group-nodes/>") + `<expanded-group-nodes/></visibility-preset>`).join("")}</visibility-presets>\n` : "") +
+          (tabellen.length ? `<checked-group-nodes><checked-group-node id="Tabellen"/></checked-group-nodes>` : "<checked-group-nodes/>") + `<expanded-group-nodes/></visibility-preset>`).join("")}</visibility-presets>\n` +
         `<properties><Paths><Absolute type="bool">false</Absolute></Paths><SpatialRefSys><ProjectionsEnabled type="int">1</ProjectionsEnabled></SpatialRefSys><Measurement><DistanceUnits type="QString">meters</DistanceUnits><AreaUnits type="QString">m2</AreaUnits></Measurement></properties>\n` +
         `<ProjectViewSettings UseProjectScales="0" rotation="0"><Scales/><DefaultViewExtent xmin="${x0}" ymin="${y0}" xmax="${x1}" ymax="${y1}">${crs}</DefaultViewExtent></ProjectViewSettings>\n</qgis>\n`;
     }
@@ -7565,6 +7746,23 @@ const MEHRBILD = (() => {
         ["verjuengung", "Verjüngungskreis", "124,179,66,255"], ["totholz", "Totholzkreis", "139,90,43,255"]].map(([wert, text, c]) => ({ wert, text,
         sym: (n) => QGS.fill(n, { style: "no", color: "0,0,0,0", outline_color: c, outline_width: 0.5, outline_style: wert === "n_baeume" ? "dash" : "solid" }) }))),
       tipp: `<b>[% "art" %]</b> · Punkt [% "punkt" %]<br>r = [% "r_m" %] m[% CASE WHEN "ab_cm" IS NOT NULL THEN ', ab ' || "ab_cm" || ' cm' END %]` });
+    // WZP-Grenzkreise je Baum (r = BHD / (2 √k), waagerecht, um den Punkt; wie qgis_projekt.py), erst ab 1:5 000
+    const gg = geoGrenzkreise();
+    if (gg.features.length) oben.push({ id: "grenzkreise", name: "WZP-Grenzkreise", geom: "Polygon", datei: datei("grenzkreise", gg), minScale: 5000,
+      anzeige: `"baumart" || ' ' || "bhd_cm" || ' cm (P' || "punkt" || '/' || "nr" || ')'`,
+      renderer: QGS.renderer.kategorien("baumart", kat(artenIn(gg), (n, c) => QGS.fill(n, { style: "no", color: "0,0,0,0", outline_color: QGS.rgba(c), outline_width: 0.3, outline_style: "dash" }))),
+      tipp: `<b>Grenzkreis [% "baumart" %] [% "bhd_cm" %] cm</b><br>Punkt [% "punkt" %], Baum [% "nr" %], k = [% "k" %]<br>Grenzabstand [% format_number("grenz_m", 2) %] m` +
+        `[% CASE WHEN "abstand_m" IS NOT NULL THEN ' · gemessen ' || format_number("abstand_m", 2) || ' m' END %]` });
+    // Fläche und Rasterpunkte aus der Planung (gleiche Dateien wie raster_punkte.py)
+    for (const d of rasterDateien()) if (d.name.endsWith(".geojson")) {
+      const flaeche = d.name === "wzp_flaeche.geojson", g = JSON.parse(d.text); if (!g.features.length) continue;
+      oben.push(flaeche ? { id: "flaeche_raster", name: "Fläche für Raster", geom: g.features.every((q) => q.geometry.type === "Polygon") ? "Polygon" : "MultiPolygon", datei: datei("flaeche_raster", g), anzeige: `"bestand"`,
+          renderer: QGS.renderer.einfach(QGS.fill("0", { style: "no", color: "0,0,0,0", outline_color: "29,74,69,255", outline_width: 0.7, outline_style: "dash" })),
+          tipp: `<b>[% "bestand" %]</b><br>Raster [% "raster_m" %] m` }
+        : { id: "raster_geplant", name: "Rasterpunkte (geplant)", geom: "Point", datei: datei("raster_geplant", g), label: [`"punkt"`, 7], anzeige: `'Rasterpunkt ' || "punkt" || ' (' || "bestand" || ')'`,
+          renderer: QGS.renderer.einfach(QGS.marker("0", { name: "cross2", color: "29,74,69,255", outline_color: "29,74,69,255", outline_width: 0.5, size: 3.4 })),
+          tipp: `<b>[% "bestand" %]</b> · Rasterpunkt [% "punkt" %]<br>Raster [% "raster_m" %] m` });
+    }
     if (gs.features.length) oben.push({ id: "bestaende", name: "Bestände", geom: "Polygon", datei: datei("bestaende", gs),
       renderer: QGS.renderer.einfach(QGS.fill("0", { color: "241,248,233,90", outline_color: "124,179,66,255", outline_width: 0.6, outline_style: "dash" })),
       label: [`"bestand" || '\\nG ' || replace(format_number("g_m2ha", 1), '.', ',') || ' m²/ha'`, 10],
@@ -7654,7 +7852,8 @@ const MEHRBILD = (() => {
       merkmale: (b.merkmale || []).join("|"), kronenbruch: b.kronenbruch ? String(b.kronenbruch) : "", guete: b.guete || "", auszeichnen: b.auszeichnen || "" }; });
     const formzahlen = {};
     for (const [c, f] of Object.entries(d.formzahlen || {})) if (ARTEN.has(c) && typeof f === "number" && f > 0.2 && f < 0.9) formzahlen[c] = f;
-    return { punkte, baeume, formzahlen, struktur: strukturZeilen(d.punkte), verjuengung: vjZeilen(d.punkte, d.verjuengung || []), totholz: thZeilen(d.punkte, d.totholz || []), kamera: s.geraet && s.geraet.kamera || null, fadenkreuz: s.geraet && s.geraet.fadenkreuz || null };
+    return { punkte, baeume, formzahlen, struktur: strukturZeilen(d.punkte), verjuengung: vjZeilen(d.punkte, d.verjuengung || []), totholz: thZeilen(d.punkte, d.totholz || []), kamera: s.geraet && s.geraet.kamera || null, fadenkreuz: s.geraet && s.geraet.fadenkreuz || null,
+      planung: d.planung && Array.isArray(d.planung.flaechen) && Array.isArray(d.planung.raster) ? d.planung : null };
   }
 
   /* ----- Import ----- */
@@ -7662,6 +7861,14 @@ const MEHRBILD = (() => {
     const bericht = $("i-bericht"); bericht.replaceChildren();
     let dateien=[...ev.target.files];ev.target.value="";
     try{dateien=await fcFiles(dateien);}catch(e){bericht.append(el("p",{class:"warnung",text:"Nicht importiert. "+e.message}));return;}
+    // Fläche und Raster aus QGIS (wzp_flaeche.geojson, wzp_raster.geojson/.csv): eigener Weg, ändert keine Aufnahme
+    const rasterD = dateien.filter((f) => /\.geojson$/i.test(f.name) || /^wzp_raster.*\.csv$/i.test(f.name));
+    if (rasterD.length) {
+      dateien = dateien.filter((f) => !rasterD.includes(f));
+      const e = await rasterImport(rasterD);
+      if (e.best) bericht.append(el("p", { text: `Fläche und Raster geladen (${e.best.join(", ")}). Ansehen: „Fläche und Raster planen …“.` }));
+      e.fehler.forEach((t) => bericht.append(el("p", { class: "warnung", text: t })));
+    }
     if (!dateien.length) return;
     const fehler = []; let punkteRoh = null, baeumeRoh = null;
     const zusatzRoh = {};                              // struktur, verjuengung, totholz: { name, zeilen }
@@ -7887,6 +8094,7 @@ const MEHRBILD = (() => {
     for (const [b, f] of Object.entries(flaechen)) daten.bestaende[b] = { flaeche_ha: null, hm_m: null, ...f };
     if (sicherung) {                                   // aus einer Sicherung: Formzahlen mitnehmen, Punkte gelten als gesichert
       Object.assign(daten.formzahlen, sicherung.formzahlen);
+      if (sicherung.planung) planungUebernehmen(sicherung.planung.flaechen, sicherung.planung.raster);
       const sig = (daten.sicherung && daten.sicherung.sig) || {};
       for (const q of daten.punkte) if (betroffeneIds.has(q.id)) sig[q.id] = punktSig(q);
       daten.sicherung = { zeit: daten.sicherung ? daten.sicherung.zeit : null, sig };
@@ -10366,7 +10574,7 @@ const MEHRBILD = (() => {
   $("e-bhd-berechnen").addEventListener("change", () => { geraet.bhd_berechnen = $("e-bhd-berechnen").checked; geraetSpeichern(); zeichneGeraet(); });
 
   /* ----- Teilen: QR-Code, Datei, Scanner, Übernehmen ----- */
-  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau"), bestand: $("blatt-bestand"), hin: $("blatt-hin") };
+  const blaetter = { qr: $("blatt-qr"), nehmen: $("blatt-nehmen"), genau: $("blatt-genau"), bestand: $("blatt-bestand"), hin: $("blatt-hin"), raster: $("blatt-raster") };
   function blattZeigen(b) {
     leisteZu(); b.hidden = false; b.classList.add("zu"); schleier.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("zu")));
@@ -10378,6 +10586,7 @@ const MEHRBILD = (() => {
     if (b === blaetter.qr) qrStopp();
     if (b === blaetter.genau) genauHinStopp();
     if (b === blaetter.hin) hinStopp();
+    if (b === blaetter.raster) raGpsStopp();
     if (!blattOffen() && !Object.values(blaetter).some((x) => x !== b && !x.hidden) && !leiste.classList.contains("offen")) schleier.hidden = true;
   }
   document.querySelectorAll("[data-blatt-zu]").forEach((k) => k.addEventListener("click", () => blattVerbergen(k.closest(".blatt"))));
@@ -10388,6 +10597,350 @@ const MEHRBILD = (() => {
     if (!$("scanner").hidden) { ev.preventDefault(); scannerZu(); return; }
     const b = Object.values(blaetter).find((x) => !x.hidden); if (b) { ev.preventDefault(); blattVerbergen(b); }
   });
+
+  /* ----- Fläche und Raster (Feldtest 11.12., JP 14.12.): Fläche in der App umranden oder aus QGIS laden, Raster erzeugen, „Hin“ zu den Punkten.
+     Gespeichert in daten.planung = { flaechen: [{bestand, forstamt, revier, abteilung, raster_m, polys}], raster: [{bestand, punkt, lat, lon, …}] }.
+     polys: [[außen, loch…], …] aus [lon, lat]. Rasterpunkte sind nur Plan: Auswertung und Exporte der Aufnahme bleiben unverändert. ----- */
+  const RA_FELDER = ["forstamt", "revier", "abteilung"];
+  const RA_KACHEL = { luftbild: { url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, max: 19,
+      quelle: "Luftbild: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" },
+    osm: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, quelle: "© OpenStreetMap-Mitwirkende" }, ohne: null };
+  const ra = { bestand: "", z: 16, cx: 0, cy: 0, hg: "luftbild", ecken: [], wahl: null, kacheln: new Map(), watch: null, pos: null, zeiger: new Map(), zug: null, ohneNetz: 0 };
+  function planung() { if (!daten.planung) daten.planung = { flaechen: [], raster: [] }; return daten.planung; }
+  const raFlaeche = (b) => planung().flaechen.find((f) => f.bestand === b) || null;
+  const raPunkte = (b) => planung().raster.filter((r) => r.bestand === b).sort((a, c) => a.punkt - c.punkt);
+  const raErledigt = (r) => daten.punkte.some((p) => p.bestand === r.bestand && p.punkt === r.punkt);
+  // Web-Mercator: Welt in Pixeln bei Zoom z (256-px-Kacheln)
+  const raWelt = (lat, lon, z) => { const n = 256 * 2 ** z, s = Math.sin(lat * Math.PI / 180);
+    return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };
+  const raGeo = (x, y, z) => { const n = 256 * 2 ** z; return { lon: x / n * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI }; };
+  function raZentrieren(lat, lon, z) { ra.z = z; const w = raWelt(lat, lon, z); ra.cx = w.x; ra.cy = w.y; }
+  function raEinpassen(ll, w, h) {        // ll: [[lon, lat]]
+    if (!ll.length) return false;
+    const lo = ll.map((q) => q[0]), la = ll.map((q) => q[1]);
+    const lat = (Math.min(...la) + Math.max(...la)) / 2, lon = (Math.min(...lo) + Math.max(...lo)) / 2;
+    let z = 19;
+    while (z > 3) { const a = raWelt(Math.max(...la), Math.min(...lo), z), b = raWelt(Math.min(...la), Math.max(...lo), z); if (b.x - a.x < w * 0.8 && b.y - a.y < h * 0.8) break; z--; }
+    raZentrieren(lat, lon, z); return true;
+  }
+  function rasterOeffnen(bestand) {
+    const b = bestand || (aktPunkt() && aktPunkt().bestand) || bestandListe()[0] || "";
+    $("ra-bestaende").replaceChildren(...[...new Set([...bestandListe(), ...planung().flaechen.map((f) => f.bestand)])].map((x) => el("option", { value: x })));
+    $("ra-bestand").value = b; ra.wahl = null; ra.ecken = [];
+    raBestandWechsel(true);
+    blattZeigen(blaetter.raster);
+    setTimeout(() => { raAnsichtStart(); raMalen(); }, 260);
+  }
+  function raBestandWechsel(still) {
+    ra.bestand = $("ra-bestand").value.trim(); ra.wahl = null; ra.neu = false;
+    const f = raFlaeche(ra.bestand);
+    ra.ecken = f && f.polys.length === 1 && f.polys[0].length === 1 ? f.polys[0][0].slice(0, -1).map((q) => [...q]) : [];
+    if (f && f.raster_m) $("ra-abstand").value = fmt(f.raster_m, f.raster_m % 1 ? 1 : 0);
+    if (!still) { raAnsichtStart(); raMalen(); }
+    raText();
+  }
+  function raAnsichtStart() {
+    const cv = $("ra-bild"), r = cv.getBoundingClientRect(), f = raFlaeche(ra.bestand);
+    const ll = f ? f.polys.flatMap((p) => p[0]) : ra.ecken.length ? ra.ecken : raPunkte(ra.bestand).map((q) => [q.lon, q.lat]);
+    const pts = daten.punkte.filter((p) => p.bestand === ra.bestand && p.lat != null).map((p) => [p.lon, p.lat]);
+    if (raEinpassen(ll.length ? ll : pts, r.width || 320, r.height || 320)) { if (!ll.length && pts.length === 1) ra.z = 17; return; }
+    const alle = daten.punkte.filter((p) => p.lat != null);
+    if (alle.length) raZentrieren(alle[alle.length - 1].lat, alle[alle.length - 1].lon, 16);
+    else if (ra.pos) raZentrieren(ra.pos.lat, ra.pos.lon, 17);
+    else raZentrieren(51.2, 10.4, 6);                 // Deutschland
+  }
+  function raKachel(z, x, y) {
+    const quelle = RA_KACHEL[ra.hg]; if (!quelle) return null;
+    const n = 2 ** z; x = ((x % n) + n) % n; if (y < 0 || y >= n) return null;
+    const url = quelle.url(z, x, y);
+    let k = ra.kacheln.get(url);
+    if (!k) {
+      if (ra.kacheln.size > 400) ra.kacheln.clear();
+      k = new Image(); k.crossOrigin = "anonymous"; k.decoding = "async";
+      k.onload = () => raMalenBald(); k.onerror = () => { k.kaputt = true; ra.ohneNetz++; raText(); };
+      k.src = url; ra.kacheln.set(url, k);
+    }
+    return k.complete && !k.kaputt && k.naturalWidth ? k : null;
+  }
+  let raBald = 0;
+  function raMalenBald() { if (!raBald) raBald = requestAnimationFrame(() => { raBald = 0; raMalen(); }); }
+  function raMalen() {
+    const cv = $("ra-bild"); if (blaetter.raster.hidden) return;
+    const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
+    const zi = Math.max(0, Math.min(RA_KACHEL[ra.hg] ? RA_KACHEL[ra.hg].max : 19, Math.floor(ra.z))), sk = 2 ** (ra.z - zi);
+    const x0 = ra.cx - w / 2, y0 = ra.cy - h / 2;          // Weltpixel links oben bei ra.z
+    if (RA_KACHEL[ra.hg]) {
+      const g = 256 * sk, ix0 = Math.floor(x0 / g), iy0 = Math.floor(y0 / g), ix1 = Math.floor((x0 + w) / g), iy1 = Math.floor((y0 + h) / g);
+      for (let iy = iy0; iy <= iy1; iy++) for (let ix = ix0; ix <= ix1; ix++) {
+        const k = raKachel(zi, ix, iy), px = ix * g - x0, py = iy * g - y0;
+        if (k) ctx.drawImage(k, px, py, g + 0.5, g + 0.5);
+        else {                                           // gröbere Kachel als Ersatz, solange die feine lädt
+          for (let d = 1; d <= 4 && zi - d >= 0; d++) {
+            const kx = Math.floor(ix / 2 ** d), ky = Math.floor(iy / 2 ** d), u = RA_KACHEL[ra.hg].url(zi - d, kx, ky), kk = ra.kacheln.get(u);
+            if (kk && kk.complete && !kk.kaputt && kk.naturalWidth) { const t = 256 / 2 ** d; ctx.drawImage(kk, (ix - kx * 2 ** d) * t, (iy - ky * 2 ** d) * t, t, t, px, py, g + 0.5, g + 0.5); break; }
+          }
+        }
+      }
+    }
+    const B = (lat, lon) => { const p = raWelt(lat, lon, ra.z); return { x: p.x - x0, y: p.y - y0 }; };
+    const linie = (pts, zu, farbe, fuell) => {
+      if (!pts.length) return; ctx.beginPath(); pts.forEach(([lon, lat], i) => { const q = B(lat, lon); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+      if (zu) ctx.closePath(); if (fuell) { ctx.fillStyle = fuell; ctx.fill("evenodd"); }
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = farbe; ctx.stroke();
+    };
+    // gespeicherte Flächen (alle Bestände, der gewählte kräftig)
+    for (const f of planung().flaechen) {
+      const eigen = f.bestand === ra.bestand;
+      if (eigen && ra.ecken.length && !raFlaecheGleich(f)) continue;    // wird gerade neu umrandet
+      for (const poly of f.polys) { ctx.beginPath(); for (const r of poly) r.forEach(([lon, lat], i) => { const q = B(lat, lon); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+        ctx.fillStyle = eigen ? "rgba(255,212,0,.16)" : "rgba(255,255,255,.08)"; ctx.fill("evenodd");
+        ctx.lineWidth = eigen ? 2.5 : 1.5; ctx.strokeStyle = eigen ? "#ffd400" : "rgba(255,255,255,.8)"; ctx.stroke(); }
+    }
+    if (ra.ecken.length && !(raFlaeche(ra.bestand) && raFlaecheGleich(raFlaeche(ra.bestand)))) {
+      linie(ra.ecken, ra.ecken.length >= 3, "#ff8a00", ra.ecken.length >= 3 ? "rgba(255,138,0,.15)" : null);
+      ra.ecken.forEach(([lon, lat], i) => { const q = B(lat, lon); ctx.beginPath(); ctx.arc(q.x, q.y, i === ra.ecken.length - 1 ? 7 : 5, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ff8a00"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#000"; ctx.stroke(); });
+    }
+    // aufgenommene Punkte des Bestands
+    for (const p of daten.punkte) if (p.bestand === ra.bestand && p.lat != null) {
+      const q = B(p.lat, p.lon); ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 2 * Math.PI); ctx.fillStyle = "#1d2520"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    // Rasterpunkte: offen = weißer Ring, erledigt = grün gefüllt, gewählt = gelb
+    ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    for (const r of raPunkte(ra.bestand)) {
+      const q = B(r.lat, r.lon), fertig = raErledigt(r), gew = ra.wahl && ra.wahl.punkt === r.punkt;
+      ctx.beginPath(); ctx.arc(q.x, q.y, gew ? 10 : 7, 0, 2 * Math.PI);
+      ctx.fillStyle = fertig ? "#2e7d32" : gew ? "#ffd400" : "rgba(20,40,30,.55)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = gew ? "#000" : "#fff"; ctx.stroke();
+      if (ra.z >= 15) { ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.strokeText(String(r.punkt), q.x + 10, q.y - 8); ctx.fillStyle = "#fff"; ctx.fillText(String(r.punkt), q.x + 10, q.y - 8); }
+    }
+    ctx.textBaseline = "alphabetic";
+    if (ra.pos) {                                       // eigener Standort mit Genauigkeit
+      const q = B(ra.pos.lat, ra.pos.lon), m = ra.pos.genau / (40075016.7 * Math.cos(ra.pos.lat * Math.PI / 180) / (256 * 2 ** ra.z));
+      ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(8, m), 0, 2 * Math.PI); ctx.fillStyle = "rgba(30,136,229,.18)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 2 * Math.PI); ctx.fillStyle = "#1e88e5"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+    }
+    // Maßstab
+    const mpp = 40075016.7 * Math.cos(raGeo(ra.cx, ra.cy, ra.z).lat * Math.PI / 180) / (256 * 2 ** ra.z), px = rundeLaenge(mpp * w * 0.3) / mpp;
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(8, 8, px + 24, 34); massstab(ctx, 20 + px, 36, mpp, w, "#17221b");
+    $("ra-quelle").textContent = RA_KACHEL[ra.hg] ? RA_KACHEL[ra.hg].quelle : "";
+  }
+  const raFlaecheGleich = (f) => f.polys.length === 1 && f.polys[0].length === 1 && f.polys[0][0].length - 1 === ra.ecken.length &&
+    ra.ecken.every((q, i) => q[0] === f.polys[0][0][i][0] && q[1] === f.polys[0][0][i][1]);
+  function raText() {
+    const f = raFlaeche(ra.bestand), pk = raPunkte(ra.bestand), off = pk.filter((r) => !raErledigt(r));
+    const t = [];
+    if (!ra.bestand) t.push("Erst einen Bestand eintragen.");
+    else if (ra.ecken.length && !(f && raFlaecheGleich(f))) t.push(`Umranden: ${ra.ecken.length} ${ra.ecken.length === 1 ? "Ecke" : "Ecken"}` +
+      (ra.ecken.length >= 3 ? `, ${fmt(ORT.flaecheHa([[[...ra.ecken, ra.ecken[0]]]]), 2)} ha. „Raster erzeugen“ wenn fertig.` : ". Ecken in die Karte tippen oder „Ecke hier (GPS)“."));
+    else if (f) t.push(`Bestand ${ra.bestand}: ${fmt(ORT.flaecheHa(f.polys), 2)} ha, ${pk.length} Rasterpunkte im ${fmt(f.raster_m, 0)}-m-Raster, ${pk.length - off.length} aufgenommen.` +
+      (off.length ? ` Punkt antippen für „Hin“.` : ""));
+    else t.push("Fläche umranden: Ecken in die Karte tippen (verschieben mit dem Finger, + und − zoomen) oder vor Ort „Ecke hier (GPS)“, dann „Raster erzeugen“.");
+    if (ra.ohneNetz && RA_KACHEL[ra.hg]) t.push("Hintergrund lädt nicht (kein Netz?) – Ecken per GPS gehen trotzdem.");
+    $("ra-text").textContent = t.join(" ");
+    $("ra-zurueck").disabled = !ra.ecken.length || !!(f && raFlaecheGleich(f)); $("ra-erzeugen").disabled = !(ra.ecken.length >= 3 || f);
+    $("ra-loeschen").hidden = !f && !pk.length; $("ra-export").disabled = !planung().flaechen.length && !planung().raster.length;
+    raWahlZeigen();
+  }
+  function raWahlZeigen() {
+    const r = ra.wahl, box = $("ra-wahl");
+    if (!r) { box.replaceChildren(); return; }
+    const fertig = raErledigt(r), knopf = (text, f, haupt) => { const b = el("button", { type: "button", class: haupt ? "haupt" : "", text }); b.addEventListener("click", f); return b; };
+    let weg = "";
+    if (ra.pos) { const v = ORT.lokal(ra.pos.lat, ra.pos.lon, r.lat, r.lon); weg = ` · ${fmt(Math.hypot(v.x, v.y), 0)} m nach ${ORT.himmel((Math.atan2(v.x, v.y) * 180 / Math.PI + 360) % 360)}`; }
+    box.replaceChildren(el("div", { class: "ort-wahl" }, el("strong", { text: `Rasterpunkt ${r.punkt} · ${r.bestand}` }),
+      el("span", { text: (fertig ? " · schon aufgenommen" : " · offen") + weg }),
+      el("div", { class: "knopfzeile" }, knopf(`Hin zu ${r.punkt}`, () => { blattVerbergen(blaetter.raster); setTimeout(() => hinZu({ ...r, plan: true }), 240); }, true),
+        fertig ? knopf("Punkt öffnen", () => { const p = daten.punkte.find((q) => q.bestand === r.bestand && q.punkt === r.punkt); blattVerbergen(blaetter.raster); punktZeigen(p.id); })
+          : knopf("Punkt anlegen", () => raPunktAnlegen(r)))));
+  }
+  function raPunktAnlegen(r) {
+    blattVerbergen(blaetter.raster);
+    setTimeout(() => {
+      neuerPunkt();
+      $("p-bestand").value = r.bestand; $("p-punkt").value = r.punkt;
+      for (const f of RA_FELDER) if (r[f]) $("p-" + f).value = r[f];
+      const vorbild = [...daten.punkte].reverse().find((p) => p.bestand === r.bestand); if (vorbild) vfSetzen(vorbild);
+    }, 240);
+  }
+  function raAblage(b) {                                  // Forstamt, Revier, Abteilung vom letzten Punkt des Bestands
+    const p = [...daten.punkte].reverse().find((q) => q.bestand === b), f = raFlaeche(b), o = {};
+    for (const k of RA_FELDER) o[k] = (f && f[k]) || (p && p[k]) || "";
+    return o;
+  }
+  function raErzeugen() {
+    const b = ra.bestand; if (!b) { melde("Erst einen Bestand eintragen."); $("ra-bestand").focus(); return; }
+    const a = zahlLesen($("ra-abstand").value);
+    if (!(a >= 5 && a <= 1000)) { feldFehler($("ra-abstand"), "5–1000 m"); return; } feldFehler($("ra-abstand"), "");
+    const alt = raFlaeche(b);
+    const polys = ra.ecken.length >= 3 ? [[[...ra.ecken.map((q) => [...q]), [...ra.ecken[0]]]]] : alt ? alt.polys : null;
+    if (!polys) return;
+    const abl = raAblage(b), raster_m = a;
+    const pk = ORT.rasterPunkte(polys, raster_m).map((q) => ({ bestand: b, punkt: q.punkt, lat: q.lat, lon: q.lon, ...abl, raster_m }));
+    const vorher = JSON.stringify(planung());
+    planung().flaechen = planung().flaechen.filter((f) => f.bestand !== b).concat([{ bestand: b, ...abl, raster_m, polys }]);
+    planung().raster = planung().raster.filter((r) => r.bestand !== b).concat(pk);
+    speichern(); ra.wahl = null; ra.neu = false; raText(); raMalen();
+    const schon = daten.punkte.filter((p) => p.bestand === b).length;
+    melde(`${pk.length} Rasterpunkte im ${fmt(raster_m, 0)}-m-Raster.` + (schon ? ` Achtung: Bestand hat schon ${schon} Punkte; gleiche Nummern gelten als aufgenommen.` : ""),
+      "Rückgängig", () => { daten.planung = JSON.parse(vorher); speichern(); raBestandWechsel(); });
+  }
+  /* Austausch: dieselben Dateien wie raster_punkte.py */
+  function rasterDateien() {
+    const pl = planung(); if (!pl.flaechen.length && !pl.raster.length) return [];
+    const zahlT = (v) => v === "" || v == null ? "" : String(v).replace(".", ",");
+    const eig = (x) => ({ bestand: x.bestand, forstamt: x.forstamt || "", revier: x.revier || "", abteilung: x.abteilung || "", raster_m: x.raster_m });
+    const fl = { type: "FeatureCollection", features: pl.flaechen.map((f) => ({ type: "Feature", properties: eig(f),
+      geometry: f.polys.length === 1 ? { type: "Polygon", coordinates: f.polys[0] } : { type: "MultiPolygon", coordinates: f.polys } })) };
+    const rs = [...pl.raster].sort((a, b) => a.bestand.localeCompare(b.bestand, "de") || a.punkt - b.punkt);
+    const rg = { type: "FeatureCollection", features: rs.map((r) => ({ type: "Feature", properties: { bestand: r.bestand, punkt: r.punkt, ...(({ bestand, ...x }) => x)(eig(r)) },
+      geometry: { type: "Point", coordinates: [r.lon, r.lat] } })) };
+    const csv = CSV.schreiben(["bestand", "punkt", "lat", "lon", ...RA_FELDER, "raster_m"],
+      rs.map((r) => ({ bestand: r.bestand, punkt: r.punkt, lat: r.lat.toFixed(7).replace(".", ","), lon: r.lon.toFixed(7).replace(".", ","),
+        forstamt: r.forstamt || "", revier: r.revier || "", abteilung: r.abteilung || "", raster_m: zahlT(r.raster_m) })));
+    return [{ name: "wzp_flaeche.geojson", text: JSON.stringify(fl, null, 1) + "\n" }, { name: "wzp_raster.geojson", text: JSON.stringify(rg, null, 1) + "\n" },
+      { name: "wzp_raster.csv", text: "﻿" + csv }];
+  }
+  /** Übernimmt Flächen und Rasterpunkte (ersetzt je Bestand, andere bleiben) */
+  function planungUebernehmen(flaechen, raster) {
+    const pl = planung(), bf = new Set(flaechen.map((f) => f.bestand)), br = new Set(raster.map((r) => r.bestand));
+    pl.flaechen = pl.flaechen.filter((f) => !bf.has(f.bestand)).concat(flaechen);
+    pl.raster = pl.raster.filter((r) => !br.has(r.bestand)).concat(raster);
+    speichern();
+  }
+  /** Liest wzp_flaeche.geojson, wzp_raster.geojson oder wzp_raster.csv → { flaechen, raster, fehler } */
+  function rasterLesen(name, text) {
+    const flaechen = [], raster = [], fehler = [];
+    const str = (v) => v == null ? "" : String(v).trim(), zahlG = (v) => { const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; };
+    const gutLL = (lon, lat) => lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90;
+    if (/^\s*\{/.test(text)) {
+      let g; try { g = JSON.parse(text); } catch (e) { return { flaechen, raster, fehler: [`${name}: kein lesbares GeoJSON`] }; }
+      const fs = g && g.type === "FeatureCollection" ? g.features : g && g.type === "Feature" ? [g] : null;
+      if (!fs) return { flaechen, raster, fehler: [`${name}: keine FeatureCollection`] };
+      if (g.crs && g.crs.properties && !/4326|CRS84/i.test(String(g.crs.properties.name))) return { flaechen, raster, fehler: [`${name}: bitte in WGS 84 (EPSG:4326) speichern`] };
+      fs.forEach((f, i) => {
+        const pr = f.properties || {}, geo = f.geometry || {}, b = str(pr.bestand), abl = {};
+        for (const k of RA_FELDER) abl[k] = str(pr[k]);
+        const rm = zahlG(pr.raster_m);
+        if (!b) { fehler.push(`${name}, Objekt ${i + 1}: Feld „bestand“ fehlt`); return; }
+        if (geo.type === "Polygon" || geo.type === "MultiPolygon") {
+          const polys = geo.type === "Polygon" ? [geo.coordinates] : geo.coordinates;
+          if (!polys.every((p) => p.every((r) => r.length >= 4 && r.every((q) => gutLL(q[0], q[1]))))) { fehler.push(`${name}, Fläche ${b}: Koordinaten nicht in Grad (WGS 84)?`); return; }
+          flaechen.push({ bestand: b, ...abl, raster_m: rm, polys: polys.map((p) => p.map((r) => r.map((q) => [q[0], q[1]]))) });
+        } else if (geo.type === "Point") {
+          const [lon, lat] = geo.coordinates || [], nr = zahlG(pr.punkt);
+          if (!gutLL(lon, lat) || !(nr >= 1) || nr % 1) { fehler.push(`${name}, Punkt ${i + 1}: Lage oder Nummer fehlt`); return; }
+          raster.push({ bestand: b, punkt: nr, lat, lon, ...abl, raster_m: rm });
+        }
+      });
+    } else {
+      const { kopf, zeilen } = CSV.lesen(text);
+      if (!["bestand", "punkt", "lat", "lon"].every((k) => kopf.includes(k))) return { flaechen, raster, fehler: [`${name}: Spalten bestand;punkt;lat;lon fehlen`] };
+      zeilen.forEach((z, i) => {
+        const lat = zahlG(z.lat), lon = zahlG(z.lon), nr = zahlG(z.punkt), b = str(z.bestand);
+        if (!b || !(nr >= 1) || nr % 1 || lat == null || lon == null || !gutLL(lon, lat)) { fehler.push(`${name}, Zeile ${i + 2}: bestand, punkt, lat oder lon fehlt`); return; }
+        const abl = {}; for (const k of RA_FELDER) abl[k] = str(z[k]);
+        raster.push({ bestand: b, punkt: nr, lat, lon, ...abl, raster_m: zahlG(z.raster_m) });
+      });
+    }
+    return { flaechen, raster, fehler };
+  }
+  async function rasterImport(dateien) {
+    const fl = [], rs = [], fehler = [];
+    for (const f of dateien) { const e = rasterLesen(f.name, await f.text()); fl.push(...e.flaechen); rs.push(...e.raster); fehler.push(...e.fehler); }
+    // dieselben Rasterpunkte aus .geojson und .csv nur einmal
+    const seen = new Set(), rs1 = rs.filter((r) => { const k = r.bestand + "|" + r.punkt; if (seen.has(k)) return false; seen.add(k); return true; });
+    if (!fl.length && !rs1.length) { melde(fehler[0] || "Keine Fläche und keine Rasterpunkte gefunden."); return { fehler }; }
+    // Fläche ohne Rasterpunkte: Raster hier rechnen (gleiche Regel wie das Skript)
+    for (const f of fl) if (f.raster_m > 0 && !rs1.some((r) => r.bestand === f.bestand))
+      ORT.rasterPunkte(f.polys, f.raster_m).forEach((q) => rs1.push({ bestand: f.bestand, punkt: q.punkt, lat: q.lat, lon: q.lon, forstamt: f.forstamt, revier: f.revier, abteilung: f.abteilung, raster_m: f.raster_m }));
+    const vorher = JSON.stringify(planung());
+    planungUebernehmen(fl, rs1);
+    const best = [...new Set([...fl, ...rs1].map((x) => x.bestand))];
+    melde(`Geladen: ${fl.length} ${fl.length === 1 ? "Fläche" : "Flächen"}, ${rs1.length} Rasterpunkte (${best.join(", ")}).` + (fehler.length ? ` ${fehler.length} Hinweise: ${fehler[0]}` : ""),
+      "Rückgängig", () => { daten.planung = JSON.parse(vorher); speichern(); if (!blaetter.raster.hidden) raBestandWechsel(); });
+    return { best, fehler };
+  }
+  // GPS nur, solange das Blatt offen ist und nach Wunsch (◎ oder „Ecke hier“)
+  function raGpsStart() {
+    if (ra.watch != null || !navigator.geolocation) return;
+    ra.watch = navigator.geolocation.watchPosition((pos) => { ra.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy, t: Date.now() }; raMalenBald(); raWahlZeigen(); },
+      (e) => { $("ra-text").textContent = e.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+  }
+  function raGpsStopp() { if (ra.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(ra.watch); ra.watch = null; }
+  // Bedienung
+  $("x-raster").addEventListener("click", () => rasterOeffnen(null));
+  $("ra-bestand").addEventListener("change", () => raBestandWechsel());
+  document.querySelectorAll('#ra-hg input').forEach((i) => i.addEventListener("change", () => { ra.hg = i.value; ra.ohneNetz = 0; raText(); raMalen(); }));
+  const raZoom = (dz, fx, fy) => {
+    const cv = $("ra-bild"), r = cv.getBoundingClientRect(), mx = fx ?? r.width / 2, my = fy ?? r.height / 2;
+    const z = Math.max(3, Math.min(20, ra.z + dz)), f = 2 ** (z - ra.z);
+    const wx = ra.cx - r.width / 2 + mx, wy = ra.cy - r.height / 2 + my;          // Punkt unter dem Finger bleibt stehen
+    ra.cx = wx * f - mx + r.width / 2; ra.cy = wy * f - my + r.height / 2; ra.z = z; raMalen();
+  };
+  $("ra-plus").addEventListener("click", () => raZoom(1)); $("ra-minus").addEventListener("click", () => raZoom(-1));
+  $("ra-ich").addEventListener("click", () => {
+    raGpsStart();
+    if (ra.pos) { raZentrieren(ra.pos.lat, ra.pos.lon, Math.max(ra.z, 17)); raMalen(); }
+    else { melde("Warte auf GPS …"); const t = setInterval(() => { if (ra.pos) { clearInterval(t); raZentrieren(ra.pos.lat, ra.pos.lon, Math.max(ra.z, 17)); raMalen(); } }, 500); setTimeout(() => clearInterval(t), 30000); }
+  });
+  $("ra-ecke-gps").addEventListener("click", () => {
+    raGpsStart();
+    if (!ra.pos || Date.now() - ra.pos.t > 5000) { melde("Warte auf GPS … dann noch einmal „Ecke hier“."); return; }
+    if (ra.ecken.length && raFlaeche(ra.bestand) && raFlaecheGleich(raFlaeche(ra.bestand))) ra.ecken = [];
+    ra.ecken.push([r7(ra.pos.lon), r7(ra.pos.lat)]); raZentrieren(ra.pos.lat, ra.pos.lon, Math.max(ra.z, 17));
+    melde(`Ecke ${ra.ecken.length} gesetzt (GPS ± ${fmt(ra.pos.genau, 0)} m).`); raText(); raMalen();
+  });
+  $("ra-zurueck").addEventListener("click", () => { ra.ecken.pop(); raText(); raMalen(); });
+  $("ra-neu").addEventListener("click", () => { ra.ecken = []; ra.wahl = null; raText(); raMalen(); melde("Neue Fläche: Ecken antippen. Erst „Raster erzeugen“ ersetzt die alte."); ra.neu = true; });
+  $("ra-erzeugen").addEventListener("click", raErzeugen);
+  $("ra-export").addEventListener("click", () => {
+    const f = rasterDateien(); if (!f.length) return;
+    const name = `wzp_raster_${heute()}.zip`; blobLaden(name, zipBauen(f)); melde(`${name} gespeichert (Ordner „Downloads“).`);
+  });
+  $("ra-import").addEventListener("change", async (ev) => {
+    const d = [...ev.target.files]; ev.target.value = ""; if (!d.length) return;
+    const e = await rasterImport(d);
+    if (e.best && e.best.length) { $("ra-bestand").value = e.best.includes(ra.bestand) ? ra.bestand : e.best[0]; raBestandWechsel(); }
+  });
+  $("ra-loeschen").addEventListener("click", () => {
+    const b = ra.bestand, vorher = JSON.stringify(planung());
+    planung().flaechen = planung().flaechen.filter((f) => f.bestand !== b); planung().raster = planung().raster.filter((r) => r.bestand !== b);
+    speichern(); ra.ecken = []; ra.wahl = null; raText(); raMalen();
+    melde(`Fläche und Raster von ${b} gelöscht. Aufgenommene Punkte bleiben.`, "Rückgängig", () => { daten.planung = JSON.parse(vorher); speichern(); raBestandWechsel(); });
+  });
+  // Karte: ziehen = verschieben, zwei Finger = zoomen, tippen = Punkt wählen oder Ecke setzen
+  const raCv = $("ra-bild");
+  raCv.addEventListener("pointerdown", (ev) => { raCv.setPointerCapture(ev.pointerId); ra.zeiger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
+    ra.zug = ra.zeiger.size === 1 ? { moved: false } : { moved: true, d0: raAbstand(), z0: ra.z }; });
+  const raAbstand = () => { const [a, b] = [...ra.zeiger.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+  raCv.addEventListener("pointermove", (ev) => {
+    const q = ra.zeiger.get(ev.pointerId); if (!q || !ra.zug) return;
+    const dx = ev.clientX - q.x, dy = ev.clientY - q.y; q.x = ev.clientX; q.y = ev.clientY;
+    if (ra.zeiger.size >= 2) { const d = raAbstand(); if (ra.zug.d0 > 0 && d > 0) { const r = raCv.getBoundingClientRect(), [a, b] = [...ra.zeiger.values()];
+      raZoom(ra.zug.z0 + Math.log2(d / ra.zug.d0) - ra.z, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); } return; }
+    if (!ra.zug.moved && Math.hypot(ev.clientX - q.x0, ev.clientY - q.y0) < 8) return;
+    ra.zug.moved = true; ra.cx -= dx; ra.cy -= dy; raMalenBald();
+  });
+  const raLos = (ev) => {
+    const q = ra.zeiger.get(ev.pointerId); ra.zeiger.delete(ev.pointerId);
+    if (!q || !ra.zug) return;
+    if (!ra.zug.moved && ev.type === "pointerup") raTippen(ev.clientX, ev.clientY);
+    if (!ra.zeiger.size) ra.zug = null;
+  };
+  raCv.addEventListener("pointerup", raLos); raCv.addEventListener("pointercancel", raLos);
+  raCv.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = raCv.getBoundingClientRect(); raZoom(ev.deltaY < 0 ? 0.5 : -0.5, ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+  function raTippen(cx, cy) {
+    const r = raCv.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, x0 = ra.cx - r.width / 2, y0 = ra.cy - r.height / 2;
+    let best = null, bd = 26;
+    for (const p of raPunkte(ra.bestand)) { const w = raWelt(p.lat, p.lon, ra.z), d = Math.hypot(w.x - x0 - x, w.y - y0 - y); if (d < bd) { bd = d; best = p; } }
+    const f = raFlaeche(ra.bestand), umranden = !f || ra.neu || (ra.ecken.length && !raFlaecheGleich(f));
+    if (best && !(umranden && ra.ecken.length)) { ra.wahl = best; raGpsStart(); raText(); raMalen(); return; }
+    if (!umranden) { ra.wahl = null; raText(); raMalen(); return; }
+    if (!ra.bestand) { melde("Erst einen Bestand eintragen."); return; }
+    const g = raGeo(x0 + x, y0 + y, ra.z);
+    ra.ecken.push([r7(g.lon), r7(g.lat)]); ra.wahl = null; raText(); raMalen();
+  }
+  new ResizeObserver(() => { if (!blaetter.raster.hidden) raMalen(); }).observe(raCv);
 
   // Auswahl, was geteilt wird
   $("t-name").value = geraet.name || "";
