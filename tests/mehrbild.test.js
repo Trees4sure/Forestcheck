@@ -302,7 +302,7 @@ test("Service Worker lädt alle Dateien, löscht ausschließlich ältere eigene 
   }
 });
 test("App, Startdatei, Handbuch und Manifest tragen 1.33.11_FC, der Testspeicher ist getrennt",()=>{
-  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.33\.10_FC/);
+  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.33\.11_FC/);
   const m=JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url,"./wzp.html");assert.equal(m.scope,"./");assert.equal(m.display,"standalone");
   for(const i of m.icons) {
@@ -349,7 +349,7 @@ test("Realer Baumexport und Sicherung mit Rundlauf, einschließlich kleiner Stre
   ].join("\n");
   const e=new Function(...Object.keys(stub),exportCode)(...Object.values(stub));
   const sicherung=e.sicherungText(e.sicherungStand());
-  assert.match(JSON.parse(sicherung).app,/1\.33\.10_FC$/);
+  assert.match(JSON.parse(sicherung).app,/1\.33\.11_FC$/);
   for (const z of [CSV.lesen(e.csvBaeume()).zeilen[0], e.sicherungLesen(sicherung).baeume[0]]) {
     assert.equal(z.bhd_cm,"37,5"); assert.equal(z.bhd_quelle,"kluppe");
     assert.equal(z.mb_einzel_cm,z.mb_bhd_cm);
