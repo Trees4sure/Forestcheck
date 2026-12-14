@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.11_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.11_FC">
-<title>Handbuch – ForestCheck · 1.33.11</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.33.12_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.12_FC">
+<title>Handbuch – ForestCheck · 1.33.12</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.33.11</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.33.12</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.11</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.12</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -165,7 +165,8 @@
     <li>Mit dem Handy: <a href="#relaskop">Kamera-Relaskop</a>. Ohne Kamera: unter „Baum eintragen“ die Knöpfe „Zählt (1)“ und „Grenzbaum (½)“.</li>
   </ol>
   <p>Der Zählfaktor k legt den Visierwinkel fest. Jeder gezählte Baum steht für <strong>k m²/ha</strong> Grundfläche, ein Grenzbaum für die Hälfte.
-    <span class="formel">G = k × Zählung</span>. Am Hang rechnet die App <span class="formel">K = k / cos(Hang)</span>.</p>
+    <span class="formel">G = k × Zählung</span>. Am Hang rechnet die App <span class="formel">K = k / cos(Hang)</span>.
+    Grenzbäume mit gemessenem waagerechtem Abstand prüft sie dann gegen <span class="formel">R = 50 · d / √K</span>: Dieser Kreis ist so groß wie die waagerechte Projektion des Grenzkreises am Hang (π R² cos α), so wird der Baum nicht doppelt korrigiert.</p>
   <div class="tabelle"><table>
     <caption>Visierwinkel und Grenzkreis je Zählfaktor</caption>
     <thead><tr><th class="zahl">k (m²/ha)</th><th class="zahl">Winkel</th><th>Grenzkreis</th><th>Ein gezählter Baum mit BHD 30 cm steht für</th></tr></thead>
@@ -405,6 +406,7 @@
     <li><strong>Linie</strong> (liegendes Totholz, <a href="#lit-vanwagner">Van Wagner 1968</a>): 3 Linien je 7,3 m bei 30°, 150°, 270°, ab 7 cm
       (<a href="#lit-schirrmacher">Schirrmacher &amp; Clerc 2023</a>); Durchmesser an der Kreuzung. <span class="formel">V = π² · Σd² / (8 · L)</span> in m³/ha.</li>
   </ul>
+  <p>Die Linie erfasst kein stehendes Totholz. Nutzen Punkte eines Bestands Kreis und Linie gemischt, zeigt die Auswertung beide Verfahren getrennt und kein gemeinsames Mittel.</p>
 </section>
 
 <section class="kapitel" id="baum">

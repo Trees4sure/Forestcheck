@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.11_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.11_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.12_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.12_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1116,7 +1116,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.11_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.12_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1153,8 +1153,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.11_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.11</small>
+      <img src="icons/logo-256.png?v=1.33.12_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.12</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1285,7 +1285,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.11</span>
+            <span id="fc-build">Version 1.33.12</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2234,7 +2234,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.11_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.12_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -2680,6 +2680,12 @@ const WZP = (function () {
   /** Grundfläche eines Baums in m²: g = π/4 · d²  (d in m) */
   function grundflaeche(bhdCm) { const d = bhdCm / 100; return Math.PI / 4 * d * d; }
 
+  /** Grenzkreis für eine Entscheidung mit waagerechtem Abstand am Punkt (1.33.12, F6): Radius zum wirksamen Zählfaktor K.
+      Am Hang ist die waagerechte Projektion des Grenzkreises eine Ellipse mit der Fläche π R² cos α; der Kreis mit
+      R = 50 · d / √K (K = k / cos α) hat dieselbe Fläche. So wird ein waagerecht entschiedener Baum nicht ein zweites Mal
+      mit 1 / cos α korrigiert. Ohne Hangkorrektur der App (eben oder Gerät korrigiert) gilt K = k. */
+  function grenzRadiusPunkt(bhdCm, punkt) { return grenzkreisRadius(bhdCm, wirksamerZaehlfaktor(punkt)); }
+
   /** Wirksamer Zählfaktor: am Hang k / cos(Neigung), außer das Gerät korrigiert selbst. */
   function wirksamerZaehlfaktor(punkt) {
     const hang = punkt.hang_grad;
@@ -2810,7 +2816,8 @@ const WZP = (function () {
         w = !zaehlt ? 0 : n == null || b.bhd_cm == null ? null : n * grundflaeche(b.bhd_cm);
       }
       const v = w === 0 ? 0 : (w != null && hq.h != null ? w * hq.h * formzahl(b.baumart) : null);   // m³/ha
-      return { baum: b, w, n, h: hq.h, hQuelle: hq.quelle, v, kreis, zaehlt };
+      // F2: Baum außerhalb der Probe mit gemessener Höhe – zählt nicht, geht nur mit der Höhe in Höhenkurve und Tarif-hm ein
+      return { baum: b, w, n, h: hq.h, hQuelle: hq.quelle, v, kreis, zaehlt, nurHoehe: !zaehlt && b.hoehe_m != null };
     });
     const zaehlen = zeilen.filter((z) => z.w !== 0 || vf === "wzp");
     const fehltG = zeilen.some((z) => z.w == null) || (vf === "sechs" && !sechs);
@@ -2975,13 +2982,20 @@ const WZP = (function () {
     const thP = mit("totholz").map((p) => ({ p, e: totholzAuswerten(p.totholz, (totholz || []).filter((t) => t.punktId === p.id)) })).filter((x) => x.e);
     const thZ = { 1: 0, 2: 0, 3: 0, 4: 0 }, thZs = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const { e } of thP) for (const z of [1, 2, 3, 4]) { thZ[z] += e.jeZersetzung[z] / thP.length; thZs[z] += e.jeZersetzungStehend[z] / thP.length; }
-    const thArt = [...new Set(thP.map((x) => (x.p.totholz && x.p.totholz.art) || "kreis"))];
+    const thArtVon = (x) => (x.p.totholz && x.p.totholz.art === "linie" ? "linie" : "kreis");
+    const thArt = [...new Set(thP.map(thArtVon))].sort();
+    // F3 (1.33.12): Kreis erfasst stehend und liegend, Linie nur liegend. Gemischt wird je Verfahren berichtet, ohne Gesamtmittel.
+    const thJe = thArt.map((art) => { const q = thP.filter((x) => thArtVon(x) === art);
+      return { art, n: q.length, st: statistik(q.map((x) => x.e.V)), liegend: mittel(q.map((x) => x.e.liegend)), stehend: art === "linie" ? null : mittel(q.map((x) => x.e.stehend)) }; });
+    const thGemischt = thArt.length > 1;
     return {
       struktur: st.length ? { n: st.length, M: mw("M"), T: mw("T"), W: mw("W") } : null,
       verjuengung: vjP.length ? { n: vjP.length, st: statistik(vjP.map((x) => x.e.proHa)), proHa: vjHa, jeArt: vjArt, jeGroesse: vjGr,
         terminalProzent: vjHa > 0 ? 100 * vjVerb / vjHa : null } : null,
-      totholz: thP.length ? { n: thP.length, st: statistik(thP.map((x) => x.e.V)), liegend: mittel(thP.map((x) => x.e.liegend)),
-        stehend: mittel(thP.map((x) => x.e.stehend)), jeZersetzung: thZ, jeZersetzungStehend: thZs, arten: thArt } : null,
+      totholz: thP.length ? (thGemischt
+        ? { n: thP.length, st: null, liegend: null, stehend: null, jeZersetzung: null, jeZersetzungStehend: null, arten: thArt, jeVerfahren: thJe, gemischt: true }
+        : { n: thP.length, st: statistik(thP.map((x) => x.e.V)), liegend: mittel(thP.map((x) => x.e.liegend)),
+          stehend: thArt[0] === "linie" ? null : mittel(thP.map((x) => x.e.stehend)), jeZersetzung: thZ, jeZersetzungStehend: thZs, arten: thArt, jeVerfahren: thJe, gemischt: false }) : null,
     };
   }
 
@@ -3210,7 +3224,9 @@ const WZP = (function () {
       add("totholz", "", "punkte_anzahl", t.n); add("totholz", "", "V_ha", t.st ? t.st.mittel : null);
       add("totholz", "", "V_ha_ki_unten", t.st ? t.st.ki_unten : null); add("totholz", "", "V_ha_ki_oben", t.st ? t.st.ki_oben : null);
       add("totholz", "", "liegend_V_ha", t.liegend); add("totholz", "", "stehend_V_ha", t.stehend);
-      for (const z of [1, 2, 3, 4]) add("totholz", "zersetzung_" + z, "V_ha", t.jeZersetzung[z]);
+      for (const z of [1, 2, 3, 4]) add("totholz", "zersetzung_" + z, "V_ha", t.jeZersetzung ? t.jeZersetzung[z] : null);
+      for (const v of t.jeVerfahren || []) { add("totholz_verfahren", v.art, "punkte_anzahl", v.n); add("totholz_verfahren", v.art, "V_ha", v.st ? v.st.mittel : null);
+        add("totholz_verfahren", v.art, "liegend_V_ha", v.liegend); add("totholz_verfahren", v.art, "stehend_V_ha", v.stehend); }
     }
     return z;
   }
@@ -3256,7 +3272,7 @@ const WZP = (function () {
   return {
     zaehlfaktorAusPlaettchen, kantenBilanz,
     ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, baumFm, bdatArt, bdatFormzahl, bdatRinde, bdatStartformzahl, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
-    wirksamerZaehlfaktor, tQuantil975, noetigePunkte, hoehenkurveAnpassen, hoeheAusKurve, hoehenkurven,
+    wirksamerZaehlfaktor, grenzRadiusPunkt, tQuantil975, noetigePunkte, hoehenkurveAnpassen, hoeheAusKurve, hoehenkurven,
     hoeheFuer, punktAuswerten, punktAufgenommen, statistik, bestandAuswerten, ergebnisZeilen, zaehlfaktorVorschlag,
     verfahren, kreisFaktor, kreisIndex, sechsRadius, nBaeume, kreiseText, kreiseLesen, strukturWerte, STANDARDWINKEL, VJ_GROESSEN, VERBISS, VJ_MIN_1M,
     verjuengungAuswerten, oberhoehe, OBERHOEHE_N, BAUM_MERKMALE, KRONENBRUCH, GUETE, AUSZEICHNEN, merkmaleAuswerten, TOTHOLZ_TYPEN, TOTHOLZ_GRUPPEN, ZERSETZUNG, totholzVolumen, totholzAuswerten, zusatzAuswerten,
@@ -4513,7 +4529,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.11_FC";
+  const VERSIONSNUMMER = "1.33.12_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5194,7 +5210,7 @@ const MEHRBILD = (() => {
   /** Wo ein Baum ohne gemessenen Abstand im Baumplot steht: WZP am Grenzkreis (BHD, k), Probekreis am Rand seines Kreises, sonst unbekannt */
   function grenzAbstand(p, b) {
     const vf = WZP.verfahren(p);
-    if (vf === "wzp") return b.bhd_cm != null ? WZP.grenzkreisRadius(b.bhd_cm, p.k) : null;
+    if (vf === "wzp") return b.bhd_cm != null ? WZP.grenzRadiusPunkt(b.bhd_cm, p) : null;
     if (vf === "kreis") { const i = WZP.kreisIndex(p.kreise, b.bhd_cm); return i != null ? p.kreise[i].r : null; }
     return null;
   }
@@ -5234,7 +5250,7 @@ const MEHRBILD = (() => {
         aus.classList.remove("nein");aus.textContent="Am Spalt entscheiden oder Rindenabstand (horizontal) und BHD eingeben.";
         return null;
       }
-      const m=r+d/200,g=WZP.grenzkreisRadius(d,p.k),edge=Math.abs(m-g)<.005;
+      const m=r+d/200,g=WZP.grenzRadiusPunkt(d,p),edge=Math.abs(m-g)<.005;
       aus.classList.toggle("nein",m>g&&!edge);
       aus.replaceChildren(el("strong",{text:edge?"Grenze prüfen":m<=g?"✓ Baum zählt":"Außerhalb"}),document.createTextNode(" "),
         el("span",{text:"Achse "+fmt(m,2)+" m · Grenze "+fmt(g,2)+" m"}));
@@ -6098,7 +6114,7 @@ const MEHRBILD = (() => {
         el("span", { class: "nr", text: String(b.nr) }),
         el("div", { class: "info" },
           el("strong", {}, el("span", { class: "marke" + (marke.gold ? " gold" : ""), text: marke.t, title: marke.titel }), b.baumart + " ", el("span", { class: "art-name", text: name })),
-          el("span", { text: teile.join(" · ") + (b.richtung_grad != null && vf !== "wzp" ? ` · ${fmt(b.richtung_grad, 0)}°` : "") + (marke.titel && vf !== "wzp" && !z.zaehlt ? " · " + marke.titel : "") }),
+          el("span", { text: teile.join(" · ") + (b.richtung_grad != null && vf !== "wzp" ? ` · ${fmt(b.richtung_grad, 0)}°` : "") + (marke.titel && vf !== "wzp" && !z.zaehlt ? " · " + marke.titel : "") + (z.nurHoehe ? " · nur Höhe (Höhenkurve)" : "") }),
           fmText ? el("span", { class: "fm-text", text: fmText }) : null, merkText(b) ? el("span", { class: "merk-text", text: merkText(b) }) : null),
         vf === "wzp" && b.zaehlung === 0.5 && b.abstand_h_m == null ? el("button", { type: "button", class: "pruef", "data-aktion": "baum-grenz", "data-id": b.id,
           "aria-label": `Grenzbaum ${b.nr} mit dem Maßband prüfen`, text: "prüfen" }) : null,
@@ -6130,7 +6146,10 @@ const MEHRBILD = (() => {
     if (ohneH.length) t.push(`keine Höhe für ${ohneH.join(", ")}`);
     const halb = WZP.verfahren(p) === "wzp" ? eigene.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length : 0;
     if (halb) t.push(`${halb} ${halb === 1 ? "Grenzbaum" : "Grenzbäume"} ungeprüft`);
-    if (WZP.verfahren(p) === "sechs") { const n = WZP.nBaeume(p), m = eigene.filter((b) => b.abstand_h_m != null).length; if (m < n) t.push(`noch ${n - m} ${n - m === 1 ? "Baum" : "Bäume"} mit Abstand`); }
+    if (WZP.verfahren(p) === "sechs") { const n = WZP.nBaeume(p), m = eigene.filter((b) => b.abstand_h_m != null).length; if (m < n) t.push(`noch ${n - m} ${n - m === 1 ? "Baum" : "Bäume"} mit Abstand`);
+      const o = eigene.length - m; if (m >= n && o) t.push(`${o} ${o === 1 ? "Baum" : "Bäume"} ohne Abstand – ${o === 1 ? "könnte" : "könnten"} näher stehen als der ${n}. (Abstand nachtragen)`); }
+    if (WZP.verfahren(p) === "kreis") { const o = eigene.filter((b) => b.abstand_h_m == null && WZP.kreisIndex(p.kreise, b.bhd_cm) != null).length;
+      if (o) t.push(`${o} ${o === 1 ? "Baum" : "Bäume"} ohne Abstand als innerhalb gezählt – bei Bäumen nahe am Rand Abstand messen`); }
     if (p.rundum != null && p.rundum < 100) t.push(`Rundblick ${p.rundum} %`);
     // Plausibilität: Höhe zu BHD (h/d in m/m) außerhalb 25–150 → Messung prüfen (z. B. ARCore-Abstand falsch)
     const hd = eigene.filter((b) => b.hoehe_m != null && b.bhd_cm > 0).map((b) => ({ b, hd: b.hoehe_m / (b.bhd_cm / 100) })).filter((x) => x.hd < 25 || x.hd > 150);
@@ -6183,7 +6202,7 @@ const MEHRBILD = (() => {
     if (ohneBhd) gr.push(`BHD fehlt bei ${ohneBhd}`);
     const halb = vf === "wzp" ? bb.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length : 0;
     if (halb) gr.push(`${halb} ${halb === 1 ? "Grenzbaum" : "Grenzbäume"} ungeprüft`);
-    if (vf === "sechs") { const n = WZP.nBaeume(p), m = bb.filter((b) => b.abstand_h_m != null).length; if (m < n) gr.push(`noch ${n - m} mit Abstand`); }
+    if (vf === "sechs") { const n = WZP.nBaeume(p), m = bb.filter((b) => b.abstand_h_m != null).length; if (m < n) gr.push(`noch ${n - m} mit Abstand`); else if (bb.length > m) gr.push(`${bb.length - m} ohne Abstand`); }
     if (p.rundum != null && p.rundum < 100) gr.push(`Rundblick ${p.rundum} %`);
     return gr.length ? { s: "offen", t: gr.join(" · "), bhd: ohneBhd } : { s: "fertig", t: "", bhd: 0 };
   }
@@ -6836,6 +6855,8 @@ const MEHRBILD = (() => {
 
     if (e.ohneAufnahme.length) ziel.append(el("p", { class: "warnung", text: `${e.ohneAufnahme.length === 1 ? "Punkt" : "Punkte"} ${e.ohneAufnahme.join(", ")} ohne Baum ${e.ohneAufnahme.length === 1 ? "zählt" : "zählen"} nicht mit (noch nicht aufgenommen). Steht dort wirklich kein Baum, am Punkt „Als Nullaufnahme markieren“ – dann zählt er mit G = 0.` }));
     if (e.punkteAnzahl < 2) ziel.append(el("p", { class: "warnung", text: "Für Streuung und Vertrauensbereich sind mindestens 2 Punkte nötig." }));
+    const nurH = e.punkte.flatMap((x) => x.zeilen).filter((z) => z.nurHoehe).length;
+    if (nurH) ziel.append(el("p", { class: "hinweis", text: `${nurH} ${nurH === 1 ? "Baum" : "Bäume"} außerhalb der Probe mit Höhe („nur Höhe“): ${nurH === 1 ? "zählt" : "zählen"} nicht für G, N und V, ${nurH === 1 ? "geht" : "gehen"} aber in die Höhenkurve und die Tarif-Mittelhöhe ein.` }));
     if (e.unvollstaendigN) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigN} Punkt(en) fehlt bei mindestens einem Baum der BHD – Stammzahl, dg und Durchmesserverteilung des Bestands bleiben leer.` }));
     if (e.unvollstaendigV) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigV} Punkt(en) fehlt eine Höhe, für die kein gültiger Schätzwert vorliegt. Bitte BHD und Höhenpaare prüfen. Volumen und Hg bleiben dort leer.` }));
 
@@ -6964,11 +6985,15 @@ const MEHRBILD = (() => {
     }
     if (z.totholz) {
       const t = z.totholz, V = t.st ? t.st.mittel : null;
-      const zs = [1, 2, 3, 4].map((k) => `Z${k} ${V > 0 ? fmt(100 * t.jeZersetzung[k] / V, 0) : "–"} %`).join(" · ");
+      const zs = t.jeZersetzung ? [1, 2, 3, 4].map((k) => `Z${k} ${V > 0 ? fmt(100 * t.jeZersetzung[k] / V, 0) : "–"} %`).join(" · ") : "";
+      const vfName = (a) => (a === "linie" ? "Linie (nur liegend)" : "Kreis");
       out.push(el("div", { class: "karte" }, el("h3", { text: `Totholz · ${t.n} ${t.n === 1 ? "Punkt" : "Punkte"}` }),
-        el("div", { class: "kacheln" }, kachel("Totholz", V == null ? "–" : fmt(V, 1), "m³/ha", t.st && t.st.se != null ? kiText(t.st, 1) + " (95 %)" : ""),
-          kachel("davon stehend", fmt(t.stehend, 1), "m³/ha", `liegend ${fmt(t.liegend, 1)}`)),
-        el("p", { class: "hinweis", text: "Zersetzung (Anteil am Volumen): " + zs + ". Kreis: BWI 3, Aufnahmeanweisung 5.9; Linie: Van Wagner 1968." })));
+        t.gemischt
+          ? el("div", { class: "kacheln" }, ...t.jeVerfahren.map((v) => kachel(`${vfName(v.art)} · ${v.n} P.`, v.st ? fmt(v.st.mittel, 1) : "–", "m³/ha",
+              v.art === "linie" ? (v.st && v.st.se != null ? kiText(v.st, 1) + " (95 %)" : "") : `stehend ${fmt(v.stehend, 1)} · liegend ${fmt(v.liegend, 1)}`)))
+          : el("div", { class: "kacheln" }, kachel(t.arten[0] === "linie" ? "Totholz liegend (Linie)" : "Totholz", V == null ? "–" : fmt(V, 1), "m³/ha", t.st && t.st.se != null ? kiText(t.st, 1) + " (95 %)" : ""),
+            t.arten[0] === "linie" ? null : kachel("davon stehend", fmt(t.stehend, 1), "m³/ha", `liegend ${fmt(t.liegend, 1)}`)),
+        el("p", { class: "hinweis", text: (t.gemischt ? "Kreis und Linie getrennt: die Linie erfasst kein stehendes Totholz, ein gemeinsames Mittel wäre zu niedrig. " : "Zersetzung (Anteil am Volumen): " + zs + ". ") + "Kreis: BWI 3, Aufnahmeanweisung 5.9; Linie: Van Wagner 1968." })));
     }
     return out;
   }
@@ -7352,15 +7377,21 @@ const MEHRBILD = (() => {
     }
     if (z.totholz) {
       const t = z.totholz, V = t.st ? t.st.mittel : null;
-      const bild = heftSaeulen([1, 2, 3, 4].map((k) => ({ name: "Z" + k, teile: [{ wert: t.jeZersetzung[k] - t.jeZersetzungStehend[k], farbe: "#8b5a2b" }, { wert: t.jeZersetzungStehend[k], farbe: "#c9a27a" }] })), "m³/ha nach Zersetzungsgrad", 400);
       const art = t.arten.length === 1 ? (t.arten[0] === "linie" ? "Linie" : "Kreis 5 m") : "Kreis und Linie";
+      if (t.gemischt) inhalt.push(el("h2", { text: `Totholz (${t.n} Punkte, Kreis und Linie getrennt)` }),
+        heftTabelle(["Verfahren", "Punkte", "V m³/ha", "± 95 %", "liegend", "stehend"], t.jeVerfahren.map((v) => [v.art === "linie" ? "Linie" : "Kreis 5 m", String(v.n),
+          v.st ? fmt(v.st.mittel, 1) : "–", ki(v.st, 1), fmt(v.liegend, 1), v.stehend == null ? "nicht erfasst" : fmt(v.stehend, 1)]), [1, 2, 3, 4, 5]),
+        el("p", { class: "heft-fuss", text: "Die Linie erfasst kein stehendes Totholz, deshalb kein gemeinsames Mittel. Kreis: BWI 3, Aufnahmeanweisung 5.9 · Linie: V = π² Σd² / (8 L), Van Wagner 1968." }));
+      else {
+      const bild = heftSaeulen([1, 2, 3, 4].map((k) => ({ name: "Z" + k, teile: [{ wert: t.jeZersetzung[k] - t.jeZersetzungStehend[k], farbe: "#8b5a2b" }, { wert: t.jeZersetzungStehend[k], farbe: "#c9a27a" }] })), "m³/ha nach Zersetzungsgrad", 400);
       inhalt.push(el("h2", { text: `Totholz (${t.n} ${t.n === 1 ? "Punkt" : "Punkte"}, ${art})` }),
         el("div", { class: "heft-zwei" }, alsBild(bild, "Totholz nach Zersetzungsgrad"),
           el("div", {}, el("div", { class: "heft-werte" }, el("span", {}, "Totholz gesamt", el("b", { text: V == null ? "–" : fmt(V, 1) + " m³/ha" }), t.st && t.st.se != null ? "± " + ki(t.st, 1) + " (95 %)" : ""),
-            el("span", {}, "liegend", el("b", { text: fmt(t.liegend, 1) })), el("span", {}, "stehend", el("b", { text: fmt(t.stehend, 1) }))),
+            el("span", {}, "liegend", el("b", { text: fmt(t.liegend, 1) })), el("span", {}, "stehend", el("b", { text: t.stehend == null ? "nicht erfasst" : fmt(t.stehend, 1) }))),
             el("p", { class: "heft-legende", style: "justify-content:flex-start" }, el("span", {}, el("i", { style: "background:#8b5a2b;border-radius:2px" }), document.createTextNode("liegend")),
               el("span", {}, el("i", { style: "background:#c9a27a;border-radius:2px" }), document.createTextNode("stehend und Stöcke"))))),
         el("p", { class: "heft-fuss", text: "Kreis: BWI 3, Aufnahmeanweisung 5.9 (Kegelstumpf bzw. Walze × 10 000 / (π r²)) · Linie: V = π² Σd² / (8 L), Van Wagner 1968." }));
+      }
     }
     if (e.merkmale) {
       const mk = e.merkmale, nGes = e.st.N ? e.st.N.mittel : null, ant = (n) => (nGes > 0 ? fmt(100 * n / nGes, 0) : "–");
@@ -9438,7 +9469,7 @@ const MEHRBILD = (() => {
         t += ".";
         if (hm.bhdSchritt) t += " Jetzt das Kreuz auf den Stamm in 1,3 m Höhe. Sitzen die türkisen Striche an beiden Stammkanten: „BHD hier“.";
         else if (b && p && b.zaehlung === 0.5 && bhd != null) {
-          const R = WZP.grenzkreisRadius(bhd, p.k), a = e.abstand + bhd / 200;
+          const R = WZP.grenzRadiusPunkt(bhd, p), a = e.abstand + bhd / 200;
           t += ` Grenzkreis ${fmt(R, 2)} m, Stammmitte ${fmt(a, 2)} m → ${a <= R ? "zählt" : "zählt nicht"} (Maßband ist genauer).`;
         }
         $("k-hoehe-uebernehmen").disabled = !b || hm.bhdSchritt;
@@ -9705,7 +9736,7 @@ const MEHRBILD = (() => {
     let t = `Grenzbaum Nr. ${b.nr} ${b.baumart}, k = ${kText(p.k)}: `;
     if (!(bhd >= 7 && bhd <= 250)) t += "BHD (Kluppe) eintippen, dann den Abstand vom Punkt zur Stammmitte, waagerecht mit dem Maßband.";
     else {
-      const R = WZP.grenzkreisRadius(bhd, p.k);
+      const R = WZP.grenzRadiusPunkt(bhd, p);
       t += `BHD ${fmt(bhd, 1)} cm → Grenzkreis ${fmt(R, 2)} m. `;
       if (!(a > 0 && a <= 60)) t += "Jetzt den Abstand eintippen (waagerecht, in m).";
       else {
@@ -9786,7 +9817,7 @@ const MEHRBILD = (() => {
       aus.textContent = geraet.bhd_berechnen ? "Beide Stammkanten antippen oder BHD (Kluppe) eintragen." : "BHD (Kluppe) eintragen.";
     } else {
       const ah = rindeH + bhd / 200;
-      const R = WZP.grenzkreisRadius(bhd, p.k);
+      const R = WZP.grenzRadiusPunkt(bhd, p);
       const zaehlt = MESSUNG.zaehltMitAbstand(bhd, ah, p.k);
       laserErgebnis = { a, bhd, quelle: bhdKl !== null ? "kluppe" : "berechnet", ah, zaehlt };
       aus.textContent = `BHD ${fmt(bhd, 1)} cm (${laserErgebnis.quelle}) · Rinde ${fmt(a, 2)} m schräg, Stammmitte ` +
@@ -10509,7 +10540,7 @@ const MEHRBILD = (() => {
     const richtung = richtungJetzt();
     kam.modus = "armess"; kameraStoppen(); anhalten(false);
     let fehler = "";
-    const kAr = WZP.verfahren(p) === "wzp" ? p.k : 4;         // nur für die Hilfslinien der Stammkanten
+    const kAr = WZP.verfahren(p) === "wzp" ? WZP.wirksamerZaehlfaktor(p) : 4;         // nur für die Hilfslinien der Stammkanten
     try { am.erg = { ...(am.ziel ? await amSitzung(kAr, null, { kreuz: true }) : await amSitzung(kAr, kluppe != null && kluppe >= 7 && kluppe <= 250 ? kluppe : null)), richtung }; }
     catch (e) { fehler = "ARCore: " + (e && e.message || e); }
     am.laeuft = false;
@@ -10584,7 +10615,7 @@ const MEHRBILD = (() => {
     if (e.mess && e.mess.mitte) {                      // Abstand aus zwei Peilungen: e.mess.dh ist schon die Stammmitte vom Probepunkt
       teile.push(`Stammmitte ${fmt(e.mess.dh, 2)} m ± ${fmt(e.mess.fehler, 2)} m (zwei Standpunkte, ${fmt(e.mess.basis, 2)} m auseinander, Schnittwinkel ${fmt(e.mess.winkel, 1)}°)`);
       if (bhd != null) {
-        dh = e.mess.dh; const R = WZP.grenzkreisRadius(bhd, p.k); zaehlt = dh <= R;
+        dh = e.mess.dh; const R = WZP.grenzRadiusPunkt(bhd, p); zaehlt = dh <= R;
         teile.push(`BHD ${fmt(bhd, 1)} cm (${quelle === "kluppe" ? "Kluppe" : "aus dem Bild"})`, `Grenzkreis ${fmt(R, 2)} m → ${zaehlt ? "zählt" : "zählt nicht"}`);
         if (Math.abs(dh - R) <= e.mess.fehler) warnungen.push(`Der Grenzkreis liegt innerhalb der Unsicherheit (± ${fmt(e.mess.fehler, 2)} m) – mit dem Maßband nachmessen oder weiter zur Seite gehen.`);
       } else teile.push("BHD fehlt: oben eintragen (Kluppe) oder neu messen und Stammkanten ziehen");
@@ -10597,7 +10628,7 @@ const MEHRBILD = (() => {
     } else if (e.mess) {
       teile.push(`Abstand ${fmt(e.mess.a, 2)} m (${e.mess.quelle}, ${e.mess.n} Werte)`);
       if (bhd != null) {
-        dh = e.mess.dh + bhd / 200; const R = WZP.grenzkreisRadius(bhd, p.k); zaehlt = dh <= R;
+        dh = e.mess.dh + bhd / 200; const R = WZP.grenzRadiusPunkt(bhd, p); zaehlt = dh <= R;
         teile.push(`BHD ${fmt(bhd, 1)} cm (${quelle === "kluppe" ? "Kluppe" : "aus dem Bild"})`, `Stammmitte ${fmt(dh, 2)} m waagerecht`,
           `Grenzkreis ${fmt(R, 2)} m → ${zaehlt ? "zählt" : "zählt nicht"}`);
         if (Math.abs(dh - R) / R < 0.03) warnungen.push("Sehr knapp (unter 3 % vom Grenzkreis) – lieber mit Maßband nachmessen.");
@@ -11860,7 +11891,7 @@ const MEHRBILD = (() => {
       const {d,h,opt}=result(),v=d??opt,axis=h&&v>0?h+v/200:null;
       note.replaceChildren(el("strong",{class:"fc-main",text:`Optischer BHD ${fcTxt(opt,1," cm")}`}),
         el("div",{text:`${angle?fmt(angle.v,2)+" × Spalt · "+angle.anzahl+" Bilder":"Kein stabiler Winkel"} · Rinde ${fcTxt(h,2," m")}`}),
-        el("div",{text:axis?`Achse ${fmt(axis,2)} m · Grenzabstand ${fmt(WZP.grenzkreisRadius(v,p.k),2)} m`:"Optische Werte bleiben getrennt von der Kluppe."}));
+        el("div",{text:axis?`Achse ${fmt(axis,2)} m · Grenzabstand ${fmt(WZP.grenzRadiusPunkt(v,p),2)} m`:"Optische Werte bleiben getrennt von der Kluppe."}));
     }
     function commit(weight){
       const {a,grad,off,d,h}=result();

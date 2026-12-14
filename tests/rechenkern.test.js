@@ -127,3 +127,23 @@ test("F5 – Prodan mit halbem letzten Baum zusätzlich (Nothdurft 2011, 1.33.11
   assert.ok(W.ergebnisZeilen("B",e).some(z=>z.bereich==="punkt"&&z.kennwert==="N_ha_prodan_halb"));
   const w=aus([baum()]);assert.equal(w.st.Nhalb,null);nahe(w.punkte[0].Nhalb,w.punkte[0].N);
 });
+test("F2 – Baum außerhalb des Kreises mit Höhe ist „nur Höhe“ (1.33.12)",()=>{
+  const p={id:"k",punkt:1,verfahren:"kreis",kreise:[{r:6,ab:7}]};
+  const e=W.punktAuswerten(p,[{punktId:"k",baumart:"RBU",bhd_cm:30,abstand_h_m:3,hoehe_m:20},{punktId:"k",baumart:"RBU",bhd_cm:30,abstand_h_m:9,hoehe_m:30}],{jeArt:{},alle:null},()=>0.5);
+  assert.deepEqual(e.zeilen.map(z=>z.nurHoehe),[false,true]);
+});
+test("F3 – Totholz Kreis und Linie getrennt, kein Gesamtmittel (1.33.12)",()=>{
+  const ps=[{id:"a",zusatz:{totholz:true},totholz:{art:"kreis",r:5}},{id:"b",zusatz:{totholz:true},totholz:{art:"linie",linien:[0],laenge:10}}];
+  const st=[{punktId:"a",typ:"stehend",d1_cm:30,laenge_m:10},{punktId:"b",d1_cm:20,zersetzung:2}];
+  const t=W.zusatzAuswerten(ps,[],st).totholz;
+  assert.equal(t.gemischt,true);assert.equal(t.st,null);assert.equal(t.stehend,null);
+  assert.deepEqual(t.jeVerfahren.map(v=>v.art),["kreis","linie"]);assert.equal(t.jeVerfahren[1].stehend,null);
+  nahe(t.jeVerfahren[1].st.mittel,Math.PI**2/80*400,1e-9);
+});
+test("F6 – Grenzbaum am Hang gegen Grenzkreis zum wirksamen Zählfaktor (1.33.12)",()=>{
+  const eben={k:4,hang_grad:0},hang={k:4,hang_grad:20},geraet={k:4,hang_grad:20,hang_durch_geraet:true};
+  nahe(W.grenzRadiusPunkt(40,eben),10);nahe(W.grenzRadiusPunkt(40,geraet),10);
+  nahe(W.grenzRadiusPunkt(40,hang),10*Math.sqrt(Math.cos(20*Math.PI/180)));
+  // Kreisfläche = Fläche der waagerechten Ellipse π R² cos α
+  nahe(Math.PI*W.grenzRadiusPunkt(40,hang)**2,Math.PI*100*Math.cos(20*Math.PI/180),1e-9);
+});
