@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.8_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.8_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.9_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.9_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1106,7 +1106,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.8_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.9_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1143,8 +1143,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.8_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.8</small>
+      <img src="icons/logo-256.png?v=1.33.9_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.9</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1275,7 +1275,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.8</span>
+            <span id="fc-build">Version 1.33.9</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2224,7 +2224,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.8_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.9_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -2688,15 +2688,23 @@ const WZP = (function () {
 
   /** Nötige Punktzahl für Zielgenauigkeit e (%) bei Variationskoeffizient vk (%).
       n = (t · vk / e)², t hängt von n ab → 20-mal einsetzen. */
+  /** Kleinste ganze Punktzahl n ≥ 2 mit t(0,975; n−1) · vk / √n ≤ e (NIST/SEMATECH e-Handbook 1.3.5.2).
+      Direktes Einsetzen (frühere Fassung) konnte pendeln und zu wenige Punkte liefern; übernommen aus 1.33.1. */
   function noetigePunkte(vk, e) {
-    if (vk == null || !isFinite(vk)) return null;
-    if (vk === 0) return 2;
-    let n = (1.959963985 * vk / e) ** 2;
-    for (let i = 0; i < 20; i++) {
-      const fg = Math.max(Math.ceil(n) - 1, 1);
-      n = (tQuantil975(fg) * vk / e) ** 2;
+    if (!Number.isFinite(vk) || vk < 0 || !Number.isFinite(e) || e <= 0) return null;
+    const reicht = (n) => tQuantil975(n - 1) * vk / Math.sqrt(n) <= e;
+    let unten = 1, oben = 2;
+    while (!reicht(oben)) {
+      if (oben === Number.MAX_SAFE_INTEGER) return null;
+      unten = oben;
+      oben = Math.min(2 * oben, Number.MAX_SAFE_INTEGER);
     }
-    return Math.max(2, Math.ceil(n));
+    while (oben - unten > 1) {
+      const mitte = unten + Math.floor((oben - unten) / 2);
+      if (reicht(mitte)) oben = mitte;
+      else unten = mitte;
+    }
+    return oben;
   }
 
   /** Höhenkurve nach Michailoff: h = 1,3 + a · exp(−b / d), d in cm.
@@ -2923,6 +2931,8 @@ const WZP = (function () {
       Hat der Bestand unter 100 Stämme/ha, gilt der Mittelwert aller. Ergebnis { h100, d100, n } oder null (BHD oder Höhe fehlt). */
   const OBERHOEHE_N = 100;
   function oberhoehe(zeilen, m) {
+    // Ohne Durchmesser oder Stammzahl ist die Rangfolge der einbezogenen Bäume offen (aus 1.33.1).
+    if (zeilen.some((x) => x.zaehlt !== false && x.n == null)) return null;
     const z = zeilen.filter((x) => x.n > 0);
     if (!z.length || !(m > 0) || z.some((x) => x.baum.bhd_cm == null)) return null;
     z.sort((a, b) => b.baum.bhd_cm - a.baum.bhd_cm);
@@ -3082,10 +3092,15 @@ const WZP = (function () {
         fh: hm != null ? fhWert(art, hm) : null, tarif: FH_ARTEN[art] || null };
     }
     for (const a of jeArt) { a.hm = fh[a.art].hm; a.hmQuelle = fh[a.art].hmQuelle; a.fh = fh[a.art].fh; a.tarif = fh[a.art].tarif; a.vFH = a.fh != null && a.G != null ? a.G * a.fh : null; }
-    pe.forEach((x) => { x.vFH = x.G == null ? null : summe(x.zeilen.map((z) => (fh[z.baum.baumart].fh != null ? z.w * fh[z.baum.baumart].fh : 0))); });
+    // Ein fehlender Tarif ist kein Nullvorrat. Artwerte und Deckungsanteil bleiben sichtbar (aus 1.33.1).
+    pe.forEach((x) => {
+      const beitraege = x.zeilen.filter((z) => z.w > 0);
+      x.vFH = x.G == null || beitraege.some((z) => fh[z.baum.baumart].fh == null)
+        ? null : summe(beitraege.map((z) => z.w * fh[z.baum.baumart].fh));
+    });
     const gMitFH = wNull ? 0 : summe(alle.filter((z) => fh[z.baum.baumart].fh != null).map((z) => z.w));
     const fhAnteil = wSum > 0 ? 100 * gMitFH / wSum : null;
-    const ober = oberhoehe(alle, m), merkmale = merkmaleAuswerten(alle, m);
+    const ober = st.N ? oberhoehe(alle, m) : null, merkmale = merkmaleAuswerten(alle, m);
     const jeVerfahren = ["wzp", "sechs", "kreis"].map((vf) => {
       const q = pe.filter((x) => x.verfahren === vf);
       return q.length ? { verfahren: vf, punkte: q.length, G: statistik(q.map((x) => x.G)), N: statistik(q.map((x) => x.N)),
@@ -3321,7 +3336,8 @@ const MESSUNG = (function () {
   function bhdAusAbstand(a, neigungGrad, breiteRad) {
     const c = Math.cos(neigungGrad * GRAD);
     if (!(a > 0) || !(c > 0.2)) return null;
-    return bhdAusLaser(a / c, breiteRad);
+    if (!(breiteRad > 0 && breiteRad < Math.PI)) return null;
+    return bhdAusLaser(a, 2 * Math.atan(Math.tan(breiteRad / 2) / c));
   }
   /** Schnitt zweier waagerechter Peilungen (Draufsicht): Standpunkt p = [x, z] in m, Richtung r = [rx, rz].
       Liefert Ort, Abstände d1/d2 (m) von beiden Standpunkten, Basis (m) und Schnittwinkel (Grad); null, wenn die
@@ -3843,7 +3859,19 @@ const TEILEN = (() => {
     const s = new Blob([bytes]).stream().pipeThrough(new Klasse(art));
     return new Uint8Array(await new Response(s).arrayBuffer());
   }
-  const kannPacken = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+  /** Packen nur, wenn der Browser deflate-raw wirklich kann (der Name der API allein reicht nicht; aus 1.33.1). */
+  const kannPacken = (() => {
+    let moeglich;
+    return () => {
+      if (moeglich !== undefined) return moeglich;
+      try {
+        new CompressionStream("deflate-raw");
+        new DecompressionStream("deflate-raw");
+        moeglich = true;
+      } catch (e) { moeglich = false; }
+      return moeglich;
+    };
+  })();
   /** Teil → Text für den Link: Byte 0 = Format, Byte 1 = 1 wenn gepackt (deflate-raw) */
   async function zuText(t) {
     const roh = packen(t);
@@ -4461,7 +4489,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.8_FC";
+  const VERSIONSNUMMER = "1.33.9_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -9674,10 +9702,14 @@ const MEHRBILD = (() => {
     if (a === null) { aus.textContent = "Abstand eintragen."; return; }
     if (!(a >= 0.5 && a <= 60)) { aus.textContent = "Abstand 0,5 bis 60 m."; return; }
     const warnungen = [];
+    const neig = kam.neigungStand == null ? 0 : kam.neigungStand;
+    const cos = MESSUNG.horizontal(1, neig);
+    const rindeH = MESSUNG.horizontal(a, neig);
     let ber = null;
     if (geraet.bhd_berechnen && kam.taps.length === 2 && fPx()) {
       const [x1, x2] = kam.taps.map((t) => t[0]).sort((u, v) => u - v);
-      ber = MESSUNG.bhdAusLaser(a, MESSUNG.winkelZwischen(x1, x2, fPx()));
+      // Horizontale Richtungen der Kanten in der Bildmitte, siehe MESSUNG.bhdAusAbstand.
+      ber = MESSUNG.bhdAusLaser(rindeH, MESSUNG.winkelZwischen(x1, x2, fPx() * cos));
       const [lx] = fadenkreuzPos(a);
       if (!(lx >= x1 && lx <= x2)) warnungen.push("Der Laserpunkt liegt nicht zwischen den Stammkanten – Zweig im Strahl oder Stamm verfehlt? Neu messen.");
       if (ber && !(ber.bhd_cm >= 7 && ber.bhd_cm <= 250)) { warnungen.push(`Berechneter BHD ${fmt(ber.bhd_cm, 1)} cm liegt außerhalb 7–250 cm.`); ber = null; }
@@ -9689,13 +9721,11 @@ const MEHRBILD = (() => {
     if (bhd === null) {
       aus.textContent = geraet.bhd_berechnen ? "Beide Stammkanten antippen oder BHD (Kluppe) eintragen." : "BHD (Kluppe) eintragen.";
     } else {
-      const mitte = bhdKl !== null ? a + bhdKl / 200 : ber.mitte_m;
-      const neig = kam.neigungStand == null ? 0 : kam.neigungStand;
-      const ah = MESSUNG.horizontal(mitte, neig);
+      const ah = rindeH + bhd / 200;
       const R = WZP.grenzkreisRadius(bhd, p.k);
       const zaehlt = MESSUNG.zaehltMitAbstand(bhd, ah, p.k);
       laserErgebnis = { a, bhd, quelle: bhdKl !== null ? "kluppe" : "berechnet", ah, zaehlt };
-      aus.textContent = `BHD ${fmt(bhd, 1)} cm (${laserErgebnis.quelle}) · Stammmitte ${fmt(mitte, 2)} m schräg, ` +
+      aus.textContent = `BHD ${fmt(bhd, 1)} cm (${laserErgebnis.quelle}) · Rinde ${fmt(a, 2)} m schräg, Stammmitte ` +
         `${fmt(ah, 2)} m waagerecht (Neigung ${kam.neigungStand == null ? "unbekannt, 0° angenommen" : fmt(neig, 1) + "°"}) · ` +
         `Grenzkreis ${fmt(R, 2)} m → ${zaehlt ? "zählt" : "zählt nicht"}`;
       knopf.disabled = false;
