@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.4_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.4_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.5_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.5_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1062,7 +1062,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.4_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.5_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1096,8 +1096,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.4_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.4</small>
+      <img src="icons/logo-256.png?v=1.33.5_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.5</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1227,7 +1227,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.4</span>
+            <span id="fc-build">Version 1.33.5</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2176,7 +2176,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.4_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.5_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4413,7 +4413,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.4_FC";
+  const VERSIONSNUMMER = "1.33.5_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -7338,17 +7338,19 @@ const MEHRBILD = (() => {
   const rnd = (w, d) => (w == null || !isFinite(w) ? null : Math.round(w * 10 ** d) / 10 ** d);
   const sammlung = (name, features) => ({ type: "FeatureCollection", name, crs: { type: "name", properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" } }, features });
   /** WZP-Grenzkreise: je Baum mit BHD an WZP-Punkten mit GPS ein Kreis (36 Ecken, in UTM gerechnet) um den Punkt, r = BHD / (2 √k) m.
-      Nur Bäume mit gemessenem Abstand und Richtung (JP 14.12.): Nur dann steht der Baum als Punkt in der Ebene „Bäume“ und man sieht, ob er im Kreis liegt. */
+      Jeder Baum mit BHD und Richtung (wie forestcheck-auswertung PR #3): gemessen = Abstand bekannt; ohne Abstand liegt baum_x/baum_y in Richtung auf dem Kreis
+      (x im Kreis), innen ist dann NULL. Ohne Richtung kein Kreis; der Baum zählt nur in „gezaehlt“ am Punkt. */
   function geoGrenzkreise() {
     const f = [], vonId = new Map(daten.punkte.map((p) => [p.id, p]));
     for (const b of daten.baeume) {
       const p = vonId.get(b.punktId), ab = b.abstand_h_m ?? b.abstand_m ?? null;
-      if (!p || p.lat == null || !(b.bhd_cm > 0) || WZP.verfahren(p) !== "wzp" || !(p.k > 0) || ab == null || b.richtung_grad == null) continue;
-      const o = ORT.versetzt(p.lat, p.lon, ORT.baumLage(b.richtung_grad, ab));    // Lage des Baums wie in der Ebene „Bäume“
-      const r = b.bhd_cm / (2 * Math.sqrt(p.k)), zone = p.lon >= 12 ? 33 : 32, u = ORT.utm(p.lat, p.lon, zone), ring = [];
+      if (!p || p.lat == null || !(b.bhd_cm > 0) || WZP.verfahren(p) !== "wzp" || !(p.k > 0) || b.richtung_grad == null) continue;
+      const r = b.bhd_cm / (2 * Math.sqrt(p.k));
+      const o = ORT.versetzt(p.lat, p.lon, ORT.baumLage(b.richtung_grad, ab ?? r));    // gemessen: wie in „Bäume“; sonst auf dem Grenzkreis
+      const zone = p.lon >= 12 ? 33 : 32, u = ORT.utm(p.lat, p.lon, zone), ring = [];
       for (let i = 0; i <= 36; i++) { const w = (i % 36) / 36 * 2 * Math.PI, g = ORT.utmZurueck(u.e + r * Math.sin(w), u.n + r * Math.cos(w), zone); ring.push([rnd(g.lon, 7), rnd(g.lat, 7)]); }
       f.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: { bestand: p.bestand, punkt: p.punkt, nr: b.nr, baumart: b.baumart,
-        bhd_cm: b.bhd_cm, k: p.k, grenz_m: Math.round(r * 100) / 100, abstand_m: ab, innen: ab <= r ? 1 : 0,
+        bhd_cm: b.bhd_cm, k: p.k, grenz_m: Math.round(r * 100) / 100, abstand_m: ab, gemessen: ab != null ? 1 : 0, innen: ab == null ? null : ab <= r ? 1 : 0,
         baum_x: rnd(o.lon, 7), baum_y: rnd(o.lat, 7) } });
     }
     return sammlung("wzp_grenzkreise", f);
@@ -7719,7 +7721,14 @@ const MEHRBILD = (() => {
     const artenIn = (g) => [...new Set(g.features.map((q) => q.properties.baumart).filter(Boolean))].sort();
     // Karte (oben zuerst)
     const gp = geoPunkte(), gb = geoBaeume(), gs = geoBestaende();
-    gp.features.forEach((q) => { const pr = q.properties; q.properties = { baumplot: plotVon.get(pr.bestand + "|" + pr.punkt) || null, heft: heftVon(pr.bestand), ...pr }; });
+    const punktVon = new Map(daten.punkte.map((p) => [p.bestand + "|" + p.punkt, p]));
+    gp.features.forEach((q) => {
+      const pr = q.properties, p = punktVon.get(pr.bestand + "|" + pr.punkt), bs = p ? daten.baeume.filter((t) => t.punktId === p.id) : [];
+      // wie forestcheck-auswertung PR #3: gezaehlt = Summe der Zählung (Grenzbaum 0,5), eingemessen = Bäume mit Abstand
+      const gez = bs.length ? Math.round(bs.reduce((s, t) => s + (t.zaehlung ?? 0), 0) * 10) / 10 : null;
+      q.properties = { baumplot: plotVon.get(pr.bestand + "|" + pr.punkt) || null, heft: heftVon(pr.bestand), ...pr,
+        gezaehlt: gez, eingemessen: bs.filter((t) => (t.abstand_h_m ?? t.abstand_m) != null).length };
+    });
     gs.features.forEach((q) => { q.properties = { heft: heftVon(q.properties.bestand), ...q.properties }; });
     // Rindenmuster am Baum (mit Richtung und Abstand), sonst am Punkt
     const rindeZeilen = lernsatz.beispiele.length ? csvAlsZeilen(rindeCsv(lernsatz.beispiele, false)) : [];
@@ -7736,12 +7745,15 @@ const MEHRBILD = (() => {
     if (gp.features.length) {
       const g = gp.features.map((q) => q.properties.g_m2ha).filter((v) => v != null), lo = Math.min(...g), hi = Math.max(...g);
       const farben = ["#FFF3E0", "#FFCC80", "#FFA726", "#F57C00", "#BF360C"], st = (i) => lo + (hi - lo) * i / 5;
-      oben.push({ id: "punkte", name: "Punkte", geom: "Point", datei: datei("punkte", gp), label: [`"punkt"`, 8],
+      oben.push({ id: "punkte", name: "Punkte", geom: "Point", datei: datei("punkte", gp),
+        label: [`"punkt" || CASE WHEN @map_scale <= 5000 AND "gezaehlt" IS NOT NULL THEN '\\n' || replace(to_string("gezaehlt"), '.', ',') || ' gezählt, ' || "eingemessen" || ' eingemessen' END`, 8],
         renderer: QGS.renderer.stufen("g_m2ha", farben.map((c, i) => ({ von: i ? st(i) : 0, bis: i === 4 ? 100000 : st(i + 1),   // offene Ränder: neue Werte nach „Nur Daten“ bleiben sichtbar
           text: i === 4 ? `ab ${Math.round(st(i))} m²/ha` : `${Math.round(i ? st(i) : 0)} - ${Math.round(st(i + 1))} m²/ha`,
           sym: (n) => QGS.marker(n, { name: "square", color: QGS.rgba(c), outline_color: "29,37,32,255", outline_width: 0.3, size: 2.6 }) }))),
-        anhang: { baumplot: "bild", heft: "link" }, alias: { baumplot: "Baumplot", heft: "Bestandsheft" }, anzeige: `'Punkt ' || "punkt" || ' (' || "bestand" || ')'`,
-        tipp: `<b>Punkt [% "punkt" %]</b> · [% "bestand" %]<br>G [% format_number("g_m2ha", 1) %] m²/ha<br>${BILD_PLOT}<br>${LINK_HEFT}` });
+        anhang: { baumplot: "bild", heft: "link" }, alias: { baumplot: "Baumplot", heft: "Bestandsheft", gezaehlt: "Bäume gezählt", eingemessen: "Bäume eingemessen" },
+        anzeige: `'Punkt ' || "punkt" || ' (' || "bestand" || ')'`,
+        tipp: `<b>Punkt [% "punkt" %]</b> · [% "bestand" %]<br>G [% format_number("g_m2ha", 1) %] m²/ha` +
+          `<br>[% replace(to_string(coalesce("gezaehlt", 0)), '.', ',') %] Bäume gezählt, [% "eingemessen" %] eingemessen<br>${BILD_PLOT}<br>${LINK_HEFT}` });
     }
     if (gb.features.length) oben.push({ id: "baeume", name: "Bäume", geom: "Point", datei: datei("baeume", gb), alias: ALIAS_BAUM, anzeige: ANZEIGE_BAUM, tipp: TIPP_BAUM,
       renderer: QGS.renderer.kategorien("baumart", kat(artenIn(gb), (n, c) => QGS.marker(n, { name: "circle", color: QGS.rgba(c, 150), outline_color: QGS.rgba(c),
@@ -7762,10 +7774,10 @@ const MEHRBILD = (() => {
       // wie qgis_projekt.py: Kreis gestrichelt, dazu der Baum als Punkt (gefüllt = innerhalb, zählt; weiß = außerhalb)
       renderer: QGS.renderer.kategorien("baumart", kat(artenIn(gg), (n, c) => QGS.fillMitPunkt(n, { style: "no", color: "0,0,0,0", outline_color: QGS.rgba(c), outline_width: 0.3, outline_style: "dash" },
         `make_point("baum_x", "baum_y")`, { name: "circle", color: QGS.rgba(c), outline_color: QGS.rgba(c), outline_width: 0.4, size: 1.8 },
-        { fillColor: `CASE WHEN "innen" = 1 THEN '${c}' ELSE '#ffffff' END` }))),
+        { fillColor: `CASE WHEN "innen" = 1 THEN '${c}' ELSE '#ffffff' END`, name: `CASE WHEN "gemessen" = 1 THEN 'circle' ELSE 'cross2' END` }))),
       tipp: `<b>Grenzkreis [% "baumart" %] [% "bhd_cm" %] cm</b><br>Punkt [% "punkt" %], Baum [% "nr" %], k = [% "k" %]<br>Grenzabstand [% format_number("grenz_m", 2) %] m` +
-        `[% CASE WHEN "abstand_m" IS NOT NULL THEN ' · gemessen ' || format_number("abstand_m", 2) || ' m' END %]` +
-        `<br>[% CASE WHEN "innen" = 1 THEN 'innerhalb: zählt' ELSE 'außerhalb: zählt nicht' END %]` });
+        `<br>[% CASE WHEN "gemessen" = 0 THEN 'Abstand nicht gemessen (x auf dem Grenzkreis)' WHEN "innen" = 1 THEN 'gemessen ' || format_number("abstand_m", 2) || ' m: innerhalb, zählt'` +
+        ` ELSE 'gemessen ' || format_number("abstand_m", 2) || ' m: außerhalb, zählt nicht' END %]` });
     // Fläche und Rasterpunkte aus der Planung (gleiche Dateien wie raster_punkte.py)
     for (const d of rasterDateien()) if (d.name.endsWith(".geojson")) {
       const flaeche = d.name === "wzp_flaeche.geojson", g = JSON.parse(d.text); if (!g.features.length) continue;
