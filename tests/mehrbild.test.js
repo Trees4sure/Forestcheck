@@ -246,10 +246,10 @@ test("Nachtragen mit dem echten Tastenfeld – Abstand, Kluppwert und Auswahl bl
   p.verfahren="sechs";nachText();assert.equal($("k-nach-rinde").hidden,true);
 });
 
-function worker(scope="https://beispiel.invalid/Forestcheck/") {
+function worker(scope="https://beispiel.invalid/Forestcheck/", fehlt=null) {
   const events={}, speicher=new Map(),meldungen=[];
   let claimed=false, skip=false;
-  const praefix="forestcheck-mb1:"+scope+":", aktiv=praefix+"1.32.1_FC";
+  const praefix="forestcheck-mb1:"+scope+":", aktiv=praefix+"1.33.1_FC";
   for (const key of ["wzp-v58","Andere-App","forestcheck-mb1:https://beispiel.invalid/Forestcheck/test/:0",praefix+"0"]) speicher.set(key,new Map());
   const caches={
     keys:async()=>[...speicher.keys()],delete:async key=>speicher.delete(key),
@@ -262,6 +262,7 @@ function worker(scope="https://beispiel.invalid/Forestcheck/") {
             assert.equal(req.cache,"reload");
             assert.ok(req.url.startsWith(scope));
             const name=req.url.slice(scope.length)||"index.html";
+            if (name === fehlt) throw Error("Datei fehlt " + name);
             files.set(req.url,fs.readFileSync(path.join(root,name)));
           }
         },
@@ -279,7 +280,7 @@ function worker(scope="https://beispiel.invalid/Forestcheck/") {
     events[art]({waitUntil:start,respondWith:start,...werte});
     return auftrag;
   }
-  return {fire,scope,praefix,speicher,aktiv,meldungen,bereit:()=>skip&&claimed};
+  return {fire,scope,praefix,speicher,aktiv,meldungen,uebernommen:()=>skip||claimed,bereit:()=>skip&&claimed};
 }
 test("Service Worker lädt alle Dateien, löscht ausschließlich ältere eigene Test-Caches und startet offline", async()=>{
   for (const scope of ["https://beispiel.invalid/Forestcheck/","https://beispiel.invalid/test/"]) {
@@ -300,8 +301,8 @@ test("Service Worker lädt alle Dateien, löscht ausschließlich ältere eigene 
     await abfragen();cache.delete(scope+"wzp.html");await abfragen();assert.deepEqual(status,[true,false]);
   }
 });
-test("App, Startdatei, Handbuch und Manifest tragen 1.32.1_FC, der Testspeicher ist getrennt",()=>{
-  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.32\.1_FC/);
+test("App, Startdatei, Handbuch und Manifest tragen 1.33.1_FC, der Testspeicher ist getrennt",()=>{
+  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.33\.1_FC/);
   const m=JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url,"./wzp.html");assert.equal(m.scope,"./");assert.equal(m.display,"standalone");
   for(const i of m.icons) {
@@ -312,7 +313,7 @@ test("App, Startdatei, Handbuch und Manifest tragen 1.32.1_FC, der Testspeicher 
 });
 
 test("Alle sieben ForestCheck-Symbole sind nach dem Update mit Versionsangabe offline abrufbar", async()=>{
-  const w=worker(), alt=w.praefix+"1.32.0_FC";
+  const w=worker(), alt=w.praefix+"1.32.2_FC";
   w.speicher.set(alt,new Map());
   await w.fire("install");
   await w.fire("activate");
@@ -324,7 +325,7 @@ test("Alle sieben ForestCheck-Symbole sind nach dem Update mit Versionsangabe of
   assert.equal(links.size,7);
   for (const src of links) {
     const url=new URL(src,w.scope);
-    assert.equal(url.searchParams.get("v"),"1.32.1_FC");
+    assert.equal(url.searchParams.get("v"),"1.33.1_FC");
     const png=fs.readFileSync(path.join(root,src.split("?")[0]));
     assert.equal(png.toString("ascii",1,4),"PNG");
     assert.deepEqual(await w.fire("fetch",{request:new Request(url)}),png);
@@ -348,7 +349,7 @@ test("Realer Baumexport und Sicherung mit Rundlauf, einschließlich kleiner Stre
   ].join("\n");
   const e=new Function(...Object.keys(stub),exportCode)(...Object.values(stub));
   const sicherung=e.sicherungText(e.sicherungStand());
-  assert.match(JSON.parse(sicherung).app,/1\.32\.1_FC$/);
+  assert.match(JSON.parse(sicherung).app,/1\.33\.1_FC$/);
   for (const z of [CSV.lesen(e.csvBaeume()).zeilen[0], e.sicherungLesen(sicherung).baeume[0]]) {
     assert.equal(z.bhd_cm,"37,5"); assert.equal(z.bhd_quelle,"kluppe");
     assert.equal(z.mb_einzel_cm,z.mb_bhd_cm);
@@ -360,4 +361,30 @@ test("Realer Baumexport und Sicherung mit Rundlauf, einschließlich kleiner Stre
   const alt=JSON.parse(sicherung);
   for(const key of M.spalten)delete alt.daten.baeume[0][key];
   assert.deepEqual(M.einlesen(e.sicherungLesen(JSON.stringify(alt)).baeume[0],e.zahlLesen),{});
+});
+
+test("Nur die explizite Online-Prüfung umgeht das gespeicherte Manifest", async () => {
+  const w = worker();
+  await w.fire("install");
+  await w.fire("activate");
+  const abruf = (pfad, extra) => w.fire("fetch", {request:new Request(w.scope + pfad, extra)});
+  const vorher = await abruf("manifest.webmanifest");
+  assert.deepEqual(vorher, fs.readFileSync(path.join(root, "manifest.webmanifest")));
+  const pruefung = {headers:{"X-ForestCheck":"name"}};
+  assert.equal(await abruf("manifest.webmanifest", pruefung), undefined);
+  assert.deepEqual(await abruf("manifest.webmanifest"), vorher);
+  assert.ok(await abruf("wzp.html?beispiel=1", pruefung));
+  assert.equal(w.speicher.get(w.aktiv).size, 79);
+  assert.equal(await abruf("CLAUDE.md"), undefined);
+  assert.equal(await abruf("BRANCH-ZIEL.md"), undefined);
+});
+
+test("Eine fehlende Offline-Datei verhindert die Aktivierung und erhält den vorigen Vorrat", async () => {
+  const w = worker(undefined, "blaetter/RBU.webp");
+  const alt = w.praefix + "0";
+  w.speicher.get(alt).set(w.scope + "wzp.html", "vorherige Fassung");
+  await assert.rejects(w.fire("install"), /blaetter\/RBU\.webp/);
+  assert.equal(w.uebernommen(), false);
+  assert.equal(w.speicher.get(alt).get(w.scope + "wzp.html"), "vorherige Fassung");
+  assert.deepEqual(w.meldungen, []);
 });

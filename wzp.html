@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.0_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.0_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.1_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.1_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -718,6 +718,9 @@ header.kopf .status{color:#934509}
 #fc-dialog .fc-list button:hover,#fc-dialog .fc-list button:focus-visible{background:var(--fl-2)}
 .fc-list small{display:block;color:var(--text-2);font-size:.76rem;font-weight:450}
 .fc-nr{font-weight:750;display:grid;place-items:center;min-height:31px;border-radius:9px;background:var(--fl-2);box-shadow:inset 4px 0 var(--tree,var(--akzent))}
+#fc-dialog .fc-info{border:2px solid #ee8024}
+#fc-dialog .fc-info-zeile{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--rand)}
+#fc-dialog .fc-info-zeile b{text-align:right}
 #fc-dialog .fc-readout{font-size:.85rem;line-height:1.47;padding:10px 12px;background:var(--fl-2);border-radius:12px;margin:9px 0 4px;font-variant-numeric:tabular-nums}
 .fc-main{font-weight:750;font-size:1rem;display:block}
 #fc-dialog .fc-warn{color:var(--fehler,#bf4a1f);font-size:.84rem;margin:6px 0}
@@ -1041,7 +1044,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.0_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.1_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1075,8 +1078,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.0_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.0</small>
+      <img src="icons/logo-256.png?v=1.33.1_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.1</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1206,7 +1209,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.0</span>
+            <span id="fc-build">Version 1.33.1</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1241,7 +1244,7 @@ header.kopf .kopf-logo{border-radius:9px}
   </div>
   <div id="fc-bt-note" class="fc-note" role="status"></div>
   <div class="fc-stats">
-    <button type="button" id="fc-seven"><b>7 m · über 30 cm</b><span id="fc-seven-label"></span></button>
+    <button type="button" id="fc-seven"><b id="fc-seven-titel">7 m · über 30 cm</b><span id="fc-seven-label"></span></button>
     <button type="button" id="fc-learn"><b>Lokales Modell</b><span id="fc-learn-label"></span></button>
   </div>
   <div class="fc-note" id="fc-progress"></div>
@@ -2112,7 +2115,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.0_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.1_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4024,19 +4027,23 @@ const FC = (() => {
     if(b.mb_rinde_h_m>0&&d>0)return {m:b.mb_rinde_h_m+d/200,src:"geschätzt",uncertain:true};
     return {m:null,src:"offen",uncertain:true};
   }
-  function category(b) {
-    const a=axis(b);
+  // Teilauswahl 7 m: BHD-Schwelle in cm frei wählbar (Standard 30, ausschließlich)
+  function schwelle(s){return num(s)&&s>=7&&s<=150?s:30;}
+  function category(b,s=30) {
+    const a=axis(b),lim=schwelle(s);
     if(b.fc_alt_pruefen||b.warnung)return "prüfen";
-    if(ref(b)&&b.bhd_cm<=30)return "aus";
+    if(ref(b)&&b.bhd_cm<=lim)return "aus";
     if(a.m>7+1e-9&&!a.uncertain)return "aus";
     if(!ref(b)||a.m==null||a.uncertain||b.zaehlung!==1||b.fc_alt_pruefen||b.warnung)return "prüfen";
     return "in";
   }
-  function seven(p,bs) {
-    const inside=bs.filter(b=>category(b)==="in"), pending=bs.filter(b=>category(b)==="prüfen");
+  function seven(p,bs,s=30) {
+    const lim=schwelle(s);
+    const inside=bs.filter(b=>category(b,lim)==="in"), pending=bs.filter(b=>category(b,lim)==="prüfen");
     const count=inside.length, q=inside.reduce((s,b)=>s+b.bhd_cm**2,0), area=Math.PI*49;
-    const coverage=p.k>0&&30/(2*Math.sqrt(p.k))>=7&&(!p.hang_grad||!!p.hang_durch_geraet);
-    return {inside,pending,count,coverage,dg:count?Math.sqrt(q/count):null,
+    // Vollständig nur, wenn schon der dünnste gesuchte Baum (BHD = Schwelle) bis 7 m in der WZP zählt: R = BHD / (2·√k)
+    const coverage=p.k>0&&lim/(2*Math.sqrt(p.k))>=7&&(!p.hang_grad||!!p.hang_durch_geraet);
+    return {inside,pending,count,coverage,schwelle:lim,dg:count?Math.sqrt(q/count):null,
       G:q*Math.PI/4/area,N:count*10000/area};
   }
   // Horizontaler Strahl aus einem Pixel der AR-Kamera. Lokale Achsen x,z in Metern.
@@ -4102,7 +4109,7 @@ const FC = (() => {
       fc_ar_winkel_grad:rnd(s.par),fc_ar_faktor:rnd(s.factor),fc_ar_zeit:stamp,
       fc_ar_bhd_cm:s.bhd,fc_ar_rad:s.auto&&s.bhd?rnd(2*Math.asin(s.bhd/(200*s.center)),8):null};
   }
-  return {keys,read,write,glm,glmReceiver,crc8,horizontal,ref,raw,usable,model,axis,category,seven,ray,angle,solve,adjusted,arFields};
+  return {keys,read,write,glm,glmReceiver,crc8,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields};
 })();
 /* </fc-lab> */
 
@@ -4243,7 +4250,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.0_FC";
+  const VERSIONSNUMMER = "1.33.1_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -6152,7 +6159,7 @@ const MEHRBILD = (() => {
       $("fc-chart").hidden=!wzp;
       $("fc-expand").hidden=!wzp;
       cv.setAttribute("aria-hidden",String(wzp));
-      if(wzp)fcChart($("fc-chart"),p,bs,fcSelect);
+      if(wzp)fcChart($("fc-chart"),p,bs,b=>fcPlot(false,b.id));
     }
     const lage = mitR.map((b) => {
       const ab = (fcIsWzp(p) ? FC.axis(b).m : b.abstand_h_m) ?? b.abstand_m ?? null;
@@ -10561,6 +10568,8 @@ const MEHRBILD = (() => {
   const fcTree=id=>fcTrees(aktPunkt()).find(b=>b.id===id);
   const fcIsWzp=p=>!!p&&WZP.verfahren(p)==="wzp";
   const fcTxt=(v,n=1,unit="")=>Number.isFinite(v)?fmt(v,n)+unit:"–";
+  const fcLim=()=>FC.schwelle(geraet.sieben_bhd_cm);
+  const fcSevenTitle=()=>`7 m · BHD über ${fmt(fcLim(),fcLim()%1?1:0)} cm`;
   const fcP=t=>el("p",{text:t});
   const fcBox=(...children)=>el("div",{class:"fc-readout"},...children);
   const fcLine=(...children)=>el("div",{class:"fc-commands"},...children);
@@ -10595,7 +10604,8 @@ const MEHRBILD = (() => {
   function fcPanel(p){
     $("fc-work").hidden=!fcIsWzp(p);
     if(!fcIsWzp(p))return;
-    const bs=fcTrees(p),s=FC.seven(p,bs),n=bs.filter(b=>b.mb_status==="stabil").length;
+    const bs=fcTrees(p),s=FC.seven(p,bs,fcLim()),n=bs.filter(b=>b.mb_status==="stabil").length;
+    $("fc-seven-titel").textContent=`7 m · über ${fmt(fcLim(),fcLim()%1?1:0)} cm`;
     $("fc-ready").textContent=!kantenAn()?"Kanten aus":geraet.kamera?"Kalibriert":"Kalibrierung offen";
     $("fc-seven-label").textContent=`${s.count} sicher · ${s.pending.length} prüfen`;
     const refs=daten.baeume.filter(b=>b.fc_ref===1&&FC.usable(b));
@@ -10673,24 +10683,50 @@ const MEHRBILD = (() => {
     if(!fcIsWzp(aktPunkt())){fcHide();if(!breit())$("ap-plot-karte").open=false;baumZumBearbeiten(b.id);return;}
     fcEdit(b.id);
   }
-  function fcPlot(ar=false){
+  // Antippen im Baumplot zeigt erst eine Kurzinfo; erst der Stift öffnet die Bearbeitung.
+  function fcInfoCard(p,b){
+    const a=FC.axis(b),kurven=WZP.hoehenkurven(baeumeDesBestands(p.bestand));
+    const hq=WZP.hoeheFuer(b,kurven),fm=b.bhd_cm>0?fmBaum(b,kurven):null;
+    const quelle={kluppe:"Kluppe",umfang:"Umfang",berechnet:"Bild",bild:"Bild",arcore:"ARCore"}[b.bhd_quelle]||b.bhd_quelle||"";
+    const hoehe=b.hoehe_m>0?fcTxt(b.hoehe_m,1," m")+" gemessen":Number.isFinite(hq?.h)?"≈ "+fcTxt(hq.h,1," m")+" aus Höhenkurve":"–";
+    const zeile=(k,v)=>el("div",{class:"fc-info-zeile"},el("span",{text:k}),el("b",{text:v}));
+    const pen=fcBtn("✎ Bearbeiten",()=>fcSelect(b),"fc-save");pen.setAttribute("aria-label",`Baum ${b.nr} bearbeiten`);
+    return el("div",{class:"fc-readout fc-info",role:"status"},
+      el("strong",{class:"fc-main",text:`Nr. ${b.nr} · ${artName(b.baumart)}${b.zaehlung===.5?" · ½":""}`}),
+      zeile("BHD",fcTxt(b.bhd_cm,1," cm")+(b.bhd_cm>0&&quelle?" · "+quelle:"")),
+      zeile("Entfernung",a.m!=null?(a.uncertain?"≈ ":"")+fcTxt(a.m,2," m")+" zur Achse":"nicht gemessen"),
+      zeile("Richtung",fcTxt(b.richtung_grad,0,"°")),
+      zeile("Höhe",hoehe),
+      ...(fm?[zeile("Holz",fcTxt(fm.fm,2," fm m. R.")+(fm.hoehe==="kurve"?" (Höhe aus Kurve)":""))]:[]),
+      fcLine(pen));
+  }
+  function fcPlot(ar=false,sel=null){
     const p=aktPunkt();if(!p)return;
-    const bs=fcTrees(p),choose=ar?b=>fcGuide(b.id):fcSelect;
-    fcShow(ar?"arwahl":"plot",ar?"Seitgang · Baum wählen":"Baumplot");
+    const bs=fcTrees(p),info=el("div",{id:"fc-info"}),gewaehlt=ar||sel==null?null:fcTree(sel);
     const box=el("div",{class:"fc-chart",id:"fc-big"});
-    fcChart(box,p,bs,choose);
+    const choose=ar?b=>fcGuide(b.id):b=>fcPlot(false,b.id);
+    if(gewaehlt)info.append(fcInfoCard(p,gewaehlt));
+    fcShow(ar?"arwahl":"plot",ar?"Seitgang · Baum wählen":"Baumplot");
+    fcChart(box,p,bs,choose,sel);
     const legends=el("div",{class:"fc-legend"});
     for(const art of new Set(bs.map(b=>b.baumart))){const z=el("span",{text:art});z.style.setProperty("--tree",artFarbe(art));legends.append(z);}
-    fcPane.append(box,legends,fcP("Baum zum Auswählen antippen. "+(fcIsWzp(p)?"Orange zeigt 7 m. ":"")+"Blasse Kreise markieren unsichere oder fehlende Distanzen. Bäume ohne Richtung stehen in der Liste."),fcRows(bs,choose));
+    fcPane.append(box,info,legends,fcP((ar?"Baum zum Auswählen antippen. ":"Baum antippen zeigt Kurzinfo, ✎ öffnet die Bearbeitung. ")+(fcIsWzp(p)?"Orange zeigt 7 m. ":"")+"Blasse Kreise markieren unsichere oder fehlende Distanzen. Bäume ohne Richtung stehen in der Liste."),fcRows(bs,choose));
+    if(gewaehlt)requestAnimationFrame(()=>info.scrollIntoView?.({block:"nearest"}));
   }
   $("fc-map").onclick=()=>fcPlot();
   $("fc-expand").onclick=()=>fcPlot();
   $("fc-side").onclick=()=>fcPlot(true);
   function fcSeven(){
-    const p=aktPunkt(),bs=fcTrees(p),s=FC.seven(p,bs);
-    fcShow("sieben","7 m · BHD über 30 cm");
+    const p=aktPunkt(),bs=fcTrees(p),s=FC.seven(p,bs,fcLim());
+    fcShow("sieben",fcSevenTitle());
+    const lim=fcInput("BHD über · cm","fc-7m-bhd",fcLim());
+    fcPane.append(el("div",{class:"fc-grid"},lim),fcLine(fcBtn("Schwelle übernehmen",()=>{
+      const v=zahlLesen($("fc-7m-bhd").value);
+      if(!(v>=7&&v<=150)){melde("BHD-Schwelle zwischen 7 und 150 cm wählen.");return;}
+      geraet.sieben_bhd_cm=v;geraetSpeichern();zeichneAlles();fcSeven();
+    },"fc-save")));
     fcPane.append(fcBox(el("strong",{class:"fc-main",text:`${s.count} sicher · ${s.pending.length} zu prüfen`}),document.createTextNode(`Quadratischer Mitteldurchmesser der sicheren Treffer · ${fcTxt(s.dg,1," cm")}`)),
-      fcP("Nur erfasste WZP-Bäume. Die Stammachse darf höchstens 7,00 m vom Punkt entfernt sein. 30,0 cm genügt nicht. Fehlende, geschätzte und unklare Messungen bitte nachprüfen."));
+      fcP(`Nur erfasste WZP-Bäume. Die Stammachse darf höchstens 7,00 m vom Punkt entfernt sein. Der BHD muss über ${fmt(s.schwelle,1)} cm liegen, genau ${fmt(s.schwelle,1)} cm genügt nicht. Die Schwelle gilt für dieses Gerät. Fehlende, geschätzte und unklare Messungen bitte nachprüfen.`));
     if(!s.coverage)fcPane.append(fcP("Zählfaktor oder Hang kann die Menge unvollständig machen. Den Bereich gesondert kontrollieren."));
     if(s.pending.length)fcPane.append(el("h3",{text:"Zur Kontrolle"}),fcRows(s.pending,fcSelect));
     if(s.inside.length)fcPane.append(el("h3",{text:"Innerhalb der Grenzen"}),fcRows(s.inside,fcSelect));
@@ -10759,8 +10795,8 @@ const MEHRBILD = (() => {
       return x;
     }
     function refresh(){
-      const x=draft(),a=FC.axis(x),raw=FC.raw(x),m=FC.model(daten.baeume,x),r=FC.category(x);
-      const text=[`Achse ${fcTxt(a.m,2," m")} · 7 m / >30 cm · ${r==="in"?"Treffer":r==="aus"?"außerhalb":"prüfen"}`,
+      const x=draft(),a=FC.axis(x),raw=FC.raw(x),m=FC.model(daten.baeume,x),r=FC.category(x,fcLim());
+      const text=[`Achse ${fcTxt(a.m,2," m")} · 7 m / >${fmt(fcLim(),fcLim()%1?1:0)} cm · ${r==="in"?"Treffer":r==="aus"?"außerhalb":"prüfen"}`,
         x.mb_winkel_rad?`${x.mb_bilder} Bilder · ${x.mb_streifen}/7 Streifen · ${fcTxt(x.mb_winkel_rad*180/Math.PI,3,"°")}${x.mb_neigung_grad==null?" · Neigung 0° angenommen":""}`:"Kein stabiler Bildwinkel. Abstand und Kluppe sind auch einzeln möglich.",
         `Modell ${fcTxt(m.estimate,1," cm")} · ${m.n} andere Referenzen`];
       if(x.fc_ar_achse_m)text.push(`AR · ${fcTxt(x.fc_ar_achse_m,2," m")} · BHD ${fcTxt(x.fc_ar_bhd_cm,1," cm")} · ${x.fc_ar_n} Peilungen`);
@@ -10822,15 +10858,15 @@ const MEHRBILD = (() => {
       const m=FC.model(daten.baeume,b),a=FC.axis(b);
       rows.push({bestand:p.bestand,punkt:p.punkt,nr:b.nr,baumart:b.baumart,zaehlung:CSV.zahl(b.zaehlung),bhd_cm:CSV.zahl(b.bhd_cm),
         bhd_quelle:b.bhd_quelle,hoehe_m:CSV.zahl(b.hoehe_m),achse_m:CSV.zahl(a.m==null?null:+a.m.toFixed(5)),achse_quelle:a.src,
-        klasse_7m:FC.category(b),modell_version:"median-1",modell_n:m.n,modell_faktor:CSV.zahl(m.factor),modell_cm:CSV.zahl(m.estimate),...MEHRBILD.ausgabe(b)});
+        klasse_7m:FC.category(b,fcLim()),modell_version:"median-1",modell_n:m.n,modell_faktor:CSV.zahl(m.factor),modell_cm:CSV.zahl(m.estimate),...MEHRBILD.ausgabe(b)});
     }
     return CSV.schreiben(["bestand","punkt","nr","baumart","zaehlung","bhd_cm","bhd_quelle","hoehe_m","achse_m","achse_quelle","klasse_7m","modell_version","modell_n","modell_faktor","modell_cm",...MEHRBILD.spalten],rows);
   }
   $("fc-export").onclick=()=>herunterladen("forestcheck_vergleich.csv",fcData());
   function fcStand(bestand,ziel){
     const ps=daten.punkte.filter(p=>p.bestand===bestand&&fcIsWzp(p));if(!ps.length)return;
-    const items=ps.map(p=>{const s=FC.seven(p,fcTrees(p));return fcBtn(`P ${p.punkt} · ${s.count} sicher · ${s.pending.length} prüfen`,()=>{punktZeigen(p.id,false);fcSeven();});});
-    ziel.append(el("section",{class:"karte"},el("h3",{text:"7 m · BHD über 30 cm"}),fcP("Teilauswahl der erfassten WZP-Bäume je Punkt. Antippen zum Nachprüfen."),fcLine(...items)));
+    const items=ps.map(p=>{const s=FC.seven(p,fcTrees(p),fcLim());return fcBtn(`P ${p.punkt} · ${s.count} sicher · ${s.pending.length} prüfen`,()=>{punktZeigen(p.id,false);fcSeven();});});
+    ziel.append(el("section",{class:"karte"},el("h3",{text:fcSevenTitle()}),fcP("Teilauswahl der erfassten WZP-Bäume je Punkt. Antippen zum Nachprüfen."),fcLine(...items)));
   }
   function fcNach(){
     const sel=$("fc-jump"),bs=fcTrees(aktPunkt());
