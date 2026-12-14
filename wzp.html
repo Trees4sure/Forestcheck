@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.7_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.7_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.8_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.8_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1106,7 +1106,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.7_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.8_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1143,8 +1143,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.7_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.7</small>
+      <img src="icons/logo-256.png?v=1.33.8_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.8</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1275,7 +1275,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.7</span>
+            <span id="fc-build">Version 1.33.8</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2224,7 +2224,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.7_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.8_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4461,7 +4461,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.7_FC";
+  const VERSIONSNUMMER = "1.33.8_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -10841,7 +10841,7 @@ const MEHRBILD = (() => {
     if (!ll.length) return false;
     const lo = ll.map((q) => q[0]), la = ll.map((q) => q[1]);
     const lat = (Math.min(...la) + Math.max(...la)) / 2, lon = (Math.min(...lo) + Math.max(...lo)) / 2;
-    let z = 19;
+    let z = 17;                            // ein Punkt oder alle am selben Ort: Zoom 17 (etwa 300 m breit)
     while (z > 3) { const a = raWelt(Math.max(...la), Math.min(...lo), z), b = raWelt(Math.min(...la), Math.max(...lo), z); if (b.x - a.x < w * 0.8 && b.y - a.y < h * 0.8) break; z--; }
     raZentrieren(lat, lon, z); return true;
   }
@@ -10863,12 +10863,13 @@ const MEHRBILD = (() => {
   }
   function raAnsichtStart() {
     const cv = $("ra-bild"), r = cv.getBoundingClientRect(), f = raFlaeche(ra.bestand);
-    const ll = f ? f.polys.flatMap((p) => p[0]) : ra.ecken.length ? ra.ecken : raPunkte(ra.bestand).map((q) => [q.lon, q.lat]);
-    const pts = daten.punkte.filter((p) => p.bestand === ra.bestand && p.lat != null).map((p) => [p.lon, p.lat]);
+    const ok = (q) => Number.isFinite(q[0]) && Number.isFinite(q[1]);
+    const ll = (f ? f.polys.flatMap((p) => p[0]) : ra.ecken.length ? ra.ecken : raPunkte(ra.bestand).map((q) => [q.lon, q.lat])).filter(ok);
+    const pts = daten.punkte.filter((p) => p.bestand === ra.bestand).map((p) => [p.lon, p.lat]).filter(ok);
     ra.folgen = false; ra.ansicht = true;
-    if (raEinpassen(ll.length ? ll : pts, r.width || 320, r.height || 320)) { if (!ll.length && pts.length === 1) ra.z = 17; return; }
+    if (raEinpassen(ll.length ? ll : pts, r.width || 320, r.height || 320)) return;
     if (ra.pos) return raZentrieren(ra.pos.lat, ra.pos.lon, 17);
-    const alle = daten.punkte.filter((p) => p.lat != null);
+    const alle = daten.punkte.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
     if (alle.length) raZentrieren(alle[alle.length - 1].lat, alle[alle.length - 1].lon, 16);
     else { raZentrieren(51.2, 10.4, 6); ra.folgen = true; }   // Deutschland, bis das GPS da ist
   }
@@ -11089,7 +11090,7 @@ const MEHRBILD = (() => {
     ra.watch = navigator.geolocation.watchPosition((pos) => { ra.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy, t: Date.now() };
         if (ra.folgen) { ra.folgen = false; raZentrieren(ra.pos.lat, ra.pos.lon, 17); }    // ohne Daten: einmal zum eigenen Standort
         raMalenBald(); raWahlZeigen(); },
-      (e) => { $("ra-text").textContent = e.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+      (e) => { $("ra-text").textContent = e.code === 1 ? "Standort nicht erlaubt – Karte geht trotzdem (verschieben, + und −). Erlauben: Chrome → Schloss/Regler links neben der Adresse → Berechtigungen → Standort → Zulassen, dann Handy-Standort einschalten." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
   }
   function raGpsStopp() { if (ra.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(ra.watch); ra.watch = null; }
   // Bedienung
