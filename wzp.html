@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.5_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.5_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.6_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.6_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1062,7 +1062,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.5_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.6_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1081,6 +1081,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <aside class="seitenleiste" id="seitenleiste" aria-labelledby="h-leiste">
     <div class="leiste-kopf">
       <h2 id="h-leiste">Punkte</h2>
+      <button type="button" class="klein" id="leiste-raster" title="Karte mit Luftbild: Fläche umranden, Rasterpunkte">Karte · Raster</button>
       <button type="button" class="haupt klein" id="leiste-neu">+ Neuer Punkt</button>
       <button type="button" class="kopf-knopf nur-mobil" id="leiste-zu" aria-label="Seitenleiste schließen">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1096,12 +1097,13 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.5_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.5</small>
+      <img src="icons/logo-256.png?v=1.33.6_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.6</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
         <button type="button" id="leer-liste">Alle Punkte</button>
+        <button type="button" id="leer-raster">Karte · Raster planen</button>
       </div>
       <a class="fc-demo-link" href="./wzp.html?beispiel=1">Mit Beispielbäumen ausprobieren</a>
     </div>
@@ -1227,7 +1229,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.5</span>
+            <span id="fc-build">Version 1.33.6</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2176,7 +2178,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.5_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.6_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4413,7 +4415,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.5_FC";
+  const VERSIONSNUMMER = "1.33.6_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -6225,7 +6227,7 @@ const MEHRBILD = (() => {
     const k = el("div", { class: "karte" }, el("div", { class: "punktkopf" }, el("h3", { text: "Karte" }),
       el("div", { class: "knopfzeile karte-wahl", style: "margin:0" }, chip(false, "Dieser Bestand"), chip(true, "Alle Bestände"))));
     if (!mit.length) {
-      const ra = el("button", { type: "button", class: "klein", text: "Fläche und Raster …" });
+      const ra = el("button", { type: "button", class: "klein", text: "Luftbild · Fläche und Raster …" });
       ra.addEventListener("click", () => rasterOeffnen(bestand));
       k.append(el("p", { class: "hinweis", text: "Noch kein Punkt mit GPS. Das GPS misst beim Zählen in der Kamera mit, oder am Punkt „GPS messen“ drücken." }), el("div", { class: "knopfzeile" }, ra));
       return k;
@@ -6233,7 +6235,7 @@ const MEHRBILD = (() => {
     const cv = el("canvas", { class: "ort-bild", role: "img", "aria-label": "Karte der Punkte, Norden oben. Punkt antippen für Werte." });
     const info = el("div", { class: "ort-info", "aria-live": "polite" });
     const sp = el("button", { type: "button", class: "klein", text: "Als Bild speichern" });
-    const ra = el("button", { type: "button", class: "klein", text: "Fläche und Raster …" });
+    const ra = el("button", { type: "button", class: "klein", text: "Luftbild · Fläche und Raster …" });
     ra.addEventListener("click", () => rasterOeffnen(karteZustand.alle ? null : bestand));
     k.append(cv, info, el("div", { class: "knopfzeile" }, sp, ra));
     sp.addEventListener("click", () => bildSpeichern(malen, cv,
@@ -10651,9 +10653,9 @@ const MEHRBILD = (() => {
   function rasterOeffnen(bestand) {
     const b = bestand || (aktPunkt() && aktPunkt().bestand) || bestandListe()[0] || "";
     $("ra-bestaende").replaceChildren(...[...new Set([...bestandListe(), ...planung().flaechen.map((f) => f.bestand)])].map((x) => el("option", { value: x })));
-    $("ra-bestand").value = b; ra.wahl = null; ra.ecken = [];
+    $("ra-bestand").value = b; ra.wahl = null; ra.ecken = []; ra.ansicht = false;
     raBestandWechsel(true);
-    blattZeigen(blaetter.raster);
+    blattZeigen(blaetter.raster); raGpsStart();
     setTimeout(() => { raAnsichtStart(); raMalen(); }, 260);
   }
   function raBestandWechsel(still) {
@@ -10668,11 +10670,12 @@ const MEHRBILD = (() => {
     const cv = $("ra-bild"), r = cv.getBoundingClientRect(), f = raFlaeche(ra.bestand);
     const ll = f ? f.polys.flatMap((p) => p[0]) : ra.ecken.length ? ra.ecken : raPunkte(ra.bestand).map((q) => [q.lon, q.lat]);
     const pts = daten.punkte.filter((p) => p.bestand === ra.bestand && p.lat != null).map((p) => [p.lon, p.lat]);
+    ra.folgen = false; ra.ansicht = true;
     if (raEinpassen(ll.length ? ll : pts, r.width || 320, r.height || 320)) { if (!ll.length && pts.length === 1) ra.z = 17; return; }
+    if (ra.pos) return raZentrieren(ra.pos.lat, ra.pos.lon, 17);
     const alle = daten.punkte.filter((p) => p.lat != null);
     if (alle.length) raZentrieren(alle[alle.length - 1].lat, alle[alle.length - 1].lon, 16);
-    else if (ra.pos) raZentrieren(ra.pos.lat, ra.pos.lon, 17);
-    else raZentrieren(51.2, 10.4, 6);                 // Deutschland
+    else { raZentrieren(51.2, 10.4, 6); ra.folgen = true; }   // Deutschland, bis das GPS da ist
   }
   function raKachel(z, x, y) {
     const quelle = RA_KACHEL[ra.hg]; if (!quelle) return null;
@@ -10681,7 +10684,7 @@ const MEHRBILD = (() => {
     let k = ra.kacheln.get(url);
     if (!k) {
       if (ra.kacheln.size > 400) ra.kacheln.clear();
-      k = new Image(); k.crossOrigin = "anonymous"; k.decoding = "async";
+      k = new Image(); k.decoding = "async";            // ohne crossOrigin: Bild wird nur gemalt, nie ausgelesen
       k.onload = () => raMalenBald(); k.onerror = () => { k.kaputt = true; ra.ohneNetz++; raText(); };
       k.src = url; ra.kacheln.set(url, k);
     }
@@ -10690,7 +10693,7 @@ const MEHRBILD = (() => {
   let raBald = 0;
   function raMalenBald() { if (!raBald) raBald = requestAnimationFrame(() => { raBald = 0; raMalen(); }); }
   function raMalen() {
-    const cv = $("ra-bild"); if (blaetter.raster.hidden) return;
+    const cv = $("ra-bild"); if (blaetter.raster.hidden || !ra.ansicht) return;   // erst malen, wenn die Startansicht steht
     const { ctx, w, h } = malflaeche(cv); if (w < 10) return;
     const zi = Math.max(0, Math.min(RA_KACHEL[ra.hg] ? RA_KACHEL[ra.hg].max : 19, Math.floor(ra.z))), sk = 2 ** (ra.z - zi);
     const x0 = ra.cx - w / 2, y0 = ra.cy - h / 2;          // Weltpixel links oben bei ra.z
@@ -10888,15 +10891,19 @@ const MEHRBILD = (() => {
   // GPS nur, solange das Blatt offen ist und nach Wunsch (◎ oder „Ecke hier“)
   function raGpsStart() {
     if (ra.watch != null || !navigator.geolocation) return;
-    ra.watch = navigator.geolocation.watchPosition((pos) => { ra.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy, t: Date.now() }; raMalenBald(); raWahlZeigen(); },
+    ra.watch = navigator.geolocation.watchPosition((pos) => { ra.pos = { lat: pos.coords.latitude, lon: pos.coords.longitude, genau: pos.coords.accuracy, t: Date.now() };
+        if (ra.folgen) { ra.folgen = false; raZentrieren(ra.pos.lat, ra.pos.lon, 17); }    // ohne Daten: einmal zum eigenen Standort
+        raMalenBald(); raWahlZeigen(); },
       (e) => { $("ra-text").textContent = e.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
   }
   function raGpsStopp() { if (ra.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(ra.watch); ra.watch = null; }
   // Bedienung
   $("x-raster").addEventListener("click", () => rasterOeffnen(null));
+  $("leer-raster").addEventListener("click", () => rasterOeffnen(null));
+  $("leiste-raster").addEventListener("click", () => { leisteZu(); rasterOeffnen(null); });
   $("ra-bestand").addEventListener("change", () => raBestandWechsel());
   document.querySelectorAll('#ra-hg input').forEach((i) => i.addEventListener("change", () => { ra.hg = i.value; ra.ohneNetz = 0; raText(); raMalen(); }));
-  const raZoom = (dz, fx, fy) => {
+  const raZoom = (dz, fx, fy) => { ra.folgen = false;
     const cv = $("ra-bild"), r = cv.getBoundingClientRect(), mx = fx ?? r.width / 2, my = fy ?? r.height / 2;
     const z = Math.max(3, Math.min(20, ra.z + dz)), f = 2 ** (z - ra.z);
     const wx = ra.cx - r.width / 2 + mx, wy = ra.cy - r.height / 2 + my;          // Punkt unter dem Finger bleibt stehen
@@ -10936,7 +10943,7 @@ const MEHRBILD = (() => {
   // Karte: ziehen = verschieben, zwei Finger = zoomen, tippen = Punkt wählen oder Ecke setzen
   const raCv = $("ra-bild");
   raCv.addEventListener("pointerdown", (ev) => { raCv.setPointerCapture(ev.pointerId); ra.zeiger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY });
-    ra.zug = ra.zeiger.size === 1 ? { moved: false } : { moved: true, d0: raAbstand(), z0: ra.z }; });
+    ra.folgen = false; ra.zug = ra.zeiger.size === 1 ? { moved: false } : { moved: true, d0: raAbstand(), z0: ra.z }; });
   const raAbstand = () => { const [a, b] = [...ra.zeiger.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   raCv.addEventListener("pointermove", (ev) => {
     const q = ra.zeiger.get(ev.pointerId); if (!q || !ra.zug) return;
