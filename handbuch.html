@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.6_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.6_FC">
-<title>Handbuch – ForestCheck · 1.33.6</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.33.7_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.7_FC">
+<title>Handbuch – ForestCheck · 1.33.7</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.33.6</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.33.7</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.6</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.7</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -112,9 +112,18 @@
     <li><strong>Verfahren wählen:</strong> <a href="#wzp">WZP</a> (mit Zählfaktor), <a href="#n-baeume">n Bäume</a> oder <a href="#probekreis">Probekreis</a>.
       Der nächste Punkt im Bestand übernimmt die Wahl.</li>
     <li><strong>Zusätze ankreuzen</strong>, falls gewünscht: <a href="#verjuengung">Verjüngung</a>, <a href="#totholz">Totholz</a>.</li>
-    <li>In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier zum Aufklappen.</li>
+    <li>In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier, darin je Bestand eine Karte zum Aufklappen (siehe <a href="#punktliste">Punktliste</a>).</li>
   </ol>
-  <p>Ein Punkt ohne gezählten Baum bleibt stehen – er zählt in der Auswertung mit 0.</p>
+  <p>Ein Punkt ohne gezählten Baum bleibt stehen – er zählt in der Auswertung mit 0. Ist dort wirklich kein Baum, am Punkt „Als Nullaufnahme markieren“: Dann gilt er in der Liste als fertig (grau) statt unfertig.</p>
+  <h3 id="punktliste">Punktliste</h3>
+  <ul>
+    <li><strong>Bestandskarte:</strong> Verfahren, Fortschritt (z. B. „5 von 8 Punkten aufgenommen“, wenn ein Raster geplant ist), G-Mittel mit 95-%-Bereich in Prozent, Balken für fertige Punkte.
+      Knöpfe: Pfeil = hin zum nächsten offenen Punkt (zuerst geplante Rasterpunkte, sonst unfertige), Säulen = Auswertung des Bestands, Stift = Bestand bearbeiten.</li>
+    <li><strong>Status je Punkt:</strong> grün = fertig; oranger Ring = unfertig (Grund daneben: BHD fehlt, Grenzbaum ungeprüft, n-Baum unvollständig, Rundblick unter 100 %, noch kein Baum); grau = Nullaufnahme; gestrichelt = geplant (Raster, noch nicht aufgenommen). Höhen gelten nicht als offen.</li>
+    <li>Der geöffnete Punkt steht oben in seinem Bestand. Suche nach Bestand oder Punktnummer, Filter „Offen“, „BHD fehlt“, „Ohne GPS“, „Nach Nähe“ (sortiert nach Entfernung zum Standort).</li>
+    <li><strong>Lange drücken</strong> auf einen Punkt (Maus: rechte Taste): Bearbeiten oder Löschen.</li>
+    <li>Der Status ist nur Anzeige. Die Rechnung ändert sich nicht: Auch unfertige Punkte gehen wie bisher in die Auswertung ein.</li>
+  </ul>
   <h3 id="bestand">Bestand nachträglich bearbeiten</h3>
   <p>In der Liste „Punkte“ der Stift neben dem Bestand oder unter <a href="#auswertung">Auswertung</a> „Bestand bearbeiten …“.
     Name, Forstamt, Revier, Abteilung, Fläche und Mittelhöhe gelten dann für alle Punkte des Bestands.</p>
@@ -129,7 +138,7 @@
   <p><strong>Hin zu einem Punkt</strong> (z. B. für weitere Aufnahmen): am Punkt „Hin“ oder in der Karte „Hin zu P…“. Die App zeigt den Baumplot des Punkts mit deinem Standort (blau, „du“):
     der große orange Pfeil zeigt zur Mitte, der kleine zu Baum 1. Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden („N“ am Rand).
     Darunter Meter und Himmelsrichtung zur Mitte und zu Baum 1. Geht ohne Netz. Angekommen heißt: näher als die GPS-Genauigkeit (mind. 5 m).</p>
-  <p id="raster"><strong>Fläche und Raster (Karte mit Luftbild):</strong> „Karte · Raster“ oben in der Punktliste oder auf der Startseite, Auswertung → Karte → „Luftbild · Fläche und Raster …“ oder Daten → „Fläche und Raster planen …“. Die Karte in der Auswertung selbst zeigt nur die Punkte, ohne Hintergrund. Ohne Daten springt die Luftbild-Karte zum eigenen GPS-Standort. Bestand und Rasterabstand eintragen,
+  <p id="raster"><strong>Fläche und Raster (Karte mit Luftbild):</strong> „Karte“ oben in der Punktliste, „Karte · Raster planen“ auf der Startseite, Auswertung → Karte → „Luftbild · Fläche und Raster …“ oder Daten → „Fläche und Raster planen …“. Die Karte in der Auswertung selbst zeigt nur die Punkte, ohne Hintergrund. Ohne Daten springt die Luftbild-Karte zum eigenen GPS-Standort. Bestand und Rasterabstand eintragen,
     die Fläche umranden: Ecken in die Karte tippen (Hintergrund Luftbild oder Karte, braucht Internet) oder vor Ort „Ecke hier (GPS)“ (geht offline). „Raster erzeugen“ legt die Punkte
     in die Fläche: Gitter von der Mitte des Flächen-Rechtecks, Nummern von Nord nach Süd in Schlangenlinie, gerechnet in UTM 32 (ab 12° O UTM 33), genau wie das QGIS-Skript.
     Rasterpunkt antippen: „Hin zu …“ führt hin, dort „Hier Punkt anlegen“ (Bestand, Nummer, Forstamt, Revier und Abteilung sind schon eingetragen). Aufgenommene Rasterpunkte werden grün.

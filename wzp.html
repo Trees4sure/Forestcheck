@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.6_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.6_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.7_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.7_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -142,6 +142,50 @@
   .punkt-liste .bestand-kopf { display: flex; align-items: center; gap: .2rem; }
   .punkt-liste .bestand-kopf h3 { flex: 1 1 auto; }
   .punkt-liste .bestand-kopf .kopf-knopf { color: var(--text-2); }
+  .leiste-kopf .pl-karte { padding-inline: .7rem; }
+  .leiste-kopf #leiste-neu { white-space: nowrap; }
+  .pl-such { display: block; margin: .6rem .7rem .2rem; width: auto !important; max-width: calc(100% - 1.4rem); align-self: stretch; box-sizing: border-box; padding: .55rem .75rem; border: 1px solid var(--rand); border-radius: 10px; background: var(--fl); color: var(--text); font: inherit; }
+  .pl-filter { display: flex; flex-wrap: wrap; gap: .35rem; padding: .3rem .7rem .6rem; border-bottom: 1px solid var(--rand); }
+  .pl-chip { font-size: .8rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--rand); background: var(--fl); color: var(--text); min-height: 0; }
+  .pl-chip[aria-pressed="true"] { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
+  .punkt-liste details.pl-bestand { margin: .3rem .1rem .6rem; border: 1px solid var(--rand); border-radius: 12px; overflow: hidden; position: relative; }
+  .punkt-liste details.pl-bestand > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: .1rem; padding: .4rem .7rem .6rem 1.6rem; background: var(--fl-2); position: relative; }
+  .punkt-liste details.pl-bestand > summary::-webkit-details-marker { display: none; }
+  .punkt-liste details.pl-bestand > summary::before { content: "▸"; position: absolute; left: .55rem; top: .75rem; color: var(--akzent-2); }
+  .punkt-liste details.pl-bestand[open] > summary::before { content: "▾"; }
+  .pl-bname { font-weight: 700; padding-right: 7.4rem; min-height: 38px; display: flex; align-items: center; }
+  .pl-bestand > summary small { color: var(--text-2); font-size: .78rem; }
+  .pl-balken { display: block; height: 5px; border-radius: 3px; background: var(--rand); overflow: hidden; margin-top: .3rem; }
+  .pl-balken i { display: block; height: 100%; background: var(--ok); }
+  .pl-knoepfe { position: absolute; top: .35rem; right: .35rem; display: flex; gap: .2rem; }
+  .pl-knoepfe .pl-ik { width: 34px; height: 34px; border: 1px solid var(--rand); border-radius: 9px; background: var(--fl); color: var(--text); }
+  .pl-knoepfe .pl-ik:disabled { opacity: .35; }
+  .pl-p { border-top: 1px solid var(--rand); flex-wrap: wrap; border-radius: 0; gap: 0; }
+  .pl-p .oeffnen { min-height: 44px; border-radius: 0; }
+  .pl-p .oeffnen strong { display: inline; white-space: nowrap; }
+  .pl-menue { flex-basis: 100%; display: flex; flex-wrap: nowrap; gap: .4rem; margin: 0 !important; padding: 0 .6rem .6rem !important; }
+  .pl-menue button { flex: 1 1 0; padding-inline: .3rem; min-width: 0; }
+  .pl-p .oeffnen { display: flex !important; flex-direction: row !important; align-items: center; gap: .5rem; width: 100%; text-align: left; }
+  .pl-p .oeffnen small { margin-left: auto; text-align: right; color: var(--text-2); }
+  .pl-p[data-status="offen"] .oeffnen small { color: var(--warn); }
+  .pl-p[data-status="plan"] .oeffnen { color: var(--text-2); }
+  .pl-p[aria-current="true"] { background: var(--gold-hell); }
+  .pl-p[aria-current="true"] strong { font-weight: 800; }
+  .pl-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; display: inline-block; box-sizing: border-box; }
+  [data-status="fertig"] > * > .pl-dot, [data-status="fertig"] > .pl-dot { background: var(--ok); }
+  [data-status="offen"] > * > .pl-dot, [data-status="offen"] > .pl-dot { border: 2.5px solid var(--gold); background: var(--fl); }
+  [data-status="null"] > * > .pl-dot, [data-status="null"] > .pl-dot { background: #98a8a4; }
+  [data-status="plan"] > * > .pl-dot, [data-status="plan"] > .pl-dot { border: 2px dashed var(--text-2); background: transparent; }
+  .pl-menue { padding: .3rem .6rem .6rem; }
+  :root[data-handschuh] .leiste-kopf { flex-wrap: wrap !important; }
+  :root[data-handschuh] .leiste-kopf h2 { order: 0; flex: 1 1 auto; }
+  :root[data-handschuh] .leiste-kopf #leiste-zu { order: 1; }
+  :root[data-handschuh] .leiste-kopf #leiste-raster, :root[data-handschuh] .leiste-kopf #leiste-neu { order: 2; flex: 1 1 calc(50% - .5rem); }
+  :root[data-handschuh] .leiste-kopf h2 { flex-basis: calc(100% - 90px); }
+  :root[data-handschuh] .pl-knoepfe .pl-ik { width: 58px; height: 58px; min-height: 58px !important; }
+  :root[data-handschuh] .pl-bname { padding-right: 12rem; min-height: 64px; }
+  .pl-legende { display: flex; flex-wrap: wrap; gap: .3rem .8rem; padding: .7rem .5rem .2rem; font-size: .75rem; color: var(--text-2); }
+  .pl-legende span { display: inline-flex; align-items: center; gap: .3rem; }
   .punkt-eintrag { display: flex; align-items: center; gap: .3rem; border-radius: 12px; }
   .punkt-eintrag[aria-current="true"] { background: var(--fl-2); box-shadow: inset 3px 0 0 var(--gold); }
   .punkt-eintrag .oeffnen { flex: 1 1 auto; text-align: left; border: 0; background: transparent; padding: .45rem .6rem; min-height: 52px; border-radius: 12px; }
@@ -1062,7 +1106,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.6_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.7_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1081,12 +1125,14 @@ header.kopf .kopf-logo{border-radius:9px}
   <aside class="seitenleiste" id="seitenleiste" aria-labelledby="h-leiste">
     <div class="leiste-kopf">
       <h2 id="h-leiste">Punkte</h2>
-      <button type="button" class="klein" id="leiste-raster" title="Karte mit Luftbild: Fläche umranden, Rasterpunkte">Karte · Raster</button>
+      <button type="button" class="klein pl-karte" id="leiste-raster" title="Karte mit Luftbild: Fläche umranden, Rasterpunkte">Karte</button>
       <button type="button" class="haupt klein" id="leiste-neu">+ Neuer Punkt</button>
       <button type="button" class="kopf-knopf nur-mobil" id="leiste-zu" aria-label="Seitenleiste schließen">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
+    <input type="search" id="pl-such" class="pl-such" placeholder="Bestand oder Punkt suchen …" aria-label="Bestand oder Punkt suchen" hidden>
+    <div id="pl-filter" class="pl-filter" role="group" aria-label="Filter" hidden></div>
     <div id="punkt-liste" class="punkt-liste"></div>
   </aside>
   <div class="schleier" id="schleier" hidden></div>
@@ -1097,8 +1143,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.6_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.6</small>
+      <img src="icons/logo-256.png?v=1.33.7_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.7</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1229,7 +1275,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.6</span>
+            <span id="fc-build">Version 1.33.7</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2178,7 +2224,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.6_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.7_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4415,7 +4461,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.6_FC";
+  const VERSIONSNUMMER = "1.33.7_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5952,7 +5998,9 @@ const MEHRBILD = (() => {
     genauHinweis(p);
     $("ap-nachtragen").hidden = !eigene.length;
     const liste = $("baum-liste"); liste.replaceChildren();
-    if (!eigene.length) liste.append(el("li", { class: "leer", style: "background:none", text: "Noch kein Baum gezählt. Ein Punkt ohne Baum zählt mit 0." }));
+    if (!eigene.length) liste.append(el("li", { class: "leer", style: "background:none" },
+      p.nullaufnahme ? "Nullaufnahme: kein Baum im Kreis (zählt mit 0). " : "Noch kein Baum gezählt. Ein Punkt ohne Baum zählt mit 0. ",
+      el("button", { type: "button", class: "klein", "data-aktion": "nullaufnahme", text: p.nullaufnahme ? "Nullaufnahme aufheben" : "Als Nullaufnahme markieren" })));
     const rang = vf === "sechs" ? new Map(eigene.filter((b) => b.abstand_h_m != null).sort((a, b) => a.abstand_h_m - b.abstand_h_m).map((b, i) => [b, i + 1])) : null;
     e.zeilen.forEach((z) => {
       const b = z.baum;
@@ -6043,58 +6091,203 @@ const MEHRBILD = (() => {
   }
   /* Punktliste: aufklappbar nach Forstamt · Revier, darin je Bestand (mit Abteilung). Aufgeklappt bleibt, was man geöffnet hat;
      die Gruppe des offenen Punkts ist immer auf. */
+  /* ----- Punktliste links: Forstamt/Revier → Bestand (Karte mit Fortschritt) → Punkte mit Status ----- */
   const listeOffen = new Set();
+  const pl = { filter: "alle", suche: "", naehe: false, lage: null, lang: false };
+  const PL_STATUS = { fertig: "fertig", offen: "unfertig", null: "Nullaufnahme", plan: "geplant (Raster)" };
+  /** Status eines Punkts: fertig, offen (unfertig, mit Grund) oder null (Nullaufnahme). Nur Anzeige, die Rechnung bleibt gleich. */
+  function punktStatus(p, bb) {
+    if (!bb.length) return p.nullaufnahme ? { s: "null", t: "Nullaufnahme", bhd: 0 } : { s: "offen", t: "noch kein Baum", bhd: 0 };
+    const gr = [], vf = WZP.verfahren(p);
+    const ohneBhd = bb.filter((b) => b.bhd_cm == null).length;
+    if (ohneBhd) gr.push(`BHD fehlt bei ${ohneBhd}`);
+    const halb = vf === "wzp" ? bb.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length : 0;
+    if (halb) gr.push(`${halb} ${halb === 1 ? "Grenzbaum" : "Grenzbäume"} ungeprüft`);
+    if (vf === "sechs") { const n = WZP.nBaeume(p), m = bb.filter((b) => b.abstand_h_m != null).length; if (m < n) gr.push(`noch ${n - m} mit Abstand`); }
+    if (p.rundum != null && p.rundum < 100) gr.push(`Rundblick ${p.rundum} %`);
+    return gr.length ? { s: "offen", t: gr.join(" · "), bhd: ohneBhd } : { s: "fertig", t: "", bhd: 0 };
+  }
+  const plAbstand = (q) => pl.lage && q.lat != null ? ORT.abstandM(pl.lage, q) : null;
+  function plWeg(q) {                                   // „140 m NO“ vom letzten bekannten Standort
+    if (!pl.lage || q.lat == null) return "";
+    const v = ORT.lokal(pl.lage.lat, pl.lage.lon, q.lat, q.lon), m = Math.hypot(v.x, v.y);
+    return `${m >= 1000 ? fmt(m / 1000, 1) + " km" : fmt(m, 0) + " m"} ${ORT.himmel((Math.atan2(v.x, v.y) * 180 / Math.PI + 360) % 360)}`;
+  }
+  function plBereiche(n) {                              // [6,7,8,11] → „6–8, 11“
+    const s = [...n].sort((a, b) => a - b), t = [];
+    for (let i = 0; i < s.length; i++) { let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; t.push(j - i >= 2 ? `${s[i]}–${s[j]}` : j > i ? `${s[i]}, ${s[j]}` : String(s[i])); i = j; }
+    return t.join(", ");
+  }
+  const plNaechster = (liste) => liste.filter((q) => q.lat != null).sort((a, b) => (plAbstand(a) ?? 0) - (plAbstand(b) ?? 0) || a.punkt - b.punkt)[0] || null;
+  function plLage(dann) {                               // Standort einmal holen (für „Nach Nähe“ und Entfernungen)
+    if (!navigator.geolocation) { melde("Dieses Gerät hat kein GPS."); return; }
+    navigator.geolocation.getCurrentPosition((pos) => { pl.lage = { lat: pos.coords.latitude, lon: pos.coords.longitude }; dann && dann(); },
+      (e) => melde(e.code === 1 ? "Standort nicht erlaubt." : "Noch kein GPS."), { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
+  }
   function zeichnePunktliste() {
     const ziel = $("punkt-liste"); ziel.replaceChildren();
-    if (!daten.punkte.length) { ziel.append(el("p", { class: "leer", style: "padding:.6rem", text: "Noch keine Punkte erfasst." })); return; }
+    const filterZeile = $("pl-filter");
+    if (!daten.punkte.length && !planung().raster.length) {
+      filterZeile.hidden = $("pl-such").hidden = true;
+      ziel.append(el("p", { class: "leer", style: "padding:.6rem", text: "Noch keine Punkte erfasst." })); return;
+    }
+    filterZeile.hidden = $("pl-such").hidden = false;
     const akt = daten.punkte.find((p) => p.id === aktuellerPunkt);
     const vgl = (a, b) => a.localeCompare(b, "de", { numeric: true });
-    const gruppeVon = (p) => [p.forstamt || "", p.revier || ""];
-    const gruppen = new Map();
-    for (const p of daten.punkte) {
-      const g = gruppeVon(p), k = g.join("\u0000");
-      if (!gruppen.has(k)) gruppen.set(k, { g, punkte: [] });
-      gruppen.get(k).punkte.push(p);
-    }
+    const baeumeVon = new Map(); for (const b of daten.baeume) { if (!baeumeVon.has(b.punktId)) baeumeVon.set(b.punktId, []); baeumeVon.get(b.punktId).push(b); }
+    const info = new Map(daten.punkte.map((p) => { const bb = baeumeVon.get(p.id) || []; return [p.id, { bb, st: punktStatus(p, bb) }]; }));
+    const plan = planung().raster, aufgenommen = (r) => daten.punkte.some((p) => p.bestand === r.bestand && p.punkt === r.punkt);
+    const offenePlan = plan.filter((r) => !aufgenommen(r));
+    // Filter-Chips mit Anzahl
+    const zahl = { offen: 0, bhd: 0, gps: 0 };
+    for (const p of daten.punkte) { const s = info.get(p.id).st; if (s.s === "offen") zahl.offen++; if (s.bhd) zahl.bhd++; if (p.lat == null) zahl.gps++; }
+    const chip = (wert, text) => el("button", { type: "button", class: "pl-chip", "data-pl-filter": wert, "aria-pressed": String(pl.filter === wert), text });
+    filterZeile.replaceChildren(chip("alle", "Alle"), chip("offen", `Offen (${zahl.offen + offenePlan.length})`), chip("bhd", `BHD fehlt (${zahl.bhd})`),
+      chip("gps", `Ohne GPS (${zahl.gps})`),
+      el("button", { type: "button", class: "pl-chip", "data-pl-filter": "naehe", "aria-pressed": String(pl.naehe), text: "Nach Nähe" }));
+    const such = pl.suche.trim().toLowerCase(), suchNr = /^\d+$/.test(such) ? Number(such) : null;
+    const passt = (p) => {
+      const s = info.get(p.id).st;
+      if (pl.filter === "offen" && s.s !== "offen") return false;
+      if (pl.filter === "bhd" && !s.bhd) return false;
+      if (pl.filter === "gps" && p.lat != null) return false;
+      if (!such) return true;
+      return suchNr != null ? p.punkt === suchNr || p.bestand.toLowerCase().includes(such) : (p.bestand + " " + (p.abteilung || "")).toLowerCase().includes(such);
+    };
+    const planPasst = (r) => (pl.filter === "alle" || pl.filter === "offen") && (!such || (suchNr != null ? r.punkt === suchNr || r.bestand.toLowerCase().includes(such) : r.bestand.toLowerCase().includes(such)));
+    // Gruppen Forstamt · Revier (Rasterpunkte zählen zu der Gruppe ihrer Fläche)
+    const gruppeVon = (q) => [q.forstamt || "", q.revier || ""];
+    const gruppen = new Map(), dazu = (q, art) => { const g = gruppeVon(q), k = g.join("\u0000"); if (!gruppen.has(k)) gruppen.set(k, { g, punkte: [], plan: [] }); gruppen.get(k)[art].push(q); };
+    daten.punkte.forEach((p) => dazu(p, "punkte"));
+    offenePlan.forEach((r) => { const p = daten.punkte.find((q) => q.bestand === r.bestand); dazu(p ? { forstamt: p.forstamt, revier: p.revier, ...r } : r, "plan"); });
     const reihe = [...gruppen.entries()].sort(([, a], [, b]) => (!a.g[0] && !a.g[1]) - (!b.g[0] && !b.g[1]) || vgl(a.g[0], b.g[0]) || vgl(a.g[1], b.g[1]));
-    const nurEine = reihe.length === 1;
-    for (const [k, { g, punkte }] of reihe) {
+    const nurEine = reihe.length === 1, gefiltert = pl.filter !== "alle" || !!such;
+    let sichtbar = 0;
+    for (const [k, { g, punkte, plan: gPlan }] of reihe) {
       const titel = g[0] || g[1] ? [g[0] ? "FA " + g[0] : "", g[1] ? "Rev. " + g[1] : ""].filter(Boolean).join(" · ") : "Ohne Forstamt und Revier";
-      const best = [...new Set(punkte.map((p) => p.bestand))].sort(vgl);
-      const offen = nurEine || listeOffen.has(k) || (akt && gruppeVon(akt).join("\u0000") === k);
+      let best = [...new Set([...punkte, ...gPlan].map((p) => p.bestand))];
+      const naeheVon = (b) => Math.min(Infinity, ...[...punkte, ...gPlan].filter((p) => p.bestand === b).map((p) => plAbstand(p) ?? Infinity));
+      best.sort((a, b) => pl.naehe && pl.lage ? naeheVon(a) - naeheVon(b) || vgl(a, b) : vgl(a, b));
+      const gesamt = punkte.length + gPlan.length;
+      const offen = nurEine || gefiltert || listeOffen.has(k) || (akt && gruppeVon(akt).join("\u0000") === k);
       const det = el("details", { class: "gruppe", ...(offen ? { open: "" } : {}) },
-        el("summary", {}, el("span", { text: titel }), el("small", { text: `${best.length} ${best.length === 1 ? "Bestand" : "Bestände"} · ${punkte.length} ${punkte.length === 1 ? "Punkt" : "Punkte"}` })));
+        el("summary", {}, el("span", { text: titel }), el("small", { text: `${best.length} ${best.length === 1 ? "Bestand" : "Bestände"} · ` +
+          (gPlan.length ? `${punkte.length} von ${gesamt} Punkten` : `${punkte.length} ${punkte.length === 1 ? "Punkt" : "Punkte"}`) })));
       det.addEventListener("toggle", () => { if (det.open) listeOffen.add(k); else listeOffen.delete(k); });
+      let inGruppe = 0;
       for (const bestand of best) {
-        const ps = punkte.filter((p) => p.bestand === bestand).sort((a, b) => a.punkt - b.punkt);
+        const ps = punkte.filter((p) => p.bestand === bestand), pp = gPlan.filter((r) => r.bestand === bestand);
+        const zeigP = ps.filter(passt), zeigPlan = pp.filter(planPasst);
+        if (!zeigP.length && !zeigPlan.length && (gefiltert || !ps.length && !pp.length)) continue;
+        inGruppe++;
+        // Kopf: Verfahren, Fortschritt, G ± Fehler, Knöpfe
+        const vfs = [...new Set(ps.map((p) => WZP.verfahren(p)))];
+        const vfText = vfs.map((v) => v === "wzp" ? "WZP k " + [...new Set(ps.filter((p) => WZP.verfahren(p) === "wzp").map((p) => kText(p.k)))].join("/")
+          : v === "sechs" ? "n-Baum" : "Probekreis").join(" + ");
+        const fertigN = ps.filter((p) => info.get(p.id).st.s !== "offen").length, offenN = ps.length - fertigN, gesamtB = ps.length + pp.length;
+        const fortschritt = pp.length ? `${ps.length} von ${gesamtB} Punkten aufgenommen` : `${ps.length} ${ps.length === 1 ? "Punkt" : "Punkte"} · ${offenN ? offenN + " offen" : "alle fertig"}`;
+        let gText = "";
+        if (ps.length) { try { const s = bestandErgebnis(bestand).st.G; if (s && s.mittel != null) gText = ` · G ≈ ${fmt(s.mittel, 0)} m²/ha` + (s.se != null && s.mittel > 0 ? ` ± ${fmt(100 * (s.ki_oben - s.mittel) / s.mittel, 0)} %` : ""); } catch (_) { /* nur Anzeige */ } }
         const abt = [...new Set(ps.map((p) => p.abteilung).filter(Boolean))];
-        const zusatz = abt.length && !(abt.length === 1 && abt[0] === bestand) ? " · Abt. " + abt.join(", ") : "";
-        det.append(el("div", { class: "bestand-kopf" }, el("h3", { text: `${bestand}${zusatz} · ${ps.length} ${ps.length === 1 ? "Punkt" : "Punkte"}` }),
-          el("button", { type: "button", class: "kopf-knopf", "data-aktion": "bestand-bearbeiten", "data-bestand": bestand, "aria-label": `Bestand ${bestand} bearbeiten`, title: "Bestand bearbeiten" },
-            svgIcon("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"))));
-        const ul = el("ul", { class: "punkte" }); det.append(ul);
-        for (const p of ps) {
-          const bb = daten.baeume.filter((b) => b.punktId === p.id);
-          const vfP = WZP.verfahren(p), eP = vfP === "wzp" ? null : WZP.punktAuswerten(p, bb, { jeArt: {}, alle: null }, () => 0.5);
-          const z = eP ? eP.zaehlung : bb.reduce((s, b) => s + b.zaehlung, 0);
-          const G = eP ? eP.G : z * WZP.wirksamerZaehlfaktor(p);
-          ul.append(el("li", { class: "punkt-eintrag", ...(p.id === aktuellerPunkt ? { "aria-current": "true" } : {}) },
-            el("button", { type: "button", class: "oeffnen", "data-aktion": "punkt-oeffnen", "data-id": p.id, "aria-label": `Punkt ${p.punkt} öffnen` },
-              el("strong", { text: `Punkt ${p.punkt}` }),
-              el("small", { text: `${datumText(p.datum)} · ${vfP === "wzp" ? "k " + kText(p.k) : vfP === "sechs" ? WZP.nBaeume(p) + " Bäume" : "Kreis"} · ${fmt(z, z % 1 ? 1 : 0)} ${vfP === "wzp" ? "gezählt" : "Bäume"} · G ${G == null ? "–" : fmt(G, 1)}` })),
-            el("button", { type: "button", class: "kopf-knopf", "data-aktion": "punkt-bearbeiten", "data-id": p.id, "aria-label": `Punkt ${p.punkt} bearbeiten`, title: "Bearbeiten" },
-              svgIcon("M4 20h4L19 9l-4-4L4 16zM14 6l4 4")),
-            el("button", { type: "button", class: "kopf-knopf", "data-aktion": "punkt-loeschen", "data-id": p.id, "aria-label": `Punkt ${p.punkt} löschen`, title: "Löschen" },
-              svgIcon("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"))));
+        const abtText = abt.length && !(abt.length === 1 && abt[0] === bestand) ? " · Abt. " + abt.join(", ") : "";
+        const bk = "B\u0000" + bestand;
+        const bOffen = (akt && akt.bestand === bestand) || listeOffen.has(bk) || gefiltert || (nurEine && best.length === 1);
+        const hinZiel = plNaechster(pp) || plNaechster(ps.filter((p) => info.get(p.id).st.s === "offen"));
+        const ikKnopf = (aktion, titel, d, extra = {}) => el("button", { type: "button", class: "kopf-knopf pl-ik", "data-aktion": aktion, "data-bestand": bestand, "aria-label": `${titel}: Bestand ${bestand}`, title: titel, ...extra }, svgIcon(d));
+        const bdet = el("details", { class: "pl-bestand", ...(bOffen ? { open: "" } : {}) },
+          el("summary", {},
+            el("span", { class: "pl-bname", text: bestand + abtText }),
+            el("small", { text: (vfText ? vfText + " · " : "") + fortschritt + gText }),
+            el("span", { class: "pl-balken", "aria-hidden": "true" }, el("i", { style: `width:${gesamtB ? Math.round(100 * fertigN / gesamtB) : 0}%` }))),
+          el("div", { class: "pl-knoepfe" },
+            ikKnopf("pl-hin", hinZiel ? `Hin zu Punkt ${hinZiel.punkt}` : "Kein offener Punkt mit GPS", "M5 12h14M13 6l6 6-6 6", hinZiel ? {} : { disabled: "" }),
+            ikKnopf("pl-auswertung", "Auswertung", "M4 20V10M10 20V4M16 20v-7M22 20H2", ps.length ? {} : { disabled: "" }),
+            ikKnopf("bestand-bearbeiten", "Bestand bearbeiten", "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", ps.length ? {} : { disabled: "" })));
+        bdet.addEventListener("toggle", () => { if (bdet.open) listeOffen.add(bk); else listeOffen.delete(bk); });
+        const daten1 = new Set(ps.map((p) => p.datum)).size > 1;
+        const ul = el("ul", { class: "punkte" }); bdet.append(ul);
+        const sortiert = zeigP.sort((a, b) => (b.id === aktuellerPunkt) - (a.id === aktuellerPunkt) ||
+          (pl.naehe && pl.lage ? (plAbstand(a) ?? Infinity) - (plAbstand(b) ?? Infinity) : 0) || a.punkt - b.punkt);
+        for (const p of sortiert) {
+          const { bb, st } = info.get(p.id), vfP = WZP.verfahren(p);
+          let rechts = st.t;
+          if (st.s === "fertig" || (st.s === "offen" && bb.length && !rechts)) {
+            const eP = vfP === "wzp" ? null : WZP.punktAuswerten(p, bb, { jeArt: {}, alle: null }, () => 0.5);
+            const z = eP ? eP.zaehlung : bb.reduce((s, b) => s + b.zaehlung, 0), G = eP ? eP.G : z * WZP.wirksamerZaehlfaktor(p);
+            rechts = `${fmt(z, z % 1 ? 1 : 0)} ${vfP === "wzp" ? "gezählt" : "Bäume"} · G ${G == null ? "–" : fmt(G, 0)}`;
+          } else if (st.s === "null") rechts = "Nullaufnahme · G 0";
+          if (daten1 && p.datum) rechts = datumText(p.datum) + " · " + rechts;
+          if (pl.naehe && pl.lage && p.lat != null) rechts += " · " + plWeg(p);
+          if (p.id === aktuellerPunkt) rechts += " · geöffnet";
+          ul.append(el("li", { class: "punkt-eintrag pl-p", "data-status": st.s, ...(p.id === aktuellerPunkt ? { "aria-current": "true" } : {}) },
+            el("button", { type: "button", class: "oeffnen", "data-aktion": "punkt-oeffnen", "data-id": p.id,
+              "aria-label": `Punkt ${p.punkt} öffnen, ${PL_STATUS[st.s]}. Lange drücken: bearbeiten oder löschen` },
+              el("span", { class: "pl-dot", "aria-hidden": "true" }), el("strong", { text: `Punkt ${p.punkt}` }), el("small", { text: rechts }))));
         }
+        if (zeigPlan.length) {
+          const nae = plNaechster(zeigPlan), weg = nae ? plWeg(nae) : "";
+          ul.append(el("li", { class: "punkt-eintrag pl-p", "data-status": "plan" },
+            el("button", { type: "button", class: "oeffnen", "data-aktion": "pl-plan", "data-bestand": bestand, "aria-label": `Geplante Rasterpunkte ${plBereiche(zeigPlan.map((r) => r.punkt))}: hin zum nächsten` },
+              el("span", { class: "pl-dot", "aria-hidden": "true" }), el("strong", { text: `Punkt ${plBereiche(zeigPlan.map((r) => r.punkt))}` }),
+              el("small", { text: "geplant" + (nae ? ` · nächster: Nr. ${nae.punkt}${weg ? ", " + weg : ""}` : "") }))));
+        }
+        det.append(bdet);
       }
-      ziel.append(det);
+      if (inGruppe) { ziel.append(det); sichtbar++; }
     }
+    if (!sichtbar) ziel.append(el("p", { class: "leer", style: "padding:.6rem", text: "Nichts gefunden." }));
+    ziel.append(el("div", { class: "pl-legende" }, ...["fertig", "offen", "null", "plan"].map((s) => el("span", { "data-status": s }, el("i", { class: "pl-dot" }), PL_STATUS[s])),
+      el("span", { text: "Lange drücken: bearbeiten, löschen" })));
+  }
+  // Suche, Filter, langes Drücken
+  $("pl-such").addEventListener("input", () => { pl.suche = $("pl-such").value; zeichnePunktliste(); });
+  $("pl-filter").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-pl-filter]"); if (!b) return;
+    const f = b.dataset.plFilter;
+    if (f === "naehe") { pl.naehe = !pl.naehe; if (pl.naehe) plLage(zeichnePunktliste); zeichnePunktliste(); return; }
+    pl.filter = pl.filter === f ? "alle" : f; zeichnePunktliste();
+  });
+  function plMenue(li) {
+    const id = li.querySelector("[data-id]").dataset.id;
+    document.querySelectorAll(".pl-menue").forEach((m) => m.remove());
+    const m = el("div", { class: "pl-menue knopfzeile" },
+      el("button", { type: "button", class: "klein", "data-aktion": "punkt-bearbeiten", "data-id": id, text: "Bearbeiten" }),
+      el("button", { type: "button", class: "klein", "data-aktion": "punkt-loeschen", "data-id": id, text: "Löschen" }),
+      el("button", { type: "button", class: "klein", "data-aktion": "pl-menue-zu", text: "Abbrechen" }));
+    li.append(m); vib(15); m.querySelector("button").focus();
+  }
+  {
+    const liste = $("punkt-liste"); let t = 0, x0 = 0, y0 = 0;
+    liste.addEventListener("pointerdown", (ev) => {
+      const li = ev.target.closest(".pl-p"); if (!li || li.dataset.status === "plan" || ev.target.closest(".pl-menue")) return;
+      x0 = ev.clientX; y0 = ev.clientY; clearTimeout(t);
+      t = setTimeout(() => { pl.lang = true; plMenue(li); }, 550);
+    });
+    liste.addEventListener("pointermove", (ev) => { if (t && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { clearTimeout(t); t = 0; } });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((n) => liste.addEventListener(n, () => { clearTimeout(t); t = 0; }));
+    liste.addEventListener("contextmenu", (ev) => { const li = ev.target.closest(".pl-p"); if (!li || li.dataset.status === "plan") return; ev.preventDefault(); clearTimeout(t); pl.lang = true; plMenue(li); });
   }
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-aktion]"); if (!b) return;
     const id = b.dataset.id;
+    if (pl.lang && b.closest(".pl-p") && !b.closest(".pl-menue")) { pl.lang = false; return; }   // langes Drücken hat das Menü geöffnet
+    pl.lang = false;
+    const hinPlan = (bestand) => {
+      const offen = planung().raster.filter((r) => r.bestand === bestand && !daten.punkte.some((p) => p.bestand === r.bestand && p.punkt === r.punkt));
+      const r = plNaechster(offen); if (r) { leisteZu(); setTimeout(() => hinZu({ ...r, plan: true }), 200); return true; } return false;
+    };
     switch (b.dataset.aktion) {
+      case "pl-hin": {
+        if (hinPlan(b.dataset.bestand)) break;
+        const p = plNaechster(daten.punkte.filter((q) => q.bestand === b.dataset.bestand && punktStatus(q, daten.baeume.filter((x) => x.punktId === q.id)).s === "offen"));
+        if (p) { leisteZu(); setTimeout(() => hinZu(p), 200); }
+        break;
+      }
+      case "pl-plan": hinPlan(b.dataset.bestand); break;
+      case "pl-auswertung": $("a-bestand").replaceChildren(el("option", { value: b.dataset.bestand, text: b.dataset.bestand })); $("a-bestand").value = b.dataset.bestand;
+        leisteZu(); zeigeSeite("b-auswertung"); zeichneAuswertung(); break;
+      case "pl-menue-zu": b.closest(".pl-menue").remove(); break;
+      case "nullaufnahme": { const p = aktPunkt(); if (!p) break; if (p.nullaufnahme) delete p.nullaufnahme; else p.nullaufnahme = true; speichern(); zeichneAlles(); break; }
       case "punkt-oeffnen": aktuellerPunkt = id; speichern(); baumFormLeeren(true); zeichneAlles(); leisteZu(); zeigeSeite("b-punkt"); $("b-punkt").scrollTo({ top: 0 }); $("b-art").focus({ preventScroll: true }); break;
       case "punkt-bearbeiten": punktZumBearbeiten(id); break;
       case "bestand-bearbeiten": bestandBearbeiten(b.dataset.bestand); break;
@@ -7871,7 +8064,8 @@ const MEHRBILD = (() => {
       hang_durch_geraet: q.hang_durch_geraet ? "ja" : "nein", flaeche_ha: CSV.zahl(best[q.bestand] ? best[q.bestand].flaeche_ha : null),
       hm_m: CSV.zahl(best[q.bestand] ? best[q.bestand].hm_m : null), notiz: q.notiz || "", rundum: CSV.zahl(q.rundum),
       forstamt: q.forstamt || "", revier: q.revier || "", abteilung: q.abteilung || "",
-      lat: CSV.zahl(q.lat), lon: CSV.zahl(q.lon), gps_genau_m: CSV.zahl(q.gps_genau_m), gps_n: CSV.zahl(q.gps_n), ...punktVfFelder(q, d.baeume) }));
+      lat: CSV.zahl(q.lat), lon: CSV.zahl(q.lon), gps_genau_m: CSV.zahl(q.gps_genau_m), gps_n: CSV.zahl(q.gps_n), ...punktVfFelder(q, d.baeume),
+      ...(q.nullaufnahme ? { nullaufnahme: "ja" } : {}) }));
     const baeume = d.baeume.filter((b) => vonId.has(b.punktId)).map((b) => { const q = vonId.get(b.punktId); return {
       bestand: q.bestand, punkt: CSV.zahl(q.punkt), nr: CSV.zahl(b.nr), baumart: b.baumart, zaehlung: CSV.zahl(b.zaehlung), bhd_cm: CSV.zahl(b.bhd_cm),
       bhd_quelle: b.bhd_quelle || "", abstand_m: CSV.zahl(b.abstand_m), abstand_h_m: CSV.zahl(b.abstand_h_m), hoehe_m: CSV.zahl(b.hoehe_m),
@@ -7949,6 +8143,7 @@ const MEHRBILD = (() => {
       const zeile = `${punkteRoh.name}, Zeile ${i + 2}`;
       const p = { bestand: r.bestand, punkt: zahl(r.punkt), datum: r.datum, k: zahl(r.k), hang_grad: zahl(r.hang_grad),
         hang_durch_geraet: /^(ja|true|1)$/i.test(r.hang_durch_geraet || ""), notiz: (r.notiz || "").slice(0, 200) };
+      if (/^(ja|true|1)$/i.test(r.nullaufnahme || "")) p.nullaufnahme = true;
       for (const f of ["forstamt", "revier", "abteilung"]) { const w = (r[f] || "").trim().slice(0, 40); if (w) p[f] = w; }
       const lat = zahl(r.lat), lon = zahl(r.lon);
       if (lat !== null && lon !== null) {

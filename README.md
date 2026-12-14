@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.33.6_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.33.7_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.33.7_FC:** Punktliste neu: je Bestand eine Karte mit Fortschritt, G ± Fehler und Knöpfen (Hin zum nächsten offenen Punkt, Auswertung, Bearbeiten); Status je Punkt (fertig, unfertig mit Grund, Nullaufnahme, geplante Rasterpunkte); Suche, Filter, Nach Nähe; Bearbeiten/Löschen per langem Druck. Neuer Schalter „Als Nullaufnahme markieren“ (Feld nullaufnahme, nur Anzeige, bleibt in der Sicherung).
 - **1.33.6_FC:** Karte mit Luftbild leichter zu finden („Karte · Raster“ in der Punktliste und auf der Startseite, „Luftbild · Fläche und Raster …“ in der Auswertung). Kacheln ohne CORS-Anforderung geladen; ohne Daten springt die Karte zum eigenen GPS-Standort.
 - **1.33.5_FC:** QField-Paket wie forestcheck-auswertung PR #3: Grenzkreis für jeden Baum mit Richtung, ohne Abstand als x auf dem Kreis (Felder gemessen, innen NULL); Punkte mit „gezählt“ und „eingemessen“, Beschriftung ab 1:5 000.
 - **1.33.4_FC:** QField-Paket: In jedem WZP-Grenzkreis steht der Baum als Punkt (gefüllt = innerhalb, zählt; weiß = außerhalb); Felder innen, baum_x, baum_y wie im QGIS-Skript.
