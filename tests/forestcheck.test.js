@@ -193,3 +193,7 @@ test("Modellprüfung: Grenzbaum-Vierfeldertafel Kluppe gegen optisch (1.34.0)",(
  const t=F.grenzTafel([p],[{...paired("a"),punktId:"p"},{...paired("b"),punktId:"p",mb_winkel_rad:2*Math.asin(.019)}],W.grenzRadiusPunkt);
  assert.equal(t.n,2);assert.equal(t.beide,1);assert.equal(t.nurRef,1);
 });
+test("Modellprüfung: Abstand der App gegen Maßband (1.34.2)",()=>{
+ const f=F.abstandFehler([{abstand_h_m:10.2,ref_abstand_m:10},{abstand_h_m:7.8,ref_abstand_m:8},{ref_abstand_m:5},{abstand_h_m:3}]);
+ assert.equal(f.n,2);assert.equal(f.ausfall,1);close(f.bias,0);close(f.mae,.2);close(f.rmse,.2);
+});
