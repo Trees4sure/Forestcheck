@@ -24,7 +24,7 @@ test("3 000 Kombinationen aus VK und Ziel – kleinste ausreichende ganze Zahl",
 test("Oberhöhe bleibt bei offener Rangfolge leer",()=>{
   assert.equal(W.oberhoehe([{n:100,h:25,baum:{bhd_cm:30}},{n:null,h:30,baum:{bhd_cm:null}}],1),null);
   assert.equal(aus([baum(),baum("BAH",null,30)]).ober,null);
-  assert.equal(aus([baum()],[punkt,{id:"p2",punkt:2,verfahren:"sechs"}]).ober,null);
+  assert.equal(aus([baum()],[punkt,{id:"p2",punkt:2,verfahren:"sechs",nullaufnahme:true}]).ober,null);
   assert.equal(W.oberhoehe([{n:100,h:25,baum:{bhd_cm:30}},{n:0,h:null,baum:{bhd_cm:null},zaehlt:false}],1).h100,25);
 });
 test("Tarif ohne Bergahorn – kein Gesamtwert, Artwert und Abdeckung bleiben erhalten",()=>{
@@ -33,7 +33,7 @@ test("Tarif ohne Bergahorn – kein Gesamtwert, Artwert und Abdeckung bleiben er
   nahe(e.fhAnteil,50);nahe(e.jeArt.find(a=>a.art==="RBU").vFH,51.6);nahe(e.st.V.mittel,99.84);
 });
 test("Voller Tarif mit Nullpunkt und mit ausgeschlossener Art",()=>{
-  const e=aus([baum()],[punkt,{...punkt,id:"p2"}]);nahe(e.fhAnteil,100);
+  const e=aus([baum()],[punkt,{...punkt,id:"p2",nullaufnahme:true}]);nahe(e.fhAnteil,100);
   nahe(e.punkte[1].vFH,0);nahe(e.st.VFH.mittel,25.8);
   const a=aus([{...baum(),abstand_h_m:3},{...baum("BAH"),abstand_h_m:9}],[{...punkt,verfahren:"kreis",kreise:[{r:6,ab:7}]}]);
   nahe(a.fhAnteil,100);nahe(a.st.VFH.mittel,12.9*a.st.G.mittel);
@@ -109,3 +109,21 @@ test("QR-Kalibrierung und Fadenkreuz mit kompatiblen Streams bleiben lesbar",asy
   assert.deepEqual(r.kamera,quelle.kamera);assert.deepEqual(r.fadenkreuz,fk);
 });
 
+test("F1 – Punkt ohne Baum zählt erst als Nullaufnahme (1.33.11)",()=>{
+  const p2={...punkt,id:"p2",punkt:2};
+  const offen=aus([baum()],[punkt,p2]);
+  assert.equal(offen.punkteAnzahl,1);assert.deepEqual(offen.ohneAufnahme,[2]);nahe(offen.st.G.mittel,4);
+  const nullp=aus([baum()],[punkt,{...p2,nullaufnahme:true}]);
+  assert.equal(nullp.punkteAnzahl,2);assert.deepEqual(nullp.ohneAufnahme,[]);nahe(nullp.st.G.mittel,2);
+  assert.ok(W.ergebnisZeilen("B",offen).some(z=>z.kennwert==="punkte_ohne_aufnahme"&&z.wert===1));
+});
+test("F5 – Prodan mit halbem letzten Baum zusätzlich (Nothdurft 2011, 1.33.11)",()=>{
+  const ps={id:"s",punkt:1,verfahren:"sechs"};
+  const bs=[1,1.5,2,2.5,2.8,3].map((a,i)=>({punktId:"s",baumart:"RBU",bhd_cm:20+i,abstand_h_m:a,hoehe_m:20}));
+  const e=W.bestandAuswerten([ps],bs,()=>0.5,null,null);
+  const f=10000/(Math.PI*9);
+  nahe(e.punkte[0].N,6*f,1e-6);nahe(e.punkte[0].Nhalb,5.5*f,1e-6);nahe(e.st.Nhalb.mittel,5.5*f,1e-6);
+  assert.equal(e.jeVerfahren[0].Nhalb.mittel,e.st.Nhalb.mittel);
+  assert.ok(W.ergebnisZeilen("B",e).some(z=>z.bereich==="punkt"&&z.kennwert==="N_ha_prodan_halb"));
+  const w=aus([baum()]);assert.equal(w.st.Nhalb,null);nahe(w.punkte[0].Nhalb,w.punkte[0].N);
+});

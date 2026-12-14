@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.10_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.10_FC">
-<title>Handbuch – ForestCheck · 1.33.10</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.33.11_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.11_FC">
+<title>Handbuch – ForestCheck · 1.33.11</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.33.10</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.33.11</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.10</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.33.11</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -114,7 +114,7 @@
     <li><strong>Zusätze ankreuzen</strong>, falls gewünscht: <a href="#verjuengung">Verjüngung</a>, <a href="#totholz">Totholz</a>.</li>
     <li>In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier, darin je Bestand eine Karte zum Aufklappen (siehe <a href="#punktliste">Punktliste</a>).</li>
   </ol>
-  <p>Ein Punkt ohne gezählten Baum bleibt stehen – er zählt in der Auswertung mit 0. Ist dort wirklich kein Baum, am Punkt „Als Nullaufnahme markieren“: Dann gilt er in der Liste als fertig (grau) statt unfertig.</p>
+  <p>Ein Punkt ohne gezählten Baum bleibt stehen, zählt in der Auswertung aber noch nicht mit (gilt als noch nicht aufgenommen; die Auswertung nennt ihn). Ist dort wirklich kein Baum, am Punkt „Als Nullaufnahme markieren“: Dann zählt er mit G = 0 und gilt in der Liste als fertig (grau).</p>
   <h3 id="punktliste">Punktliste</h3>
   <ul>
     <li><strong>Bestandskarte:</strong> Verfahren, Fortschritt (z. B. „5 von 8 Punkten aufgenommen“, wenn ein Raster geplant ist), G-Mittel mit 95-%-Bereich in Prozent, Balken für fertige Punkte.
@@ -233,7 +233,7 @@
     <li><span class="formel">r = Abstand bis zur Mitte des n-ten Baums</span> (Abstand bis Rinde + BHD/2, am Hang waagerecht).</li>
     <li>Jeder der n Bäume steht für <span class="formel">10 000 / (π r²)</span> Stämme je Hektar. Zusammen ergeben sie <span class="formel">N = n · 10 000 / (π r²)</span> Stämme je Hektar. G und V folgen aus BHD und Höhe.</li>
     <li>In ForestCheck zählt auch der n-te Baum voll. Für einen Vergleich mit anderen Auswertungen prüfe die Gewichtung.
-      <a href="#lit-nothdurft">Nothdurft (2011)</a> beschreibt für die Stammzahl nach Prodan die halbe Gewichtung des letzten Baums. Bei sechs Bäumen steht dann 5,5 im Zähler.</li>
+      <a href="#lit-nothdurft">Nothdurft (2011)</a> beschreibt für die Stammzahl nach Prodan die halbe Gewichtung des letzten Baums. Bei sechs Bäumen steht dann 5,5 im Zähler. Die Auswertung, das Heft und <code>wzp_ergebnisse.csv</code> (<code>N_ha_prodan_halb</code>) zeigen diesen Wert zusätzlich; G, dg und Vorrat rechnen mit N (alle voll).</li>
     <li>Beim Eintragen sagt die App gleich, der wievielte Baum es ist, z. B. „Abstand bis Mitte 3,34 m → 2. nächster Baum“, und warnt,
       wenn er weiter weg ist als der n-te.</li>
   </ul>

@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.33.10_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.10_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.33.11_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.33.11_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1116,7 +1116,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.10_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.33.11_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1153,8 +1153,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.33.10_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.33.10</small>
+      <img src="icons/logo-256.png?v=1.33.11_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.33.11</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1285,7 +1285,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.33.10</span>
+            <span id="fc-build">Version 1.33.11</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2234,7 +2234,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.10_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.33.11_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -2763,6 +2763,8 @@ const WZP = (function () {
 
   /* ----- Weitere Verfahren am Punkt (statt Winkelzählprobe) -----
      n Bäume, Standard 6. Radius und G nach Suzuki (2012). ForestCheck gewichtet bei N alle n Bäume gleich.
+       Zum Vergleich zusätzlich Prodans Schätzer mit halbem Gewicht des n-ten Baums: N/ha = (n − 0,5) · 10 000 / (π · r²)
+       (Nothdurft 2011, FVA-einblick 2/2011, S. 11–15) – Feld Nhalb; G und alle anderen Werte rechnen mit N (alle voll).
        r₆ = Abstand bis zur Mitte des 6. nächsten Baums (= Abstand bis Rinde + d₆/2), N/ha = 6 · 10 000 / (π · r₆²),
        G/ha = 2500 / r₆² · Σ d² (d in m) – jeder der 6 Bäume steht für 10 000 / (π · r₆²) Stämme je ha.
      Probekreis (fest oder konzentrisch): jeder Baum zählt im größten Kreis, dessen BHD-Schwelle er erreicht,
@@ -2820,8 +2822,10 @@ const WZP = (function () {
     const dg = N ? 100 * Math.sqrt(4 / Math.PI * G / N) : null;
     const dm = N ? summe(zeilen.map((z) => (z.n ? z.n * z.baum.bhd_cm : 0))) / N : null;
     const hg = (!fehltH && G > 0) ? summe(zeilen.map((z) => (z.w ? z.w * z.h : 0))) / G : null;
+    // Prodan mit halbem n-ten Baum (nur n-Baum-Probe; sonst gleich N)
+    const Nhalb = vf === "sechs" && N != null && sechs ? N - kreisFaktor(sechs.r6) / 2 : N;
     return {
-      punkt, verfahren: vf, K, r6: sechs ? sechs.r6 : null, zaehlung: vf === "wzp" ? summe(baeume.map((b) => b.zaehlung)) : zeilen.filter((z) => z.zaehlt).length,
+      punkt, verfahren: vf, K, r6: sechs ? sechs.r6 : null, Nhalb, zaehlung: vf === "wzp" ? summe(baeume.map((b) => b.zaehlung)) : zeilen.filter((z) => z.zaehlt).length,
       G, N, V, dg, dm, hg, fehltG, fehltD, fehltH, zeilen,
     };
   }
@@ -3052,12 +3056,18 @@ const WZP = (function () {
   }
   /** Auswertung eines Bestands. punkte: [{id, punkt, k, hang_grad, hang_durch_geraet}],
       baeume: [{punktId, baumart, zaehlung, bhd_cm, hoehe_m}], flaeche_ha: Zahl oder null. */
-  function bestandAuswerten(punkte, baeume, formzahl, flaeche_ha, hmBestand, zusatz) {
+  /** Punkt zählt ins Bestandsmittel: mindestens ein Baum oder als Nullaufnahme markiert.
+      Ein Punkt ohne Baum und ohne Markierung gilt als noch nicht aufgenommen (nicht als G = 0). */
+  const punktAufgenommen = (p, baeume) => !!(p && p.nullaufnahme) || baeume.some((b) => b.punktId === p.id);
+  function bestandAuswerten(punkteAlle, baeume, formzahl, flaeche_ha, hmBestand, zusatz) {
     const kurven = hoehenkurven(baeume);
+    const punkte = punkteAlle.filter((p) => punktAufgenommen(p, baeume));
+    const ohneAufnahme = punkteAlle.filter((p) => !punktAufgenommen(p, baeume)).map((p) => p.punkt);
     const pe = punkte.map((p) => punktAuswerten(p, baeume.filter((b) => b.punktId === p.id), kurven, formzahl));
     const m = pe.length;
     const alle = pe.flatMap((x) => x.zeilen);
     const st = { G: statistik(pe.map((x) => x.G)), N: statistik(pe.map((x) => x.N)), V: statistik(pe.map((x) => x.V)) };
+    st.Nhalb = pe.some((x) => x.verfahren === "sechs") ? statistik(pe.map((x) => x.Nhalb)) : null;
     const Gm = st.G ? st.G.mittel : null, Nm = st.N ? st.N.mittel : null;
     const dg = (Gm != null && Nm) ? 100 * Math.sqrt(4 / Math.PI * Gm / Nm) : null;
     const nSum = st.N ? summe(alle.map((z) => z.n)) : 0;
@@ -3114,13 +3124,14 @@ const WZP = (function () {
     const jeVerfahren = ["wzp", "sechs", "kreis"].map((vf) => {
       const q = pe.filter((x) => x.verfahren === vf);
       return q.length ? { verfahren: vf, punkte: q.length, G: statistik(q.map((x) => x.G)), N: statistik(q.map((x) => x.N)),
+        Nhalb: vf === "sechs" ? statistik(q.map((x) => x.Nhalb)) : null,
         ks: [...new Set(q.map((x) => x.punkt.k))], ns: [...new Set(q.map((x) => nBaeume(x.punkt)))], kreise: [...new Set(q.map((x) => kreiseText(x.punkt.kreise)))].filter(Boolean) } : null;
     }).filter(Boolean);
     st.VFH = gMitFH > 0 ? statistik(pe.map((x) => x.vFH)) : null;
 
     return {
       punkteAnzahl: m, punkte: pe, st, dg, dm, hg, ober, merkmale, jeArt, stufen, kurven, gesamt, fhAnteil, jeVerfahren,
-      zusatz: zusatz ? zusatzAuswerten(punkte, zusatz.verjuengung, zusatz.totholz) : null,
+      zusatz: zusatz ? zusatzAuswerten(punkteAlle, zusatz.verjuengung, zusatz.totholz) : null, ohneAufnahme,
       unvollstaendigN: pe.filter((x) => x.N == null).length,
       unvollstaendigV: pe.filter((x) => x.V == null).length,
     };
@@ -3131,12 +3142,14 @@ const WZP = (function () {
     const z = [];
     const add = (bereich, schluessel, kennwert, wert) => z.push({ bestand, bereich, schluessel: String(schluessel), kennwert, wert });
     add("bestand", "", "punkte_anzahl", erg.punkteAnzahl);
+    if (erg.ohneAufnahme && erg.ohneAufnahme.length) add("bestand", "", "punkte_ohne_aufnahme", erg.ohneAufnahme.length);
     for (const [kurz, name] of [["G", "G_ha"], ["N", "N_ha"], ["V", "V_ha"], ["VFH", "V_FH_ha"]]) {
       const s = erg.st[kurz];
       for (const f of ["mittel", "s", "se", "ki_unten", "ki_oben", "vk", "punkte_10", "punkte_15"]) {
         add("bestand", "", f === "mittel" ? name : name + "_" + f, s ? s[f] : null);
       }
     }
+    if (erg.st.Nhalb) for (const f of ["mittel", "ki_unten", "ki_oben"]) add("bestand", "", f === "mittel" ? "N_ha_prodan_halb" : "N_ha_prodan_halb_" + f, erg.st.Nhalb[f]);
     add("bestand", "", "V_FH_G_anteil_prozent", erg.fhAnteil);
     add("bestand", "", "dg_cm", erg.dg);
     add("bestand", "", "dm_cm", erg.dm);
@@ -3155,6 +3168,7 @@ const WZP = (function () {
       const s = p.punkt.punkt;
       add("punkt", s, "k_wirksam", p.K); add("punkt", s, "zaehlung", p.zaehlung);
       if (p.r6 != null) add("punkt", s, "r6_m", p.r6);
+      if (p.verfahren === "sechs") add("punkt", s, "N_ha_prodan_halb", p.Nhalb);
       add("punkt", s, "G_ha", p.G); add("punkt", s, "N_ha", p.N); add("punkt", s, "V_ha", p.V);
       add("punkt", s, "dg_cm", p.dg); add("punkt", s, "dm_cm", p.dm); add("punkt", s, "Hg_m", p.hg); add("punkt", s, "V_FH_ha", p.vFH);
     }
@@ -3243,7 +3257,7 @@ const WZP = (function () {
     zaehlfaktorAusPlaettchen, kantenBilanz,
     ZAEHLFAKTOREN, HK_MIN_PAARE, STUFENBREITE_CM, fhWert, baumFm, bdatArt, bdatFormzahl, bdatRinde, bdatStartformzahl, FH_QUELLE, FH_ARTEN, visierwinkelGrad, grenzkreisRadius, grundflaeche,
     wirksamerZaehlfaktor, tQuantil975, noetigePunkte, hoehenkurveAnpassen, hoeheAusKurve, hoehenkurven,
-    hoeheFuer, punktAuswerten, statistik, bestandAuswerten, ergebnisZeilen, zaehlfaktorVorschlag,
+    hoeheFuer, punktAuswerten, punktAufgenommen, statistik, bestandAuswerten, ergebnisZeilen, zaehlfaktorVorschlag,
     verfahren, kreisFaktor, kreisIndex, sechsRadius, nBaeume, kreiseText, kreiseLesen, strukturWerte, STANDARDWINKEL, VJ_GROESSEN, VERBISS, VJ_MIN_1M,
     verjuengungAuswerten, oberhoehe, OBERHOEHE_N, BAUM_MERKMALE, KRONENBRUCH, GUETE, AUSZEICHNEN, merkmaleAuswerten, TOTHOLZ_TYPEN, TOTHOLZ_GRUPPEN, ZERSETZUNG, totholzVolumen, totholzAuswerten, zusatzAuswerten,
   };
@@ -4499,7 +4513,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.33.10_FC";
+  const VERSIONSNUMMER = "1.33.11_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -6065,7 +6079,7 @@ const MEHRBILD = (() => {
     $("ap-nachtragen").hidden = !eigene.length;
     const liste = $("baum-liste"); liste.replaceChildren();
     if (!eigene.length) liste.append(el("li", { class: "leer", style: "background:none" },
-      p.nullaufnahme ? "Nullaufnahme: kein Baum im Kreis (zählt mit 0). " : "Noch kein Baum gezählt. Ein Punkt ohne Baum zählt mit 0. ",
+      p.nullaufnahme ? "Nullaufnahme: kein Baum im Kreis (zählt mit 0). " : "Noch kein Baum gezählt. Ohne Baum zählt der Punkt erst als Nullaufnahme (G = 0) ins Bestandsmittel. ",
       el("button", { type: "button", class: "klein", "data-aktion": "nullaufnahme", text: p.nullaufnahme ? "Nullaufnahme aufheben" : "Als Nullaufnahme markieren" })));
     const rang = vf === "sechs" ? new Map(eigene.filter((b) => b.abstand_h_m != null).sort((a, b) => a.abstand_h_m - b.abstand_h_m).map((b, i) => [b, i + 1])) : null;
     e.zeilen.forEach((z) => {
@@ -6820,6 +6834,7 @@ const MEHRBILD = (() => {
     $("a-ablage").textContent = ablageVonBestand(bestand).text;
     const e = bestandErgebnis(bestand);
 
+    if (e.ohneAufnahme.length) ziel.append(el("p", { class: "warnung", text: `${e.ohneAufnahme.length === 1 ? "Punkt" : "Punkte"} ${e.ohneAufnahme.join(", ")} ohne Baum ${e.ohneAufnahme.length === 1 ? "zählt" : "zählen"} nicht mit (noch nicht aufgenommen). Steht dort wirklich kein Baum, am Punkt „Als Nullaufnahme markieren“ – dann zählt er mit G = 0.` }));
     if (e.punkteAnzahl < 2) ziel.append(el("p", { class: "warnung", text: "Für Streuung und Vertrauensbereich sind mindestens 2 Punkte nötig." }));
     if (e.unvollstaendigN) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigN} Punkt(en) fehlt bei mindestens einem Baum der BHD – Stammzahl, dg und Durchmesserverteilung des Bestands bleiben leer.` }));
     if (e.unvollstaendigV) ziel.append(el("p", { class: "warnung", text: `An ${e.unvollstaendigV} Punkt(en) fehlt eine Höhe, für die kein gültiger Schätzwert vorliegt. Bitte BHD und Höhenpaare prüfen. Volumen und Hg bleiben dort leer.` }));
@@ -6898,7 +6913,9 @@ const MEHRBILD = (() => {
         el("thead", {}, el("tr", {}, ...["Verfahren", "Punkte", "G m²/ha", "95 %", "N /ha", "95 %"].map((k) => el("th", { scope: "col", text: k })))),
         el("tbody", {}, ...e.jeVerfahren.map((v) => el("tr", {}, el("th", { scope: "row", text: vfKurz(v) }), el("td", { text: String(v.punkte) }),
           el("td", { text: v.G ? fmt(v.G.mittel, 1) : "–" }), el("td", { text: kiText(v.G, 1) }), el("td", { text: v.N ? fmt(v.N.mittel, 0) : "–" }), el("td", { text: kiText(v.N, 0) })))))),
-      el("p", { class: "hinweis", text: "Die Übersicht mittelt alle Punkte. Bei der n-Baum-Probe zählt auch der letzte Baum voll. N = n · 10 000 / (π r²) mit dem horizontalen Abstand r zur Achse des n-ten Baums. Im Probekreis zählt jeder Baum mit 10 000 / (π r²) für seinen Kreis." }));
+      el("p", { class: "hinweis", text: "Die Übersicht mittelt alle Punkte. Bei der n-Baum-Probe zählt auch der letzte Baum voll. N = n · 10 000 / (π r²) mit dem horizontalen Abstand r zur Achse des n-ten Baums. Im Probekreis zählt jeder Baum mit 10 000 / (π r²) für seinen Kreis." }),
+      ...e.jeVerfahren.filter((v) => v.verfahren === "sechs").map((v) => el("p", { class: "hinweis", text:
+        `Zum Vergleich mit älteren Aufnahmen: Prodans Schätzer mit halbem letzten Baum, N = (n − 0,5) · 10 000 / (π r²) (Nothdurft 2011): ${v.Nhalb ? fmt(v.Nhalb.mittel, 0) + " /ha" + (v.Nhalb.se != null ? " (95 %: ± " + kiText(v.Nhalb, 0).replace(/^±\s*/, "") + ")" : "") : "–"}. G, dg und Vorrat rechnen mit N (alle voll).` })));
     return t;
   }
   /** Auszeigeliste: alle ausgezeichneten Bäume des Bestands, nach Punkt */
@@ -7321,7 +7338,8 @@ const MEHRBILD = (() => {
       if (e.jeVerfahren.length > 1) zeilen.push(["Bestand (Mittel aller Punkte)", String(e.punkteAnzahl), e.st.G ? fmt(e.st.G.mittel, 1) : "–", ki(e.st.G, 1), e.st.N ? fmt(e.st.N.mittel, 0) : "–", ki(e.st.N, 0), fmt(e.dg, 1)]);
       inhalt.push(el("h2", { text: "Stammzahl und Grundfläche je Verfahren" }),
         heftTabelle(["Verfahren", "Punkte", "G m²/ha", "± 95 %", "N /ha", "± 95 %", "dg cm"], zeilen, [1, 2, 3, 4, 5, 6]),
-        el("p", { class: "heft-fuss", text: "Der Bestandswert ist das Mittel der Punkte. Bei der n-Baum-Probe gilt N = n · 10 000 / (π r²). Alle n Bäume zählen voll, r reicht bis zur Achse des n-ten Baums. Im Probekreis gilt 10 000 / (π r²) je Baum seines Kreises." }));
+        el("p", { class: "heft-fuss", text: "Der Bestandswert ist das Mittel der Punkte. Bei der n-Baum-Probe gilt N = n · 10 000 / (π r²). Alle n Bäume zählen voll, r reicht bis zur Achse des n-ten Baums. Im Probekreis gilt 10 000 / (π r²) je Baum seines Kreises." +
+          e.jeVerfahren.filter((v) => v.verfahren === "sechs" && v.Nhalb).map((v) => ` Zum Vergleich Prodan mit halbem letzten Baum (Nothdurft 2011): N = ${fmt(v.Nhalb.mittel, 0)} /ha.`).join("") }));
     }
     if (z.verjuengung) {
       const v = z.verjuengung, arten = Object.entries(v.jeArt).sort((a, b) => b[1].ha - a[1].ha), farben = heftFarben(arten.map(([a]) => a));
