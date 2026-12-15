@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.4_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.5_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.5_FC:** Laser-Knopf auch im Baumformular unter „Distanz · Rinde“ (verbinden, „Laser an“, „Messen“); der Wert landet direkt im Feld und wird beim Speichern als Bosch-Messung gekennzeichnet (fc_quelle bosch), solange er nicht von Hand geändert wurde.
 - **1.34.4_FC:** Bosch GLM 50-27 CG aus der App auslösen wie mit der Gerätetaste: am Bild und am Baum „Laser an“, zielen, „Messen“ (Befehl C0 56 nach matom-642/Bosch-GLM-BLE). Nach dem Verbinden zeigt die App den Gerätenamen (GAP-Gerätename, beim Suchen sendet der GLM keinen). Auslösen am Gerät geht weiter; Daten und CSV unverändert.
 - **1.34.3_FC:** Forschung: Referenzfeld jetzt „Maßband waagerecht bis Rinde“ (1,3 m, Punktseite); gespeichert als ref_abstand_rinde_m, die App rechnet ref_abstand_m = Rinde + BHD/2 (Quelle massband_rinde). Alte Werte bis Stammmitte (Quelle massband) bleiben unverändert.
 - **1.34.2_FC:** Forschung: Standbild im Laser-Modus schlägt Stammkanten vor (bei Mehrbild und BHD-Berechnung an); verschobene Kanten werden mit dem Vorschlag als Lernbeispiel gespeichert (kante_auto_*/kante_korr_*/kante_bild_b_px in Baum- und Vergleich-CSV, Import). Modellprüfung zeigt den Abstandsfehler der App gegen Maßband.
