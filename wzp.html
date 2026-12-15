@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.5_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.5_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.6_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.6_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -588,6 +588,13 @@
   .zk-unter { margin: .9rem 0 .1rem; font-size: 1rem; }
   .th-masse { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .5rem; margin-top: .3rem; }
   .st-bild { display: block; width: 100%; max-width: 300px; margin: .5rem auto 0; }
+  .st-bild[hidden], .zk .raster[hidden] { display: none; }
+  /* Aufklappbare Karten (1.34.6): Titel mit Pfeil grün, orange umrandet */
+  .klapp > h3:first-child { cursor: pointer; display: flex; align-items: center; gap: .45rem; user-select: none; }
+  .klapp-pfeil { flex: none; width: 1.15em; height: 1.15em; transition: transform .15s; transform: rotate(90deg); }
+  .klapp.zu .klapp-pfeil { transform: rotate(0deg); }
+  .klapp.zu > :not(h3:first-child) { display: none !important; }
+  .klapp.zu > h3:first-child { margin-bottom: 0; }
   .vj-tabelle { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: .4rem; font-variant-numeric: tabular-nums; }
   .vj-tabelle th, .vj-tabelle td { padding: .2rem .3rem; border-top: 1px solid var(--rand); text-align: center; }
   .vj-tabelle th:first-child, .vj-tabelle td:first-child { text-align: left; }
@@ -1117,7 +1124,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.5_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.6_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1154,8 +1161,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.5_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.5</small>
+      <img src="icons/logo-256.png?v=1.34.6_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.6</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1294,7 +1301,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.5</span>
+            <span id="fc-build">Version 1.34.6</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1409,7 +1416,7 @@ header.kopf .kopf-logo{border-radius:9px}
           <div class="feld"><label for="th-linien">Richtungen °</label><input type="text" id="th-linien" inputmode="text" aria-describedby="th-linien-fehler"><p class="fehlertext" id="th-linien-fehler"></p></div>
           <div class="feld"><label for="th-laenge">Länge je Linie m</label><input type="text" id="th-laenge" inputmode="decimal" aria-describedby="th-laenge-fehler"><p class="fehlertext" id="th-laenge-fehler"></p></div>
         </div>
-        <svg class="st-bild" id="th-bild" viewBox="0 0 300 300" role="img" aria-label="Totholz-Linien von oben, Norden oben" hidden></svg>
+        <svg class="st-bild" id="th-bild" viewBox="0 0 300 300" role="img" aria-label="Totholz von oben, Norden oben"></svg>
         <div class="kacheln" id="th-kacheln"></div>
         <h4 class="zk-unter" id="th-eintragen-titel">Stück eintragen</h4>
         <div id="th-typ-feld">
@@ -2267,7 +2274,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.5_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.6_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4618,7 +4625,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.5_FC";
+  const VERSIONSNUMMER = "1.34.6_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5798,11 +5805,21 @@ const MEHRBILD = (() => {
     thBild($("th-bild"), a, st);
   }
   function thBild(svg, a, st) {
-    svg.hidden = a.art !== "linie"; if (svg.hidden) return;
-    const NS = "http://www.w3.org/2000/svg", c = 150, sk = 120 / Math.max(a.laenge, 1);
+    svg.hidden = false;
+    const NS = "http://www.w3.org/2000/svg", c = 150, sk = 120 / Math.max(a.art === "linie" ? a.laenge : a.r, 1);
     const mk = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
     const tiefe = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#222";
     const teile = [mk("text", { x: c, y: 14, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: tiefe }, "N"), mk("path", { d: `M${c} 18l-5 9h10z`, fill: tiefe })];
+    if (a.art !== "linie") {                  // Kreis: Probekreis von oben, Radius und Zahl der Stücke
+      svg.setAttribute("aria-label", "Totholz-Probekreis von oben, Norden oben");
+      teile.push(mk("circle", { cx: c, cy: c, r: a.r * sk, fill: "#ff8a0018", stroke: "#ff8a00", "stroke-width": 4 }),
+        mk("line", { x1: c, y1: c, x2: c + a.r * sk, y2: c, stroke: tiefe, "stroke-width": 1.5, "stroke-dasharray": "4 3" }),
+        mk("text", { x: c + a.r * sk / 2, y: c - 6, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: tiefe }, `r = ${fmt(a.r, 0)} m`),
+        mk("text", { x: c, y: c + 22, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: tiefe }, `${st.length} ${st.length === 1 ? "Stück" : "Stücke"}`),
+        mk("circle", { cx: c, cy: c, r: 4, fill: tiefe }));
+      svg.replaceChildren(...teile); return;
+    }
+    svg.setAttribute("aria-label", "Totholz-Linien von oben, Norden oben");
     for (const r of a.linien) {
       const w = r * Math.PI / 180, x = c + Math.sin(w) * a.laenge * sk, y = c - Math.cos(w) * a.laenge * sk, n = st.filter((t) => t.linie === r).length;
       teile.push(mk("line", { x1: c, y1: c, x2: x, y2: y, stroke: "#ff8a00", "stroke-width": 4, "stroke-linecap": "round" }));
@@ -5811,6 +5828,22 @@ const MEHRBILD = (() => {
     }
     teile.push(mk("circle", { cx: c, cy: c, r: 4, fill: tiefe }));
     svg.replaceChildren(...teile);
+  }
+  /** Karte auf- und zuklappbar machen: Pfeil vor dem Titel, Zustand je Gerät gemerkt (geraet.zu[schluessel]) */
+  function klappbar(karte, schluessel) {
+    const h = karte.querySelector(":scope > h3"); if (!h || karte.classList.contains("klapp")) return karte;
+    const key = schluessel || karte.id || h.textContent.trim().split(/[ ·]/)[0];
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), pfad = document.createElementNS(NS, "path");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "klapp-pfeil"); svg.setAttribute("aria-hidden", "true");
+    pfad.setAttribute("d", "M7 4l11 8-11 8z"); pfad.setAttribute("fill", "#2e7d32"); pfad.setAttribute("stroke", "#ff8a00"); pfad.setAttribute("stroke-width", "2.2"); pfad.setAttribute("stroke-linejoin", "round");
+    svg.append(pfad); h.prepend(svg);
+    karte.classList.add("klapp"); h.setAttribute("role", "button"); h.tabIndex = 0;
+    const setzen = (zu) => { karte.classList.toggle("zu", zu); h.setAttribute("aria-expanded", String(!zu)); };
+    setzen(!!(geraet.zu && geraet.zu[key]));
+    const umschalten = () => { const zu = !karte.classList.contains("zu"); setzen(zu); geraet.zu = { ...(geraet.zu || {}), [key]: zu }; if (!zu) delete geraet.zu[key]; geraetSpeichern(); };
+    h.addEventListener("click", (ev) => { if (ev.target.closest("button, a, input")) return; umschalten(); });
+    h.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); umschalten(); } });
+    return karte;
   }
   function thLoeschen(id) {
     const i = daten.totholz.findIndex((t) => t.id === id); if (i < 0) return;
@@ -6975,9 +7008,9 @@ const MEHRBILD = (() => {
     if (alleKnopf) alleKnopf.addEventListener("click", () => heftZeigen(null));
     ziel.append(el("div", { class: "karte punkt-karte" }, el("h3", { text: `Bestand ${bestand} · ${e.punkteAnzahl} ${e.punkteAnzahl === 1 ? "Punkt" : "Punkte"}` }),
       kopfKacheln, g10 ? el("p", { class: "hinweis", text: g10 }) : null, el("div", { class: "knopfzeile" }, heftKnopf, alleKnopf)));
-    if (e.jeVerfahren.some((v) => v.verfahren !== "wzp")) ziel.append(verfahrenKarte(e));
-    zusatzKarten(e).forEach((k) => ziel.append(k));
-    if (e.merkmale) ziel.append(merkmalKarte(e, bestand));
+    if (e.jeVerfahren.some((v) => v.verfahren !== "wzp")) ziel.append(klappbar(verfahrenKarte(e), "a-verfahren"));
+    zusatzKarten(e).forEach((k) => ziel.append(klappbar(k, "a-" + k.querySelector("h3").textContent.trim().split(/[ ·]/)[0])));
+    if (e.merkmale) ziel.append(klappbar(merkmalKarte(e, bestand), "a-merkmale"));
     ziel.append(karteKarte(bestand));
     const stZeile = (name, s, dez, einheit) => s ? [name + " (" + einheit + ")", fmt(s.mittel, dez),
       s.se == null ? "–" : "± " + fmt(s.ki_oben - s.mittel, dez), s.vk == null ? "–" : fmt(s.vk, 0) + " %",
@@ -12598,6 +12631,7 @@ const MEHRBILD = (() => {
     daten={"punkte":[{"id":"s1","verfahren":"wzp","punkt":1,"bestand":"Beispielwald","datum":"2026-12-13","k":4,"hang_grad":0,"hang_durch_geraet":false,"notiz":"Test; keine Feldaufnahme","forstamt":"Test-West","revier":"Nord","abteilung":"01a","rundum":100},{"id":"s2","verfahren":"wzp","punkt":2,"bestand":"Beispielwald","datum":"2026-12-13","k":2,"hang_grad":0,"hang_durch_geraet":false,"notiz":"Test; keine Feldaufnahme","forstamt":"Test-West","revier":"Nord","abteilung":"01a","rundum":100}],"baeume":[{"id":"b0","punktId":"s1","nr":1,"baumart":"RBU","bhd_cm":36,"bhd_quelle":"kluppe","hoehe_m":23.4,"richtung_grad":0,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":4e-08,"mb_neigung_grad":0,"mb_winkel_rad":0.04950456,"mb_einzel_rad":0.04999961,"mb_rinde_h_m":6.82,"kanten_v":1.238,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b1","punktId":"s1","nr":2,"baumart":"GKI","bhd_cm":33,"bhd_quelle":"kluppe","hoehe_m":21.45,"richtung_grad":35,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.04765794,"mb_einzel_rad":0.04813452,"mb_rinde_h_m":6.5,"kanten_v":1.191,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b2","punktId":"s1","nr":3,"baumart":"RBU","bhd_cm":30,"bhd_quelle":"kluppe","hoehe_m":19.5,"richtung_grad":64,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.05203501,"mb_einzel_rad":0.05255536,"mb_rinde_h_m":5.4,"kanten_v":1.301,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b3","punktId":"s1","nr":4,"baumart":"GFI","bhd_cm":40,"bhd_quelle":"kluppe","hoehe_m":26,"richtung_grad":137,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.04695267,"mb_einzel_rad":0.0474222,"mb_rinde_h_m":8,"kanten_v":1.174,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b4","punktId":"s1","nr":5,"baumart":"SEI","bhd_cm":37,"bhd_quelle":"kluppe","hoehe_m":24.05,"richtung_grad":182,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.06266902,"mb_einzel_rad":0.06329571,"mb_rinde_h_m":5.5,"kanten_v":1.567,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b5","punktId":"s1","nr":6,"baumart":"RBU","bhd_cm":41,"bhd_quelle":"kluppe","hoehe_m":26.65,"richtung_grad":220,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.05792261,"mb_einzel_rad":0.05850184,"mb_rinde_h_m":6.61,"kanten_v":1.448,"kanten_hinweis":"breiter","fc_ref":1,"fc_quelle":"hand"},{"id":"b6","punktId":"s1","nr":7,"baumart":"RBU","bhd_cm":39,"bhd_quelle":"kluppe","hoehe_m":25.35,"richtung_grad":220,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.05517434,"mb_einzel_rad":0.05572608,"mb_rinde_h_m":6.61,"kanten_v":1.379,"kanten_hinweis":"breiter"},{"id":"b7","punktId":"s1","nr":8,"baumart":"GFI","bhd_cm":null,"bhd_quelle":"","hoehe_m":null,"richtung_grad":280,"zaehlung":1,"abstand_m":null,"abstand_h_m":null,"mb_status":"stabil","mb_version":1,"mb_f_px":1150,"mb_k":4,"mb_streifen":7,"mb_bilder":6,"mb_mad_v":0.03,"mb_neigung_grad":0,"mb_winkel_rad":0.04501307,"mb_einzel_rad":0.0454632,"mb_rinde_h_m":7.1,"kanten_v":1.125,"kanten_hinweis":"breiter","fc_quelle":"bosch","fc_laser_m":7.1,"fc_laser_grad":0,"fc_offset_cm":0,"fc_ble_ms":1797121500000,"fc_ar_achse_m":7.24,"fc_ar_n":13,"fc_ar_basis_m":1.04,"fc_ar_bhd_cm":33,"fc_ar_fehler_m":0.022,"fc_ar_winkel_grad":8,"fc_ar_faktor":0.98,"fc_ar_zeit":1797121510000},{"id":"b8","punktId":"s1","nr":9,"baumart":"GFI","bhd_cm":null,"bhd_quelle":"","hoehe_m":null,"richtung_grad":null,"zaehlung":0.5,"abstand_m":null,"abstand_h_m":null},{"id":"test2","punktId":"s2","nr":1,"baumart":"GKI","zaehlung":1,"bhd_cm":31.3,"bhd_quelle":"umfang","hoehe_m":22.3,"richtung_grad":45,"abstand_h_m":7.01,"abstand_m":6.8535}],"verjuengung":[],"totholz":[],"bestaende":{"Beispielwald":{"flaeche_ha":2.5,"hm_m":25}},"formzahlen":{"RBU":0.48},"schema_version":1,"zuletzt":["RBU","GKI","GFI","SEI"],"offen":"s1"};
   }
   if (daten.offen && daten.punkte.some((q) => q.id === daten.offen)) aktuellerPunkt = daten.offen;
+  ["zk-struktur", "zk-verjuengung", "zk-totholz"].forEach((id) => klappbar($(id)));
   artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); zeichneGeraet(); zeichneTeilen(); linkAusAdresse(); speicherSchuetzen();
   if(fcDemo&&fcIsWzp(aktPunkt())&&aktPunkt().id==="s1"){
     $("b-art").value="RBU";artKnopfZeigen();$("b-richtung").value="68";$("b-abstand").value="8,7";
