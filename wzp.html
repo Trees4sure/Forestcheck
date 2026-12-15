@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.8_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.8_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.9_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.9_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1126,7 +1126,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.8_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.9_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1163,8 +1163,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.8_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.8</small>
+      <img src="icons/logo-256.png?v=1.34.9_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.9</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1304,7 +1304,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.8</span>
+            <span id="fc-build">Version 1.34.9</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2278,7 +2278,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.8_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.9_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4683,7 +4683,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.8_FC";
+  const VERSIONSNUMMER = "1.34.9_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -12206,6 +12206,9 @@ const MEHRBILD = (() => {
   async function fcReceive(ev) {
     const link=fcBle,time=Date.now();
     if(!link||link.ch!==ev.target)return;
+    if(rscan.laeuft&&rscan.lauf?.log&&rscan.lauf.log.length<400){
+      const v=ev.target.value;rscan.lauf.log.push(Math.round(performance.now()-rscan.t0)+":"+[...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(x=>x.toString(16).padStart(2,"0")).join(""));
+    }
     const frames=link.receive(ev.target.value,time);
     const vorher=link.laserOn;
     for(const f of frames){
@@ -12246,13 +12249,15 @@ const MEHRBILD = (() => {
     }
     else fcNotice("Wert verworfen. Erst einen Baum oder das Relaskop öffnen.");
   }
-  async function fcConnect(){
-    if(fcDemo){fcNotice("Im Beispielwald ist der echte Laser deaktiviert.");return;}
-    if(fcBle){fcDisconnect();return;}
+  // dev: bekanntes Gerät ohne Auswahlfenster neu verbinden (Rundumscan). Gibt die Verbindung zurück oder null.
+  async function fcConnect(devAlt=null){
+    if(fcDemo){fcNotice("Im Beispielwald ist der echte Laser deaktiviert.");return null;}
+    if(fcBle&&!(devAlt instanceof EventTarget&&devAlt.gatt)){fcDisconnect();return null;}
+    if(!(devAlt instanceof EventTarget&&devAlt.gatt))devAlt=null;
     if(!window.isSecureContext||!navigator.bluetooth?.requestDevice){fcNotice("Web Bluetooth fehlt. Rindenabstand von Hand eintragen.");return;}
     const link={receive:FC.glmReceiver(),waiters:[],queue:Promise.resolve(),laserOn:null,name:""};fcBle=link;fcBTLabel();
     try{
-      const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GLM"},{namePrefix:"Bosch GLM"},{services:[fcService]}],optionalServices:[fcService,"generic_access"]});
+      const dev=devAlt||await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GLM"},{namePrefix:"Bosch GLM"},{services:[fcService]}],optionalServices:[fcService,"generic_access"]});
       if(fcBle!==link)return;
       link.device=dev;dev.addEventListener("gattserverdisconnected",fcDisconnect);
       const g=await dev.gatt.connect();
@@ -12275,7 +12280,9 @@ const MEHRBILD = (() => {
       const geprueft=/50-27/.test(link.name);
       fcNotice(`${link.name||"Bosch-Gerät ohne Namen"} verbunden. „Laser an“, zielen, „Messen“ – oder am Gerät auslösen.`+
         (geprueft?"":" Auslösen aus der App ist nur für den GLM 50-27 CG belegt."));
+      return link;
     }catch(e){if(fcBle===link){fcDisconnect();fcNotice(e.name==="NotFoundError"?"Keine Geräteauswahl.":"Verbindung fehlgeschlagen. Versuch für GLM 50-27 CG. Handeingabe möglich.");}}
+    return null;
   }
   // GATT-Schreibvorgänge nacheinander; Web Bluetooth erlaubt keine parallelen.
   function fcWrite(link,bytes){
@@ -12399,35 +12406,48 @@ const MEHRBILD = (() => {
     if(rscan.zeige!=null)$("scan-lauf").value=String(rscan.zeige);
   }
   async function scanStart(){
-    const link=fcBle,p=aktPunkt();
+    let link=fcBle;const p=aktPunkt();
     if(!link?.ready||link.busy||rscan.laeuft)return;
     if(link.laserOn){scanStatus();return;}
     scanGeraet();
     const alle=scanLaeufe(),nr=alle.filter(x=>x.punktId===(p?.id??null)).reduce((m,x)=>Math.max(m,x.nr),0)+1;
     const lauf={nr,punktId:p?.id??null,bestand:p?.bestand??"",punkt:p?.punkt??"",datum:new Date().toISOString(),licht:geraet.scan.licht,
-      hoehe_m:geraet.scan.hoehe_m,versatz_cm:geraet.scan.versatz_cm,geraet:link.name||"",pkt:[]};
-    rscan.laeuft=true;link.busy="scan";fcBTLabel();scanStatus("Scan läuft. Gleichmäßig drehen …");
-    const t0=performance.now();let ohne=0,zuletzt=0;
-    try{
-      while(rscan.laeuft&&fcBle===link&&fcDlg.open&&fcMode==="scan"){
-        const a0={...scanW},antwort=fcWarte(link,f=>f.type==="reply"||f.type==="error"&&f.status,2000);
-        await fcWrite(link,FC.GLM_ROH);
-        const f=await antwort,a1={...scanW},t=Math.round(performance.now()-t0);
-        const mit=k=>a0[k]!=null&&a1[k]!=null?rnd(FC.wMittel([a0[k],a1[k]]),2):(a1[k]??a0[k]);
-        if(f?.type==="error"){scanStatus(`GLM meldet Status ${f.status}. Scan beendet.`);break;}
-        const m=f?FC.glmRohM(f.data):null;
-        lauf.pkt.push([t,m,mit("abs"),mit("rel")]);
-        ohne=f?0:ohne+1;if(ohne>=3){scanStatus("Keine Antwort vom GLM. Scan beendet.");break;}
-        if(t-zuletzt>400){zuletzt=t;scanZeichnen(lauf);
-          const k=scanKennwerte(lauf);
-          scanStatus(`Scan läuft · ${k.n} Messungen · ${fcTxt(k.gedreht,0,"°")} gedreht`+(k.schritt>5?" · langsamer drehen!":""));}
+      hoehe_m:geraet.scan.hoehe_m,versatz_cm:geraet.scan.versatz_cm,geraet:link.name||"",pkt:[],log:[],ende:"",getrennt:0};
+    const dev=link.device,t0=performance.now();
+    Object.assign(rscan,{laeuft:true,lauf,t0});link.busy="scan";fcBTLabel();scanStatus("Scan läuft. Gleichmäßig drehen …");
+    let ohne=0,zuletzt=0;
+    const zeit=()=>Math.round(performance.now()-t0);
+    while(rscan.laeuft&&fcDlg.open&&fcMode==="scan"){
+      if(fcBle!==link||!link.ready){
+        // GLM hat die Verbindung getrennt: ohne Auswahlfenster neu verbinden und weitermessen
+        lauf.getrennt++;lauf.log.push(zeit()+":getrennt");
+        if(lauf.getrennt>5){lauf.ende="getrennt";break;}
+        scanStatus(`Verbindung weg (${lauf.getrennt}×), verbinde neu …`);
+        if(fcBle&&fcBle!==link)fcDisconnect();
+        const neu=await fcConnect(dev);
+        if(!neu){lauf.ende="getrennt, neu verbinden fehlgeschlagen";break;}
+        link=neu;link.busy="scan";fcBTLabel();ohne=0;
+        if(link.laserOn){lauf.ende="Laser an nach Neuverbindung";break;}
+        continue;
       }
-    }catch(e){scanStatus("Senden an den GLM fehlgeschlagen. Scan beendet.");}
-    finally{
-      rscan.laeuft=false;if(fcBle===link){link.busy=null;fcBTLabel();}
-      const l=scanLaeufe();l.push(lauf);scanSichern(l);rscan.zeige=Math.min(l.length,30)-1;
-      if($("scan-lauf")){scanListe();scanZeichnen();if(!$("scan-status").textContent.includes("beendet"))scanStatus();}
+      const a0={...scanW},antwort=fcWarte(link,f=>f.type==="reply"||f.type==="error"&&f.status,1500);
+      try{await fcWrite(link,FC.GLM_ROH);}
+      catch(e){lauf.log.push(zeit()+":sendefehler");if(fcBle===link&&link.device?.gatt?.connected){lauf.ende="Sendefehler";break;}continue;}
+      const f=await antwort,a1={...scanW},t=zeit();
+      const mit=k=>a0[k]!=null&&a1[k]!=null?rnd(FC.wMittel([a0[k],a1[k]]),2):(a1[k]??a0[k]);
+      if(f?.type==="error"){lauf.ende=`GLM-Status ${f.status}`;break;}
+      if(!f)lauf.log.push(t+":keine Antwort");
+      lauf.pkt.push([t,f?FC.glmRohM(f.data):null,mit("abs"),mit("rel")]);
+      ohne=f?0:ohne+1;if(ohne>=4&&fcBle===link){lauf.ende="keine Antwort";break;}
+      if(t-zuletzt>400){zuletzt=t;scanZeichnen(lauf);
+        const k=scanKennwerte(lauf);
+        scanStatus(`Scan läuft · ${k.n} Messungen · ${fcTxt(k.gedreht,0,"°")} gedreht`+(lauf.getrennt?` · ${lauf.getrennt}× neu verbunden`:"")+(k.schritt>5?" · langsamer drehen!":""));}
+      await new Promise(r=>setTimeout(r,60));
     }
+    if(!lauf.ende)lauf.ende=fcDlg.open&&fcMode==="scan"?"Stopp":"Fenster geschlossen";
+    rscan.laeuft=false;rscan.lauf=null;if(fcBle===link){link.busy=null;fcBTLabel();}
+    const l=scanLaeufe();l.push(lauf);scanSichern(l);rscan.zeige=Math.min(l.length,30)-1;
+    if($("scan-lauf")){scanListe();scanZeichnen();scanStatus(lauf.ende==="Stopp"?undefined:`Scan beendet: ${lauf.ende}.`);}
   }
   function scanStopp(){rscan.laeuft=false;}
   function scanZeichnen(live=null){
@@ -12453,6 +12473,7 @@ const MEHRBILD = (() => {
     const k=scanKennwerte(lauf),pa=ab.paare;
     const mdw=pa.length?pa.reduce((t,x)=>t+x.dw,0)/pa.length:null,dms=pa.filter(x=>x.dm!=null),mdm=dms.length?dms.reduce((t,x)=>t+Math.abs(x.dm),0)/dms.length:null;
     info.replaceChildren(
+      el("div",{text:`Ende: ${lauf.ende||"–"}${lauf.getrennt?` · ${lauf.getrennt}× getrennt`:""}`}),
       el("div",{text:`Lauf ${lauf.nr} · ${lauf.licht} · ${k.n} Messungen, ${k.n-k.ok} ohne Wert (${fcTxt(k.n?100*(k.n-k.ok)/k.n:null,0," %")}) · Takt ${fcTxt(k.takt,2," s")} · ${fcTxt(k.gedreht,0,"°")} gedreht · ${fcTxt(k.schritt,1,"°")} je Messung`}),
       el("div",{text:`Orange = Scan, Ringe = erkannte Stämme (${st.length}). Grün = Baumplot (${bs.length} mit Richtung).`}),
       el("div",{text:`Abgleich: ${pa.length} Bäume im Scan gefunden · Ø ${fcTxt(mdw,1,"°")} Richtung · Ø ${fcTxt(mdm,2," m")} Abstand · ohne Scan: ${ab.ohneScan.join(", ")||"–"} · Stämme ohne Baum: ${ab.ohneBaum.length}`}));
@@ -12462,8 +12483,9 @@ const MEHRBILD = (() => {
     const rows=[];
     for(const x of l){const pts=scanPunkte(x);x.pkt.forEach((q,i)=>rows.push({bestand:x.bestand,punkt:x.punkt,lauf:x.nr,datum:x.datum,licht:x.licht,
       hoehe_m:CSV.zahl(x.hoehe_m),versatz_cm:CSV.zahl(x.versatz_cm),geraet:x.geraet,i:i+1,zeit_ms:q[0],abstand_m:q[1]==null?"":CSV.zahl(q[1]),
-      winkel_abs_grad:q[2]==null?"":CSV.zahl(q[2]),winkel_rel_grad:q[3]==null?"":CSV.zahl(q[3]),winkel_grad:pts[i].w==null?"":CSV.zahl(rnd(pts[i].w,2))}));}
-    herunterladen("forestcheck_scan.csv",CSV.schreiben(["bestand","punkt","lauf","datum","licht","hoehe_m","versatz_cm","geraet","i","zeit_ms","abstand_m","winkel_abs_grad","winkel_rel_grad","winkel_grad"],rows));
+      winkel_abs_grad:q[2]==null?"":CSV.zahl(q[2]),winkel_rel_grad:q[3]==null?"":CSV.zahl(q[3]),winkel_grad:pts[i].w==null?"":CSV.zahl(rnd(pts[i].w,2)),
+      lauf_ende:x.ende||"",protokoll:i===x.pkt.length-1?(x.log||[]).join(" "):""}));}
+    herunterladen("forestcheck_scan.csv",CSV.schreiben(["bestand","punkt","lauf","datum","licht","hoehe_m","versatz_cm","geraet","i","zeit_ms","abstand_m","winkel_abs_grad","winkel_rel_grad","winkel_grad","lauf_ende","protokoll"],rows));
   }
   $("scan-auf").onclick=$("e-scan").onclick=scanOeffnen;
   $("fc-connect").onclick=fcConnect;
