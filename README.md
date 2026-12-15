@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.9_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.10_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.10_FC:** Rundumscan mit dem Laser auf dem Stativ fest eingebaut: ohne Passwort, Knopf „Rundumscan · Laser auf Stativ“ im Baumformular (sobald Bluetooth da ist) und unter Einstellungen.
 - **1.34.9_FC:** Rundumscan: kurze Pause zwischen Messungen, nach einer Trennung verbindet die App ohne Auswahlfenster neu und misst weiter; Ende-Grund und Rohprotokoll stehen in der Scan-CSV.
 - **1.34.8_FC:** Rundumscan-Versuch auch unter Einstellungen → Versuche und ohne geöffneten Punkt; ohne Kompass gilt die Kreiseldrehung.
 - **1.34.7_FC:** Forschung: Versuch Rundumscan mit dem Bosch-GLM auf dem Stativ (mit Passwort), Dauermessung beim Drehen, Polarplot, Abgleich mit dem Baumplot, CSV forestcheck_scan.csv.

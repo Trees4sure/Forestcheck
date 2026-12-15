@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.9_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.9_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.10_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.10_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1126,7 +1126,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.9_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.10_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1163,8 +1163,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.9_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.9</small>
+      <img src="icons/logo-256.png?v=1.34.10_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.10</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1259,7 +1259,7 @@ header.kopf .kopf-logo{border-radius:9px}
               <input type="text" id="b-ref-bhd2" inputmode="decimal" aria-describedby="b-ref-hinweis"><p class="fehlertext" id="b-ref-bhd2-fehler"></p></div>
             <p class="hinweis" id="b-ref-hinweis">Forschung, freiwillig: unabhängige Messungen für die Modellprüfung, in 1,3 m Höhe bis zur Rinde auf der Punktseite; die App zählt den halben BHD dazu. Ändern keine Zählung.</p>
           </div>
-          <div class="reihe" data-forschung><button type="button" id="scan-auf">Rundumscan · GLM (Versuch)</button></div>
+          <div class="reihe"><button type="button" id="scan-auf" hidden>Rundumscan · Laser auf Stativ</button></div>
           <div class="art-schnell" id="b-art-schnell" aria-label="Baumart schnell wählen"></div>
           <details class="merk-auf" id="b-merk-auf" data-hilfe="merkmale">
             <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
@@ -1304,7 +1304,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.9</span>
+            <span id="fc-build">Version 1.34.10</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1636,7 +1636,7 @@ header.kopf .kopf-logo{border-radius:9px}
       <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
       <label class="haken"><input type="checkbox" id="e-laser"> Laser am Handy verwenden</label>
       <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
-      <div class="knopfzeile" style="margin-top:.4rem"><button type="button" id="e-scan">Rundumscan · GLM (Versuch, Passwort)</button></div>
+      <div class="knopfzeile" style="margin-top:.4rem"><button type="button" id="e-scan">Rundumscan · Laser auf Stativ</button></div>
       <p id="e-fadenkreuz-status"></p>
       <div class="knopfzeile" style="margin-top:0">
         <button type="button" id="e-fadenkreuz">Fadenkreuz justieren (Wand in 5 m und 15 m)</button>
@@ -2278,7 +2278,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.9_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.10_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4683,7 +4683,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.9_FC";
+  const VERSIONSNUMMER = "1.34.10_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -12178,7 +12178,7 @@ const MEHRBILD = (() => {
     $("fc-bt-note").textContent=fcBTText;
     if($("fc-editor-bt"))$("fc-editor-bt").textContent=fcBTText;
     if(fcMode==="scan")scanStatus();
-    $("b-laser").hidden=fcDemo||!navigator.bluetooth?.requestDevice;
+    $("b-laser").hidden=$("scan-auf").hidden=fcDemo||!navigator.bluetooth?.requestDevice;
     $("b-laser").textContent=fcMessLabel();
     $("b-laser").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);
     if($("fc-editor-laser")){$("fc-editor-laser").textContent=fcBle?.ready?fcMessLabel():label;$("fc-editor-laser").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);}
@@ -12325,7 +12325,7 @@ const MEHRBILD = (() => {
       if(fcBle===link){link.busy=null;fcBTLabel();}
     }
   }
-  /* Rundumscan (Versuch, Passwort): GLM auf dem Stativ, von Hand drehen, Dauermessung mit C0 40.
+  /* Rundumscan (seit 1.34.10 fest, ohne Passwort): GLM auf dem Stativ, von Hand drehen, Dauermessung mit C0 40.
      Winkel je Messung = Mittel aus Handy-Richtung beim Senden und beim Empfang. Plan: plans/FC-GLM-RUNDUMSCAN.md */
   const SCAN_SCHLUESSEL=fcDemo?"wzp.test.mb.demo.scan.v1":"wzp.test.mb.scan.v1";
   const scanW={abs:null,rel:null};
@@ -12355,17 +12355,7 @@ const MEHRBILD = (() => {
     });
   }
   async function scanOeffnen(){
-    if(sessionStorage.getItem("fc.scan.frei")!=="1"){
-      const inp=el("input",{type:"password",inputmode:"numeric",autocomplete:"off","aria-label":"Passwort"});
-      fcShow("scanpw","Rundumscan · Versuch");
-      const ok=fcBtn("Freischalten",()=>{
-        if(inp.value==="0000"){sessionStorage.setItem("fc.scan.frei","1");scanOeffnen();}
-        else{inp.value="";fehler.textContent="Passwort falsch.";}
-      },"fc-save"),fehler=el("div",{class:"fc-warn",role:"alert"});
-      fcPane.append(fcP("Versuch für Forschung. Passwort eingeben."),el("label",{text:"Passwort"},inp),fehler,fcLine(fcBtn("Abbrechen",fcHide),ok));
-      inp.focus();return;
-    }
-    fcShow("scan","Rundumscan · GLM (Versuch)");
+    fcShow("scan","Rundumscan · Laser auf Stativ");
     const g=geraet.scan||{};
     const hoehe=fcInput("Laserhöhe · m","scan-hoehe",g.hoehe_m??1.22),vers=fcInput("Achse bis GLM-Vorderkante · cm","scan-versatz",g.versatz_cm??0);
     const licht=el("select",{id:"scan-licht","aria-label":"Licht"},...["Tag","Dämmerung","Dunkel"].map(t=>el("option",{value:t,text:t})));
