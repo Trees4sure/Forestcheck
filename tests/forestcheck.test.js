@@ -76,6 +76,19 @@ test("GLM: alle Trennstellen eines Messpakets und Fragmentablauf",()=>{
  const receive=F.glmReceiver(); receive(view(good.subarray(0,5)),0);
  assert.deepEqual(receive(view(beat),1800),[{type:"heartbeat"}]);
 });
+test("GLM: Befehle zum Auslösen und Laserzustand aus Antwort und Ereignissen",()=>{
+ // C0 56 01 00 1E (Messen wie Gerätetaste), C0 55 02 01 00 1A (Status) laut protocol.py.
+ assert.equal(Buffer.from(F.GLM_MESSEN).toString("hex"),"c05601001e");
+ assert.equal(Buffer.from(F.GLM_STATUS).toString("hex"),"c0550201001a");
+ for(const c of [F.GLM_MESSEN,F.GLM_STATUS])assert.equal(F.crc8(c.subarray(0,c.length-1)),c[c.length-1]);
+ const mit=(b,i,v)=>{const x=Buffer.from(b);x[i]=v;x[x.length-1]=F.crc8(x.subarray(0,x.length-1));return x;};
+ // Mitschnitt-Antwort: Art 02, Laser 01 (an). Abgewandelt: Laser 00 (aus).
+ const an=mit(status,4,1),replyAus=mit(reply,3,0);
+ const got=F.glmReceiver()(view(Buffer.concat([reply,an,good])),0);
+ assert.deepEqual(got.map(e=>[e.type,e.on]),[["reply",true],["status",true],["distance",false]]);
+ assert.equal(F.glmReceiver()(view(replyAus),0)[0].on,false);
+ assert.equal(F.glmReceiver()(view(bytes("000000")),0)[0].on,undefined);
+});
 test("Bosch 0.2 – Einzelwert, falsche Kennung, Länge und Bereich",()=>{
  const d=new DataView(new ArrayBuffer(20));[192,85,16,6].forEach((v,i)=>d.setUint8(i,v));d.setFloat32(7,9.8,true);d.setUint8(19,F.crc8(new Uint8Array(d.buffer,0,19)));
  assert.equal(F.glm(d),9.8);assert.equal(F.glm(new DataView(new ArrayBuffer(10))),null);

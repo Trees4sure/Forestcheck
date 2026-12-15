@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.3_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.3_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.4_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.4_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1116,7 +1116,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.3_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.4_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1153,8 +1153,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.3_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.3</small>
+      <img src="icons/logo-256.png?v=1.34.4_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.4</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1292,7 +1292,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.3</span>
+            <span id="fc-build">Version 1.34.4</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2265,7 +2265,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.3_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.4_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4251,7 +4251,8 @@ const FC = (() => {
     return z;
   }
   // GLM 50-27 CG, Empfang nach matom-642/Bosch-GLM-BLE, protocol.py (68bc3c3).
-  // Nur am Gerät ausgelöste Ergebnisereignisse dürfen eine Distanz liefern.
+  // Distanzen nur aus Ergebnisereignissen (C0 55 … 06), ausgelöst am Gerät oder per C0 56
+  // aus der App (wie die Gerätetaste, gleiche Bezugskante). C0 40 (Rohmessung ab Oberkante) wird nicht genutzt.
   function crc8(bytes) {
     let v=0xaa;
     for(const octet of bytes){
@@ -4285,15 +4286,15 @@ const FC = (() => {
           events.push({type:"crc"});i=data.length;break;
         }
         const cmd=data[i+1],kind=data[i+n];
-        if(!push)events.push({type:data[i]?"error":"reply",status:data[i]});
+        if(!push)events.push({type:data[i]?"error":"reply",status:data[i],...(len===16?{on:data[i+3]===1}:{})});
         else if(cmd===17&&!len)events.push({type:"heartbeat"});
         else if(cmd===85&&len===16){
-          const counter=data[i+5];
-          if(kind===2)events.push({type:"status",on:data[i+4]===1,counter});
-          else if(kind===254)events.push({type:"error",counter});
+          const counter=data[i+5],on=data[i+4]===1;
+          if(kind===2)events.push({type:"status",on,counter});
+          else if(kind===254)events.push({type:"error",on,counter});
           else {
             const m=glm(new DataView(data.buffer,i,end-i));
-            events.push(m==null?{type:"format"}:{type:"distance",m,counter});
+            events.push(m==null?{type:"format"}:{type:"distance",m,on,counter});
           }
         }else events.push({type:"format"});
         i=end;
@@ -4472,7 +4473,8 @@ const FC = (() => {
     }
     return t;
   }
-  return {keys,read,write,glm,glmReceiver,crc8,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields,
+  const GLM_MESSEN=Uint8Array.of(192,86,1,0,30), GLM_STATUS=Uint8Array.of(192,85,2,1,0,26);
+  return {keys,read,write,glm,glmReceiver,crc8,GLM_MESSEN,GLM_STATUS,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields,
     fehler,PRUEF_VERFAHREN,pruefPaare,pruefTabelle,grenzTafel,abstandFehler};
 })();
 /* </fc-lab> */
@@ -4614,7 +4616,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.3_FC";
+  const VERSIONSNUMMER = "1.34.4_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -11894,7 +11896,7 @@ const MEHRBILD = (() => {
       fcInput("Umfang · cm","fc-u",null),el("label",{text:"Wertung"},wt));
     const details=el("details",{},el("summary",{text:"Baumart und Position im Plot"}),el("label",{text:"Baumart"},art),plot);
     const prev=fcBtn("‹ Zurück",()=>save(i-1)),next=fcBtn(i===bs.length-1?"Fertig":"Weiter ›",()=>save(i+1),"fc-save");prev.disabled=!i;
-    const ble=fcBtn("Bosch-Wert",()=>fcConnect()),bt=el("div",{class:"fc-note",id:"fc-editor-bt",role:"status"});
+    const ble=fcBtn("Bosch-Wert",()=>fcBle?.ready?fcMessen():fcConnect()),bt=el("div",{class:"fc-note",id:"fc-editor-bt",role:"status"});
     const source=el("div",{class:"fc-note"});
     const reference=el("label",{class:"fc-mark"},ref,document.createTextNode("Kluppe und Abstand als Referenz bestätigen"));
     const accept=fcBtn("Vorschlag übernehmen",()=>{
@@ -11931,7 +11933,7 @@ const MEHRBILD = (() => {
       source.textContent=`Gespeicherte BHD-Quelle · ${x.bhd_quelle||"offen"}${x.abstand_h_m!=null?" · ursprüngliche Achse "+fmt(x.abstand_h_m,2)+" m":""}`;
       ref.disabled=!FC.usable(x);if(ref.disabled)ref.checked=false;
       const d=raw??x.fc_ar_bhd_cm;accept.disabled=!(d>=7&&d<=250)||x.bhd_cm!=null||FC.ref(b);
-      ble.textContent=fcBle?.ready?"Laser bereit":"Laser verbinden";
+      fcBTLabel();
     }
     async function save(dest){
       if(fcTree(id)!==b||fcTarget!==id)return false;
@@ -12075,10 +12077,19 @@ const MEHRBILD = (() => {
     $("fc-connect").title=fcDemo?"Im Beispielwald ist Bluetooth deaktiviert":label;
     $("fc-connect").disabled=fcDemo;
     $("fc-connect").hidden=!fcIsWzp(aktPunkt())&&!fcBle;
-    $("fc-cam-bt").textContent=fcBle?.ready?"BLE bereit":"Bluetooth";
+    $("fc-cam-bt").textContent=fcMessLabel();
+    $("fc-cam-bt").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);
     $("fc-bt-note").textContent=fcBTText;
     if($("fc-editor-bt"))$("fc-editor-bt").textContent=fcBTText;
-    if($("fc-editor-laser"))$("fc-editor-laser").textContent=label;
+    if($("fc-editor-laser")){$("fc-editor-laser").textContent=fcBle?.ready?fcMessLabel():label;$("fc-editor-laser").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);}
+  }
+  // Knopf am Bild bzw. am Baum: ohne Verbindung verbinden, sonst wie die Gerätetaste
+  // (1. Tippen Laser an zum Zielen, 2. Tippen messen).
+  function fcMessLabel(){
+    if(!fcBle)return "Laser verbinden";
+    if(!fcBle.ready)return "Verbinde …";
+    if(fcBle.busy)return fcBle.busy==="an"?"Laser an …":"Misst …";
+    return fcBle.laserOn?"Messen":"Laser an";
   }
   function fcNotice(t){
     fcBTText=t;fcBTLabel();
@@ -12095,6 +12106,14 @@ const MEHRBILD = (() => {
     const link=fcBle,time=Date.now();
     if(!link||link.ch!==ev.target)return;
     const frames=link.receive(ev.target.value,time);
+    const vorher=link.laserOn;
+    for(const f of frames){
+      if(typeof f.on==="boolean")link.laserOn=f.on;
+      for(const w of [...link.waiters])if(w.test(f))w.done(f);
+    }
+    if(vorher!==link.laserOn)fcBTLabel();
+    // Antwort mit Fehlerstatus auf ein Auslösen aus der App: melden, Verbindung halten.
+    if(link.busy&&frames.some(f=>f.type==="error"&&f.status))return;
     // Vor dem Abschluss des Schreibens kann die Statusantwort schon eintreffen.
     if(frames.some(f=>f.type==="error"&&f.status)){
       fcDisconnect();fcNotice("GLM lehnt die Anfrage ab. Handeingabe verwenden.");return;
@@ -12123,27 +12142,76 @@ const MEHRBILD = (() => {
     if(fcDemo){fcNotice("Im Beispielwald ist der echte Laser deaktiviert.");return;}
     if(fcBle){fcDisconnect();return;}
     if(!window.isSecureContext||!navigator.bluetooth?.requestDevice){fcNotice("Web Bluetooth fehlt. Rindenabstand von Hand eintragen.");return;}
-    const link={receive:FC.glmReceiver()};fcBle=link;fcBTLabel();
+    const link={receive:FC.glmReceiver(),waiters:[],queue:Promise.resolve(),laserOn:null,name:""};fcBle=link;fcBTLabel();
     try{
-      const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GLM"},{namePrefix:"Bosch GLM"},{services:[fcService]}],optionalServices:[fcService]});
+      const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"GLM"},{namePrefix:"Bosch GLM"},{services:[fcService]}],optionalServices:[fcService,"generic_access"]});
       if(fcBle!==link)return;
       link.device=dev;dev.addEventListener("gattserverdisconnected",fcDisconnect);
       const g=await dev.gatt.connect();
       if(fcBle!==link){g.disconnect();return;}
+      // Der GLM sendet beim Suchen keinen Namen. Gerätename (GAP 2A00) nach dem Verbinden lesen.
+      try{
+        const gap=await g.getPrimaryService("generic_access"),c=await gap.getCharacteristic("gap.device_name");
+        link.name=new TextDecoder().decode(await c.readValue()).replace(/\0/g,"").trim();
+      }catch(e){link.name="";}
+      link.name=link.name||dev.name||"";
+      if(fcBle!==link)return;
       const svc=await g.getPrimaryService(fcService),ch=await svc.getCharacteristic(fcChar);
       if(fcBle!==link)return;
       link.ch=ch;ch.addEventListener("characteristicvaluechanged",fcReceive);
       await ch.startNotifications();await new Promise(r=>setTimeout(r,500));
       if(fcBle!==link)return;
-      const init=Uint8Array.of(192,85,2,1,0,26);
-      if(ch.writeValueWithResponse&&ch.properties.write)await ch.writeValueWithResponse(init);
-      else if(ch.writeValueWithoutResponse&&ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(init);
-      else await ch.writeValue(init);
+      await fcWrite(link,FC.GLM_STATUS);
       if(fcBle!==link)return;
-      link.ready=true;fcNotice("GLM · Experimenteller Empfang aktiv. Einzelmessung am Gerät auslösen und Anzeige vergleichen.");
+      link.ready=true;
+      const geprueft=/50-27/.test(link.name);
+      fcNotice(`${link.name||"Bosch-Gerät ohne Namen"} verbunden. „Laser an“, zielen, „Messen“ – oder am Gerät auslösen.`+
+        (geprueft?"":" Auslösen aus der App ist nur für den GLM 50-27 CG belegt."));
     }catch(e){if(fcBle===link){fcDisconnect();fcNotice(e.name==="NotFoundError"?"Keine Geräteauswahl.":"Verbindung fehlgeschlagen. Versuch für GLM 50-27 CG. Handeingabe möglich.");}}
   }
-  $("fc-connect").onclick=$("fc-cam-bt").onclick=fcConnect;
+  // GATT-Schreibvorgänge nacheinander; Web Bluetooth erlaubt keine parallelen.
+  function fcWrite(link,bytes){
+    const run=()=>{
+      const ch=link.ch;
+      if(ch.writeValueWithResponse&&ch.properties.write)return ch.writeValueWithResponse(bytes);
+      if(ch.writeValueWithoutResponse&&ch.properties.writeWithoutResponse)return ch.writeValueWithoutResponse(bytes);
+      return ch.writeValue(bytes);
+    };
+    const p=link.queue.then(run,run);link.queue=p.catch(()=>{});return p;
+  }
+  function fcWarte(link,test,ms){
+    return new Promise(res=>{
+      const w={test,done(f){clearTimeout(w.t);link.waiters=link.waiters.filter(x=>x!==w);res(f);}};
+      w.t=setTimeout(()=>w.done(null),ms);link.waiters.push(w);
+    });
+  }
+  // Auslösen wie MeasureOn: C0 56 schaltet den Laser ein, ein zweites C0 56 misst.
+  // Zeiten nach matom-642/Bosch-GLM-BLE client.py (Laser an ≤ 2 s, Ergebnis ≤ 8 s).
+  async function fcMessen(){
+    const link=fcBle;
+    if(!link?.ready||link.busy)return;
+    const an=link.laserOn!==true;
+    link.busy=an?"an":"messen";fcBTLabel();
+    try{
+      const antwort=fcWarte(link,f=>f.type==="reply"||f.type==="error"&&f.status,1500);
+      // Laser an: Statusereignis mit Laser an. Messen: Ergebnis oder Fehlerereignis.
+      // War der Laser doch aus (oder schon an), gilt das jeweils andere Ereignis ebenso als Antwort.
+      const ziel=fcWarte(link,f=>f.type==="status"&&f.on||f.type==="distance"||f.type==="error"&&!f.status,an?2500:8000);
+      await fcWrite(link,FC.GLM_MESSEN);
+      const a=await antwort;
+      if(a?.type==="error"){fcNotice(`GLM meldet Status ${a.status} (${a.status===10||a.status===16?"nicht bereit":"Anfrage abgelehnt"}). Am Gerät auslösen.`);return;}
+      const f=await ziel;
+      if(fcBle!==link)return;
+      if(f?.type==="status")fcNotice("Laser an. Auf die Rinde in 1,30 m zielen, dann „Messen“.");
+      else if(!f)fcNotice(an?"GLM meldet keinen Laser. Am Gerät auslösen.":"Kein Messwert vom GLM. Neu messen oder am Gerät auslösen.");
+    }catch(e){
+      if(fcBle===link)fcNotice("Senden an den GLM fehlgeschlagen. Am Gerät auslösen.");
+    }finally{
+      if(fcBle===link){link.busy=null;fcBTLabel();}
+    }
+  }
+  $("fc-connect").onclick=fcConnect;
+  $("fc-cam-bt").onclick=()=>fcBle?.ready?fcMessen():fcConnect();
   window.addEventListener("pagehide",()=>{if(fcBle)fcDisconnect();});
 
   /* Seitgang für einen bereits gezählten Baum. Die erste Pose gehört zum Probepunkt.
