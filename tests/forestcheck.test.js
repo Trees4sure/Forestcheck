@@ -89,6 +89,24 @@ test("GLM: Befehle zum Auslösen und Laserzustand aus Antwort und Ereignissen",(
  assert.equal(F.glmReceiver()(view(replyAus),0)[0].on,false);
  assert.equal(F.glmReceiver()(view(bytes("000000")),0)[0].on,undefined);
 });
+test("GLM-Scan: Rohwert C0 40, Stämme im Ring, Abgleich mit dem Baumplot",()=>{
+ assert.equal(Buffer.from(F.GLM_ROH).toString("hex"),"c04000ee");
+ assert.equal(F.crc8(F.GLM_ROH.subarray(0,3)),0xee);
+ // 0,05-mm-Schritte: 200000 Schritte = 10 m; 0 = keine Messung
+ assert.equal(F.glmRohM([0x40,0x0d,0x03,0x00]),10);assert.equal(F.glmRohM([0,0,0,0]),0);assert.equal(F.glmRohM([1]),null);
+ const reply=F.glmReceiver()(view(bytes("0004400d0300"+F.crc8(bytes("0004400d0300")).toString(16).padStart(2,"0"))),0)[0];
+ assert.equal(reply.type,"reply");assert.equal(F.glmRohM(reply.data),10);
+ // Ring alle 1°: Hintergrund 20 m, Stamm A bei 30° (6 m, 2 Treffer), Stamm B über 359°/0°/1° (8 m)
+ const pts=[];for(let w=0;w<360;w++)pts.push({w,m:20});
+ pts[30].m=6;pts[31].m=6.02;pts[359].m=8;pts[0].m=8.01;pts[1].m=8;pts[200].m=0;
+ const st=F.scanStaemme(pts);
+ assert.deepEqual(st.map(x=>[x.w,x.m,x.n]),[[0,8,3],[30.5,6,2]]);
+ // Lücke im Ring zählt nicht als Sprung; zu breite Wand ist kein Stamm
+ const wand=[];for(let w=100;w<160;w++)wand.push({w,m:5});assert.deepEqual(F.scanStaemme(wand),[]);
+ const ab=F.scanAbgleich(st,[{nr:1,w:33,m:6.1},{nr:2,w:358,m:null},{nr:3,w:90,m:5}]);
+ assert.deepEqual(ab.paare.map(x=>[x.nr,x.w_scan,x.dw,x.dm]),[[1,30.5,2.5,-0.1],[2,0,2,null]]);
+ assert.deepEqual(ab.ohneScan,[3]);assert.equal(ab.ohneBaum.length,0);
+});
 test("Bosch 0.2 – Einzelwert, falsche Kennung, Länge und Bereich",()=>{
  const d=new DataView(new ArrayBuffer(20));[192,85,16,6].forEach((v,i)=>d.setUint8(i,v));d.setFloat32(7,9.8,true);d.setUint8(19,F.crc8(new Uint8Array(d.buffer,0,19)));
  assert.equal(F.glm(d),9.8);assert.equal(F.glm(new DataView(new ArrayBuffer(10))),null);

@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.6_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.6_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.7_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.7_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -557,6 +557,8 @@
   .kamera:not([data-vf="wzp"]) :is(#k-frage-wzp, #k-frage-grafik), .kamera[data-vf="wzp"] #k-frage-messen { display: none; }
   .eingabe-knopf { display: flex; gap: .4rem; align-items: stretch; }
   .eingabe-knopf input { flex: 1 1 auto; min-width: 0; }
+  #scan-auf { width: 100%; }
+  #scan-plot { width: 100%; max-width: 420px; aspect-ratio: 1; display: block; margin: 0 auto; background: var(--fl, #fff); border-radius: 12px; }
   #b-laser { width: 100%; margin-top: .35rem; min-height: 40px; white-space: normal; line-height: 1.15; }
   #b-pruef { cursor: default; }
   #b-pruef.nein { border-left-color: var(--fehler) !important; }
@@ -1124,7 +1126,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.6_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.7_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1161,8 +1163,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.6_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.6</small>
+      <img src="icons/logo-256.png?v=1.34.7_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.7</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1257,6 +1259,7 @@ header.kopf .kopf-logo{border-radius:9px}
               <input type="text" id="b-ref-bhd2" inputmode="decimal" aria-describedby="b-ref-hinweis"><p class="fehlertext" id="b-ref-bhd2-fehler"></p></div>
             <p class="hinweis" id="b-ref-hinweis">Forschung, freiwillig: unabhängige Messungen für die Modellprüfung, in 1,3 m Höhe bis zur Rinde auf der Punktseite; die App zählt den halben BHD dazu. Ändern keine Zählung.</p>
           </div>
+          <div class="reihe" data-forschung><button type="button" id="scan-auf">Rundumscan · GLM (Versuch)</button></div>
           <div class="art-schnell" id="b-art-schnell" aria-label="Baumart schnell wählen"></div>
           <details class="merk-auf" id="b-merk-auf" data-hilfe="merkmale">
             <summary>Schäden, Habitat, Güte, Auszeichnen <span class="hinweis" id="b-merk-kurz"></span></summary>
@@ -1301,7 +1304,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.6</span>
+            <span id="fc-build">Version 1.34.7</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2274,7 +2277,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.6_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.7_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4295,7 +4298,7 @@ const FC = (() => {
           events.push({type:"crc"});i=data.length;break;
         }
         const cmd=data[i+1],kind=data[i+n];
-        if(!push)events.push({type:data[i]?"error":"reply",status:data[i],...(len===16?{on:data[i+3]===1}:{})});
+        if(!push)events.push({type:data[i]?"error":"reply",status:data[i],data:[...data.subarray(i+2,end-1)],...(len===16?{on:data[i+3]===1}:{})});
         else if(cmd===17&&!len)events.push({type:"heartbeat"});
         else if(cmd===85&&len===16){
           const counter=data[i+5],on=data[i+4]===1;
@@ -4482,8 +4485,62 @@ const FC = (() => {
     }
     return t;
   }
-  const GLM_MESSEN=Uint8Array.of(192,86,1,0,30), GLM_STATUS=Uint8Array.of(192,85,2,1,0,26);
-  return {keys,read,write,glm,glmReceiver,crc8,GLM_MESSEN,GLM_STATUS,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields,
+  const GLM_MESSEN=Uint8Array.of(192,86,1,0,30), GLM_STATUS=Uint8Array.of(192,85,2,1,0,26), GLM_ROH=Uint8Array.of(192,64,0,238);
+  // Antwort auf C0 40: uint32 LE × 0,05 mm ab Oberkante (protocol.py raw_distance_mm). 0 = keine Messung.
+  function glmRohM(d){
+    if(!d||d.length<4)return null;
+    const u=(d[0]|d[1]<<8|d[2]<<16|d[3]<<24)>>>0;
+    return u?rnd(u*0.05/1000,5):0;
+  }
+  const wNorm=w=>(w%360+360)%360, wDiff=(a,b)=>Math.abs((a-b+540)%360-180);
+  function wMittel(ws){
+    const s=ws.reduce((t,w)=>t+Math.sin(w*rad),0),c=ws.reduce((t,w)=>t+Math.cos(w*rad),0);
+    return wNorm(Math.atan2(s,c)/rad);
+  }
+  // Rundumscan (Versuch): Punkte {w Grad, m Meter ab Drehachse} → Stämme.
+  // Gruppe = Nachbarn im Winkel (Lücke ≤ luecke°) mit ähnlichem Abstand (≤ max(0,3 m; 5 %)).
+  // Stamm = Gruppe, deren Nachbargruppen ≥ sprung m weiter weg liegen (oder fehlen) und die ≤ breite m breit ist.
+  function scanStaemme(pts,{sprung=.5,breite=1.5,luecke=6}={}){
+    const p=pts.filter(x=>x.m>0&&Number.isFinite(x.w)).map(x=>({w:wNorm(x.w),m:x.m})).sort((a,b)=>a.w-b.w);
+    if(!p.length)return [];
+    const gl=[];let g=[p[0]];
+    const passt=(a,b)=>b.w-a.w<=luecke&&Math.abs(b.m-a.m)<=Math.max(.3,.05*a.m);
+    for(let i=1;i<p.length;i++){if(passt(p[i-1],p[i]))g.push(p[i]);else{gl.push(g);g=[p[i]];}}
+    gl.push(g);
+    if(gl.length>1){const a=gl[gl.length-1].at(-1),b=gl[0][0];if(passt(a,{w:b.w+360,m:b.m}))gl[0]=gl.pop().concat(gl[0]);}
+    const info=gl.map(x=>{
+      const ms=x.map(q=>q.m).sort((a,b)=>a-b),med=ms[Math.floor(ms.length/2)];
+      let span=0;for(let i=1;i<x.length;i++)span+=wDiff(x[i].w,x[i-1].w);
+      return {w:rnd(wMittel(x.map(q=>q.w)),1),m:rnd(ms[0],3),med,n:x.length,span,a:x[0].w,e:x.at(-1).w,breite_m:rnd(med*span*rad,2)};
+    });
+    return info.filter((x,i)=>{
+      if(x.breite_m>breite||x.m>40)return false;
+      if(info.length===1)return true;
+      const nb=[info[(i-1+info.length)%info.length],info[(i+1)%info.length]];
+      return nb.every((y,j)=>{
+        const gap=j?wDiff(y.a,x.e):wDiff(x.a,y.e);
+        return gap>luecke||y.med-x.med>=sprung;
+      });
+    }).map(({w,m,n,breite_m})=>({w,m,n,breite_m}));
+  }
+  // Abgleich mit dem Baumplot: Baum {nr, w, m (Rinde, darf fehlen)} ↔ Stamm; nächster Winkel zuerst.
+  function scanAbgleich(staemme,baeume,{dw=6,dm=1}={}){
+    const kand=[];
+    baeume.filter(b=>Number.isFinite(b.w)).forEach(b=>staemme.forEach((s,j)=>{
+      const d=wDiff(b.w,s.w),grenze=Math.max(dw,b.m>0?Math.atan(1/b.m)/rad:0);
+      if(d<=grenze&&(!(b.m>0)||Math.abs(s.m-b.m)<=dm))kand.push({b,j,d});
+    }));
+    kand.sort((a,b)=>a.d-b.d);
+    const nimmB=new Set(),nimmS=new Set(),paare=[];
+    for(const k of kand){
+      if(nimmB.has(k.b.nr)||nimmS.has(k.j))continue;
+      nimmB.add(k.b.nr);nimmS.add(k.j);const s=staemme[k.j];
+      paare.push({nr:k.b.nr,w_baum:k.b.w,w_scan:s.w,dw:rnd(k.d,1),m_baum:k.b.m??null,m_scan:s.m,dm:k.b.m>0?rnd(s.m-k.b.m,3):null});
+    }
+    return {paare:paare.sort((a,b)=>a.nr-b.nr),ohneScan:baeume.filter(b=>!nimmB.has(b.nr)).map(b=>b.nr),
+      ohneBaum:staemme.filter((s,j)=>!nimmS.has(j))};
+  }
+  return {keys,read,write,glm,glmReceiver,crc8,GLM_MESSEN,GLM_STATUS,GLM_ROH,glmRohM,scanStaemme,scanAbgleich,wMittel,horizontal,ref,raw,usable,model,axis,schwelle,category,seven,ray,angle,solve,adjusted,arFields,
     fehler,PRUEF_VERFAHREN,pruefPaare,pruefTabelle,grenzTafel,abstandFehler};
 })();
 /* </fc-lab> */
@@ -4625,7 +4682,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.6_FC";
+  const VERSIONSNUMMER = "1.34.7_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -12119,6 +12176,7 @@ const MEHRBILD = (() => {
     $("fc-cam-bt").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);
     $("fc-bt-note").textContent=fcBTText;
     if($("fc-editor-bt"))$("fc-editor-bt").textContent=fcBTText;
+    if(fcMode==="scan")scanStatus();
     $("b-laser").hidden=fcDemo||!navigator.bluetooth?.requestDevice;
     $("b-laser").textContent=fcMessLabel();
     $("b-laser").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);
@@ -12129,6 +12187,7 @@ const MEHRBILD = (() => {
   function fcMessLabel(){
     if(!fcBle)return "Laser verbinden";
     if(!fcBle.ready)return "Verbinde …";
+    if(fcBle.busy==="scan")return "Scan läuft …";
     if(fcBle.busy)return fcBle.busy==="an"?"Laser an …":"Misst …";
     return fcBle.laserOn?"Messen":"Laser an";
   }
@@ -12167,6 +12226,7 @@ const MEHRBILD = (() => {
       fcNotice(type==="crc"?"GLM-Prüfsumme falsch. Neu messen.":type==="error"?"GLM-Messung fehlgeschlagen.":"Unbekanntes Messformat verworfen.");return;
     }
     if(link.lastCounter===counter&&link.lastValue===m&&time-link.lastTime<2500)return;
+    if(fcDlg.open&&fcMode==="scan"){fcNotice(`GLM-Taste: ${fmt(m,3)} m (nicht im Scan).`);return;}
     Object.assign(link,{lastCounter:counter,lastValue:m,lastTime:time});
     if(fcDlg.open&&fcMode==="edit"&&fcAccept){
       const accept=fcAccept,epoch=fcEpoch;fcBusy=true;
@@ -12257,6 +12317,155 @@ const MEHRBILD = (() => {
       if(fcBle===link){link.busy=null;fcBTLabel();}
     }
   }
+  /* Rundumscan (Versuch, Passwort): GLM auf dem Stativ, von Hand drehen, Dauermessung mit C0 40.
+     Winkel je Messung = Mittel aus Handy-Richtung beim Senden und beim Empfang. Plan: plans/FC-GLM-RUNDUMSCAN.md */
+  const SCAN_SCHLUESSEL=fcDemo?"wzp.test.mb.demo.scan.v1":"wzp.test.mb.scan.v1";
+  const scanW={abs:null,rel:null};
+  const lageRichtung=(a,b,g)=>MESSUNG.richtungAusLage(a,b,g)??(360-a)%360; // flach: Oberkante des Handys
+  window.addEventListener("deviceorientationabsolute",e=>{if(e.alpha!=null&&e.beta!=null)scanW.abs=lageRichtung(e.alpha,e.beta,e.gamma);});
+  window.addEventListener("deviceorientation",e=>{if(!e.absolute&&e.alpha!=null&&e.beta!=null)scanW.rel=lageRichtung(e.alpha,e.beta,e.gamma);});
+  let rscan={laeuft:false,zeige:null};
+  function scanLaeufe(){try{return JSON.parse(localStorage.getItem(SCAN_SCHLUESSEL)||"[]")||[];}catch(e){return [];}}
+  function scanSichern(l){try{localStorage.setItem(SCAN_SCHLUESSEL,JSON.stringify(l.slice(-30)));}catch(e){melde("Scan nicht gespeichert (Speicher voll?).");}}
+  // Winkel für die Karte: relative Drehung (Kreisel) + Nordversatz vom Kompass; sonst Kompass.
+  function scanPunkte(l){
+    const d=l.pkt.filter(x=>x[2]!=null&&x[3]!=null).slice(0,8).map(x=>(x[2]-x[3]+540)%360-180);
+    const off=d.length?d.sort((a,b)=>a-b)[Math.floor(d.length/2)]:null;
+    return l.pkt.map(([t,m,wa,wr])=>({t,m:m>0?rnd(m+(l.versatz_cm||0)/100,3):m,w:wr!=null&&off!=null?(wr+off+360)%360:wa}));
+  }
+  function scanKennwerte(l){
+    const pts=scanPunkte(l),ok=pts.filter(x=>x.m>0),ts=pts.map(x=>x.t);
+    let gedreht=0;for(let i=1;i<pts.length;i++)if(pts[i].w!=null&&pts[i-1].w!=null)gedreht+=((pts[i].w-pts[i-1].w+540)%360-180);
+    const dt=ts.slice(1).map((t,i)=>t-ts[i]).sort((a,b)=>a-b);
+    return {n:pts.length,ok:ok.length,takt:dt.length?dt[Math.floor(dt.length/2)]/1000:null,gedreht:Math.abs(gedreht),
+      schritt:dt.length&&gedreht?Math.abs(gedreht)/dt.length:null};
+  }
+  function scanBaeume(p){
+    return fcTrees(p).filter(b=>b.richtung_grad!=null).map(b=>{
+      const ri=b.mb_rinde_h_m??(b.abstand_h_m!=null?b.abstand_h_m-(b.bhd_cm||0)/200:null);
+      return {nr:b.nr,w:b.richtung_grad,m:ri,bhd:b.bhd_cm,art:b.baumart};
+    });
+  }
+  async function scanOeffnen(){
+    if(!aktPunkt()){melde("Erst einen Punkt öffnen.");return;}
+    if(sessionStorage.getItem("fc.scan.frei")!=="1"){
+      const inp=el("input",{type:"password",inputmode:"numeric",autocomplete:"off","aria-label":"Passwort"});
+      fcShow("scanpw","Rundumscan · Versuch");
+      const ok=fcBtn("Freischalten",()=>{
+        if(inp.value==="0000"){sessionStorage.setItem("fc.scan.frei","1");scanOeffnen();}
+        else{inp.value="";fehler.textContent="Passwort falsch.";}
+      },"fc-save"),fehler=el("div",{class:"fc-warn",role:"alert"});
+      fcPane.append(fcP("Versuch für Forschung. Passwort eingeben."),el("label",{text:"Passwort"},inp),fehler,fcLine(fcBtn("Abbrechen",fcHide),ok));
+      inp.focus();return;
+    }
+    fcShow("scan","Rundumscan · GLM (Versuch)");
+    const g=geraet.scan||{};
+    const hoehe=fcInput("Laserhöhe · m","scan-hoehe",g.hoehe_m??1.22),vers=fcInput("Achse bis GLM-Vorderkante · cm","scan-versatz",g.versatz_cm??0);
+    const licht=el("select",{id:"scan-licht","aria-label":"Licht"},...["Tag","Dämmerung","Dunkel"].map(t=>el("option",{value:t,text:t})));
+    licht.value=g.licht||"Tag";
+    const start=fcBtn("Start",()=>rscan.laeuft?scanStopp():scanStart(),"fc-save");start.id="scan-start";
+    const verb=fcBtn("Laser verbinden",()=>fcConnect());verb.id="scan-verb";
+    const wahl=el("select",{id:"scan-lauf","aria-label":"Lauf"});
+    wahl.onchange=()=>{rscan.zeige=+wahl.value;scanZeichnen();};
+    const can=el("canvas",{id:"scan-plot",width:"840",height:"840"});
+    fcPane.append(
+      fcP("GLM und Handy fest auf dem Stativ, Laser aus. „Start“, dann gleichmäßig rundum drehen, gern zwei Runden. „Stopp“ beendet. Jeder Start ist ein neuer Lauf."),
+      el("div",{class:"fc-grid"},hoehe,vers,el("label",{text:"Licht"},licht)),
+      el("div",{id:"scan-status",class:"fc-note",role:"status"}),
+      fcLine(verb,start),can,el("label",{text:"Lauf anzeigen"},wahl),
+      el("div",{id:"scan-info",class:"fc-note"}),
+      fcLine(fcBtn("Scans als CSV",scanCsv),fcBtn("Schließen",()=>{scanStopp();fcHide();})));
+    for(const id of ["scan-hoehe","scan-versatz"])$(id).addEventListener("input",()=>scanGeraet());
+    licht.onchange=scanGeraet;
+    rscan.zeige=null;scanListe();scanZeichnen();scanStatus();
+  }
+  function scanGeraet(){
+    geraet.scan={hoehe_m:zahlLesen($("scan-hoehe").value),versatz_cm:zahlLesen($("scan-versatz").value)??0,licht:$("scan-licht").value};
+    geraetSpeichern();
+  }
+  function scanStatus(t){
+    if(!$("scan-status"))return;
+    const b=fcBle;
+    $("scan-verb").hidden=!!b?.ready;
+    $("scan-start").textContent=rscan.laeuft?"Stopp":"Start";
+    $("scan-start").disabled=!b?.ready||(!rscan.laeuft&&!!b.busy);
+    $("scan-status").textContent=t??(!b?.ready?"GLM nicht verbunden.":b.laserOn?"Laser ist an. Am GLM einmal messen oder warten, bis er ausgeht.":`${b.name||"GLM"} bereit.`);
+  }
+  function scanListe(){
+    const p=aktPunkt(),l=scanLaeufe().map((x,i)=>({x,i})).filter(({x})=>x.punktId===p?.id);
+    $("scan-lauf").replaceChildren(...l.map(({x,i})=>{const k=scanKennwerte(x);
+      return el("option",{value:String(i),text:`Lauf ${x.nr} · ${k.n} Messungen · ${x.licht}`});}));
+    if(rscan.zeige==null&&l.length)rscan.zeige=l.at(-1).i;
+    if(rscan.zeige!=null)$("scan-lauf").value=String(rscan.zeige);
+  }
+  async function scanStart(){
+    const link=fcBle,p=aktPunkt();
+    if(!link?.ready||link.busy||rscan.laeuft||!p)return;
+    if(link.laserOn){scanStatus();return;}
+    scanGeraet();
+    const alle=scanLaeufe(),nr=alle.filter(x=>x.punktId===p.id).reduce((m,x)=>Math.max(m,x.nr),0)+1;
+    const lauf={nr,punktId:p.id,bestand:p.bestand,punkt:p.punkt,datum:new Date().toISOString(),licht:geraet.scan.licht,
+      hoehe_m:geraet.scan.hoehe_m,versatz_cm:geraet.scan.versatz_cm,geraet:link.name||"",pkt:[]};
+    rscan.laeuft=true;link.busy="scan";fcBTLabel();scanStatus("Scan läuft. Gleichmäßig drehen …");
+    const t0=performance.now();let ohne=0,zuletzt=0;
+    try{
+      while(rscan.laeuft&&fcBle===link&&fcDlg.open&&fcMode==="scan"){
+        const a0={...scanW},antwort=fcWarte(link,f=>f.type==="reply"||f.type==="error"&&f.status,2000);
+        await fcWrite(link,FC.GLM_ROH);
+        const f=await antwort,a1={...scanW},t=Math.round(performance.now()-t0);
+        const mit=k=>a0[k]!=null&&a1[k]!=null?rnd(FC.wMittel([a0[k],a1[k]]),2):(a1[k]??a0[k]);
+        if(f?.type==="error"){scanStatus(`GLM meldet Status ${f.status}. Scan beendet.`);break;}
+        const m=f?FC.glmRohM(f.data):null;
+        lauf.pkt.push([t,m,mit("abs"),mit("rel")]);
+        ohne=f?0:ohne+1;if(ohne>=3){scanStatus("Keine Antwort vom GLM. Scan beendet.");break;}
+        if(t-zuletzt>400){zuletzt=t;scanZeichnen(lauf);
+          const k=scanKennwerte(lauf);
+          scanStatus(`Scan läuft · ${k.n} Messungen · ${fcTxt(k.gedreht,0,"°")} gedreht`+(k.schritt>5?" · langsamer drehen!":""));}
+      }
+    }catch(e){scanStatus("Senden an den GLM fehlgeschlagen. Scan beendet.");}
+    finally{
+      rscan.laeuft=false;if(fcBle===link){link.busy=null;fcBTLabel();}
+      const l=scanLaeufe();l.push(lauf);scanSichern(l);rscan.zeige=Math.min(l.length,30)-1;
+      if($("scan-lauf")){scanListe();scanZeichnen();if(!$("scan-status").textContent.includes("beendet"))scanStatus();}
+    }
+  }
+  function scanStopp(){rscan.laeuft=false;}
+  function scanZeichnen(live=null){
+    const can=$("scan-plot");if(!can)return;
+    const lauf=live||scanLaeufe()[rscan.zeige],p=aktPunkt(),ctx=can.getContext("2d"),W=can.width,c=W/2;
+    const pts=lauf?scanPunkte(lauf).filter(x=>x.m>0&&x.w!=null):[],bs=scanBaeume(p);
+    const rmax=Math.max(15,...pts.map(x=>x.m).filter(m=>m<40),...bs.map(b=>(b.m||0)+1)),s=(c-30)/Math.ceil(rmax/5)/5;
+    const G=Math.PI/180,xy=(w,m)=>[c+Math.sin(w*G)*m*s,c-Math.cos(w*G)*m*s];
+    const css=getComputedStyle(document.documentElement),txt=css.getPropertyValue("--text").trim()||"#123";
+    ctx.clearRect(0,0,W,W);ctx.lineWidth=2;ctx.strokeStyle="rgba(120,140,135,.45)";ctx.fillStyle=txt;ctx.font="22px system-ui";
+    for(let r=5;r<=Math.ceil(rmax/5)*5;r+=5){ctx.beginPath();ctx.arc(c,c,r*s,0,7);ctx.stroke();ctx.fillText(r+" m",c+4,c-r*s+22);}
+    ctx.fillText("N",c-7,22);
+    ctx.fillStyle="#e8822a";for(const q of pts){const [x,y]=xy(q.w,q.m);ctx.fillRect(x-3,y-3,6,6);}
+    const st=FC.scanStaemme(pts),ab=FC.scanAbgleich(st,bs);
+    ctx.strokeStyle="#e8822a";ctx.lineWidth=3;for(const q of st){const [x,y]=xy(q.w,q.m);ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.stroke();}
+    ctx.strokeStyle="#168362";ctx.fillStyle="#168362";ctx.lineWidth=4;
+    for(const b of bs){
+      if(!(b.m>0)){const [x,y]=xy(b.w,rmax);ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(c,c);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.fillText(b.nr,x+6,y);continue;}
+      const r=b.m+(b.bhd||0)/200,[x,y]=xy(b.w,r);ctx.beginPath();ctx.arc(x,y,Math.max(5,(b.bhd||20)/200*s),0,7);ctx.stroke();ctx.fillText(b.nr,x+10,y-8);
+    }
+    const info=$("scan-info");if(!info||live)return;
+    if(!lauf){info.textContent="Noch kein Lauf an diesem Punkt.";return;}
+    const k=scanKennwerte(lauf),pa=ab.paare;
+    const mdw=pa.length?pa.reduce((t,x)=>t+x.dw,0)/pa.length:null,dms=pa.filter(x=>x.dm!=null),mdm=dms.length?dms.reduce((t,x)=>t+Math.abs(x.dm),0)/dms.length:null;
+    info.replaceChildren(
+      el("div",{text:`Lauf ${lauf.nr} · ${lauf.licht} · ${k.n} Messungen, ${k.n-k.ok} ohne Wert (${fcTxt(k.n?100*(k.n-k.ok)/k.n:null,0," %")}) · Takt ${fcTxt(k.takt,2," s")} · ${fcTxt(k.gedreht,0,"°")} gedreht · ${fcTxt(k.schritt,1,"°")} je Messung`}),
+      el("div",{text:`Orange = Scan, Ringe = erkannte Stämme (${st.length}). Grün = Baumplot (${bs.length} mit Richtung).`}),
+      el("div",{text:`Abgleich: ${pa.length} Bäume im Scan gefunden · Ø ${fcTxt(mdw,1,"°")} Richtung · Ø ${fcTxt(mdm,2," m")} Abstand · ohne Scan: ${ab.ohneScan.join(", ")||"–"} · Stämme ohne Baum: ${ab.ohneBaum.length}`}));
+  }
+  function scanCsv(){
+    const l=scanLaeufe();if(!l.length){melde("Noch keine Scans.");return;}
+    const rows=[];
+    for(const x of l){const pts=scanPunkte(x);x.pkt.forEach((q,i)=>rows.push({bestand:x.bestand,punkt:x.punkt,lauf:x.nr,datum:x.datum,licht:x.licht,
+      hoehe_m:CSV.zahl(x.hoehe_m),versatz_cm:CSV.zahl(x.versatz_cm),geraet:x.geraet,i:i+1,zeit_ms:q[0],abstand_m:q[1]==null?"":CSV.zahl(q[1]),
+      winkel_abs_grad:q[2]==null?"":CSV.zahl(q[2]),winkel_rel_grad:q[3]==null?"":CSV.zahl(q[3]),winkel_grad:pts[i].w==null?"":CSV.zahl(rnd(pts[i].w,2))}));}
+    herunterladen("forestcheck_scan.csv",CSV.schreiben(["bestand","punkt","lauf","datum","licht","hoehe_m","versatz_cm","geraet","i","zeit_ms","abstand_m","winkel_abs_grad","winkel_rel_grad","winkel_grad"],rows));
+  }
+  $("scan-auf").onclick=scanOeffnen;
   $("fc-connect").onclick=fcConnect;
   $("fc-cam-bt").onclick=()=>fcBle?.ready?fcMessen():fcConnect();
   fcBTLabel();
