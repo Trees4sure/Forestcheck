@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.7_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.7_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.8_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.8_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1126,7 +1126,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.7_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.8_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1163,8 +1163,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.7_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.7</small>
+      <img src="icons/logo-256.png?v=1.34.8_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.8</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1304,7 +1304,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.7</span>
+            <span id="fc-build">Version 1.34.8</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1636,6 +1636,7 @@ header.kopf .kopf-logo{border-radius:9px}
       <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
       <label class="haken"><input type="checkbox" id="e-laser"> Laser am Handy verwenden</label>
       <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
+      <div class="knopfzeile" style="margin-top:.4rem"><button type="button" id="e-scan">Rundumscan · GLM (Versuch, Passwort)</button></div>
       <p id="e-fadenkreuz-status"></p>
       <div class="knopfzeile" style="margin-top:0">
         <button type="button" id="e-fadenkreuz">Fadenkreuz justieren (Wand in 5 m und 15 m)</button>
@@ -2277,7 +2278,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.7_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.8_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4682,7 +4683,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.7_FC";
+  const VERSIONSNUMMER = "1.34.8_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -12331,7 +12332,7 @@ const MEHRBILD = (() => {
   function scanPunkte(l){
     const d=l.pkt.filter(x=>x[2]!=null&&x[3]!=null).slice(0,8).map(x=>(x[2]-x[3]+540)%360-180);
     const off=d.length?d.sort((a,b)=>a-b)[Math.floor(d.length/2)]:null;
-    return l.pkt.map(([t,m,wa,wr])=>({t,m:m>0?rnd(m+(l.versatz_cm||0)/100,3):m,w:wr!=null&&off!=null?(wr+off+360)%360:wa}));
+    return l.pkt.map(([t,m,wa,wr])=>({t,m:m>0?rnd(m+(l.versatz_cm||0)/100,3):m,w:wr!=null?(wr+(off??0)+360)%360:wa}));
   }
   function scanKennwerte(l){
     const pts=scanPunkte(l),ok=pts.filter(x=>x.m>0),ts=pts.map(x=>x.t);
@@ -12347,7 +12348,6 @@ const MEHRBILD = (() => {
     });
   }
   async function scanOeffnen(){
-    if(!aktPunkt()){melde("Erst einen Punkt öffnen.");return;}
     if(sessionStorage.getItem("fc.scan.frei")!=="1"){
       const inp=el("input",{type:"password",inputmode:"numeric",autocomplete:"off","aria-label":"Passwort"});
       fcShow("scanpw","Rundumscan · Versuch");
@@ -12392,7 +12392,7 @@ const MEHRBILD = (() => {
     $("scan-status").textContent=t??(!b?.ready?"GLM nicht verbunden.":b.laserOn?"Laser ist an. Am GLM einmal messen oder warten, bis er ausgeht.":`${b.name||"GLM"} bereit.`);
   }
   function scanListe(){
-    const p=aktPunkt(),l=scanLaeufe().map((x,i)=>({x,i})).filter(({x})=>x.punktId===p?.id);
+    const p=aktPunkt(),l=scanLaeufe().map((x,i)=>({x,i})).filter(({x})=>x.punktId===(p?.id??null));
     $("scan-lauf").replaceChildren(...l.map(({x,i})=>{const k=scanKennwerte(x);
       return el("option",{value:String(i),text:`Lauf ${x.nr} · ${k.n} Messungen · ${x.licht}`});}));
     if(rscan.zeige==null&&l.length)rscan.zeige=l.at(-1).i;
@@ -12400,11 +12400,11 @@ const MEHRBILD = (() => {
   }
   async function scanStart(){
     const link=fcBle,p=aktPunkt();
-    if(!link?.ready||link.busy||rscan.laeuft||!p)return;
+    if(!link?.ready||link.busy||rscan.laeuft)return;
     if(link.laserOn){scanStatus();return;}
     scanGeraet();
-    const alle=scanLaeufe(),nr=alle.filter(x=>x.punktId===p.id).reduce((m,x)=>Math.max(m,x.nr),0)+1;
-    const lauf={nr,punktId:p.id,bestand:p.bestand,punkt:p.punkt,datum:new Date().toISOString(),licht:geraet.scan.licht,
+    const alle=scanLaeufe(),nr=alle.filter(x=>x.punktId===(p?.id??null)).reduce((m,x)=>Math.max(m,x.nr),0)+1;
+    const lauf={nr,punktId:p?.id??null,bestand:p?.bestand??"",punkt:p?.punkt??"",datum:new Date().toISOString(),licht:geraet.scan.licht,
       hoehe_m:geraet.scan.hoehe_m,versatz_cm:geraet.scan.versatz_cm,geraet:link.name||"",pkt:[]};
     rscan.laeuft=true;link.busy="scan";fcBTLabel();scanStatus("Scan läuft. Gleichmäßig drehen …");
     const t0=performance.now();let ohne=0,zuletzt=0;
@@ -12449,7 +12449,7 @@ const MEHRBILD = (() => {
       const r=b.m+(b.bhd||0)/200,[x,y]=xy(b.w,r);ctx.beginPath();ctx.arc(x,y,Math.max(5,(b.bhd||20)/200*s),0,7);ctx.stroke();ctx.fillText(b.nr,x+10,y-8);
     }
     const info=$("scan-info");if(!info||live)return;
-    if(!lauf){info.textContent="Noch kein Lauf an diesem Punkt.";return;}
+    if(!lauf){info.textContent=p?"Noch kein Lauf an diesem Punkt.":"Noch kein Lauf ohne Punkt (Test, z. B. im Haus).";return;}
     const k=scanKennwerte(lauf),pa=ab.paare;
     const mdw=pa.length?pa.reduce((t,x)=>t+x.dw,0)/pa.length:null,dms=pa.filter(x=>x.dm!=null),mdm=dms.length?dms.reduce((t,x)=>t+Math.abs(x.dm),0)/dms.length:null;
     info.replaceChildren(
@@ -12465,7 +12465,7 @@ const MEHRBILD = (() => {
       winkel_abs_grad:q[2]==null?"":CSV.zahl(q[2]),winkel_rel_grad:q[3]==null?"":CSV.zahl(q[3]),winkel_grad:pts[i].w==null?"":CSV.zahl(rnd(pts[i].w,2))}));}
     herunterladen("forestcheck_scan.csv",CSV.schreiben(["bestand","punkt","lauf","datum","licht","hoehe_m","versatz_cm","geraet","i","zeit_ms","abstand_m","winkel_abs_grad","winkel_rel_grad","winkel_grad"],rows));
   }
-  $("scan-auf").onclick=scanOeffnen;
+  $("scan-auf").onclick=$("e-scan").onclick=scanOeffnen;
   $("fc-connect").onclick=fcConnect;
   $("fc-cam-bt").onclick=()=>fcBle?.ready?fcMessen():fcConnect();
   fcBTLabel();

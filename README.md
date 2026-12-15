@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.7_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.8_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.8_FC:** Rundumscan-Versuch auch unter Einstellungen → Versuche und ohne geöffneten Punkt; ohne Kompass gilt die Kreiseldrehung.
 - **1.34.7_FC:** Forschung: Versuch Rundumscan mit dem Bosch-GLM auf dem Stativ (mit Passwort), Dauermessung beim Drehen, Polarplot, Abgleich mit dem Baumplot, CSV forestcheck_scan.csv.
 - **1.34.6_FC:** Totholz-Karte: bei „Kreis“ zeigt das Bild jetzt den Probekreis mit den Stücken, nach dem Wechsel von „Linie“ auf „Kreis“ verschwinden Linien-Felder und Linien-Bild. Zusatzkarten (Struktur, Verjüngung, Totholz) und die Zusatz-Auswertungen lassen sich auf- und zuklappen (Pfeil vor dem Titel), der Zustand bleibt je Gerät.
 - **1.34.5_FC:** Laser-Knopf auch im Baumformular unter „Distanz · Rinde“ (verbinden, „Laser an“, „Messen“); der Wert landet direkt im Feld und wird beim Speichern als Bosch-Messung gekennzeichnet (fc_quelle bosch), solange er nicht von Hand geändert wurde.
