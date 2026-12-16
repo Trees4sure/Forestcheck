@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.25_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.26_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.26_FC:** Vollbild-Knopf: nur das Viereck orange.
 - **1.34.25_FC:** Vollbild-Knopf im kleinen Kamerabild orange. ARCore-Knöpfe nur noch mit Forschung.
 - **1.34.24_FC:** Laser-Fadenkreuz auch im kleinen Kamerabild im Baumformular, es folgt „Distanz · Rinde“. Einstellung heißt „Laser-Fadenkreuz anzeigen“.
 - **1.34.23_FC:** Kamera: „Mit Laser messen“ direkt neben „Höhe“. Eine GLM-Messung trägt im Laser-Modus den Laserabstand ein, das Fadenkreuz rückt mit.
