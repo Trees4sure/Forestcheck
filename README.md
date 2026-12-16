@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.14_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.15_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.15_FC:** Laser-Höhe: Peilhöhe am Stamm frei wählbar, Vorschläge Stammfuß, 1,3 m und 1 m.
 - **1.34.14_FC:** Rundumscan mit Himmelsrichtungen (N rot, O/S/W) und dem Baumplot darunter. Laser-Höhe im Baumformular (Bezug Stammfuß, 1,3 m oder 1 m; Winkel von Hand). Einstellungen als klappbare Karten.
 - **1.34.13_FC:** Rundumscan wieder mit kurzer Pause, nach 0,8 s ohne Antwort sofort neu senden. Mitschnitt aller GLM-Pakete als Textdatei.
 - **1.34.12_FC:** Schalter „Forschung“ nur mit Passwort, bei neuen Geräten aus. Versuche wirken nur mit eingeschalteter Forschung. Rundumscan-Knopf in den Einstellungen außerhalb der Versuche.
