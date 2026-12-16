@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.22_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.22_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.23_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.23_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1141,7 +1141,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.22_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.23_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1178,8 +1178,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.22_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.22</small>
+      <img src="icons/logo-256.png?v=1.34.23_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.23</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1348,7 +1348,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.22</span>
+            <span id="fc-build">Version 1.34.23</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2334,7 +2334,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.22_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.23_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -2462,13 +2462,13 @@ header.kopf .kopf-logo{border-radius:9px}
       <span id="k-stand-text" aria-live="polite"></span>
       <button type="button" id="k-nach-start" class="klein">BHD nachtragen</button>
       <button type="button" id="k-hoehe-start" class="klein">Höhe</button>
+      <button type="button" id="k-laser-start" class="klein laser-knopf" hidden>Mit Laser messen</button>
       <button type="button" id="k-mehr" class="klein" aria-expanded="false" aria-controls="k-mehr-feld">Mehr …</button>
     </div>
     <div class="k-zeile" id="k-mehr-feld" hidden>
       <button type="button" id="k-grenz-start" class="klein" hidden>Grenzbaum prüfen</button>
       <button type="button" id="k-pruef-start" class="klein">Spalt prüfen</button>
       <button type="button" id="k-hang" class="klein">Neigung als Hang übernehmen</button>
-      <button type="button" id="k-laser-start" class="klein" hidden>Mit Laser messen</button>
       <button type="button" id="k-ar-start" class="klein" hidden>ARCore: Abstand · BHD · Höhe</button>
     </div>
   </div>
@@ -4745,7 +4745,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.22_FC";
+  const VERSIONSNUMMER = "1.34.23_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -12348,6 +12348,7 @@ const MEHRBILD = (() => {
     const {type,m,counter,grad}=items[0];
     if(type==="winkel"&&!(fcDlg.open&&fcMode==="scan")&&link.lastCounter!==counter){
       Object.assign(link,{lastCounter:counter,lastValue:m,lastTime:time});
+      if(!fcDlg.open&&kam.offen&&kam.modus==="laser"){$("k-abstand").value=String(m).replace(".",",");$("k-abstand").dispatchEvent(new Event("input",{bubbles:true}));fcNotice(`Bosch · ${fmt(m,2)} m als Laserabstand eingetragen.`);return;}
       if(!fcDlg.open&&!kam.offen&&!$("b-lh").hidden&&$("b-lh").offsetParent){lhGlmWinkel(m,grad);return;}
       if(!fcDlg.open&&!kam.offen&&aktPunkt()&&$("b-abstand").offsetParent){
         const h=rnd(m*Math.cos(grad*Math.PI/180),3);
@@ -12370,6 +12371,10 @@ const MEHRBILD = (() => {
           accept({mb_rinde_h_m:m,fc_laser_m:m,fc_quelle:"bosch",fc_ble_ms:time,fc_laser_grad:0,fc_offset_cm:0});
         else if(ok)fcNotice("Wert nicht gültig oder Messung abgelaufen.");
       }finally{fcBusy=false;}
+    }else if(!fcDlg.open&&kam.offen&&kam.modus==="laser"){
+      // Kamera „Mit Laser messen“: Strecke wie am Laser angezeigt (schräg) ins Feld, Fadenkreuz rückt mit.
+      $("k-abstand").value=String(m).replace(".",",");$("k-abstand").dispatchEvent(new Event("input",{bubbles:true}));
+      fcNotice(`Bosch · ${fmt(m,2)} m als Laserabstand eingetragen.`);
     }else if(!fcDlg.open&&kam.offen&&kam.modus==="zaehlen"&&fcIsWzp(aktPunkt())&&!kam.angehalten)fcDistance(m);
     else if(!fcDlg.open&&!kam.offen&&!$("b-lh").hidden&&$("b-lh").offsetParent){
       $("lh-s").value=String(m).replace(".",",");$("lh-s").dispatchEvent(new Event("input",{bubbles:true}));
