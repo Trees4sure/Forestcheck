@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.31_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.31_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.32_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.32_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1120,6 +1120,12 @@ header.kopf .kopf-logo{border-radius:9px}
 :root[data-handschuh] .kamera button.riesig,:root[data-handschuh] .kamera button.k-zurueck{min-height:100px!important}
 :root[data-handschuh] .kamera .k-tasten button,:root[data-handschuh] .kamera button.k-wert{min-height:78px!important}
 :root[data-handschuh] :is(.chip,.k-chips button,.kamera .k-kal-liste button,button.klein){min-height:54px!important}
+  #start-sperre { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg, #f3f5f2); padding: 1.5rem; }
+  #start-sperre form { width: min(22rem, 100%); display: grid; gap: .6rem; text-align: center; }
+  #start-sperre img { margin: 0 auto; border-radius: 16px; }
+  #start-sperre h1 { margin: 0 0 .6rem; }
+  #start-sperre label { text-align: left; font-weight: 600; }
+  html.gesperrt body { overflow: hidden; }
 </style>
 <script>
   /* Höhe der App = sichtbarer Bereich (window.innerHeight). 100dvh war nach dem Neuladen am Handy manchmal zu groß:
@@ -1138,12 +1144,22 @@ header.kopf .kopf-logo{border-radius:9px}
 </script>
 </head>
 <body>
+<div id="start-sperre" role="dialog" aria-modal="true" aria-labelledby="start-sperre-titel">
+  <form id="start-sperre-form" autocomplete="off">
+    <img id="start-sperre-logo" alt="" width="72" height="72">
+    <h1 id="start-sperre-titel">ForestCheck</h1>
+    <label for="start-sperre-wort">Startpasswort</label>
+    <input type="password" id="start-sperre-wort" inputmode="decimal" autocomplete="off">
+    <p class="fehlertext" id="start-sperre-fehler" role="alert"></p>
+    <button type="submit" class="haupt">Öffnen</button>
+  </form>
+</div>
 
 <header class="kopf">
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.31_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.32_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1180,8 +1196,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.31_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.31</small>
+      <img src="icons/logo-256.png?v=1.34.32_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.32</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1351,7 +1367,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.31</span>
+            <span id="fc-build">Version 1.34.32</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2337,7 +2353,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.31_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.32_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4748,8 +4764,29 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.31_FC";
+  const VERSIONSNUMMER = "1.34.32_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
+  /* Startsperre: je Gerät einmal je Fassung freischalten (Passwort = Versionsnummer, mit oder ohne Zusatz).
+     Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
+  (function startSperre() {
+    if (typeof document === "undefined" || !document.getElementById) return;   // Tests ohne Seite
+    const SP = "fc.start.frei", box = document.getElementById("start-sperre");
+    if (!box) return;
+    const logo = document.querySelector(".kopf-logo"); if (logo) document.getElementById("start-sperre-logo").src = logo.getAttribute("src");
+    let frei = null; try { frei = localStorage.getItem(SP); } catch (e) { /* privater Modus */ }
+    if (frei === VERSIONSNUMMER) { box.remove(); return; }
+    document.documentElement.classList.add("gesperrt");
+    const wort = document.getElementById("start-sperre-wort");
+    setTimeout(() => wort.focus(), 50);
+    document.getElementById("start-sperre-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ein = wort.value.trim().replace(/,/g, ".").toLowerCase(), v = VERSIONSNUMMER.toLowerCase();
+      if (ein === v || ein === v.replace(/_.*$/, "")) {
+        try { localStorage.setItem(SP, VERSIONSNUMMER); } catch (x) { /* dann eben nur diese Sitzung */ }
+        document.documentElement.classList.remove("gesperrt"); box.remove();
+      } else { document.getElementById("start-sperre-fehler").textContent = "Passwort falsch."; wort.select(); }
+    });
+  })();
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
