@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.29_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.30_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.30_FC:** Laser-Höhe: „Spitze mit Handy“ (Versuch, Winkel vom Neigungssensor). GLM-Messungen gehen bei laufender Kamera im Baumformular in die offene Laser-Höhe.
 - **1.34.29_FC:** Fadenkreuz folgt live der GLM-Strecke, solange der Laser an ist (Versuch).
 - **1.34.28_FC:** Fadenkreuz im kleinen Kamerabild nur bei eingeschaltetem GLM-Laser.
 - **1.34.27_FC:** Knopf „Freischalten“ etwas tiefer.
