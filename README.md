@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.36_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.37_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.37_FC:** Rundumscan: Ausrichtung am Baumplot (Versuch), Drehung und Stativ-Versatz zum Probepunkt.
 - **1.34.36_FC:** Einstellung „Ansage beim Zählen“ (Sprache und Vibration).
 - **1.34.35_FC:** Fadenkreuz als feste Zieloptik in der Bildmitte. „Spitze mit Handy“ startet das kleine Kamerabild.
 - **1.34.34_FC:** Startsperre als PIN mit Zifferntastatur.

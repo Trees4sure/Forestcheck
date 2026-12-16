@@ -107,6 +107,14 @@ test("GLM-Scan: Rohwert C0 40, Stämme im Ring, Abgleich mit dem Baumplot",()=>{
  assert.deepEqual(ab.paare.map(x=>[x.nr,x.w_scan,x.dw,x.dm]),[[1,30.5,2.5,-0.1],[2,0,2,null]]);
  assert.deepEqual(ab.ohneScan,[3]);assert.equal(ab.ohneBaum.length,0);
 });
+test("Rundumscan am Baumplot ausrichten: Kompass 12° falsch, Standpunkt 0,3 m O / 0,2 m S",()=>{
+ const rad=Math.PI/180,baeume=[{nr:1,w:30,m:6},{nr:2,w:120,m:9},{nr:3,w:250,m:4},{nr:4,w:300,m:7},{nr:5,w:80,m:null}];
+ const st=baeume.filter(b=>b.m).map(b=>{const x=b.m*Math.sin(b.w*rad)-.3,y=b.m*Math.cos(b.w*rad)+.2;return{w:((Math.atan2(x,y)/rad-12)%360+360)%360,m:Math.hypot(x,y)};});
+ st.push({w:200,m:12});
+ const r=F.scanAusrichten(st,baeume);
+ assert.equal(r.drehung_grad,12);assert.equal(r.dx_m,.3);assert.equal(r.dy_m,-.2);assert.equal(r.n,4);assert.equal(r.rest_m,0);
+ assert.equal(F.scanAusrichten([],baeume),null);
+});
 test("Bosch 0.2 – Einzelwert, falsche Kennung, Länge und Bereich",()=>{
  const d=new DataView(new ArrayBuffer(20));[192,85,16,6].forEach((v,i)=>d.setUint8(i,v));d.setFloat32(7,9.8,true);d.setUint8(19,F.crc8(new Uint8Array(d.buffer,0,19)));
  assert.equal(F.glm(d),9.8);assert.equal(F.glm(new DataView(new ArrayBuffer(10))),null);
