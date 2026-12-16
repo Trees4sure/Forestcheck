@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.18_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.18_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.19_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.19_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -585,7 +585,15 @@
   .merk-auf[open] { padding-bottom: .7rem; }
   .merk-auf summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
   .merk-auf + .knopfzeile { margin-top: 1.1rem; }
-  .ref-auf { border-color: var(--rand); } #b-punkt .klapp h3 { font-size: 1.1rem; }
+  .ref-auf { border-color: var(--rand); }
+  /* Forschung (1.34.19): marineblau = ungetestet */
+  :root { --forschung: #1f3a68; }
+  .forsch { border: 2px solid var(--forschung) !important; }
+  .forsch > h3:first-child::after, .forsch > summary::after, .forsch-etikett { content: "Forschung"; margin-left: auto; font-size: .72rem; font-weight: 700; color: #fff; background: var(--forschung); border-radius: 99px; padding: .15rem .55rem; }
+  nav.unten button.nav-forschung { color: var(--forschung); }
+  nav.unten button.nav-forschung[aria-current="page"] { color: var(--forschung); }
+  #b-forschung > h2 { color: var(--forschung); }
+  :root[data-modus="dunkel"] { --forschung: #8fb0e6; } #b-punkt .klapp h3 { font-size: 1.1rem; }
   #aktueller-punkt:not([data-vf="wzp"]) #b-zaehlt { flex: 0 1 12rem; min-height: 48px; font-size: 1rem; }
   .merk-auf summary .hinweis { font-weight: 400; margin: 0; }
   .baum .merk-text { display: block; font-size: .8rem; color: var(--text-2); }
@@ -1131,7 +1139,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.18_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.19_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1168,8 +1176,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.18_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.18</small>
+      <img src="icons/logo-256.png?v=1.34.19_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.19</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1270,7 +1278,7 @@ header.kopf .kopf-logo{border-radius:9px}
               <div class="knopfzeile" style="margin-top:0"><button type="button" class="haupt" id="lh-ok" disabled>Höhe übernehmen</button></div>
             </div>
           </div>
-          <details class="merk-auf ref-auf" id="b-ref-auf" data-forschung><summary>Referenzmessung (Forschung)</summary><div class="reihe">
+          <details class="merk-auf ref-auf forsch" id="b-ref-auf" data-forschung><summary>Referenzmessung (Forschung)</summary><div class="reihe">
             <div class="feld"><label for="b-ref-abstand">Referenz: Maßband waagerecht bis Rinde (m)</label>
               <input type="text" id="b-ref-abstand" inputmode="decimal" aria-describedby="b-ref-hinweis"><p class="fehlertext" id="b-ref-abstand-fehler"></p></div>
             <div class="feld"><label for="b-ref-bhd2">Referenz: 2. Kluppung quer (cm)</label>
@@ -1338,7 +1346,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.18</span>
+            <span id="fc-build">Version 1.34.19</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1355,7 +1363,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="kacheln" id="ap-kacheln"></div>
       </div>
 
-<section class="fc-work karte" id="fc-work" aria-label="Messungen der Winkelzählprobe">
+<section class="fc-work karte forsch" id="fc-work" aria-label="Messungen der Winkelzählprobe">
   <h3>Mehrbildmessung</h3>
   <div class="fc-row"><span class="fc-status" id="fc-ready"></span></div>
   <div class="fc-tools">
@@ -1539,7 +1547,6 @@ header.kopf .kopf-logo{border-radius:9px}
       <div class="knopfzeile">
         <button type="button" id="x-punkte">Punkte (wzp_punkte.csv)</button>
         <button type="button" id="x-baeume">Bäume (wzp_baeume.csv)</button>
-        <button type="button" id="fc-export" data-forschung>Messvergleich (CSV)</button>
         <button type="button" id="x-ergebnisse">Ergebnisse (wzp_ergebnisse.csv)</button>
         <button type="button" id="x-rinde">Rindenmuster (wzp_rinde.csv)</button>
         <button type="button" id="x-struktur" hidden>Struktur (wzp_struktur.csv)</button>
@@ -1609,6 +1616,96 @@ header.kopf .kopf-logo{border-radius:9px}
     </div>
   </section>
 
+  <!-- ================= FORSCHUNG (nur mit Passwort) ================= -->
+  <section class="bereich seite" id="b-forschung" aria-labelledby="h-forschung" data-forschung>
+    <h2 id="h-forschung">Forschung</h2>
+    <p class="hinweis">Ungetestete Verfahren, Prüfungen und Versuche. Nur sichtbar, solange „Forschung“ (Einstellungen → Anzeige) an ist.</p>
+    <div class="karte" id="fo-versuche">
+      <h3>Versuche</h3>
+      <p class="hinweis">Was hier aus ist, erscheint weder im Kamera-Relaskop noch in der Hilfe.</p>
+      <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen</label>
+      <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
+      <label class="haken"><input type="checkbox" id="e-laser"> Laser am Handy verwenden</label>
+      <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
+      <p id="e-fadenkreuz-status"></p>
+      <div class="knopfzeile" style="margin-top:0">
+        <button type="button" id="e-fadenkreuz">Fadenkreuz justieren (Wand in 5 m und 15 m)</button>
+      </div>
+    </div>
+    <div class="karte" id="mp-karte">
+      <h3>Modellprüfung</h3>
+      <p class="hinweis">Vergleicht optische Messungen mit dem gekluppten oder per Umfang gemessenen BHD derselben Bäume.
+        Abweichung = Messung − Kluppe. Bias = mittlere Abweichung, MAE = mittlere absolute, RMSE = Wurzel der mittleren quadrierten.
+        Ausfall = Kluppe vorhanden, Verfahren lieferte keinen Wert. Wenige Bäume sind kein Nachweis der Genauigkeit.</p>
+      <label for="mp-gruppe">Aufteilen nach</label>
+      <select id="mp-gruppe"><option value="">alle Bäume</option><option value="art">Baumart</option><option value="bhdKlasse">BHD-Klasse</option><option value="abstandKlasse">Abstand</option></select>
+      <p id="mp-text" aria-live="polite"></p>
+      <p class="hinweis" style="margin:0">Bias, MAE und RMSE in cm.</p>
+      <div class="tabelle-rahmen"><table id="mp-tabelle" class="vj-tabelle"><caption class="nur-sr">Fehlermaße je Verfahren</caption>
+        <thead><tr><th scope="col">Verfahren</th><th scope="col" class="zahl">n</th><th scope="col" class="zahl">Bias</th><th scope="col" class="zahl">MAE</th><th scope="col" class="zahl">RMSE</th><th scope="col" class="zahl">Aus&shy;fall</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p id="mp-abstand"></p>
+      <h3 style="margin-top:1rem">Grenzbaum: Kluppe gegen optisch</h3>
+      <p class="hinweis">WZP-Bäume mit sicherem Abstand: zählt der Baum mit dem Kluppen-BHD, und zählt er mit dem optischen? Ein Unterschied wirkt direkt auf G.</p>
+      <div class="tabelle-rahmen"><table id="mp-grenz" class="vj-tabelle"><caption class="nur-sr">Vierfeldertafel Grenzbaum</caption>
+        <thead><tr><th scope="col"></th><th scope="col" class="zahl">optisch zählt</th><th scope="col" class="zahl">optisch zählt nicht</th></tr></thead>
+        <tbody></tbody></table></div>
+      <div class="knopfzeile"><button type="button" id="mp-export">Messvergleich (CSV)</button></div>
+    </div>
+    <div class="karte" data-versuch="kanten">
+      <h3>Mehrbildmessung prüfen</h3>
+      <p class="hinweis">Vom Probepunkt auf 1,30 m zielen und das Handy kurz ruhig halten. Türkise Linien zeigen die erkannten Ränder.
+        Die Zahl hinter dem Breitenverhältnis gibt die stabilen Bilder an. Du entscheidest, ob der Baum zählt.</p>
+      <p class="hinweis">Unter „BHD nachtragen“ kannst du die waagerechte Entfernung bis zur Rinde ergänzen.
+        Die optische Schätzung bleibt getrennt vom Kluppwert und erscheint in der Baum-CSV unter <code>mb_bhd_cm</code>.</p>
+      <p class="hinweis">Bei jedem Druck auf „Zählt“ oder „Grenzbaum“ im Kamera-Relaskop merkt sich die App, was die Kantenerkennung
+        in diesem Moment meinte (nur Zahlen, kein Bild). Hier steht, wie oft Hinweis und Knopf übereinstimmten.</p>
+      <p id="kb-text" aria-live="polite"></p>
+      <div class="tabelle-rahmen">
+        <table id="kb-tabelle">
+          <caption>Hinweis der Kantenerkennung je gedrücktem Knopf</caption>
+          <thead><tr><th scope="col">Knopf</th><th scope="col" class="zahl">breiter</th><th scope="col" class="zahl">etwa gleich</th><th scope="col" class="zahl">schmaler</th><th scope="col" class="zahl">keine Kante</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="karte">
+      <h3>Rindenmuster sammeln (Stufe 6, Versuch)</h3>
+      <p class="hinweis">Beim BHD im Standbild (Höhe → Standbild, blaue Linien an den Stammkanten, „Übernehmen“) und bei jeder Laser-Messung
+        macht die App aus einem 20 cm hohen Rindenstück 79 Zahlen (0/1-Muster, Rissrichtung, Rauigkeit) und speichert sie mit der
+        Baumart des Baums. <strong>Das Bild wird nicht gespeichert.</strong> Ist „Prüfen“ klar besser als Raten (mindestens 10 Prozentpunkte),
+        zeigt das Standbild „Rinde ähnelt …“ – nur als Hinweis, die Baumart bleibt wie gewählt.</p>
+      <label class="haken"><input type="checkbox" id="e-rinde"> Rindenmuster sammeln</label>
+      <div class="tabelle-rahmen" style="margin-top:.5rem">
+        <table id="rinde-tabelle">
+          <caption>Lernsatz auf diesem Gerät</caption>
+          <thead><tr><th scope="col">Art</th><th scope="col" class="zahl">Beispiele</th><th scope="col" class="zahl">Treffer</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="rinde-pruefung" aria-live="polite"></p>
+      <div class="knopfzeile">
+        <button type="button" id="rinde-pruefen">Prüfen: Wie oft hätte ein Vorschlag gestimmt?</button>
+        <button type="button" id="rinde-export">Lernsatz exportieren (wzp_rinde.csv)</button>
+      </div>
+      <div class="feld" style="margin-top:.8rem">
+        <label for="rinde-import">Lernsätze importieren, auch mehrere von Kollegen auf einmal (werden ergänzt, doppelte Beispiele übersprungen)</label>
+        <input type="file" id="rinde-import" accept=".csv,text/csv" multiple>
+      </div>
+      <div class="knopfzeile">
+        <button type="button" class="gefahr" id="rinde-loeschen">Lernsatz löschen …</button>
+      </div>
+    </div>
+    <div class="karte" id="fo-export">
+      <h3>Export und Laser-Mitschnitt</h3>
+      <p class="hinweis">Messvergleich: alle Messwege je Baum für die Modellprüfung in R. Mitschnitt: alle GLM-Pakete als Textdatei, im Fenster Rundumscan.</p>
+      <div class="knopfzeile">
+        <button type="button" id="fc-export">Messvergleich (CSV)</button>
+        <button type="button" id="fo-scan">Rundumscan · Mitschnitt</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= EINSTELLUNGEN ================= -->
   <section class="bereich seite" id="b-einstellungen" aria-labelledby="h-einstellungen">
     <h2 id="h-einstellungen">Einstellungen</h2>
@@ -1658,84 +1755,9 @@ header.kopf .kopf-logo{border-radius:9px}
         <button type="button" id="e-kalibrieren">Kamera kalibrieren</button>
         <button type="button" id="e-scan">Rundumscan · Laser auf Stativ</button>
       </div>
-      <div data-forschung>
-      <h3 style="margin-top:1.2rem">Versuche</h3>
-      <p class="hinweis">Was hier aus ist, erscheint weder im Kamera-Relaskop noch in der Hilfe.</p>
-      <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen</label>
-      <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
-      <label class="haken"><input type="checkbox" id="e-laser"> Laser am Handy verwenden</label>
-      <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
-      <p id="e-fadenkreuz-status"></p>
-      <div class="knopfzeile" style="margin-top:0">
-        <button type="button" id="e-fadenkreuz">Fadenkreuz justieren (Wand in 5 m und 15 m)</button>
-      </div>
-      </div>
-    </div>
-    <div class="karte" data-forschung id="mp-karte">
-      <h3>Modellprüfung (Forschung)</h3>
-      <p class="hinweis">Vergleicht optische Messungen mit dem gekluppten oder per Umfang gemessenen BHD derselben Bäume.
-        Abweichung = Messung − Kluppe. Bias = mittlere Abweichung, MAE = mittlere absolute, RMSE = Wurzel der mittleren quadrierten.
-        Ausfall = Kluppe vorhanden, Verfahren lieferte keinen Wert. Wenige Bäume sind kein Nachweis der Genauigkeit.</p>
-      <label for="mp-gruppe">Aufteilen nach</label>
-      <select id="mp-gruppe"><option value="">alle Bäume</option><option value="art">Baumart</option><option value="bhdKlasse">BHD-Klasse</option><option value="abstandKlasse">Abstand</option></select>
-      <p id="mp-text" aria-live="polite"></p>
-      <p class="hinweis" style="margin:0">Bias, MAE und RMSE in cm.</p>
-      <div class="tabelle-rahmen"><table id="mp-tabelle" class="vj-tabelle"><caption class="nur-sr">Fehlermaße je Verfahren</caption>
-        <thead><tr><th scope="col">Verfahren</th><th scope="col" class="zahl">n</th><th scope="col" class="zahl">Bias</th><th scope="col" class="zahl">MAE</th><th scope="col" class="zahl">RMSE</th><th scope="col" class="zahl">Aus&shy;fall</th></tr></thead>
-        <tbody></tbody></table></div>
-      <p id="mp-abstand"></p>
-      <h3 style="margin-top:1rem">Grenzbaum: Kluppe gegen optisch</h3>
-      <p class="hinweis">WZP-Bäume mit sicherem Abstand: zählt der Baum mit dem Kluppen-BHD, und zählt er mit dem optischen? Ein Unterschied wirkt direkt auf G.</p>
-      <div class="tabelle-rahmen"><table id="mp-grenz" class="vj-tabelle"><caption class="nur-sr">Vierfeldertafel Grenzbaum</caption>
-        <thead><tr><th scope="col"></th><th scope="col" class="zahl">optisch zählt</th><th scope="col" class="zahl">optisch zählt nicht</th></tr></thead>
-        <tbody></tbody></table></div>
-      <div class="knopfzeile"><button type="button" id="mp-export">Messvergleich (CSV)</button></div>
-    </div>
-    <div class="karte" data-versuch="kanten">
-      <h3>Mehrbildmessung prüfen</h3>
-      <p class="hinweis">Vom Probepunkt auf 1,30 m zielen und das Handy kurz ruhig halten. Türkise Linien zeigen die erkannten Ränder.
-        Die Zahl hinter dem Breitenverhältnis gibt die stabilen Bilder an. Du entscheidest, ob der Baum zählt.</p>
-      <p class="hinweis">Unter „BHD nachtragen“ kannst du die waagerechte Entfernung bis zur Rinde ergänzen.
-        Die optische Schätzung bleibt getrennt vom Kluppwert und erscheint in der Baum-CSV unter <code>mb_bhd_cm</code>.</p>
-      <p class="hinweis">Bei jedem Druck auf „Zählt“ oder „Grenzbaum“ im Kamera-Relaskop merkt sich die App, was die Kantenerkennung
-        in diesem Moment meinte (nur Zahlen, kein Bild). Hier steht, wie oft Hinweis und Knopf übereinstimmten.</p>
-      <p id="kb-text" aria-live="polite"></p>
-      <div class="tabelle-rahmen">
-        <table id="kb-tabelle">
-          <caption>Hinweis der Kantenerkennung je gedrücktem Knopf</caption>
-          <thead><tr><th scope="col">Knopf</th><th scope="col" class="zahl">breiter</th><th scope="col" class="zahl">etwa gleich</th><th scope="col" class="zahl">schmaler</th><th scope="col" class="zahl">keine Kante</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="karte" data-forschung>
-      <h3>Rindenmuster sammeln (Stufe 6, Versuch)</h3>
-      <p class="hinweis">Beim BHD im Standbild (Höhe → Standbild, blaue Linien an den Stammkanten, „Übernehmen“) und bei jeder Laser-Messung
-        macht die App aus einem 20 cm hohen Rindenstück 79 Zahlen (0/1-Muster, Rissrichtung, Rauigkeit) und speichert sie mit der
-        Baumart des Baums. <strong>Das Bild wird nicht gespeichert.</strong> Ist „Prüfen“ klar besser als Raten (mindestens 10 Prozentpunkte),
-        zeigt das Standbild „Rinde ähnelt …“ – nur als Hinweis, die Baumart bleibt wie gewählt.</p>
-      <label class="haken"><input type="checkbox" id="e-rinde"> Rindenmuster sammeln</label>
-      <div class="tabelle-rahmen" style="margin-top:.5rem">
-        <table id="rinde-tabelle">
-          <caption>Lernsatz auf diesem Gerät</caption>
-          <thead><tr><th scope="col">Art</th><th scope="col" class="zahl">Beispiele</th><th scope="col" class="zahl">Treffer</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p id="rinde-pruefung" aria-live="polite"></p>
-      <div class="knopfzeile">
-        <button type="button" id="rinde-pruefen">Prüfen: Wie oft hätte ein Vorschlag gestimmt?</button>
-        <button type="button" id="rinde-export">Lernsatz exportieren (wzp_rinde.csv)</button>
-      </div>
-      <div class="feld" style="margin-top:.8rem">
-        <label for="rinde-import">Lernsätze importieren, auch mehrere von Kollegen auf einmal (werden ergänzt, doppelte Beispiele übersprungen)</label>
-        <input type="file" id="rinde-import" accept=".csv,text/csv" multiple>
-      </div>
-      <div class="knopfzeile">
-        <button type="button" class="gefahr" id="rinde-loeschen">Lernsatz löschen …</button>
-      </div>
     </div>
   </section>
+
 
   <!-- ================= HILFE ================= -->
   </main>
@@ -1802,6 +1824,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" data-ziel="b-punkt" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Aufnahme</span></button>
   <button type="button" data-ziel="b-auswertung"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Auswertung</span></button>
   <button type="button" data-ziel="b-daten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Daten</span><span class="nav-marke" id="nav-sicherung" hidden></span></button>
+  <button type="button" data-ziel="b-forschung" class="nav-forschung" data-forschung><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg><span>Forschung</span></button>
   <button type="button" aria-label="Einstellungen" title="Einstellungen" data-ziel="b-einstellungen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Einstellungen</span></button>
 </nav>
 
@@ -2306,7 +2329,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.18_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.19_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4717,7 +4740,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.18_FC";
+  const VERSIONSNUMMER = "1.34.19_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -4829,7 +4852,8 @@ const MEHRBILD = (() => {
 
   /* ----- Seiten: wischen oder unten antippen ----- */
   const seiten = $("seiten");
-  const SEITEN = [...document.querySelectorAll("section.seite")].map((x) => x.id);
+  // sichtbare Seiten in Reihenfolge (Forschung nur mit Passwort)
+  const seitenListe = () => [...document.querySelectorAll("section.seite")].filter((x) => !x.hidden).map((x) => x.id);
   let aktiveSeite = "b-punkt";
   document.body.dataset.seite = aktiveSeite;
   function seiteAktiv(id) {
@@ -4840,20 +4864,20 @@ const MEHRBILD = (() => {
       if (x.dataset.ziel === id) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
     });
     if (id === "b-auswertung") zeichneAuswertung();
-    if (id === "b-einstellungen") { zeichneFormzahlen(); zeichneGeraet(); }
+    if (id === "b-einstellungen" || id === "b-forschung") { zeichneFormzahlen(); zeichneGeraet(); }
     if (id === "b-daten") zeichneTeilen();
   }
   function zeigeSeite(id, sanft = true) {
-    const i = SEITEN.indexOf(id); if (i < 0) return;
+    const i = seitenListe().indexOf(id); if (i < 0) return;
     seiten.scrollTo({ left: i * seiten.clientWidth, behavior: sanft && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
     seiteAktiv(id);
   }
   let seitenTimer = null;
   seiten.addEventListener("scroll", () => {
     clearTimeout(seitenTimer);
-    seitenTimer = setTimeout(() => seiteAktiv(SEITEN[Math.round(seiten.scrollLeft / seiten.clientWidth)] || "b-punkt"), 80);
+    seitenTimer = setTimeout(() => seiteAktiv(seitenListe()[Math.round(seiten.scrollLeft / seiten.clientWidth)] || "b-punkt"), 80);
   }, { passive: true });
-  window.addEventListener("resize", () => { seiten.scrollLeft = SEITEN.indexOf(aktiveSeite) * seiten.clientWidth; });
+  window.addEventListener("resize", () => { seiten.scrollLeft = seitenListe().indexOf(aktiveSeite) * seiten.clientWidth; });
   document.querySelectorAll("nav.unten button[data-ziel]").forEach((b) => b.addEventListener("click", () => zeigeSeite(b.dataset.ziel)));
   // Tastatur: Fokus in eine andere Seite (Tab) → diese Seite zeigen
   seiten.addEventListener("focusin", (ev) => { const sec = ev.target.closest("section.seite"); if (sec && sec.id !== aktiveSeite) zeigeSeite(sec.id, false); });
@@ -4903,7 +4927,7 @@ const MEHRBILD = (() => {
     if (blattOffen()) return "start";
     if (aktiveSeite === "b-auswertung") return "auswertung";
     if (aktiveSeite === "b-daten") return "daten";
-    if (aktiveSeite === "b-einstellungen") return "einstellungen";
+    if (aktiveSeite === "b-einstellungen" || aktiveSeite === "b-forschung") return "einstellungen";
     const p = aktPunkt(); if (!p) return "start";
     if ($("ap-plot-karte").open && getComputedStyle($("ap-plot-karte")).position === "fixed") return "karte";
     // was liegt in der Mitte des Bildschirms?
@@ -11180,6 +11204,8 @@ const MEHRBILD = (() => {
     zeichneLernsatz();
     $("e-forschung").checked = forschungAn();
     document.querySelectorAll("[data-forschung]").forEach((e) => { e.hidden = !forschungAn(); });
+    if (!forschungAn() && aktiveSeite === "b-forschung") zeigeSeite("b-einstellungen", false);
+    else if (seiten) seiten.scrollLeft = seitenListe().indexOf(aktiveSeite) * seiten.clientWidth;
     if (forschungAn()) zeichneModellpruefung();
   }
   function forschungAn() { return geraet.forschung === true; }
@@ -12481,7 +12507,7 @@ const MEHRBILD = (() => {
     licht.value=g.licht||"Tag";
     const start=fcBtn("Start",()=>rscan.laeuft?scanStopp():scanStart(),"fc-save");start.id="scan-start";
     const verb=fcBtn("Laser verbinden",()=>fcConnect());verb.id="scan-verb";
-    const mit=fcBtn(glmMit.an?"Mitschnitt läuft · beenden":"Mitschnitt (Gerätemodi)",glmMitschnitt);mit.id="scan-mit";mit.hidden=!forschungAn();
+    const mit=fcBtn(glmMit.an?"Mitschnitt läuft · beenden":"Mitschnitt (Gerätemodi)",glmMitschnitt);mit.id="scan-mit";mit.hidden=!forschungAn();mit.classList.add("forsch");
     const wahl=el("select",{id:"scan-lauf","aria-label":"Lauf"});
     wahl.onchange=()=>{rscan.zeige=+wahl.value;scanZeichnen();};
     const can=el("canvas",{id:"scan-plot",width:"840",height:"840"});
@@ -13009,6 +13035,8 @@ const MEHRBILD = (() => {
   klappbar(document.querySelector("#b-punkt .punkt-karte"), "a-punkt", true);
   klappbar($("baeume-karte"), "a-baeume", true);
   klappbar($("fc-work"), "a-mehrbild", true);
+  document.querySelectorAll("#b-forschung > .karte").forEach((k) => klappbar(k, "f-" + (k.querySelector(":scope > h3")?.textContent.trim().split(/[ ·(]/)[0] || ""), k.id !== "fo-versuche"));
+  $("fo-scan").addEventListener("click", () => scanOeffnen());
   // Einstellungen: jede Karte aufklappbar; Anzeige offen, Seltenes zu
   document.querySelectorAll("#b-einstellungen > .karte").forEach((k) => {
     const t = k.querySelector(":scope > h3")?.textContent.trim() || "";
