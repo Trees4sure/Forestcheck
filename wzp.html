@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.16_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.16_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.17_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.17_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1131,7 +1131,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.16_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.17_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1168,8 +1168,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.16_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.16</small>
+      <img src="icons/logo-256.png?v=1.34.17_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.17</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1258,7 +1258,7 @@ header.kopf .kopf-logo{border-radius:9px}
                 <p class="fehlertext" id="b-hoehe-fehler"></p>
             </div>
             <div class="karte lh" id="b-lh" hidden>
-              <p class="hinweis">Laser auf den Stamm am Bezug, Winkel dabei ablesen. Dann Winkel zur Spitze (Spitze muss den Laser nicht zurückwerfen).</p>
+              <p class="hinweis">Laser auf den Stamm am Bezug, Winkel dabei ablesen. Dann Winkel zur Spitze (Spitze muss den Laser nicht zurückwerfen). Mit dem GLM in der Funktion „indirekte Höhe“ kommen Strecke und Winkel von selbst: 1. Stamm am Bezug, 2. Spitze.</p>
               <div class="lh-bezug" role="group" aria-label="Bezug am Stamm">
                 <button type="button" class="klein" data-lh-bezug="0">Stammfuß</button><button type="button" class="klein" data-lh-bezug="1.3">1,3 m</button><button type="button" class="klein" data-lh-bezug="1">1 m</button></div>
               <div class="feld"><label for="lh-bezug-m">Peilhöhe am Stamm (m über Stammfuß)</label><input type="text" id="lh-bezug-m" inputmode="decimal"></div>
@@ -1338,7 +1338,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.16</span>
+            <span id="fc-build">Version 1.34.17</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2306,7 +2306,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.16_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.17_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4331,8 +4331,14 @@ const FC = (() => {
         else if(cmd===17&&!len)events.push({type:"heartbeat"});
         else if(cmd===85&&len===16){
           const counter=data[i+5],on=data[i+4]===1;
-          if(kind===2)events.push({type:"status",on,counter});
+          // Kennungen am GLM 50-27 CG (Mitschnitte 16.12.): 1 = Laser an in Funktionen, 5 = Teilstrecke,
+          // 0x29 = Strecke mit Winkel: Ergebnis, Strecke (m), Winkel (Grad); Ergebnis = Strecke · sin(Winkel) + 2 mm
+          const dv=new DataView(data.buffer,data.byteOffset+i,end-i),f32=(o)=>dv.getFloat32(o,true);
+          if(kind===2||kind===1)events.push({type:"status",on,counter});
           else if(kind===254)events.push({type:"error",on,counter});
+          else if(kind===5){const m=f32(7);events.push(m>=.04999&&m<=50.0001?{type:"distance",m:rnd(m,4),on,counter}:{type:"format"});}
+          else if(kind===41){const sM=f32(11),g=f32(15);
+            events.push(sM>=.04999&&sM<=50.0001&&Math.abs(g)<=90.001?{type:"winkel",m:rnd(sM,4),grad:rnd(g,2),erg:rnd(f32(7),4),on,counter}:{type:"format"});}
           else {
             const m=glm(new DataView(data.buffer,i,end-i));
             events.push(m==null?{type:"format"}:{type:"distance",m,on,counter});
@@ -4711,7 +4717,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.16_FC";
+  const VERSIONSNUMMER = "1.34.17_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5273,6 +5279,14 @@ const MEHRBILD = (() => {
   ["lh-s", "lh-b", "lh-a"].forEach((id) => $(id).addEventListener("input", lhRechnen));
   $("lh-bezug-m").addEventListener("input", () => { const v = zahlLesen($("lh-bezug-m").value); if (v != null && v >= 0 && v <= 10) { geraet.lh_bezug = v; geraetSpeichern(); } lhRechnen(); });
   $("lh-messen").addEventListener("click", () => fcBle?.ready ? fcMessen() : fcConnect());
+  /** Strecke+Winkel vom GLM (Funktion mit Winkel): 1. Messung = Stamm am Bezug (s, Winkel dabei), 2. = Winkel zur Spitze */
+  function lhGlmWinkel(m, grad) {
+    const sOk = zahlLesen($("lh-s").value) > 0, bOk = zahlLesen($("lh-b").value) != null, aOk = zahlLesen($("lh-a").value) != null;
+    const zf = (id, v) => { $(id).value = String(v).replace(".", ","); };
+    if (sOk && bOk && !aOk) { zf("lh-a", grad); fcNotice(`Bosch · Winkel zur Spitze ${fmt(grad, 1)}° eingetragen.`); }
+    else { zf("lh-s", m); zf("lh-b", grad); $("lh-a").value = ""; fcNotice(`Bosch · ${fmt(m, 2)} m bei ${fmt(grad, 1)}° für den Bezug. Jetzt die Spitze anpeilen.`); }
+    lhRechnen();
+  }
   $("lh-ok").addEventListener("click", () => { $("b-hoehe").value = $("lh-ok").dataset.h.replace(".", ","); $("b-hoehe").dispatchEvent(new Event("input", { bubbles: true })); $("b-lh").hidden = true; });
   function baumFormLeeren(artBehalten) {
     trainingValue=null;formLaser=null;
@@ -12297,7 +12311,17 @@ const MEHRBILD = (() => {
     const items=frames.filter(f=>!["reply","heartbeat","status"].includes(f.type));
     if(!items.length||!link.ready||document.hidden||fcBusy||$("rueckfrage").open)return;
     if(items.length!==1){fcNotice("Mehrere GLM-Ereignisse. Bitte einzeln neu messen.");return;}
-    const {type,m,counter}=items[0];
+    const {type,m,counter,grad}=items[0];
+    if(type==="winkel"&&!(fcDlg.open&&fcMode==="scan")&&link.lastCounter!==counter){
+      Object.assign(link,{lastCounter:counter,lastValue:m,lastTime:time});
+      if(!fcDlg.open&&!kam.offen&&!$("b-lh").hidden&&$("b-lh").offsetParent){lhGlmWinkel(m,grad);return;}
+      if(!fcDlg.open&&!kam.offen&&aktPunkt()&&$("b-abstand").offsetParent){
+        const h=rnd(m*Math.cos(grad*Math.PI/180),3);
+        $("b-abstand").value=String(h).replace(".",",");$("b-abstand").dispatchEvent(new Event("input",{bubbles:true}));formLaser={m:h,t:time};
+        fcNotice(`Bosch · ${fmt(m,2)} m bei ${fmt(grad,1)}° → waagerecht ${fmt(h,2)} m in „Distanz · Rinde“.`);return;
+      }
+      fcNotice(`GLM: ${fmt(m,2)} m bei ${fmt(grad,1)}°. Erst Baum oder Laser-Höhe öffnen.`);return;
+    }
     if(type!=="distance"){
       fcNotice(type==="crc"?"GLM-Prüfsumme falsch. Neu messen.":type==="error"?"GLM-Messung fehlgeschlagen.":"Unbekanntes Messformat verworfen.");return;
     }

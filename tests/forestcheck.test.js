@@ -228,3 +228,11 @@ test("Modellprüfung: Abstand der App gegen Maßband (1.34.2)",()=>{
  const f=F.abstandFehler([{abstand_h_m:10.2,ref_abstand_m:10},{abstand_h_m:7.8,ref_abstand_m:8},{ref_abstand_m:5},{abstand_h_m:3}]);
  assert.equal(f.n,2);assert.equal(f.ausfall,1);close(f.bias,0);close(f.mae,.2);close(f.rmse,.2);
 });
+test("GLM: Funktionen mit Winkel (Kennung 0x29), Teilstrecke (5) und Laser an (1), Mitschnitt 16.12.",()=>{
+ const an=bytes("c05510010184000000000000000000000000006a"),teil=bytes("c05510050083 00e848663f0000000000000000ea".replace(/ /g,""));
+ const winkel=bytes("c05510290086 00b780ff3ffed40c4060fb81424 2".replace(/ /g,""));
+ const got=F.glmReceiver()(view(Buffer.concat([an,teil,winkel])),0);
+ assert.deepEqual(got.map(e=>e.type),["status","distance","winkel"]);
+ assert.equal(got[0].on,true); assert.equal(got[1].m,0.8995);
+ assert.equal(got[2].m,2.2005); assert.equal(got[2].grad,64.99); assert.equal(got[2].erg,1.9961);
+});
