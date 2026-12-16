@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.34_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.34_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.35_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.35_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1161,7 +1161,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.34_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.35_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1198,8 +1198,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.34_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.34</small>
+      <img src="icons/logo-256.png?v=1.34.35_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.35</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1369,7 +1369,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.34</span>
+            <span id="fc-build">Version 1.34.35</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1648,10 +1648,10 @@ header.kopf .kopf-logo{border-radius:9px}
       <p class="hinweis">Was hier aus ist, erscheint weder im Kamera-Relaskop noch in der Hilfe.</p>
       <label class="haken"><input type="checkbox" id="e-kanten"> Stammkanten über mehrere Bilder erkennen</label>
       <label class="haken"><input type="checkbox" id="e-arcore"> ARCore am Baum: Abstand, BHD, Höhe (Android)</label>
-      <label class="haken"><input type="checkbox" id="e-laser"> Laser-Fadenkreuz anzeigen</label>
+      <label class="haken"><input type="checkbox" id="e-laser"> Fadenkreuz als Zieloptik (Bildmitte) und „Mit Laser messen“</label>
       <label class="haken"><input type="checkbox" id="e-bhd-berechnen"> BHD aus Laserabstand und Stammbreite berechnen</label>
-      <p id="e-fadenkreuz-status"></p>
-      <div class="knopfzeile" style="margin-top:0">
+      <p id="e-fadenkreuz-status" hidden></p>
+      <div class="knopfzeile" style="margin-top:0" hidden>
         <button type="button" id="e-fadenkreuz">Fadenkreuz justieren (Wand in 5 m und 15 m)</button>
       </div>
     </div>
@@ -2355,7 +2355,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.34_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.35_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4766,7 +4766,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.34_FC";
+  const VERSIONSNUMMER = "1.34.35_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   /* Startsperre: je Gerät einmal je Fassung freischalten (PIN = Ziffern der Versionsnummer).
      Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
@@ -5366,6 +5366,7 @@ const MEHRBILD = (() => {
       lhRechnen(); melde(`Handy · Winkel zur Spitze ${fmt(m, 1)}° eingetragen.`);
     };
     if (lhHandyT) { fertig(); return; }
+    if (!kam.offen && laserAn() && aktPunkt() && !$("fc-start").hidden && $("fc-start").offsetParent) $("fc-start").click();   // Zieloptik im kleinen Kamerabild
     if (kam.neigung == null) { melde("Keine Neigung vom Sensor."); return; }
     const t0 = performance.now();
     lhHandyT = { werte: [], iv: null };
@@ -8919,18 +8920,16 @@ const MEHRBILD = (() => {
       linie(mx - halb - 16, my, mx - halb - 4, my, farbe, 2); linie(mx + halb + 4, my, mx + halb + 16, my, farbe, 2);
     }
     if (kam.modus === "laser" || kam.modus === "fadenkreuz") {
-      const a = kam.glmLaserAn && kam.liveM > 0 ? kam.liveM : zahlLesen($("k-abstand").value);
-      const [fx, fy] = kam.modus === "laser" ? fadenkreuzPos(a > 0 ? a : 10) : [0, 0];
-      const [sx, sy] = aufSchirm(fx, fy);
+      // Laser-Modus: Fadenkreuz = feste Zieloptik in der Bildmitte (Justierung auf den Laserpunkt hielt in der Praxis nicht).
+      const [sx, sy] = aufSchirm(0, 0);
       if (kam.modus === "laser") {
         linie(sx - 22, sy, sx - 6, sy, "#00e5ff", 2); linie(sx + 6, sy, sx + 22, sy, "#00e5ff", 2);
         linie(sx, sy - 22, sx, sy - 6, "#00e5ff", 2); linie(sx, sy + 6, sx, sy + 22, "#00e5ff", 2);
       }
     }
-    if (kam.dock && kam.modus === "zaehlen" && laserAn() && geraet.fadenkreuz && kam.glmLaserAn) {
-      // Kleines Kamerabild im Baumformular: Fadenkreuz nur bei eingeschaltetem GLM-Laser, für die Strecke in „Distanz · Rinde“ (leer = Lage bei 10 m).
-      const a = kam.liveM > 0 ? kam.liveM : zahlLesen($("b-abstand").value);
-      const [sx, sy] = aufSchirm(...fadenkreuzPos(a > 0 ? a : 10));
+    if (kam.dock && kam.modus === "zaehlen" && laserAn()) {
+      // Kleines Kamerabild im Baumformular: Zieloptik in der Bildmitte (Handy am GLM ausrichten, Spitze anpeilen).
+      const [sx, sy] = aufSchirm(0, 0);
       linie(sx - 22, sy, sx - 6, sy, "#00e5ff", 2); linie(sx + 6, sy, sx + 22, sy, "#00e5ff", 2);
       linie(sx, sy - 22, sx, sy - 6, "#00e5ff", 2); linie(sx, sy + 6, sx, sy + 22, "#00e5ff", 2);
     }
@@ -9269,7 +9268,6 @@ const MEHRBILD = (() => {
       : p ? `P ${p.punkt} · ${vfK === "wzp" ? "k " + kText(p.k) : vfK === "sechs" ? WZP.nBaeume(p) + " Bäume" : "Probekreis"}` : "Kamera-Relaskop";
     if (!kam.stream) { zeichneOverlay(); return; }
     if ((m === "zaehlen" || m === "laser" || m === "pruefen") && !kam.kalibriertOk && vfK === "wzp") hinweis((kam.kalibrierHinweis || "Kamera noch nicht kalibriert.") + (dockPoint?" Zum Kalibrieren Vollbild öffnen.":" Ohne Kalibrierung kein Spalt – unten „Jetzt kalibrieren“."));
-    else if (m === "laser" && !geraet.fadenkreuz) hinweis("Fadenkreuz nicht justiert – es steht in der Bildmitte. Unter Einstellungen justieren.");
     else if (m === "kalibrieren") hinweis(kam.angehalten ? (kam.taps.length < 2 ? (kam.kalHinweis ? kam.kalHinweis + " " : "") + `Kante ${kam.taps.length + 1} von 2 antippen.` : kam.kalHinweis)
       : "Gegenstand in die Bildmitte (Kreuz), dann „Bild anhalten“.");
     else if (m === "fadenkreuz") hinweis(kam.angehalten ? (kam.taps.length ? "" : "Roten Laserpunkt antippen.") : "Laser auf die Wand, dann „Bild anhalten“.");
@@ -10209,8 +10207,7 @@ const MEHRBILD = (() => {
       const [x1, x2] = kam.taps.map((t) => t[0]).sort((u, v) => u - v);
       // Horizontale Richtungen der Kanten in der Bildmitte, siehe MESSUNG.bhdAusAbstand.
       ber = MESSUNG.bhdAusLaser(rindeH, MESSUNG.winkelZwischen(x1, x2, fPx() * cos));
-      const [lx] = fadenkreuzPos(a);
-      if (!(lx >= x1 && lx <= x2)) warnungen.push("Der Laserpunkt liegt nicht zwischen den Stammkanten – Zweig im Strahl oder Stamm verfehlt? Neu messen.");
+      if (!(0 >= x1 && 0 <= x2)) warnungen.push("Das Fadenkreuz (Bildmitte) liegt nicht zwischen den Stammkanten – Zweig im Strahl oder Stamm verfehlt? Neu messen.");
       if (ber && !(ber.bhd_cm >= 7 && ber.bhd_cm <= 250)) { warnungen.push(`Berechneter BHD ${fmt(ber.bhd_cm, 1)} cm liegt außerhalb 7–250 cm.`); ber = null; }
     } else if (geraet.bhd_berechnen && !fPx()) warnungen.push("BHD-Berechnung braucht eine kalibrierte Kamera.");
     if (bhdKl !== null && !(bhdKl >= 7 && bhdKl <= 250)) { aus.textContent = "BHD 7 bis 250 cm oder leer."; return; }
@@ -12360,7 +12357,6 @@ const MEHRBILD = (() => {
   function fcBTLabel(){
     const glmAn=!!(fcBle?.ready&&fcBle.laserOn);
     if(kam.glmLaserAn!==glmAn){kam.glmLaserAn=glmAn;if(!glmAn)kam.liveM=null;if(kam.offen)zeichneOverlay();}
-    if(glmAn)fcLiveStart();
     const label=fcBle?.ready?"Laser trennen":fcBle?"Verbinde …":"Laser verbinden";
     $("fc-connect-label").textContent=label;
     $("fc-connect").setAttribute("aria-label",label);
