@@ -1,7 +1,7 @@
 /* ForestCheck. Bei Änderungen der Offline-Dateien Version oder Cache-Revision erhöhen. */
 "use strict";
 const PRAEFIX = "forestcheck-mb1:" + self.registration.scope + ":";
-const VERSION = PRAEFIX + "1.34.26_FC";
+const VERSION = PRAEFIX + "1.34.27_FC";
 const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./manifest.webmanifest", "./jsqr.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",
