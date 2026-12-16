@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.37_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.37_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.38_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.38_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1161,7 +1161,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.37_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.38_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1198,8 +1198,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.37_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.37</small>
+      <img src="icons/logo-256.png?v=1.34.38_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.38</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1369,7 +1369,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.37</span>
+            <span id="fc-build">Version 1.34.38</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2356,7 +2356,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.37_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.38_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4797,7 +4797,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.37_FC";
+  const VERSIONSNUMMER = "1.34.38_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   /* Startsperre: je Gerät einmal je Fassung freischalten (PIN = Ziffern der Versionsnummer).
      Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
@@ -12786,19 +12786,25 @@ const MEHRBILD = (() => {
       const r=b.m+(b.bhd||0)/200,[x,y]=xy(b.w,r);ctx.globalAlpha=.28;ctx.beginPath();ctx.arc(x,y,Math.max(9,(b.bhd||20)/200*s),0,7);ctx.fill();ctx.globalAlpha=1;
       ctx.beginPath();ctx.arc(x,y,Math.max(9,(b.bhd||20)/200*s),0,7);ctx.stroke();ctx.font="bold 22px system-ui";ctx.fillText(`${b.nr} ${b.art||""}`,x+14,y-10);ctx.font="22px system-ui";
     }
-    ctx.fillStyle="#e8822a";for(const q of pts){const [x,y]=xy(q.w,q.m);ctx.fillRect(x-3,y-3,6,6);}
     const st=FC.scanStaemme(pts),ab=FC.scanAbgleich(st,bs);
-    ctx.strokeStyle="#e8822a";ctx.lineWidth=3;for(const q of st){const [x,y]=xy(q.w,q.m);ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.stroke();}
+    // Ausrichtung am Baumplot: ab 2 passenden Bäumen wird der Scan gedreht und verschoben gezeichnet (Stativ = oranges Kreuz).
+    const aus=live?null:FC.scanAusrichten(st,bs),dreh=!!(aus&&aus.n>=2);
+    const T=(w,m)=>{if(!dreh)return [w,m];const x=m*Math.sin((w+aus.drehung_grad)*G)+aus.dx_m,y=m*Math.cos((w+aus.drehung_grad)*G)+aus.dy_m;return [Math.atan2(x,y)/G,Math.hypot(x,y)];};
+    ctx.fillStyle="#e8822a";for(const q of pts){const [x,y]=xy(...T(q.w,q.m));ctx.fillRect(x-3,y-3,6,6);}
+    ctx.strokeStyle="#e8822a";ctx.lineWidth=3;for(const q of st){const [x,y]=xy(...T(q.w,q.m));ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.stroke();}
+    if(dreh&&(aus.dx_m||aus.dy_m)){const x=c+aus.dx_m*s,y=c-aus.dy_m*s;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-12,y);ctx.lineTo(x+12,y);ctx.moveTo(x,y-12);ctx.lineTo(x,y+12);ctx.stroke();}
     const info=$("scan-info");if(!info||live)return;
     if(!lauf){info.textContent=p?"Noch kein Lauf an diesem Punkt.":"Noch kein Lauf ohne Punkt (Test, z. B. im Haus).";return;}
-    const k=scanKennwerte(lauf),pa=ab.paare;
+    // Nach der Ausrichtung den Abgleich mit gedrehten und verschobenen Stämmen wiederholen.
+    const abz=dreh?FC.scanAbgleich(st.map(q=>{const [w,m]=T(q.w,q.m);return {...q,w:(w+360)%360,m:rnd(m,3)};}),bs):ab;
+    const k=scanKennwerte(lauf),pa=abz.paare;
     const mdw=pa.length?pa.reduce((t,x)=>t+x.dw,0)/pa.length:null,dms=pa.filter(x=>x.dm!=null),mdm=dms.length?dms.reduce((t,x)=>t+Math.abs(x.dm),0)/dms.length:null;
     info.replaceChildren(
       el("div",{text:`Ende: ${lauf.ende||"–"}${lauf.getrennt?` · ${lauf.getrennt}× getrennt`:""}`}),
       el("div",{text:`Lauf ${lauf.nr} · ${lauf.licht} · ${k.n} Messungen, ${k.n-k.ok} ohne Wert (${fcTxt(k.n?100*(k.n-k.ok)/k.n:null,0," %")}) · Takt ${fcTxt(k.takt,2," s")} · ${fcTxt(k.gedreht,0,"°")} gedreht · ${fcTxt(k.schritt,1,"°")} je Messung`}),
-      el("div",{text:`Orange = Scan, Ringe = erkannte Stämme (${st.length}). Grün = Baumplot darunter (${bs.length} mit Richtung, Scheibe = BHD). Oben = Norden.`}),
-      el("div",{text:`Abgleich: ${pa.length} Bäume im Scan gefunden · Ø ${fcTxt(mdw,1,"°")} Richtung · Ø ${fcTxt(mdm,2," m")} Abstand · ohne Scan: ${ab.ohneScan.join(", ")||"–"} · Stämme ohne Baum: ${ab.ohneBaum.length}`}),
-      el("div",{text:(()=>{const a=FC.scanAusrichten(st,bs);if(!a)return "Ausrichtung am Baumplot: keine passenden Bäume (Versuch).";
+      el("div",{text:`Orange = Scan${dreh?" (am Baumplot ausgerichtet, Kreuz = Stativ)":""}, Ringe = erkannte Stämme (${st.length}). Grün = Baumplot darunter (${bs.length} mit Richtung, Scheibe = BHD). Oben = Norden.`}),
+      el("div",{text:`Abgleich${dreh?" (nach Ausrichtung)":""}: ${pa.length} Bäume im Scan gefunden · Ø ${fcTxt(mdw,1,"°")} Richtung · Ø ${fcTxt(mdm,2," m")} Abstand · ohne Scan: ${abz.ohneScan.join(", ")||"–"} · Stämme ohne Baum: ${abz.ohneBaum.length}`}),
+      el("div",{text:(()=>{const a=aus;if(!a)return "Ausrichtung am Baumplot: keine passenden Bäume (Versuch).";
         const ow=a.dx_m>=0?"O":"W",ns=a.dy_m>=0?"N":"S";
         return `Ausrichtung am Baumplot (Versuch): Drehung ${a.drehung_grad>0?"+":""}${fcTxt(a.drehung_grad,1,"°")}`+(a.rest_m==null?` · ${a.n} ${a.n===1?"Baum":"Bäume"} (für den Versatz ≥ 2 Bäume mit Abstand)`:
           ` · Standpunkt ${fcTxt(Math.abs(a.dx_m),2," m")} ${ow}, ${fcTxt(Math.abs(a.dy_m),2," m")} ${ns} vom Probepunkt · ${a.n} Bäume · Rest ${fcTxt(a.rest_m,2," m")}`);})()}));
