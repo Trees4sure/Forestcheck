@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.28_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.28_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.29_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.29_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1143,7 +1143,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.28_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.29_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1180,8 +1180,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.28_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.28</small>
+      <img src="icons/logo-256.png?v=1.34.29_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.29</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1350,7 +1350,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.28</span>
+            <span id="fc-build">Version 1.34.29</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2336,7 +2336,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.28_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.29_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4747,7 +4747,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.28_FC";
+  const VERSIONSNUMMER = "1.34.29_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -8851,7 +8851,7 @@ const MEHRBILD = (() => {
       linie(mx - halb - 16, my, mx - halb - 4, my, farbe, 2); linie(mx + halb + 4, my, mx + halb + 16, my, farbe, 2);
     }
     if (kam.modus === "laser" || kam.modus === "fadenkreuz") {
-      const a = zahlLesen($("k-abstand").value);
+      const a = kam.glmLaserAn && kam.liveM > 0 ? kam.liveM : zahlLesen($("k-abstand").value);
       const [fx, fy] = kam.modus === "laser" ? fadenkreuzPos(a > 0 ? a : 10) : [0, 0];
       const [sx, sy] = aufSchirm(fx, fy);
       if (kam.modus === "laser") {
@@ -8861,7 +8861,7 @@ const MEHRBILD = (() => {
     }
     if (kam.dock && kam.modus === "zaehlen" && laserAn() && geraet.fadenkreuz && kam.glmLaserAn) {
       // Kleines Kamerabild im Baumformular: Fadenkreuz nur bei eingeschaltetem GLM-Laser, für die Strecke in „Distanz · Rinde“ (leer = Lage bei 10 m).
-      const a = zahlLesen($("b-abstand").value);
+      const a = kam.liveM > 0 ? kam.liveM : zahlLesen($("b-abstand").value);
       const [sx, sy] = aufSchirm(...fadenkreuzPos(a > 0 ? a : 10));
       linie(sx - 22, sy, sx - 6, sy, "#00e5ff", 2); linie(sx + 6, sy, sx + 22, sy, "#00e5ff", 2);
       linie(sx, sy - 22, sx, sy - 6, "#00e5ff", 2); linie(sx, sy + 6, sx, sy + 22, "#00e5ff", 2);
@@ -10115,7 +10115,7 @@ const MEHRBILD = (() => {
   });
 
   /* Laser */
-  $("k-laser-start").addEventListener("click", () => { kam.modus = "laser"; anhalten(false); $("k-abstand").focus(); });
+  $("k-laser-start").addEventListener("click", () => { kam.modus = "laser"; anhalten(false); $("k-abstand").focus(); if (typeof fcBTLabel === "function") fcBTLabel(); });
   $("k-laser-ende").addEventListener("click", () => { kam.modus = "zaehlen"; anhalten(false); });
   $("k-anhalten").addEventListener("click", () => anhalten(!kam.angehalten));
   $("k-kanten-neu").addEventListener("click", () => { kam.taps = []; kam.aktiv = -1; ansicht(); laserRechnen(); });
@@ -12291,7 +12291,8 @@ const MEHRBILD = (() => {
   $("b-laser").onclick=()=>fcBle?.ready?fcMessen():fcConnect();
   function fcBTLabel(){
     const glmAn=!!(fcBle?.ready&&fcBle.laserOn);
-    if(kam.glmLaserAn!==glmAn){kam.glmLaserAn=glmAn;if(kam.offen)zeichneOverlay();}
+    if(kam.glmLaserAn!==glmAn){kam.glmLaserAn=glmAn;if(!glmAn)kam.liveM=null;if(kam.offen)zeichneOverlay();}
+    if(glmAn)fcLiveStart();
     const label=fcBle?.ready?"Laser trennen":fcBle?"Verbinde …":"Laser verbinden";
     $("fc-connect-label").textContent=label;
     $("fc-connect").setAttribute("aria-label",label);
@@ -12567,6 +12568,25 @@ const MEHRBILD = (() => {
     const h=rnd(m+(zahlLesen($("scan-versatz").value)??0)/100,3);
     $("scan-hoehe").value=String(h).replace(".",",");scanGeraet();
     scanStatus(`Höhe ${fcTxt(h,3," m")} (Laser ${fcTxt(m,3," m")} + Drehachse).`);
+  }
+  /** Fadenkreuz live (Versuch): solange der GLM-Laser an ist und die Kamera ein Fadenkreuz zeigt, im Hintergrund
+      Rohmessungen (C0 40, ab Vorderkante) holen; das Kreuz folgt der gemessenen Strecke. Pausiert, solange der GLM beschäftigt ist. */
+  let fcLiveLaeuft=false;
+  const fcLiveNoetig=()=>kam.offen&&laserAn()&&!!geraet.fadenkreuz&&(kam.modus==="laser"||kam.dock&&kam.modus==="zaehlen")&&!!(fcBle?.ready&&fcBle.laserOn)&&!rscan.laeuft;
+  async function fcLiveStart(){
+    if(fcLiveLaeuft||!fcLiveNoetig())return;
+    fcLiveLaeuft=true;
+    try{
+      while(fcLiveNoetig()){
+        const link=fcBle;
+        if(link.busy){await new Promise(r=>setTimeout(r,300));continue;}
+        let f=null;
+        try{const antwort=fcWarte(link,x=>x.type==="reply"&&x.data?.length>=4,800);await fcWrite(link,FC.GLM_ROH);f=await antwort;}catch(e){}
+        const m=f?FC.glmRohM(f.data):null;
+        if(m>0&&fcLiveNoetig()){kam.liveM=m;zeichneOverlay();}
+        await new Promise(r=>setTimeout(r,60));
+      }
+    }finally{fcLiveLaeuft=false;}
   }
   function scanStatus(t){
     if(!$("scan-status"))return;
