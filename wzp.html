@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.13_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.13_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.14_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.14_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -558,6 +558,7 @@
   .eingabe-knopf { display: flex; gap: .4rem; align-items: stretch; }
   .eingabe-knopf input { flex: 1 1 auto; min-width: 0; }
   #scan-auf { width: 100%; }
+  .lh { margin: .2rem 0; padding: .7rem; grid-column: 1 / -1; min-width: 0; } .lh .feld { min-width: 0; } #b-hoehe { min-width: 0; } .lh-bezug { display: flex; gap: .4rem; margin: .4rem 0; } .lh-bezug [aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); } .lh[hidden] { display: none; }
   #scan-plot { width: 100%; max-width: 420px; aspect-ratio: 1; display: block; margin: 0 auto; background: var(--fl, #fff); border-radius: 12px; }
   #b-laser { width: 100%; margin-top: .35rem; min-height: 40px; white-space: normal; line-height: 1.15; }
   #b-pruef { cursor: default; }
@@ -1126,7 +1127,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.13_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.14_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1163,8 +1164,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.13_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.13</small>
+      <img src="icons/logo-256.png?v=1.34.14_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.14</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1247,9 +1248,21 @@ header.kopf .kopf-logo{border-radius:9px}
             </div>
             <div class="feld">
                 <label for="b-hoehe">Höhe m</label>
-                <input type="text" id="b-hoehe" name="hoehe_m" inputmode="decimal" aria-describedby="b-hoehe-hinweis b-hoehe-fehler">
+                <div class="eingabe-knopf"><input type="text" id="b-hoehe" name="hoehe_m" inputmode="decimal" aria-describedby="b-hoehe-hinweis b-hoehe-fehler">
+                  <button type="button" class="klein" id="b-hoehe-laser" hidden>Laser</button></div>
                 <p class="hinweis" id="b-hoehe-hinweis">freiwillig</p>
                 <p class="fehlertext" id="b-hoehe-fehler"></p>
+            </div>
+            <div class="karte lh" id="b-lh" hidden>
+              <p class="hinweis">Laser auf den Stamm am Bezug, Winkel dabei ablesen. Dann Winkel zur Spitze (Spitze muss den Laser nicht zurückwerfen).</p>
+              <div class="lh-bezug" role="group" aria-label="Bezug am Stamm">
+                <button type="button" class="klein" data-lh-bezug="0">Stammfuß</button><button type="button" class="klein" data-lh-bezug="1.3">1,3 m</button><button type="button" class="klein" data-lh-bezug="1">1 m</button></div>
+              <div class="feld"><label for="lh-s">Laser bis Stamm (m, schräg)</label>
+                <div class="eingabe-knopf"><input type="text" id="lh-s" inputmode="decimal"><button type="button" class="klein" id="lh-messen">Messen</button></div></div>
+              <div class="feld"><label for="lh-b">Winkel dabei (°, abwärts −)</label><input type="text" id="lh-b" inputmode="decimal"></div>
+              <div class="feld"><label for="lh-a">Winkel zur Spitze (°)</label><input type="text" id="lh-a" inputmode="decimal"></div>
+              <p id="lh-erg" role="status"></p>
+              <div class="knopfzeile" style="margin-top:0"><button type="button" class="haupt" id="lh-ok" disabled>Höhe übernehmen</button></div>
             </div>
           </div>
           <div class="reihe" data-forschung>
@@ -1304,7 +1317,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3 id="ap-titel">Punkt</h3>
-            <span id="fc-build">Version 1.34.13</span>
+            <span id="fc-build">Version 1.34.14</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -2283,7 +2296,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.13_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.14_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4688,7 +4701,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.13_FC";
+  const VERSIONSNUMMER = "1.34.14_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
@@ -5229,6 +5242,26 @@ const MEHRBILD = (() => {
   }
   merkZeichnen();
   let formLaser=null; // {m, t}: Wert in „Distanz · Rinde“ kam vom Bosch-Laser
+  /* Laser-Höhe (Tangentenverfahren wie Vertex): schräger Laserabstand s zum Stamm am Bezug (Fuß, 1,3 m, 1 m) mit Winkel b,
+     waagerecht e = s·cos b, Höhe = e·(tan a − tan b) + Bezughöhe. Winkel vorerst von Hand (GLM-Anzeige). */
+  function laserHoehe(s, bGrad, aGrad, bezug) {
+    if (!(s > 0) || !Number.isFinite(bGrad) || !Number.isFinite(aGrad) || Math.abs(aGrad) >= 89 || !(aGrad > bGrad)) return null;
+    const e = s * Math.cos(bGrad * Math.PI / 180);
+    return { h: e * (Math.tan(aGrad * Math.PI / 180) - Math.tan(bGrad * Math.PI / 180)) + (bezug || 0), e };
+  }
+  function lhRechnen() {
+    const bz = geraet.lh_bezug ?? 1.3;
+    document.querySelectorAll("[data-lh-bezug]").forEach((k) => k.setAttribute("aria-pressed", String(Number(k.dataset.lhBezug) === bz)));
+    const r = laserHoehe(zahlLesen($("lh-s").value), zahlLesen($("lh-b").value), zahlLesen($("lh-a").value), bz);
+    const ok = r && r.h >= 1.3 && r.h <= 70;
+    $("lh-erg").textContent = !r ? "Abstand und beide Winkel eintragen (Spitze über dem Bezug)." : `Höhe ${fmt(r.h, 1)} m · waagerecht ${fmt(r.e, 1)} m` + (ok ? "" : " – unplausibel");
+    $("lh-ok").disabled = !ok; $("lh-ok").dataset.h = ok ? String(Math.round(r.h * 10) / 10) : "";
+  }
+  $("b-hoehe-laser").addEventListener("click", () => { $("b-lh").hidden = !$("b-lh").hidden; lhRechnen(); });
+  document.querySelectorAll("[data-lh-bezug]").forEach((k) => k.addEventListener("click", () => { geraet.lh_bezug = Number(k.dataset.lhBezug); geraetSpeichern(); lhRechnen(); }));
+  ["lh-s", "lh-b", "lh-a"].forEach((id) => $(id).addEventListener("input", lhRechnen));
+  $("lh-messen").addEventListener("click", () => fcBle?.ready ? fcMessen() : fcConnect());
+  $("lh-ok").addEventListener("click", () => { $("b-hoehe").value = $("lh-ok").dataset.h.replace(".", ","); $("b-hoehe").dispatchEvent(new Event("input", { bubbles: true })); $("b-lh").hidden = true; });
   function baumFormLeeren(artBehalten) {
     trainingValue=null;formLaser=null;
     if (!artBehalten) $("b-art").value = "";
@@ -5893,7 +5926,7 @@ const MEHRBILD = (() => {
     svg.replaceChildren(...teile);
   }
   /** Karte auf- und zuklappbar machen: Pfeil vor dem Titel, Zustand je Gerät gemerkt (geraet.zu[schluessel]) */
-  function klappbar(karte, schluessel) {
+  function klappbar(karte, schluessel, standardZu = false) {
     const h = karte.querySelector(":scope > h3"); if (!h || karte.classList.contains("klapp")) return karte;
     const key = schluessel || karte.id || h.textContent.trim().split(/[ ·]/)[0];
     const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), pfad = document.createElementNS(NS, "path");
@@ -5902,8 +5935,8 @@ const MEHRBILD = (() => {
     svg.append(pfad); h.prepend(svg);
     karte.classList.add("klapp"); h.setAttribute("role", "button"); h.tabIndex = 0;
     const setzen = (zu) => { karte.classList.toggle("zu", zu); h.setAttribute("aria-expanded", String(!zu)); };
-    setzen(!!(geraet.zu && geraet.zu[key]));
-    const umschalten = () => { const zu = !karte.classList.contains("zu"); setzen(zu); geraet.zu = { ...(geraet.zu || {}), [key]: zu }; if (!zu) delete geraet.zu[key]; geraetSpeichern(); };
+    setzen(geraet.zu && key in geraet.zu ? !!geraet.zu[key] : standardZu);
+    const umschalten = () => { const zu = !karte.classList.contains("zu"); setzen(zu); geraet.zu = { ...(geraet.zu || {}), [key]: zu }; if (!zu && !standardZu) delete geraet.zu[key]; geraetSpeichern(); };
     h.addEventListener("click", (ev) => { if (ev.target.closest("button, a, input")) return; umschalten(); });
     h.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); umschalten(); } });
     return karte;
@@ -12199,6 +12232,7 @@ const MEHRBILD = (() => {
     if($("fc-editor-bt"))$("fc-editor-bt").textContent=fcBTText;
     if(fcMode==="scan")scanStatus();
     $("b-laser").hidden=$("scan-auf").hidden=fcDemo||!navigator.bluetooth?.requestDevice;
+    $("lh-messen").hidden=$("b-hoehe-laser").hidden=$("b-laser").hidden;
     $("e-scan").hidden=!navigator.bluetooth?.requestDevice;
     $("b-laser").textContent=fcMessLabel();
     $("b-laser").disabled=!!fcBle&&(!fcBle.ready||!!fcBle.busy);
@@ -12266,6 +12300,10 @@ const MEHRBILD = (() => {
         else if(ok)fcNotice("Wert nicht gültig oder Messung abgelaufen.");
       }finally{fcBusy=false;}
     }else if(!fcDlg.open&&kam.offen&&kam.modus==="zaehlen"&&fcIsWzp(aktPunkt())&&!kam.angehalten)fcDistance(m);
+    else if(!fcDlg.open&&!kam.offen&&!$("b-lh").hidden&&$("b-lh").offsetParent){
+      $("lh-s").value=String(m).replace(".",",");$("lh-s").dispatchEvent(new Event("input",{bubbles:true}));
+      fcNotice(`Bosch · ${fmt(m,2)} m für die Höhe eingetragen. Winkel dazu eintragen.`);
+    }
     else if(!fcDlg.open&&!kam.offen&&aktPunkt()&&$("b-abstand").offsetParent){
       // Formular am Punkt (neuer oder bearbeiteter Baum): Wert in „Distanz · Rinde“, Speichern bleibt beim Nutzer.
       $("b-abstand").value=String(m).replace(".",",");
@@ -12507,20 +12545,30 @@ const MEHRBILD = (() => {
     const can=$("scan-plot");if(!can)return;
     const lauf=live||scanLaeufe()[rscan.zeige],p=aktPunkt(),ctx=can.getContext("2d"),W=can.width,c=W/2;
     const pts=lauf?scanPunkte(lauf).filter(x=>x.m>0&&x.w!=null):[],bs=scanBaeume(p);
-    const rmax=Math.max(15,...pts.map(x=>x.m).filter(m=>m<40),...bs.map(b=>(b.m||0)+1)),s=(c-30)/Math.ceil(rmax/5)/5;
+    const rmax=Math.max(15,...pts.map(x=>x.m).filter(m=>m<40),...bs.map(b=>(b.m||0)+1)),s=(c-64)/Math.ceil(rmax/5)/5;
     const G=Math.PI/180,xy=(w,m)=>[c+Math.sin(w*G)*m*s,c-Math.cos(w*G)*m*s];
     const css=getComputedStyle(document.documentElement),txt=css.getPropertyValue("--text").trim()||"#123";
     ctx.clearRect(0,0,W,W);ctx.lineWidth=2;ctx.strokeStyle="rgba(120,140,135,.45)";ctx.fillStyle=txt;ctx.font="22px system-ui";
+    const R=Math.ceil(rmax/5)*5*s;
     for(let r=5;r<=Math.ceil(rmax/5)*5;r+=5){ctx.beginPath();ctx.arc(c,c,r*s,0,7);ctx.stroke();ctx.fillText(r+" m",c+4,c-r*s+22);}
-    ctx.fillText("N",c-7,22);
+    // Himmelsrichtungen: Achsenkreuz, Striche alle 30°, N rot mit Pfeil, O/S/W am Rand
+    ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(c,c-R);ctx.lineTo(c,c+R);ctx.moveTo(c-R,c);ctx.lineTo(c+R,c);ctx.stroke();ctx.setLineDash([]);
+    for(let w=0;w<360;w+=30){const [x1,y1]=xy(w,R/s),[x2,y2]=xy(w,R/s-(w%90?.4:.8));ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+    ctx.font="bold 34px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    for(const [t,w] of [["O",90],["S",180],["W",270]]){const [x,y]=xy(w,R/s);const d=30;ctx.fillText(t,x+Math.sin(w*G)*d,y-Math.cos(w*G)*d);}
+    ctx.fillStyle="#c62828";ctx.beginPath();ctx.moveTo(c,c-R+30);ctx.lineTo(c-13,c-R+4);ctx.lineTo(c+13,c-R+4);ctx.closePath();ctx.fill();
+    ctx.fillText("N",c,c-R-30);ctx.textAlign="start";ctx.textBaseline="alphabetic";ctx.font="22px system-ui";
+    // Baumplot unterlegt (grün, Scheibe = BHD, mindestens 9 px), darüber der Scan
+    ctx.lineWidth=3;
+    for(const b of bs){
+      ctx.strokeStyle="#168362";ctx.fillStyle="#168362";
+      if(!(b.m>0)){const [x,y]=xy(b.w,rmax);ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(c,c);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.fillText(b.nr,x+6,y);continue;}
+      const r=b.m+(b.bhd||0)/200,[x,y]=xy(b.w,r);ctx.globalAlpha=.28;ctx.beginPath();ctx.arc(x,y,Math.max(9,(b.bhd||20)/200*s),0,7);ctx.fill();ctx.globalAlpha=1;
+      ctx.beginPath();ctx.arc(x,y,Math.max(9,(b.bhd||20)/200*s),0,7);ctx.stroke();ctx.font="bold 22px system-ui";ctx.fillText(`${b.nr} ${b.art||""}`,x+14,y-10);ctx.font="22px system-ui";
+    }
     ctx.fillStyle="#e8822a";for(const q of pts){const [x,y]=xy(q.w,q.m);ctx.fillRect(x-3,y-3,6,6);}
     const st=FC.scanStaemme(pts),ab=FC.scanAbgleich(st,bs);
     ctx.strokeStyle="#e8822a";ctx.lineWidth=3;for(const q of st){const [x,y]=xy(q.w,q.m);ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.stroke();}
-    ctx.strokeStyle="#168362";ctx.fillStyle="#168362";ctx.lineWidth=4;
-    for(const b of bs){
-      if(!(b.m>0)){const [x,y]=xy(b.w,rmax);ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(c,c);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.fillText(b.nr,x+6,y);continue;}
-      const r=b.m+(b.bhd||0)/200,[x,y]=xy(b.w,r);ctx.beginPath();ctx.arc(x,y,Math.max(5,(b.bhd||20)/200*s),0,7);ctx.stroke();ctx.fillText(b.nr,x+10,y-8);
-    }
     const info=$("scan-info");if(!info||live)return;
     if(!lauf){info.textContent=p?"Noch kein Lauf an diesem Punkt.":"Noch kein Lauf ohne Punkt (Test, z. B. im Haus).";return;}
     const k=scanKennwerte(lauf),pa=ab.paare;
@@ -12528,7 +12576,7 @@ const MEHRBILD = (() => {
     info.replaceChildren(
       el("div",{text:`Ende: ${lauf.ende||"–"}${lauf.getrennt?` · ${lauf.getrennt}× getrennt`:""}`}),
       el("div",{text:`Lauf ${lauf.nr} · ${lauf.licht} · ${k.n} Messungen, ${k.n-k.ok} ohne Wert (${fcTxt(k.n?100*(k.n-k.ok)/k.n:null,0," %")}) · Takt ${fcTxt(k.takt,2," s")} · ${fcTxt(k.gedreht,0,"°")} gedreht · ${fcTxt(k.schritt,1,"°")} je Messung`}),
-      el("div",{text:`Orange = Scan, Ringe = erkannte Stämme (${st.length}). Grün = Baumplot (${bs.length} mit Richtung).`}),
+      el("div",{text:`Orange = Scan, Ringe = erkannte Stämme (${st.length}). Grün = Baumplot darunter (${bs.length} mit Richtung, Scheibe = BHD). Oben = Norden.`}),
       el("div",{text:`Abgleich: ${pa.length} Bäume im Scan gefunden · Ø ${fcTxt(mdw,1,"°")} Richtung · Ø ${fcTxt(mdm,2," m")} Abstand · ohne Scan: ${ab.ohneScan.join(", ")||"–"} · Stämme ohne Baum: ${ab.ohneBaum.length}`}));
   }
   function scanCsv(){
@@ -12916,6 +12964,11 @@ const MEHRBILD = (() => {
   }
   if (daten.offen && daten.punkte.some((q) => q.id === daten.offen)) aktuellerPunkt = daten.offen;
   ["zk-struktur", "zk-verjuengung", "zk-totholz"].forEach((id) => klappbar($(id)));
+  // Einstellungen: jede Karte aufklappbar; Anzeige offen, Seltenes zu
+  document.querySelectorAll("#b-einstellungen > .karte").forEach((k) => {
+    const t = k.querySelector(":scope > h3")?.textContent.trim() || "";
+    klappbar(k, "e-" + t.split(/[ ·(]/)[0], !/^Anzeige/.test(t));
+  });
   artenAuswahlFuellen(); punktFormLeeren(); zeichneAlles(); zeichneGeraet(); zeichneTeilen(); linkAusAdresse(); speicherSchuetzen();
   if(fcDemo&&fcIsWzp(aktPunkt())&&aktPunkt().id==="s1"){
     $("b-art").value="RBU";artKnopfZeigen();$("b-richtung").value="68";$("b-abstand").value="8,7";
