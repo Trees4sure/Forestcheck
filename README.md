@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.34.20_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.34.21_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.21_FC:** Klapp-Pfeile im Forschungsbereich ganz marineblau, ohne orangen Rand.
 - **1.34.20_FC:** Rundumscan nur noch mit Forschung (Reiter Forschung und marineblauer Knopf unter Messen). Platzhalter „Bluetooth-Kluppe (geplant)“. Klapp-Pfeile im Forschungsbereich marineblau.
 - **1.34.19_FC:** Eigener Reiter „Forschung“ (Kolben-Symbol, nur mit Forschung) mit Versuchen, Modellprüfung, Mehrbild prüfen, Rindenmuster und Messvergleich-Export/GLM-Mitschnitt. Was an seinem Platz bleibt und noch ungetestet ist, ist marineblau markiert.
 - **1.34.18_FC:** Ohne Forschung ausgeblendet und abgeschaltet: Mehrbildmessung mit AR-Seitgang, GLM-Mitschnitt, Rindenmuster sammeln. Laser-Höhe startet mit Bezug Stammfuß.
