@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.38_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.38_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.39_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.39_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1161,7 +1161,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.38_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.39_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1198,8 +1198,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.38_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.38</small>
+      <img src="icons/logo-256.png?v=1.34.39_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.39</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1369,7 +1369,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.38</span>
+            <span id="fc-build">Version 1.34.39</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1911,6 +1911,10 @@ header.kopf .kopf-logo{border-radius:9px}
       <div class="feld"><label for="ra-bestand">Bestand</label><input id="ra-bestand" list="ra-bestaende" autocomplete="off" maxlength="40"><datalist id="ra-bestaende"></datalist></div>
       <div class="feld"><label for="ra-abstand">Rasterabstand (m)</label><input id="ra-abstand" inputmode="decimal" value="50"></div>
     </div>
+    <div class="feld"><label for="ra-lage">Ausrichtung</label><select id="ra-lage">
+      <option value="ow">Reihen Ost–West (Standard)</option>
+      <option value="ns">Reihen Nord–Süd</option>
+      <option value="zufall">Zufällig gedreht</option></select></div>
     <div class="auswahl segment" id="ra-hg" role="radiogroup" aria-label="Hintergrund">
       <label><input type="radio" name="ra-hg" value="luftbild" checked> Luftbild</label>
       <label><input type="radio" name="ra-hg" value="osm"> Karte</label>
@@ -1938,6 +1942,7 @@ header.kopf .kopf-logo{border-radius:9px}
     <p class="hinweis">Die ZIP enthält <code>wzp_flaeche.geojson</code>, <code>wzp_raster.geojson</code> und <code>wzp_raster.csv</code> (WGS 84). Das QGIS-Skript liest sie als
       „Fläche für Raster“ und „Rasterpunkte (geplant)“ und schreibt dieselben Dateien; „laden“ nimmt sie hier wieder auf. Beide rechnen das Raster gleich:
       UTM 32 (ab 12° O UTM 33), Gitter von der Mitte des Flächen-Rechtecks, Nummern von Nord nach Süd in Schlangenlinie.
+      „Reihen Nord–Süd“ und „Zufällig gedreht“ rechnet nur die App; QGIS übernimmt diese Punkte aus <code>wzp_raster.geojson</code>.
       Hintergrund braucht Internet (Luftbild: Esri World Imagery, Karte: OpenStreetMap). Ohne Netz: Ecken mit „Ecke hier (GPS)“ ablaufen.</p>
     <div class="knopfzeile"><button type="button" id="ra-loeschen" class="klein">Fläche und Raster dieses Bestands löschen</button></div>
   </div>
@@ -2356,7 +2361,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.38_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.39_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4261,11 +4266,15 @@ const ORT = (() => {
   /** Rasterpunkte in einer Fläche (polys: [[ring, loch…], …] aus [lon, lat]), abstand in m.
       Regel wie raster_punkte.py: Gitter in UTM vom Mittelpunkt des Flächen-Rechtecks aus, nur Punkte in der Fläche,
       Nummern Nord → Süd in Schlangenlinie (erste Zeile West → Ost); passt keiner: ein Punkt in der Fläche.
-      Ergebnis [{punkt, lat, lon}] auf 7 Stellen. */
-  function rasterPunkte(polys, abstand) {
+      Ergebnis [{punkt, lat, lon}] auf 7 Stellen.
+      Optional { lage, dreh }: dreh = Gitter um dreh Grad im Uhrzeigersinn gedreht (Rechteck und Mitte im gedrehten Gitter);
+      lage "ns" = Nummern in Spalten West → Ost, je Spalte abwechselnd Nord → Süd / Süd → Nord. Ohne Angabe wie raster_punkte.py. */
+  function rasterPunkte(polys, abstand, { lage = "ow", dreh = 0 } = {}) {
     if (!polys || !polys.length || !(abstand > 0)) return [];
     const zone = utmZone(polys);
-    const pu = polys.map((poly) => poly.map((r) => r.map(([lon, lat]) => { const u = utm(lat, lon, zone); return [u.e, u.n]; })));
+    const t = (Number(dreh) || 0) * Math.PI / 180, co = Math.cos(t), si = Math.sin(t);
+    const hin = ([e, n]) => [e * co - n * si, e * si + n * co], zur = ([x, y]) => [x * co + y * si, -x * si + y * co];
+    const pu = polys.map((poly) => poly.map((r) => r.map(([lon, lat]) => { const u = utm(lat, lon, zone); return hin([u.e, u.n]); })));
     const b = rechteck(pu), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
     const i0 = Math.floor((b.x0 - cx) / abstand), i1 = Math.ceil((b.x1 - cx) / abstand);
     const j0 = Math.floor((b.y0 - cy) / abstand), j1 = Math.ceil((b.y1 - cy) / abstand);
@@ -4275,10 +4284,19 @@ const ORT = (() => {
       for (let i = i0; i <= i1; i++) { const x = cx + i * abstand, y = cy + j * abstand; if (inFlaeche(x, y, pu)) z.push([x, y]); }
       if (z.length) zeilen.push(z);
     }
-    let pk = zeilen.flatMap((z, n) => (n % 2 ? [...z].reverse() : z));
+    let pk;
+    if (lage === "ns") {
+      const sp = [];
+      for (let i = i0; i <= i1; i++) {
+        const z = [];
+        for (let j = j1; j >= j0; j--) { const x = cx + i * abstand, y = cy + j * abstand; if (inFlaeche(x, y, pu)) z.push([x, y]); }
+        if (z.length) sp.push(z);
+      }
+      pk = sp.flatMap((z, n) => (n % 2 ? [...z].reverse() : z));
+    } else pk = zeilen.flatMap((z, n) => (n % 2 ? [...z].reverse() : z));
     if (!pk.length) pk = [innenPunkt(pu)];
     const r7 = (w) => Math.round(w * 1e7) / 1e7;
-    return pk.map(([x, y], i) => { const g = utmZurueck(x, y, zone); return { punkt: i + 1, lat: r7(g.lat), lon: r7(g.lon) }; });
+    return pk.map((q, i) => { const [x, y] = zur(q), g = utmZurueck(x, y, zone); return { punkt: i + 1, lat: r7(g.lat), lon: r7(g.lon) }; });
   }
   /** Ein Punkt sicher in der Fläche: Mitte des längsten Innenstücks auf der waagerechten Linie durch die Mitte (für sehr kleine Flächen) */
   function innenPunkt(pu) {
@@ -4797,7 +4815,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.38_FC";
+  const VERSIONSNUMMER = "1.34.39_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   /* Startsperre: je Gerät einmal je Fassung freischalten (PIN = Ziffern der Versionsnummer).
      Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
@@ -11469,6 +11487,7 @@ const MEHRBILD = (() => {
     const f = raFlaeche(ra.bestand);
     ra.ecken = f && f.polys.length === 1 && f.polys[0].length === 1 ? f.polys[0][0].slice(0, -1).map((q) => [...q]) : [];
     if (f && f.raster_m) $("ra-abstand").value = fmt(f.raster_m, f.raster_m % 1 ? 1 : 0);
+    if (f) $("ra-lage").value = f.raster_lage || "ow";
     if (!still) { raAnsichtStart(); raMalen(); }
     raText();
   }
@@ -11567,7 +11586,7 @@ const MEHRBILD = (() => {
     if (!ra.bestand) t.push("Erst einen Bestand eintragen.");
     else if (ra.ecken.length && !(f && raFlaecheGleich(f))) t.push(`Umranden: ${ra.ecken.length} ${ra.ecken.length === 1 ? "Ecke" : "Ecken"}` +
       (ra.ecken.length >= 3 ? `, ${fmt(ORT.flaecheHa([[[...ra.ecken, ra.ecken[0]]]]), 2)} ha. „Raster erzeugen“ wenn fertig.` : ". Ecken in die Karte tippen oder „Ecke hier (GPS)“."));
-    else if (f) t.push(`Bestand ${ra.bestand}: ${fmt(ORT.flaecheHa(f.polys), 2)} ha, ${pk.length} Rasterpunkte im ${fmt(f.raster_m, 0)}-m-Raster, ${pk.length - off.length} aufgenommen.` +
+    else if (f) t.push(`Bestand ${ra.bestand}: ${fmt(ORT.flaecheHa(f.polys), 2)} ha, ${pk.length} Rasterpunkte im ${fmt(f.raster_m, 0)}-m-Raster${f.raster_dreh_grad ? ` (um ${fmt(f.raster_dreh_grad, 1)}° gedreht)` : f.raster_lage === "ns" ? " (Reihen Nord–Süd)" : ""}, ${pk.length - off.length} aufgenommen.` +
       (off.length ? ` Punkt antippen für „Hin“.` : ""));
     else t.push("Fläche umranden: Ecken in die Karte tippen (verschieben mit dem Finger, + und − zoomen) oder vor Ort „Ecke hier (GPS)“, dann „Raster erzeugen“.");
     if (ra.ohneNetz && RA_KACHEL[ra.hg]) t.push("Hintergrund lädt nicht (kein Netz?) – Ecken per GPS gehen trotzdem.");
@@ -11609,14 +11628,16 @@ const MEHRBILD = (() => {
     const alt = raFlaeche(b);
     const polys = ra.ecken.length >= 3 ? [[[...ra.ecken.map((q) => [...q]), [...ra.ecken[0]]]]] : alt ? alt.polys : null;
     if (!polys) return;
-    const abl = raAblage(b), raster_m = a;
-    const pk = ORT.rasterPunkte(polys, raster_m).map((q) => ({ bestand: b, punkt: q.punkt, lat: q.lat, lon: q.lon, ...abl, raster_m }));
+    const abl = raAblage(b), raster_m = a, raster_lage = $("ra-lage").value;
+    // zufällig: jedes „Raster erzeugen“ zieht einen neuen Winkel 0–89,9°; er wird mit der Fläche gespeichert
+    const raster_dreh_grad = raster_lage === "zufall" ? Math.floor(Math.random() * 900) / 10 : 0;
+    const pk = ORT.rasterPunkte(polys, raster_m, { lage: raster_lage, dreh: raster_dreh_grad }).map((q) => ({ bestand: b, punkt: q.punkt, lat: q.lat, lon: q.lon, ...abl, raster_m }));
     const vorher = JSON.stringify(planung());
-    planung().flaechen = planung().flaechen.filter((f) => f.bestand !== b).concat([{ bestand: b, ...abl, raster_m, polys }]);
+    planung().flaechen = planung().flaechen.filter((f) => f.bestand !== b).concat([{ bestand: b, ...abl, raster_m, raster_lage, raster_dreh_grad, polys }]);
     planung().raster = planung().raster.filter((r) => r.bestand !== b).concat(pk);
     speichern(); ra.wahl = null; ra.neu = false; raText(); raMalen();
     const schon = daten.punkte.filter((p) => p.bestand === b).length;
-    melde(`${pk.length} Rasterpunkte im ${fmt(raster_m, 0)}-m-Raster.` + (schon ? ` Achtung: Bestand hat schon ${schon} Punkte; gleiche Nummern gelten als aufgenommen.` : ""),
+    melde(`${pk.length} Rasterpunkte im ${fmt(raster_m, 0)}-m-Raster` + (raster_dreh_grad ? `, um ${fmt(raster_dreh_grad, 1)}° gedreht.` : ".") + (schon ? ` Achtung: Bestand hat schon ${schon} Punkte; gleiche Nummern gelten als aufgenommen.` : ""),
       "Rückgängig", () => { daten.planung = JSON.parse(vorher); speichern(); raBestandWechsel(); });
   }
   /* Austausch: dieselben Dateien wie raster_punkte.py */
@@ -11624,7 +11645,7 @@ const MEHRBILD = (() => {
     const pl = planung(); if (!pl.flaechen.length && !pl.raster.length) return [];
     const zahlT = (v) => v === "" || v == null ? "" : String(v).replace(".", ",");
     const eig = (x) => ({ bestand: x.bestand, forstamt: x.forstamt || "", revier: x.revier || "", abteilung: x.abteilung || "", raster_m: x.raster_m });
-    const fl = { type: "FeatureCollection", features: pl.flaechen.map((f) => ({ type: "Feature", properties: eig(f),
+    const fl = { type: "FeatureCollection", features: pl.flaechen.map((f) => ({ type: "Feature", properties: { ...eig(f), ...(f.raster_lage && f.raster_lage !== "ow" ? { raster_lage: f.raster_lage, raster_dreh_grad: f.raster_dreh_grad || 0 } : {}) },
       geometry: f.polys.length === 1 ? { type: "Polygon", coordinates: f.polys[0] } : { type: "MultiPolygon", coordinates: f.polys } })) };
     const rs = [...pl.raster].sort((a, b) => a.bestand.localeCompare(b.bestand, "de") || a.punkt - b.punkt);
     const rg = { type: "FeatureCollection", features: rs.map((r) => ({ type: "Feature", properties: { bestand: r.bestand, punkt: r.punkt, ...(({ bestand, ...x }) => x)(eig(r)) },
@@ -11660,7 +11681,8 @@ const MEHRBILD = (() => {
         if (geo.type === "Polygon" || geo.type === "MultiPolygon") {
           const polys = geo.type === "Polygon" ? [geo.coordinates] : geo.coordinates;
           if (!polys.every((p) => p.every((r) => r.length >= 4 && r.every((q) => gutLL(q[0], q[1]))))) { fehler.push(`${name}, Fläche ${b}: Koordinaten nicht in Grad (WGS 84)?`); return; }
-          flaechen.push({ bestand: b, ...abl, raster_m: rm, polys: polys.map((p) => p.map((r) => r.map((q) => [q[0], q[1]]))) });
+          const lage = ["ns", "zufall"].includes(str(pr.raster_lage)) ? { raster_lage: str(pr.raster_lage), raster_dreh_grad: zahlG(pr.raster_dreh_grad) || 0 } : {};
+          flaechen.push({ bestand: b, ...abl, raster_m: rm, ...lage, polys: polys.map((p) => p.map((r) => r.map((q) => [q[0], q[1]]))) });
         } else if (geo.type === "Point") {
           const [lon, lat] = geo.coordinates || [], nr = zahlG(pr.punkt);
           if (!gutLL(lon, lat) || !(nr >= 1) || nr % 1) { fehler.push(`${name}, Punkt ${i + 1}: Lage oder Nummer fehlt`); return; }
@@ -11687,7 +11709,7 @@ const MEHRBILD = (() => {
     if (!fl.length && !rs1.length) { melde(fehler[0] || "Keine Fläche und keine Rasterpunkte gefunden."); return { fehler }; }
     // Fläche ohne Rasterpunkte: Raster hier rechnen (gleiche Regel wie das Skript)
     for (const f of fl) if (f.raster_m > 0 && !rs1.some((r) => r.bestand === f.bestand))
-      ORT.rasterPunkte(f.polys, f.raster_m).forEach((q) => rs1.push({ bestand: f.bestand, punkt: q.punkt, lat: q.lat, lon: q.lon, forstamt: f.forstamt, revier: f.revier, abteilung: f.abteilung, raster_m: f.raster_m }));
+      ORT.rasterPunkte(f.polys, f.raster_m, { lage: f.raster_lage, dreh: f.raster_dreh_grad }).forEach((q) => rs1.push({ bestand: f.bestand, punkt: q.punkt, lat: q.lat, lon: q.lon, forstamt: f.forstamt, revier: f.revier, abteilung: f.abteilung, raster_m: f.raster_m }));
     const vorher = JSON.stringify(planung());
     planungUebernehmen(fl, rs1);
     const best = [...new Set([...fl, ...rs1].map((x) => x.bestand))];

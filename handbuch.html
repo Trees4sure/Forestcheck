@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.38_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.38_FC">
-<title>Handbuch – ForestCheck · 1.34.38</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.34.39_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.39_FC">
+<title>Handbuch – ForestCheck · 1.34.39</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.34.38</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.34.39</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.34.38</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.34.39</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -143,6 +143,7 @@
   <p id="raster"><strong>Fläche und Raster (Karte mit Luftbild):</strong> „Karte“ oben in der Punktliste, „Karte · Raster planen“ auf der Startseite, Auswertung → Karte → „Luftbild · Fläche und Raster …“ oder Daten → „Fläche und Raster planen …“. Die Karte in der Auswertung selbst zeigt nur die Punkte, ohne Hintergrund. Ohne Daten springt die Luftbild-Karte zum eigenen GPS-Standort. Bestand und Rasterabstand eintragen,
     die Fläche umranden: Ecken in die Karte tippen (Hintergrund Luftbild oder Karte, braucht Internet) oder vor Ort „Ecke hier (GPS)“ (geht offline). „Raster erzeugen“ legt die Punkte
     in die Fläche: Gitter von der Mitte des Flächen-Rechtecks, Nummern von Nord nach Süd in Schlangenlinie, gerechnet in UTM 32 (ab 12° O UTM 33), genau wie das QGIS-Skript.
+    Rasterabstand frei (5–1000 m). Ausrichtung: Standard Nord/Süd-Gitter mit Reihen Ost–West; „Reihen Nord–Süd“ nummeriert in Spalten von West nach Ost; „Zufällig gedreht“ dreht das Gitter bei jedem „Raster erzeugen“ um einen neuen Zufallswinkel (0–90°), der Winkel steht unter der Karte. Diese beiden rechnet nur die App, QGIS nimmt die Punkte aus der Datei.
     Rasterpunkt antippen: „Hin zu …“ führt hin, dort „Hier Punkt anlegen“ (Bestand, Nummer, Forstamt, Revier und Abteilung sind schon eingetragen). Aufgenommene Rasterpunkte werden grün.
     Austausch mit QGIS in beide Richtungen: „Fläche und Raster (ZIP)“ gibt <code>wzp_flaeche.geojson</code>, <code>wzp_raster.geojson</code> und <code>wzp_raster.csv</code>;
     „Fläche oder Raster laden“ nimmt dieselben Dateien aus QGIS auf (auch unter Daten → Import). Eine Fläche ohne Punkte rechnet die App selbst. Die Rasterpunkte sind nur ein Plan:

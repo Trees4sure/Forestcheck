@@ -318,3 +318,21 @@ test("Raster in der Fläche: gleiche Punkte wie das QGIS-Skript raster_punkte.py
   const e = ORT.rasterPunkte(klein, 100); assert.strictEqual(e.length, 1);
   assert.ok(ORT.inFlaeche(e[0].lon, e[0].lat, klein));
 });
+
+test("Raster: Ausrichtung wählbar (Reihen Nord–Süd, gedreht), Standard unverändert", () => {
+  const ref = JSON.parse(fs.readFileSync(path.join(__dirname, "daten", "raster_referenz.json"), "utf8"));
+  const f = ref.flaeche.features[0], g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates, a = f.properties.raster_m;
+  const std = ORT.rasterPunkte(polys, a), k = (q) => q.lat + "|" + q.lon;
+  assert.deepStrictEqual(ORT.rasterPunkte(polys, a, { lage: "ow", dreh: 0 }), std);
+  const ns = ORT.rasterPunkte(polys, a, { lage: "ns" });
+  assert.deepStrictEqual(ns.map(k).sort(), std.map(k).sort(), "gleiche Punkte, andere Reihenfolge");
+  // Spalten West → Ost: Punkt 1 liegt am weitesten im Westen
+  const zn = ORT.utmZone(polys), en = ns.map((q) => ORT.utm(q.lat, q.lon, zn).e);
+  nahe(en[0], Math.min(...en), 0.01, "Punkt 1 in der westlichsten Spalte");
+  // gedreht um 30°: Nachbarn im Abstand a, Richtung 30° bzw. 120°
+  const d = ORT.rasterPunkte(polys, a, { dreh: 30 }), z = ORT.utmZone(polys), u = d.map((q) => ORT.utm(q.lat, q.lon, z));
+  assert.ok(d.length >= 2 && d.every((q) => ORT.inFlaeche(q.lon, q.lat, polys)));
+  const nb = u.slice(1).map((v, i) => [v.e - u[i].e, v.n - u[i].n]).filter(([x, y]) => Math.abs(Math.hypot(x, y) - a) < 0.01);
+  assert.ok(nb.length >= 1, "mindestens ein Nachbarpaar im Rasterabstand");
+  for (const [x, y] of nb) { const w = ((Math.atan2(x, y) * 180 / Math.PI) % 90 + 90) % 90; nahe(w, 30, 0.01, "Gitterwinkel"); }
+});
