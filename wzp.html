@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.35_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.35_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.34.36_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.36_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1161,7 +1161,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.35_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.36_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1198,8 +1198,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.35_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.35</small>
+      <img src="icons/logo-256.png?v=1.34.36_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.34.36</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1369,7 +1369,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.35</span>
+            <span id="fc-build">Version 1.34.36</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1744,6 +1744,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <label><input type="radio" name="modus" value="dunkel"> Dunkel</label>
       </div>
       <label class="haken"><input type="checkbox" id="e-handschuh"> Mit Touch-Handschuhen: Knöpfe und Felder etwa 1,5-mal so groß</label>
+      <label class="haken"><input type="checkbox" id="e-ansage"> Ansage beim Zählen: Sprache („Zählt, 6“) und Vibration</label>
       <label class="haken"><input type="checkbox" id="e-forschung"> Forschung: Versuche, Modellprüfung und Messvergleich (mit Passwort)</label>
       <div class="reihe" id="e-forschung-pw" hidden>
         <div class="feld"><label for="e-forschung-wort">Passwort</label>
@@ -2355,7 +2356,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.35_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.36_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4766,7 +4767,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.35_FC";
+  const VERSIONSNUMMER = "1.34.36_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   /* Startsperre: je Gerät einmal je Fassung freischalten (PIN = Ziffern der Versionsnummer).
      Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
@@ -4857,6 +4858,17 @@ const MEHRBILD = (() => {
   const artName = (code) => (ARTEN.get(code) ? code + " – " + ARTEN.get(code).name : code);
   const kText = (k) => String(Math.round(k * 100) / 100).replace(".", ",");
   const vib = (muster) => { try { if (navigator.vibrate) navigator.vibrate(muster); } catch (e) { /* ohne */ } };
+  /** Ansage beim Zählen (Einstellung): kurz vorlesen (offline, wenn eine deutsche Stimme auf dem Gerät ist) und vibrieren. */
+  function zaehlAnsage(text, summe, muster) {
+    if (!geraet.ansage) return;
+    if (muster) vib(muster);
+    try {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(summe == null ? text : `${text}, ${String(Math.round(summe * 10) / 10).replace(".", ",")}`);
+      u.lang = "de-DE"; u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* ohne Sprache */ }
+  }
+  const zaehlSumme = () => daten.baeume.filter((b) => b.punktId === aktuellerPunkt).reduce((t, b) => t + (Number(b.zaehlung) || 0), 0);
   function formzahl(code) {
     if (daten.formzahlen[code] != null) return daten.formzahlen[code];
     const a = ARTEN.get(code) || {}; return formzahlStart(code, a.gruppe || "", a.lat);
@@ -5678,6 +5690,8 @@ const MEHRBILD = (() => {
       const nr = daten.baeume.filter((b) => b.punktId === aktuellerPunkt).reduce((m, b) => Math.max(m, b.nr), 0) + 1;
       daten.baeume.push({ id: neueId(), punktId: aktuellerPunkt, nr, abstand_m: null, abstand_h_m: null, ...werte });
       melde(`Baum ${nr} (${art}${vf === "wzp" ? ", " + (zaehlung === 1 ? "zählt" : "Grenzbaum") : ""}) eingetragen.`);
+      if (vf === "wzp") zaehlAnsage(zaehlung === 1 ? "Zählt" : "Grenzbaum", zaehlSumme(), zaehlung === 1 ? 120 : [80, 100, 80]);
+      else zaehlAnsage(`Baum ${nr}`, null, 120);
     }
     daten.zuletzt = [art, ...daten.zuletzt.filter((c) => c !== art)].slice(0, 6);
     if(dockPoint)kantenReset();
@@ -9730,6 +9744,7 @@ const MEHRBILD = (() => {
     const b = baumHinzufuegen({ baumart: art, zaehlung: z, bhd_cm: null, bhd_quelle: "", richtung_grad: richtungJetzt(), ...kn });
     kantenReset();
     vib(z === 1 ? 40 : [30, 70, 30]);          // Rückmeldung: Vibration und die große Zahl oben rechts (keine Meldung über den Knöpfen)
+    if (typeof zaehlAnsage === "function") zaehlAnsage(z === 1 ? "Zählt" : "Grenzbaum", zaehlSumme(), null);
     ansicht(); zahlZeigen(true);
   }));
   /* ----- n Bäume und Probekreis in der Kamera: Richtung vom Kompass beim Übernehmen, Abstand und BHD tippen oder mit ARCore ----- */
@@ -11346,8 +11361,10 @@ const MEHRBILD = (() => {
   function handschuhSetzen() {
     if (geraet.handschuh) document.documentElement.dataset.handschuh = "1"; else delete document.documentElement.dataset.handschuh;
     $("e-handschuh").checked = !!geraet.handschuh;
+    $("e-ansage").checked = !!geraet.ansage;
   }
   $("e-handschuh").addEventListener("change", () => { geraet.handschuh = $("e-handschuh").checked; geraetSpeichern(); handschuhSetzen(); });
+  $("e-ansage").addEventListener("change", () => { geraet.ansage = $("e-ansage").checked; geraetSpeichern(); if (geraet.ansage) zaehlAnsage("Ansage an", null, 60); });
   handschuhSetzen();
   // Schutz: Ein Fokus darf die Seite nie seitlich verschieben (body ist fest, gescrollt wird nur in den Seiten)
   document.addEventListener("focusin", () => requestAnimationFrame(() => {
@@ -13070,7 +13087,7 @@ const MEHRBILD = (() => {
   $("fc-point").onclick=leisteAuf;
   $("fc-edit-point").onclick=()=>$("ap-bearbeiten").click();
   $("fc-all").onclick=()=>fcPlot();
-  $("fc-skip").onclick=()=>{baumFormLeeren(true);kantenReset();melde("Eingabe geleert. Kein Baum gespeichert.");};
+  $("fc-skip").onclick=()=>{baumFormLeeren(true);kantenReset();melde("Eingabe geleert. Kein Baum gespeichert.");zaehlAnsage("Ausgelassen",null,[40,60,40,60,40]);};
   for(const button of $("fc-k").querySelectorAll("button"))button.onclick=()=>{
     const p=aktPunkt();if(!fcIsWzp(p))return;
     const k=+button.dataset.faktor;

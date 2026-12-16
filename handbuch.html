@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.35_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.35_FC">
-<title>Handbuch – ForestCheck · 1.34.35</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.34.36_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.36_FC">
+<title>Handbuch – ForestCheck · 1.34.36</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -85,13 +85,13 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>ForestCheck · 1.34.35</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.34.36</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.34.35</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.34.36</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
@@ -99,6 +99,7 @@
 <section class="kapitel" id="start">
   <h2>1 Erste Schritte</h2>
   <p>Beim ersten Öffnen jeder neuen Fassung fragt ForestCheck auf jedem Gerät einmal eine PIN ab. Die Aufnahmen bleiben davon unberührt.</p>
+  <p>Einstellungen → Anzeige → „Ansage beim Zählen“: Nach „Zählt“ oder „Grenzbaum“ sagt das Handy die Zählung und die Summe am Punkt an (z. B. „Grenzbaum, 5,5“) und vibriert (einmal = zählt, zweimal = Grenzbaum, dreimal = ausgelassen). Die Sprache braucht eine deutsche Stimme auf dem Gerät; sie läuft dann auch offline.</p>
   <p>Die App rechnet eine Stichprobe am Handy: je Punkt zählen oder messen, am Ende Kennwerte des Bestands mit Genauigkeit, Bestandsheft und Export.
     Alle Daten bleiben auf diesem Gerät, bis du sie sicherst oder teilst.</p>
   <h3>Aufnahme</h3>
@@ -362,7 +363,7 @@
   <h3 id="laser">Laser am Handy</h3>
   <ul>
     <li>Laser fest neben der Kamera. Unter Forschung → Versuche „Fadenkreuz als Zieloptik“ einschalten. Das Kreuz steht fest in der Bildmitte (Vollbild „Mit Laser messen“ und kleines Kamerabild im Baumformular). Es ist eine digitale Zieloptik, keine Vorhersage des Laserpunkts: Handy auf dem GLM so ausrichten, dass der Laserpunkt bei der gemessenen Strecke im Kreuz liegt; dann ARCore-BHD oder Kanten. Bei der Laser-Höhe die Spitze über das Kreuz anpeilen („Spitze mit Handy“ startet das kleine Kamerabild), auch wenn der Laser die Krone nicht trifft.</li>
-    <li>Im Kamera-Relaskop „Mit Laser messen“: Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Abstand eintippen (mit verbundenem GLM kommt er per Bluetooth, das Fadenkreuz rückt dann an die richtige Stelle); BHD per Kanten oder Kluppe. Der Knopf steht in der Kamera direkt neben „Höhe“.
+    <li>Im Kamera-Relaskop „Mit Laser messen“: Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Abstand eintippen (mit verbundenem GLM kommt er per Bluetooth); BHD per Kanten oder Kluppe. Der Knopf steht in der Kamera direkt neben „Höhe“.
       Die App entscheidet über den Grenzkreis und rechnet den Schrägabstand mit der Neigung waagerecht um.</li>
     <li>Bei n Bäumen und Probekreis den Laser-Abstand einfach ins Feld „Abstand bis Rinde“ tippen.</li>
   </ul>
