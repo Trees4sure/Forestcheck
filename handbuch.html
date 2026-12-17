@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handbuch – WZP-App</title>
+<link rel="icon" href="icons/favicon-48.png?v=1.34.39_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.39_FC">
+<title>Handbuch – ForestCheck · 1.34.39</title>
 <style>
   :root { --petrol: #1d4a45; --signal: #ff8a00; --text: #17221b; --text-2: #4d5a51; --rand: #d5dedb; --fl: #fff; --fl-2: #e4ecea; --bg: #f3f5f4; }
   @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) { --text: #e9f1ef; --text-2: #a9bbb7; --rand: #2c3e3b; --fl: #142120; --fl-2: #1c2c2a; --bg: #0c1514; } }
@@ -83,31 +85,47 @@
 <body>
 <header class="kopf">
   <button type="button" class="knopf-inhalt" id="inhalt-auf" aria-controls="inhalt" aria-expanded="false">☰ Inhalt</button>
-  <h1>Handbuch <small>WZP-App 1.32.0</small></h1>
+  <h1>Handbuch <small>ForestCheck · 1.34.39</small></h1>
   <a class="knopf" id="zur-app" href="wzp.html">Zur App</a>
   <button type="button" class="haupt" id="drucken">Drucken</button>
 </header>
 <div class="rahmen">
 <nav class="inhalt" id="inhalt" aria-label="Inhalt">
-  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch WZP-App 1.32.0</h1></div>
+  <div class="nur-druck"><h1 style="font-size:20pt;margin:0 0 4mm">Handbuch ForestCheck · 1.34.39</h1></div>
   <h2>Inhalt</h2>
   <ol id="toc"></ol>
 </nav>
 <main id="haupt">
 <section class="kapitel" id="start">
   <h2>1 Erste Schritte</h2>
+  <p>Beim ersten Öffnen jeder neuen Fassung fragt ForestCheck auf jedem Gerät einmal eine PIN ab. Die Aufnahmen bleiben davon unberührt.</p>
+  <p>Einstellungen → Anzeige → „Ansage beim Zählen“: Nach „Zählt“ oder „Grenzbaum“ sagt das Handy die Zählung und die Summe am Punkt an (z. B. „Grenzbaum, 5,5“) und vibriert (einmal = zählt, zweimal = Grenzbaum, dreimal = ausgelassen). Die Sprache braucht eine deutsche Stimme auf dem Gerät; sie läuft dann auch offline.</p>
   <p>Die App rechnet eine Stichprobe am Handy: je Punkt zählen oder messen, am Ende Kennwerte des Bestands mit Genauigkeit, Bestandsheft und Export.
     Alle Daten bleiben auf diesem Gerät, bis du sie sicherst oder teilst.</p>
+  <h3>Aufnahme</h3>
+  <p>Über den Bestandsnamen wechselst du den Punkt. Unter „ForestCheck“ siehst du das aktuelle Verfahren. „Bearbeiten“ oder ein Tipp auf den Zählfaktor öffnet die Punktdaten. Erst „Änderungen speichern“ übernimmt die Wahl. Wenn du den Zählfaktor während der Aufnahme änderst, prüfe die Baumauswahl erneut.</p>
+  <p>„Kamera starten“ blendet den Sucher ein. Die Lupe vergrößert die Ansicht. Zum Kalibrieren oder für weitere Messungen öffne rechts oben das Vollbild. Ohne Kamerafreigabe bleiben die Eingabefelder nutzbar. Bei der WZP bezeichnet die Distanz den waagerechten Weg zur Rinde. BHD in Zentimetern eingeben. Die App addiert für die Stammachse den halben Durchmesser. Du entscheidest, ob du den Baum auslässt, halb oder voll zählst.</p>
+  <p>„Gezählt“ ist die gewichtete Zählung. „Erfasst“ gibt die Anzahl der Einträge an. Solange BHD fehlen, bleibt die Stammzahl offen. Bei der n-Baum-Probe siehst du die Zahl der Bäume mit Abstand bis zum Soll. Im Probekreis gelten die eingestellten Radien und Durchmessergrenzen.</p>
+  <p>Bei breiter Anzeige steht der Plot rechts, am Handy ist er aufklappbar. Tippe auf „Alle anzeigen“ für die vollständige Liste. Im Beispielwald veränderst du die simulierte Breite mit den beiden orangefarbenen Griffen. Das dient zum Üben. Bei echten Aufnahmen die erkannten Kanten am Stamm prüfen.</p>
   <h3 id="punkt-anlegen">Punkt anlegen</h3>
   <ol>
     <li><strong>+ Neuer Punkt:</strong> Ablage (Forstamt, Revier, Abteilung – freiwillig, Lücken erlaubt), Bestand, Punkt-Nr., ggf. Hangneigung.
       Die Felder schlagen vor, was schon benutzt wurde; ist der Bestand leer, gilt die Abteilung als Bestand.</li>
     <li><strong>Verfahren wählen:</strong> <a href="#wzp">WZP</a> (mit Zählfaktor), <a href="#n-baeume">n Bäume</a> oder <a href="#probekreis">Probekreis</a>.
       Der nächste Punkt im Bestand übernimmt die Wahl.</li>
-    <li><strong>Zusätze ankreuzen</strong>, falls gewünscht: <a href="#struktur">Struktur</a>, <a href="#verjuengung">Verjüngung</a>, <a href="#totholz">Totholz</a>.</li>
-    <li>In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier zum Aufklappen.</li>
+    <li><strong>Zusätze ankreuzen</strong>, falls gewünscht: <a href="#verjuengung">Verjüngung</a>, <a href="#totholz">Totholz</a>.</li>
+    <li>In der Liste „Punkte“ (☰ oben links) stehen die Punkte nach Forstamt und Revier, darin je Bestand eine Karte zum Aufklappen (siehe <a href="#punktliste">Punktliste</a>).</li>
   </ol>
-  <p>Ein Punkt ohne gezählten Baum bleibt stehen – er zählt in der Auswertung mit 0.</p>
+  <p>Ein Punkt ohne gezählten Baum bleibt stehen, zählt in der Auswertung aber noch nicht mit (gilt als noch nicht aufgenommen; die Auswertung nennt ihn). Ist dort wirklich kein Baum, am Punkt „Als Nullaufnahme markieren“: Dann zählt er mit G = 0 und gilt in der Liste als fertig (grau).</p>
+  <h3 id="punktliste">Punktliste</h3>
+  <ul>
+    <li><strong>Bestandskarte:</strong> Verfahren, Fortschritt (z. B. „5 von 8 Punkten aufgenommen“, wenn ein Raster geplant ist), G-Mittel mit 95-%-Bereich in Prozent, Balken für fertige Punkte.
+      Knöpfe: Pfeil = hin zum nächsten offenen Punkt (zuerst geplante Rasterpunkte, sonst unfertige), Säulen = Auswertung des Bestands, Stift = Bestand bearbeiten.</li>
+    <li><strong>Status je Punkt:</strong> grün = fertig; oranger Ring = unfertig (Grund daneben: BHD fehlt, Grenzbaum ungeprüft, n-Baum unvollständig, Rundblick unter 100 %, noch kein Baum); grau = Nullaufnahme; gestrichelt = geplant (Raster, noch nicht aufgenommen). Höhen gelten nicht als offen.</li>
+    <li>Der geöffnete Punkt steht oben in seinem Bestand. Suche nach Bestand oder Punktnummer, Filter „Offen“, „BHD fehlt“, „Ohne GPS“, „Nach Nähe“ (sortiert nach Entfernung zum Standort).</li>
+    <li><strong>Lange drücken</strong> auf einen Punkt (Maus: rechte Taste): Bearbeiten oder Löschen.</li>
+    <li>Der Status ist nur Anzeige. Die Rechnung ändert sich nicht: Auch unfertige Punkte gehen wie bisher in die Auswertung ein.</li>
+  </ul>
   <h3 id="bestand">Bestand nachträglich bearbeiten</h3>
   <p>In der Liste „Punkte“ der Stift neben dem Bestand oder unter <a href="#auswertung">Auswertung</a> „Bestand bearbeiten …“.
     Name, Forstamt, Revier, Abteilung, Fläche und Mittelhöhe gelten dann für alle Punkte des Bestands.</p>
@@ -122,6 +140,14 @@
   <p><strong>Hin zu einem Punkt</strong> (z. B. für weitere Aufnahmen): am Punkt „Hin“ oder in der Karte „Hin zu P…“. Die App zeigt den Baumplot des Punkts mit deinem Standort (blau, „du“):
     der große orange Pfeil zeigt zur Mitte, der kleine zu Baum 1. Mit Kompass ist oben deine Blickrichtung (Handy flach oder aufrecht nach vorn), sonst Norden („N“ am Rand).
     Darunter Meter und Himmelsrichtung zur Mitte und zu Baum 1. Geht ohne Netz. Angekommen heißt: näher als die GPS-Genauigkeit (mind. 5 m).</p>
+  <p id="raster"><strong>Fläche und Raster (Karte mit Luftbild):</strong> „Karte“ oben in der Punktliste, „Karte · Raster planen“ auf der Startseite, Auswertung → Karte → „Luftbild · Fläche und Raster …“ oder Daten → „Fläche und Raster planen …“. Die Karte in der Auswertung selbst zeigt nur die Punkte, ohne Hintergrund. Ohne Daten springt die Luftbild-Karte zum eigenen GPS-Standort. Bestand und Rasterabstand eintragen,
+    die Fläche umranden: Ecken in die Karte tippen (Hintergrund Luftbild oder Karte, braucht Internet) oder vor Ort „Ecke hier (GPS)“ (geht offline). „Raster erzeugen“ legt die Punkte
+    in die Fläche: Gitter von der Mitte des Flächen-Rechtecks, Nummern von Nord nach Süd in Schlangenlinie, gerechnet in UTM 32 (ab 12° O UTM 33), genau wie das QGIS-Skript.
+    Rasterabstand frei (5–1000 m). Ausrichtung: Standard Nord/Süd-Gitter mit Reihen Ost–West; „Reihen Nord–Süd“ nummeriert in Spalten von West nach Ost; „Zufällig gedreht“ dreht das Gitter bei jedem „Raster erzeugen“ um einen neuen Zufallswinkel (0–90°), der Winkel steht unter der Karte. Diese beiden rechnet nur die App, QGIS nimmt die Punkte aus der Datei.
+    Rasterpunkt antippen: „Hin zu …“ führt hin, dort „Hier Punkt anlegen“ (Bestand, Nummer, Forstamt, Revier und Abteilung sind schon eingetragen). Aufgenommene Rasterpunkte werden grün.
+    Austausch mit QGIS in beide Richtungen: „Fläche und Raster (ZIP)“ gibt <code>wzp_flaeche.geojson</code>, <code>wzp_raster.geojson</code> und <code>wzp_raster.csv</code>;
+    „Fläche oder Raster laden“ nimmt dieselben Dateien aus QGIS auf (auch unter Daten → Import). Eine Fläche ohne Punkte rechnet die App selbst. Die Rasterpunkte sind nur ein Plan:
+    Auswertung und Exporte der Aufnahme ändern sich nicht. Sie stehen in der Sicherung, in „Alles als ZIP“ und im QField-Paket („Fläche für Raster“, „Rasterpunkte (geplant)“).</p>
   <p><strong>Bäume am Punkt wiederfinden:</strong> Unter dem Baumplot stehen die Bäume im Uhrzeigersinn ab Nord mit Art, BHD, Richtung und Abstand.
     „≤ … m“ heißt: Abstand nicht gemessen, der Baum steht höchstens bis zum Grenzkreis entfernt. ⚠ zeigt eine bestätigte Warnung (fragliche Messung).
     Baum antippen: der kleine Pfeil zeigt zu ihm. „Nr. … im Kamerabild suchen“ öffnet das Kamera-Relaskop am Punkt: unten steht, wie weit du dich nach links oder rechts drehen musst,
@@ -134,6 +160,7 @@
   <h2>2 Verfahren am Punkt</h2>
   <p>Je Punkt gilt ein Verfahren. Ein Bestand darf Punkte mit verschiedenen Verfahren haben; jeder Punkt liefert Werte je ha, der Bestand ist das Mittel der Punkte.</p>
   <h3 id="wzp">Winkelzählprobe (WZP)</h3>
+  <p>Bei der <a href="#lit-bitterlich">Winkelzählprobe nach Bitterlich</a> bestimmt die scheinbare Stammbreite, ob ein Baum zählt.</p>
   <ol>
     <li>Im Kreis drehen und jeden Baum in Brusthöhe (1,3 m) anvisieren:
       breiter als der Spalt → <em>Zählt (1)</em>, genau gleich → <em>Grenzbaum (½)</em>, schmaler → nicht eintragen.</li>
@@ -141,7 +168,8 @@
     <li>Mit dem Handy: <a href="#relaskop">Kamera-Relaskop</a>. Ohne Kamera: unter „Baum eintragen“ die Knöpfe „Zählt (1)“ und „Grenzbaum (½)“.</li>
   </ol>
   <p>Der Zählfaktor k legt den Visierwinkel fest. Jeder gezählte Baum steht für <strong>k m²/ha</strong> Grundfläche, ein Grenzbaum für die Hälfte.
-    <span class="formel">G = k × Zählung</span>. Am Hang rechnet die App <span class="formel">K = k / cos(Hang)</span>.</p>
+    <span class="formel">G = k × Zählung</span>. Am Hang rechnet die App <span class="formel">K = k / cos(Hang)</span>.
+    Grenzbäume mit gemessenem waagerechtem Abstand prüft sie dann gegen <span class="formel">R = 50 · d / √K</span>: Dieser Kreis ist so groß wie die waagerechte Projektion des Grenzkreises am Hang (π R² cos α), so wird der Baum nicht doppelt korrigiert.</p>
   <div class="tabelle"><table>
     <caption>Visierwinkel und Grenzkreis je Zählfaktor</caption>
     <thead><tr><th class="zahl">k (m²/ha)</th><th class="zahl">Winkel</th><th>Grenzkreis</th><th>Ein gezählter Baum mit BHD 30 cm steht für</th></tr></thead>
@@ -207,7 +235,9 @@
   <p>Die n nächsten Bäume ab 7 cm um den Punkt, je mit BHD, Abstand bis zur Rinde und Richtung (<a href="#lit-prodan">Prodan 1968</a>). n ist wählbar (3–20), üblich ist 6.</p>
   <ul>
     <li><span class="formel">r = Abstand bis zur Mitte des n-ten Baums</span> (Abstand bis Rinde + BHD/2, am Hang waagerecht).</li>
-    <li><span class="formel">N/ha = n · 10 000 / (π r²)</span>, jeder der n Bäume steht für diese Stammzahl; G und V folgen aus BHD und Höhe.</li>
+    <li>Jeder der n Bäume steht für <span class="formel">10 000 / (π r²)</span> Stämme je Hektar. Zusammen ergeben sie <span class="formel">N = n · 10 000 / (π r²)</span> Stämme je Hektar. G und V folgen aus BHD und Höhe.</li>
+    <li>In ForestCheck zählt auch der n-te Baum voll. Für einen Vergleich mit anderen Auswertungen prüfe die Gewichtung.
+      <a href="#lit-nothdurft">Nothdurft (2011)</a> beschreibt für die Stammzahl nach Prodan die halbe Gewichtung des letzten Baums. Bei sechs Bäumen steht dann 5,5 im Zähler. Die Auswertung, das Heft und <code>wzp_ergebnisse.csv</code> (<code>N_ha_prodan_halb</code>) zeigen diesen Wert zusätzlich; G, dg und Vorrat rechnen mit N (alle voll).</li>
     <li>Beim Eintragen sagt die App gleich, der wievielte Baum es ist, z. B. „Abstand bis Mitte 3,34 m → 2. nächster Baum“, und warnt,
       wenn er weiter weg ist als der n-te.</li>
   </ul>
@@ -266,6 +296,18 @@
   <p>„BHD nachtragen“ und „Höhe“ gehen wie bei der WZP.</p>
 
   <h3 id="nachtragen">BHD und Höhen nachtragen</h3>
+  <h3>ForestCheck · Nachtragen und Seitgang</h3>
+  <p>Zum Ausprobieren unter „Daten“ den „Beispielwald im getrennten Speicher“ öffnen. Er enthält zwei erfundene Punkte und öffnet die Aufnahme mit einer Messskizze. Für eigene Feldaufnahmen zurück zur normalen App wechseln.</p>
+  <p>Öffne am WZP-Punkt den Baumplot und tippe auf eine Nummer. Bei überlagerten Punkten erscheint die Auswahl. Die Liste enthält auch Bäume ohne Richtung. „BHD &amp; Höhe“ öffnet dieselbe Eingabe ohne Kamerazwang. Weiter speichert die Änderungen. „Mit Kamera“ öffnet das Tastenfeld mit Kompass.</p>
+  <p>Mit dem kalibrierten Kamera-Relaskop auf Brusthöhe zielen. Türkis markiert die Ränder. Für einen stabilen Winkel braucht die App mindestens vier passende Bilder mit je mindestens fünf von sieben Streifen. Wenn keine Serie gelingt, bleiben Zählung und Kluppe verfügbar. „Distanz + BHD“ speichert beim Zählen den waagerechten Rindenabstand für den optischen Vorschlag. Der Vorschlag bleibt separat, bis du ihn ausdrücklich in ein leeres BHD-Feld übernimmst.</p>
+  <p>Für den AR-Seitgang pro Baum am Mittelpunkt beginnen und denselben Stamm auf 1,30 m Höhe mittig halten. 1–2 m seitlich gehen. Die orange Spaltbreite berücksichtigt die Verschiebung erst bei genügend stabilen Peilungen. Ohne erkannte Kanten wird über das Kreuz gepeilt. Ein gespeicherter Winkel vom Mittelpunkt kann den BHD liefern. Unter „Merken“ wird das AR-Ergebnis unabhängig von Kluppe oder Laser gespeichert. Der Querrest ist kein Maß der absoluten Genauigkeit. Nach Zielverlust wieder am Punkt starten.</p>
+  <p>Mit „Laser verbinden“ einen Bosch GLM 50-27 CG mit aktivem Bluetooth auswählen. Die Bosch-App muss geschlossen sein, der GLM nimmt nur eine Verbindung an. Nach dem Verbinden zeigt die App den Gerätenamen. Danach wie an der Gerätetaste: „Laser an“, zielen, „Messen“. Der Knopf steht unter „Distanz · Rinde“ im Baumformular, in der Kamera und im Baumeditor. „Laser“ neben „Höhe“: Peilhöhe am Stamm frei eintragen oder Vorschlag tippen (Stammfuß, 1,3 m, 1 m), Laser auf den Stamm am Bezug und den Winkel dabei eintragen, dann den Winkel zur Spitze; Höhe = waagerechter Abstand · (tan Spitze − tan Bezugswinkel) + Bezughöhe. Die Spitze muss den Laser nicht zurückwerfen. Mit dem GLM in der Funktion „indirekte Höhe“ kommen Strecke und Winkel per Bluetooth: erste Messung auf den Stamm am Bezug, zweite auf die Spitze (nur der Winkel zählt). Der GLM sendet nur bei einem Treffer: an der Spitze etwas Festes knapp unter dem Wipfel anpeilen. Versuch (Forschung): „Spitze mit Handy“ nimmt den Winkel zur Spitze vom Neigungssensor des Handys, ohne Treffer – Handy direkt am GLM halten, Knopf tippen, den Wipfel in der Bildmitte bzw. über die Handy-Oberkante anpeilen, nochmal tippen (oder 5 s warten); die App mittelt die 0,5 s davor. Läuft im Baumformular die Kamera, gehen GLM-Messungen bei offener Laser-Höhe in die Laser-Höhe, mit Fadenkreuz zur Kontrolle. Im Baumformular ohne Laser-Höhe wird eine solche Messung waagerecht gerechnet (Strecke · cos Winkel) und in „Distanz · Rinde“ eingetragen. Im Baumformular landet der Wert direkt im Feld, gespeichert wird erst mit „Zählt“ bzw. „Speichern“. „Rundumscan · Laser auf Stativ“ (nur mit Forschung; Reiter Forschung oder Aufnahme → Messen): GLM und Handy fest auf dem Stativ, Laser aus, „Start“, langsam drehen (etwa eine Runde pro Minute), „Stopp“. Die App misst dauernd, zeigt die Treffer von oben, erkennt Stämme und vergleicht sie mit dem Baumplot. Jeder Start ist ein neuer Lauf, Export als CSV. „Drehachse“: Wo der GLM am Stativ sitzt, Standard Stativgewinde (4,6 cm hinter der Vorderkante, Hinterkante 11,9 cm), die App rechnet den Abstand auf diese Achse. „Höhe messen“: GLM auf dem Stativ senkrecht nach unten kippen, Laser aus, die App setzt die Höhe von der Drehachse bis zum Boden. Im Scan-Bild ist oben Norden (rotes N, dazu O/S/W), der Baumplot liegt als grüne Scheiben (Größe = BHD) darunter. Darunter steht die Ausrichtung am Baumplot (Versuch, für Wiederholungsaufnahmen): um wie viel Grad der Scan gegen den Baumplot gedreht ist (z. B. Kompassfehler) und, ab zwei Bäumen mit gemessenem Abstand, wo das Stativ gegenüber dem Probepunkt stand, mit der Restabweichung. Ab zwei passenden Bäumen wird das Scan-Bild gleich gedreht und verschoben gezeichnet, das orange Kreuz zeigt das Stativ; der Abgleich gilt dann nach der Ausrichtung. Drehrichtung und Startrichtung sind beliebig. „Mitschnitt (Gerätemodi)“ zeichnet alles auf, was der GLM sendet, und speichert es als Textdatei, um weitere Gerätemodi (z. B. Winkel) zu prüfen. Auslösen am Gerät geht weiter. Nur Einzelmessungen. Die Übernahme ist ein Versuch ohne bestätigte Geräteprüfung. Anzeige mit dem Gerät vergleichen, Ausrichtung und Neigung prüfen. Im Baumeditor nur waagerechte Abstände übernehmen. Alternativ von Hand eintragen.</p>
+  <p>Die 7-m-Auswahl verwendet nur erfasste Bäume mit höchstens 7 m waagerechtem Achsabstand und einem BHD über der gewählten Schwelle (Standard 30 cm, im Blatt „7 m“ einstellbar, gilt für das Gerät). Vollständig ist die Auswahl nur, wenn Schwelle ÷ (2 · √k) mindestens 7 m ergibt, z. B. 30 cm bei k = 4 (7,5 m), aber nicht 20 cm bei k = 4 (5,0 m). Ungewisse Fälle erscheinen unter „prüfen“. Die Gruppe ist keine eigene Vollaufnahme. Das lokale Modell benötigt fünf andere bestätigte Referenzen mit stabilem Bildwinkel, bekannter Neigung, passendem Rindenabstand und Klupp- oder Umfangswert. Weder Vorschläge noch AR-Werte trainieren es allein.</p>
+  <p>Unter Daten die JSON-Sicherung wählen oder Punkte- und Baum-CSV zusammen laden. Die App erkennt zusätzlich 0.2-JSON und die 0.2-CSV. Das aktuelle Sicherungsformat bleibt wzp-sicherung-1. „Messvergleich“ erstellt eine separate Analysetabelle. Für ältere Auswertungen gibt es „CSV im bisherigen MB1-Format“. Diese beiden Dateien enthalten nur die bisherigen Spalten. Für eine vollständige Wiederherstellung die aktuelle JSON-Sicherung verwenden.</p>
+  <p>Bei der Winkelzählprobe zeigt <strong>ForestCheck</strong> das Feld „Rinde“. Miss vom Probepunkt bis zur vorderen Stammoberfläche auf 1,30 m Höhe.
+    Trage die <strong>waagerechte</strong> Strecke in Metern ein. Bei geneigtem Strahl verwende den Horizontalwert des Messgeräts oder rechne die Strecke vorab um.
+    Der optische BHD erscheint als Vorschlag, sofern beim Zählen ein stabiler Winkel vorlag. Gib unter „BHD“ den Kluppwert ein oder lasse das Feld leer.
+    „Weiter“ oder „Fertig“ speichert beide Angaben getrennt. Die Entfernung kann auch allein gespeichert werden.</p>
   <ul>
     <li>Direkt im Kamera-Relaskop: Zeigt das Handy auf einen gezählten Baum, steht unten „Nr. … schon gezählt – antippen: nachtragen“.
       Antippen (oder die Nummer in der Richtungsleiste) öffnet BHD und Höhe genau für diesen Baum.</li>
@@ -274,7 +316,10 @@
       Höhe nur wo gemessen. Mit dem Maßband: „Umfang“ wählen und den Umfang in 1,3 m tippen, die App rechnet BHD = Umfang : π (33 cm → 10,5 cm). Am Punkt steht unter „Noch offen“, was fehlt.</li>
     <li>Baum gelöscht (in der Liste wischen): Die folgenden Bäume rücken nach, die Nummern bleiben 1, 2, 3 … ohne Lücke. „Rückgängig“ stellt die alten Nummern wieder her.</li>
     <li><strong>BHD mit ARCore (Kreuzkluppung):</strong> Baum wählen, „BHD mit ARCore“. 2–3 m vor den Baum (näher ist genauer).
-      Kreuz auf den Stammfuß (Bergseite), „Fuß hier“: 1,3 m darüber steht eine orange Linie am Stamm. Messung 1 mit Blick Nord oder Süd
+      Zuerst die 1,3-m-Höhe: Handy senkrecht an den Stamm halten, die Kamera (Oberkante) genau auf 1,3 m (z. B. Brusttasche, einmal mit dem Zollstock prüfen), „1,3 m hier“.
+      Danach steht eine orange Linie am Stamm, fest im Raum. Geht das nicht: „Über den Fuß“, Kreuz auf den Stammfuß (Bergseite), „Fuß hier“; dann nimmt die App die erkannte
+      Bodenfläche, sonst den Treffer am Fuß. Kontrolle: Hat ARCore den Boden erkannt (einmal kurz auf den Boden zielen), steht im Text, wie hoch die Linie über dem Boden liegt;
+      mehr als 10 cm neben 1,3 m gibt ein ⚠, „1,3 m neu“ setzt sie neu. Messung 1 mit Blick Nord oder Süd
       („Abstand messen“, Kanten ziehen, „Kanten fertig“), ein Viertel um den Baum gehen, Messung 2 mit Blick Ost oder West. BHD = Mittel der zwei Messungen.
       Im Baumplot zeigen zwei orange Striche die gemessenen Durchmesser.
       Prüfungen: Weicht der gemessene Abstand von der 1,3-m-Linie ab (mehr als 15 %, mind. 25 cm), hat das Kreuz wohl hinter den Stamm getroffen – das passiert bei dünnen Stämmen,
@@ -318,40 +363,32 @@
 
   <h3 id="laser">Laser am Handy</h3>
   <ul>
-    <li>Laser fest neben der Kamera. Unter Einstellungen „Laser am Handy“ einschalten und das Fadenkreuz justieren: an einer Wand in etwa 5 m und 15 m den Laserpunkt antippen.</li>
-    <li>Im Kamera-Relaskop „Mit Laser messen“: Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Abstand eintippen; BHD per Kanten oder Kluppe.
+    <li>Laser fest neben der Kamera. Unter Forschung → Versuche „Fadenkreuz als Zieloptik“ einschalten. Das Kreuz steht fest in der Bildmitte (Vollbild „Mit Laser messen“ und kleines Kamerabild im Baumformular). Es ist eine digitale Zieloptik, keine Vorhersage des Laserpunkts: Handy auf dem GLM so ausrichten, dass der Laserpunkt bei der gemessenen Strecke im Kreuz liegt; dann ARCore-BHD oder Kanten. Bei der Laser-Höhe die Spitze über das Kreuz anpeilen („Spitze mit Handy“ startet das kleine Kamerabild), auch wenn der Laser die Krone nicht trifft.</li>
+    <li>Im Kamera-Relaskop „Mit Laser messen“: Fadenkreuz auf den Stamm in 1,3 m, Laser auslösen, „Bild anhalten“, Abstand eintippen (mit verbundenem GLM kommt er per Bluetooth); BHD per Kanten oder Kluppe. Der Knopf steht in der Kamera direkt neben „Höhe“.
       Die App entscheidet über den Grenzkreis und rechnet den Schrägabstand mit der Neigung waagerecht um.</li>
     <li>Bei n Bäumen und Probekreis den Laser-Abstand einfach ins Feld „Abstand bis Rinde“ tippen.</li>
   </ul>
 
-  <h3 id="kanten">Kanten erkennen (Versuch)</h3>
-  <p>Die App sucht auf Höhe des Kreuzes die nächsten Stammkanten (türkise Striche) und färbt den Spalt: orange = breiter, gelb gestrichelt = etwa gleich, grau = schmaler,
-    dazu das Verhältnis (z. B. 1,32×). Nur ein Hinweis – gezählt wird mit den Knöpfen. Abschalten: Einstellungen → Versuche.</p>
+  <h3 id="kanten">Stammkanten über mehrere Bilder erkennen</h3>
+  <p>Kalibriere die Kamera für dieses Gerät. Wähle eine Winkelzählprobe und visiere die Stammmitte auf 1,30 m Höhe an.
+    Bleibe am Probepunkt und halte das Telefon etwa eine Sekunde ruhig. Die gelben Spaltmarken geben den gewählten Zählfaktor vor.
+    Türkise Striche kennzeichnen die geschätzten Ränder. Liegen beide wirklich auf der Außenrinde, lies das Verhältnis ab.
+    1,32× bedeutet, dass der Stamm unter einem um 32 % größeren Winkel erscheint als der Spalt. „4 B.“ steht für vier passende Bilder.</p>
+  <p>Der Spalt wird orange bei einem Verhältnis über 1,05, grau unter 0,95 und gelb gestrichelt dazwischen. Die Entscheidung bleibt bei dir.
+    Bei „Zählt“ oder „Grenzbaum“ speichert die App die Messwerte oder den Grund für eine fehlende Schätzung. Die App speichert dafür keine Fotos.
+    Ein stabiler Wert kann auch an zwei Ästen entstehen. Prüfe deshalb die Striche am Stamm. Abschalten kannst du die Erkennung unter „Einstellungen“ und „Versuche“.</p>
+  <p>Unter „Daten“ findest du die Offline-Prüfung und die Baum-CSV mit den Zusatzspalten <code>mb_</code>.
+    Der Beispielwald verwendet einen eigenen Speicher. Unter „Importieren“ kannst du frühere Sicherungen einlesen.
+    Bei gleichem Bestand und gleicher Punktnummer ersetzt der Import den Punkt samt Bäumen. Sichere zuerst deine aktuelle Aufnahme.</p>
+  <h3>App-Name und Offline-Start</h3>
+  <p>Warte unter „Daten“ auf „ForestCheck ist offline verfügbar“. Mit „Namensaktualisierung prüfen“ prüfst du online,
+    ob eine neue Fassung vorliegt. Offline liest die App die gespeicherten Namensangaben.
+    Der Name auf dem Startbildschirm kann noch abweichen. Schließe die laufende Eingabe ab und öffne die App später erneut.
+    Behalte die bestehende Installation und die Browserdaten, damit Aufnahmen und Kalibrierung erhalten bleiben.</p>
 </section>
 <section class="kapitel" id="zusaetze">
   <h2>4 Zusätze am Punkt</h2>
   <p>Beim Punkt anhaken; die Karten stehen am Punkt unter „Gezählte Bäume“. Ergebnisse in der Auswertung, im Bestandsheft (Seite „Weitere Aufnahmen“) und im Export.</p>
-
-  <h3 id="struktur">Strukturstichprobe</h3>
-  <p>Bezugsbaum = nächster Baum zum Punkt; dazu seine 4 nächsten Nachbarn. Je Nachbar zählt die Art, der BHD und die Richtung vom Bezugsbaum aus.</p>
-  <ul>
-    <li><strong>Aus der Aufnahme übernehmen:</strong> Haben die Bäume des Punkts Abstand und Richtung (n Bäume, Probekreis, ARCore, Laser), nimmt die App den nächsten Baum als
-      Bezugsbaum und die 4 nächsten aufgenommenen Bäume als Nachbarn. Abstand und Richtung vom Bezugsbaum aus rechnet sie aus den Lagen am Punkt.</li>
-    <li>Was dabei fehlen kann, sagt der Hinweis darunter: bei der WZP die dünnen, nicht gezählten Bäume; beim Probekreis Bäume unter der Schwelle;
-      bei n Bäumen Nachbarn jenseits des n-ten Baums. Steht ein näherer Nachbar außerhalb der Aufnahme, die Zeile antippen und ersetzen.</li>
-    <li><strong>Zeile antippen</strong> öffnet die Eingabe: einen Baum aus der Aufnahme wählen (nach Abstand sortiert), oder Baumart antippen, BHD, Abstand und Richtung eintragen.
-      Richtung: am Bezugsbaum stehen, Handy auf den Nachbarn richten, „Kompass“. „Weiter ›“ geht zur nächsten Zeile.</li>
-    <li><strong>BHD:</strong> kommt aus der Aufnahme (Kluppe oder ARCore); sonst mit der Kluppe tippen oder „ARCore: Abstand · BHD“ – vom Bezugsbaum aus misst ARCore
-      Abstand und BHD des Nachbarn, die Richtung kommt vom Kompass.</li>
-  </ul>
-  <p>Kennwerte (jeder Wert = Anteil der 4 Nachbarn, 0 bis 1):</p>
-  <ul>
-    <li><strong>Durchmischung M:</strong> Anteil der Nachbarn mit anderer Art (<a href="#lit-gadow">Gadow 1993</a>).</li>
-    <li><strong>Differenzierung T:</strong> Mittel von 1 − dünn/dick über die 4 Paare Bezugsbaum–Nachbar (<a href="#lit-fueldner">Füldner 1995</a>).</li>
-    <li><strong>Winkelmaß W:</strong> Anteil der Winkel zwischen benachbarten Nachbarn unter 72° (<a href="#lit-hui">Hui &amp; Gadow 2002</a>).
-      W um 0,5 zufällig, darunter regelmäßig, darüber geklumpt.</li>
-  </ul>
-  <p class="bsp">Beispiel: Bezugsbaum Buche, Nachbarn Ahorn, Ahorn, Buche, Ahorn → M = 3/4 = 0,75.</p>
 
   <h3 id="verjuengung">Verjüngung</h3>
   <ul>
@@ -372,6 +409,7 @@
     <li><strong>Linie</strong> (liegendes Totholz, <a href="#lit-vanwagner">Van Wagner 1968</a>): 3 Linien je 7,3 m bei 30°, 150°, 270°, ab 7 cm
       (<a href="#lit-schirrmacher">Schirrmacher &amp; Clerc 2023</a>); Durchmesser an der Kreuzung. <span class="formel">V = π² · Σd² / (8 · L)</span> in m³/ha.</li>
   </ul>
+  <p>Die Linie erfasst kein stehendes Totholz. Nutzen Punkte eines Bestands Kreis und Linie gemischt, zeigt die Auswertung beide Verfahren getrennt und kein gemeinsames Mittel.</p>
 </section>
 
 <section class="kapitel" id="baum">
@@ -410,6 +448,9 @@
     <li>Gemischte Verfahren: eigene Tabelle je Verfahren (Punkte, G, N, dg).</li>
   </ul>
   <h3 id="hoehenkurve">Höhenkurve</h3>
+  <p>Die Grafik im Bestandsheft zeichnet jede Kurve im Durchmesserbereich ihrer Messpaare. Für die Berechnung einer fehlenden Höhe bleiben
+    gültige Schätzungen auch außerhalb dieses Bereichs möglich. Bei Schätzungen über 70 m, bis 1,30 m oder ohne endlichen Zahlenwert prüft die App
+    die gemeinsame Kurve. Ohne gültige Höhe bleiben die betroffenen Kennwerte offen.</p>
   <p>Je Baumart <span class="formel">h = 1,3 + a · exp(−b / BHD)</span> (<a href="#lit-michailoff">Michailoff</a>) aus den gemessenen Höhen; ohne genug Höhen die Kurve aller Arten.</p>
   <h3 id="oberhoehe">Oberhöhe H100</h3>
   <p>Mittlere Höhe der 100 stärksten Stämme je ha (<a href="#lit-albert">Albert et al. 2024</a>), aus den aufgenommenen Bäumen: nach BHD absteigend, je Baum mit seinen Stämmen/ha,
@@ -421,13 +462,14 @@
   <p class="bsp">Beispiel: G 33 m²/ha Lärche, hm 26 m → FH 11,5 → V ≈ 380 m³/ha.</p>
   <h3 id="karte">Karte und Baumplot</h3>
   <ul>
-    <li>Karte der Punkte (ohne Hintergrund, offline): Farbe nach G, antippen für Werte, „Punkt öffnen“, „Baumplot“, „Hin zu P…“, „In Maps“; dazu grobe Fläche und Punktabstand.</li>
-    <li>Baumplot am Punkt (unten hochwischen): Bäume von oben, Norden oben, Richtung vom Kompass. Mit Abstand steht der Baum fest (●), sonst auf der gestrichelten Linie
+    <li>Karte der Punkte (ohne Hintergrund, offline): Farbe nach G, antippen für Werte, „Punkt öffnen“, „Baumplot“, „Hin zu P…“, „In Maps“; dazu grobe Fläche und Punktabstand.
+      „Fläche und Raster …“ öffnet die <a href="#raster">Rasterplanung</a> mit Luftbild.</li>
+    <li>Baumplot am Punkt (am Handy aufklappen): Bäume von oben, Norden oben, Richtung vom Kompass. Mit Abstand steht der Baum fest (●), sonst auf der gestrichelten Linie
       bis zum Grenzabstand (○). Kreis = BHD × 5. Probekreise und der Radius bis zum n-ten Baum orange gestrichelt; Bäume, die nicht zählen, blass.</li>
   </ul>
   <h3 id="bestandsheft">Bestandsheft</h3>
   <p>In der Auswertung „Bestandsheft (Drucken / PDF)“: Kennwerte mit Streuung und Baumarten, Durchmesser und Höhen, Holzvolumen, Lage der Punkte, Baumplots aller Punkte;
-    mit Zusätzen die Seite „Weitere Aufnahmen“ (Verfahren, Struktur, Verjüngung, Totholz, Merkmale, Auszeigeliste). „Drucken oder als PDF“, dort „Als PDF speichern“. Geht offline.</p>
+    mit Zusätzen die Seite „Weitere Aufnahmen“ (Verfahren, Verjüngung, Totholz, Merkmale, Auszeigeliste). „Drucken oder als PDF“, dort „Als PDF speichern“. Geht offline.</p>
   <p>Bei mehreren Beständen: „Alle … Bestände als ein Heft“ – vorn ein Gesamtbericht (alle Bestände in einer Tabelle mit G, N, V, Hg, H100 und 95-%-Bereich; mit eingetragener Fläche die Summen G, N und V), danach das Heft jedes Bestands wie einzeln. Bestände nur mit WZP sehen aus wie bisher.</p>
 </section>
 
@@ -437,15 +479,15 @@
     <li><strong>Sicherung:</strong> „Sicherung jetzt …“ schreibt eine .json-Datei mit allem; „Importieren“ liest sie wieder ein (auch auf einem anderen Gerät).
       Das Angebot, die Kalibrierung zu übernehmen, auf einem anderen Handymodell ablehnen.</li>
     <li><strong>Alles als ZIP:</strong> alle CSV- und GeoJSON-Dateien, Baumplots und Sicherung in einer Datei; zählt als Sicherung.</li>
-    <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, Bestände, Kreise, Totholz-Linien), Formularen
-      mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Struktur, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
-      Liegen Punkte in Mecklenburg-Vorpommern, ist das Luftbild MV (DOP, © GeoBasis-DE/M-V, CC BY 4.0) an und OpenStreetMap aus; oben in der Legende
-      wechseln die Kartenthemen „Luftbild“ und „OpenStreetMap“. Beide Hintergründe brauchen Internet.</li>
-    <li><strong>Nur Daten (ZIP ohne Projektdatei):</strong> für ein Projekt, in das du eigene Karten gelegt hast. In QField im Projektordner
-      „Projekt aus ZIP-Ordner aktualisieren“: Punkte, Bäume, Baumplots und Hefte werden ersetzt, die Projektdatei mit deinen Karten bleibt.
+    <li><strong>QField-Paket (ZIP):</strong> fertiges Projekt mit Karte (Punkte nach G, Bäume nach Art in echter Größe, WZP-Grenzkreise ab 1:5 000 für jeden Baum mit Richtung – mit gemessenem Abstand steht er als Punkt im Kreis (gefüllt = innerhalb, zählt; weiß = außerhalb), ohne Abstand als x auf dem Kreis; ab 1:5 000 steht am Punkt „n gezählt, m eingemessen“, Bestände, Kreise, Totholz-Linien,
+      Fläche für Raster und Rasterpunkte), Formularen mit Baumplot und Bestandsheft, Tabellen und Verknüpfungen (Punkt → Bäume, Verjüngung, Totholz). QField: „Projekt aus ZIP importieren“.
+      Hintergrund wie im QGIS-Skript: Luftbild (Esri) an, OpenStreetMap aus, in Mecklenburg-Vorpommern dazu Luftbild MV (DOP, © GeoBasis-DE/M-V, CC BY 4.0, erst ab 1:25 000);
+      oben in der Legende wechseln die Kartenthemen. Alle Hintergründe brauchen Internet.</li>
+    <li><strong>Nur Daten für QGIS (ZIP ohne Projektdatei):</strong> für ein QGIS-Projekt am PC, in das du eigene Karten gelegt hast. In den Projektordner
+      entpacken und Dateien ersetzen: Punkte, Bäume, Baumplots und Hefte werden neu, <code>wzp_auswertung.qgs</code> mit deinen Karten bleibt.
       Neue Baumarten erscheinen grau als „andere Baumarten“. Kommt eine ganz neue Ebene dazu (z. B. erstes Totholz), einmal das ganze Paket nehmen.
-      QGIS: entpacken, <code>wzp_auswertung.qgs</code> öffnen.</li>
-    <li><strong>Import:</strong> eigene CSV-Dateien (Punkte, Bäume, Struktur, Verjüngung, Totholz) oder eine Sicherung; die App prüft jede Zeile und meldet Fehler mit Zeilennummer.</li>
+      <strong>In QField immer das ganze QField-Paket importieren.</strong> QField nimmt ein ZIP nur mit Projektdatei als Projekt an; ohne sie fehlten im Feldtest die Punkte.</li>
+    <li><strong>Import:</strong> eigene CSV-Dateien (Punkte, Bäume, Verjüngung, Totholz) oder eine Sicherung; die App prüft jede Zeile und meldet Fehler mit Zeilennummer.</li>
     <li><strong>Mit Kollegen teilen:</strong> QR-Code für Kalibrierung und Rindenmuster (gleiches Handymodell).</li>
   </ul>
 </section>
@@ -453,7 +495,16 @@
 <section class="kapitel" id="einstellungen">
   <h2>8 Einstellungen und Versuche</h2>
   <ul>
-    <li>Kamera kalibrieren (<a href="#kalibrieren">siehe oben</a>), Laser am Handy, ARCore am Baum ein/aus, eigene Formzahl je Art (Startwert aus BDAT), Darstellung Hell/Dunkel/Wie Gerät.</li>
+    <li>Kamera kalibrieren (<a href="#kalibrieren">siehe oben</a>), Laser-Fadenkreuz, ARCore am Baum ein/aus, eigene Formzahl je Art (Startwert aus BDAT), Darstellung Hell/Dunkel/Wie Gerät.</li>
+    <li><strong>Mit Touch-Handschuhen:</strong> Knöpfe, Felder und Haken werden etwa 1,5-mal so groß (mind. 66 statt 44 Pixel). Nur wenn eingeschaltet, sonst bleibt alles wie gewohnt.</li>
+    <li><strong>Strom sparen</strong> (immer an): Die Kamera ruht nach 60 s ohne Tippen und ohne Drehen (Bild aus, Bildschirm darf aus); „Kamera ruht“ antippen filmt weiter.
+      Das GPS beim Zählen hört auf, sobald das Mittel steht (30 Werte und ± 5 m oder besser), spätestens nach 3 Minuten.</li>
+    <li><strong>Forschung</strong> (Einschalten nur mit Passwort, bei neuen Geräten aus): blendet unten den eigenen Reiter <strong>Forschung</strong> (Kolben-Symbol) ein: Versuche, Modellprüfung, Mehrbildmessung prüfen, Rindenmuster sammeln und Rundumscan, Messvergleich-Export und GLM-Mitschnitt sowie als Platzhalter „Bluetooth-Kluppe (geplant)“, noch ohne Funktion. Was an seinem Platz bleiben muss (Mehrbildmessung auf der Aufnahme-Seite, Referenzfelder im Baumblatt, Rundumscan-Knopf unter Messen, Mitschnitt-Knopf im Rundumscan), ist marineblau umrandet und mit „Forschung“ beschriftet – das heißt: noch ungetestet. Aus = nur fertige Funktionen; Versuche ruhen, ihre Einstellungen und alle Messdaten bleiben erhalten. Die Laser-Höhe gehört nicht dazu.</li>
+    <li><strong>Modellprüfung:</strong> Für Bäume mit Kluppen- oder Umfangs-BHD und optischer Messung (Mehrbild roh, Lokales Modell median-1, AR-Seitgang)
+      zeigt sie n, Bias, MAE, RMSE und Ausfälle, wahlweise nach Baumart, BHD-Klasse (&lt; 20, 20–40, &gt; 40 cm) oder Abstand (&lt; 5, 5–10, &gt; 10 m).
+      Dazu eine Vierfeldertafel für WZP-Grenzbäume: zählt der Baum mit Kluppen-BHD, zählt er auch optisch? Beispiel: 6 Bäume mit 42 cm Kluppe und 40 cm optisch ergeben Bias −2,0 cm und RMSE 2,0 cm.</li>
+    <li><strong>Referenzen und Kanten (Forschung):</strong> Im Baumblatt „Maßband waagerecht bis Rinde“ (1,3 m Höhe, Punktseite; die App zählt den halben BHD dazu) und „2. Kluppung quer“ eintragen; die Modellprüfung zeigt dann auch den Abstandsfehler der App.
+      Mit „BHD aus Laserabstand und Stammbreite“ und Mehrbild an schlägt das Standbild die Stammkanten vor. Verschiebst du eine Kante, speichert die App Vorschlag und Korrektur (<code>kante_auto_*</code>, <code>kante_korr_*</code>, Pixel zur Bildmitte) als Lernbeispiel; ein unveränderter Vorschlag gilt nicht als Beispiel.</li>
   </ul>
   <h3 id="rinde">Rindenmuster sammeln (Versuch)</h3>
   <ul>
@@ -472,16 +523,15 @@
   <ol class="literatur">
     <li id="lit-albert">Albert, M. et al. (2024): Ertragstafeln der Nordwestdeutschen Forstlichen Versuchsanstalt (NW-FVA), Glossar – Oberhöhe H100. → <a href="#oberhoehe">H100</a></li>
     <li id="lit-bdat">BDAT – Schaftformmodell der Bundeswaldinventur, R-Paket rBDAT 1.1.0 (FVA Baden-Württemberg): Derbholzformzahl und Rindenfaktor je Art, BHD und Höhe. → <a href="#fm">fm</a></li>
+    <li id="lit-bitterlich">Bitterlich, W. (1948). Die Winkelzählprobe. Allgemeine Forst- und Holzwirtschaftliche Zeitung 59, S. 4–5. → <a href="#wzp">Winkelzählprobe</a></li>
     <li id="lit-bwi2022">Bundeswaldinventur 2022 (BWI 2022): Aufnahmeanweisung, Abschnitte 5.3.12 (Kronenbruch), 5.3.14 (Bäume mit besonderen Merkmalen), 5.4 (Verjüngung). → <a href="#merkmale">Merkmale</a>, <a href="#verjuengung">Verjüngung</a></li>
     <li id="lit-bwi3">Dritte Bundeswaldinventur (BWI 3): Aufnahmeanweisung, Abschnitt 5.9 (Totholz). → <a href="#totholz">Totholz</a></li>
-    <li id="lit-fueldner">Füldner (1995): Forstarchiv 66: 235–240 – Differenzierung T. → <a href="#struktur">Struktur</a></li>
-    <li id="lit-gadow">Gadow (1993): Forst und Holz 48: 601–606 – Durchmischung M. → <a href="#struktur">Struktur</a></li>
-    <li id="lit-hui">Hui &amp; Gadow (2002): Allgemeine Forst- und Jagdzeitung 173: 173–176 – Winkelmaß W, Standardwinkel 72°. → <a href="#struktur">Struktur</a></li>
     <li id="lit-laer">v. Laer &amp; Speidel: Formhöhentarif (Tafel, abgelesen; Eiche, Buche, Fichte, Kiefer gleich der Rückseite des Göttinger Dendrometers). → <a href="#vorrat">Vorrat</a></li>
     <li id="lit-meyer">Meyer &amp; Fricke (2018): NW-FVA – Probekreise 500 m² (r 12,62 m) und 1000 m² (r 17,84 m), ab 7 cm. → <a href="#probekreis">Probekreis</a></li>
     <li id="lit-michailoff">Michailoff: Höhenkurve h = 1,3 + a · exp(−b / d). → <a href="#hoehenkurve">Höhenkurve</a></li>
     <li id="lit-etnwfva">NW-FVA-Ertragstafeln 2021 (R-Paket et.nwfva): FH der Douglasie als V/G, Mittel über alle Ertragsklassen. → <a href="#vorrat">Vorrat</a></li>
-    <li id="lit-prodan">Prodan (1968): Forst- und Holzwirt 23: 225–226 – 6-Baum-Stichprobe; Formeln nach Suzuki (2012), Universität Freiburg. → <a href="#n-baeume">n Bäume</a></li>
+    <li id="lit-nothdurft">Nothdurft, A. (2011). Ein unverzerrter Dichteschätzer für Prodans k-Baum-Stichprobe. FVA-einblick 2/2011. → <a href="#n-baeume">Stammzahl</a></li>
+    <li id="lit-prodan">Prodan, M. (1968). Forst- und Holzwirt 23, S. 225–226. Suzuki, T. (2012). Über die 6-Baum-Stichprobe von Prof. M. Prodan, Universität Freiburg. → <a href="#n-baeume">Radius und Grundfläche</a></li>
     <li id="lit-rvr">RVR – Rahmenvereinbarung für den Rohholzhandel in Deutschland, 5. Auflage 2023: Güteklassen. → <a href="#merkmale">Güte</a></li>
     <li id="lit-schirrmacher">Schirrmacher &amp; Clerc (2023): AFZ-DerWald 11 – Linien 3 × 7,3 m bei 30°, 150°, 270°, ab 7 cm. → <a href="#totholz">Totholz</a></li>
     <li id="lit-vanwagner">Van Wagner (1968): Forest Science 14: 20–26 – Linienschnittverfahren V = π² Σd² / (8 L). → <a href="#totholz">Totholz</a></li>

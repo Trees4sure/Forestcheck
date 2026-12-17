@@ -1,4 +1,4 @@
-# WZP-App – Winkelzählprobe mit dem Handy
+# <img src="icons/logo-96.png" alt="ForestCheck" width="36" height="36"> WZP-App – Winkelzählprobe mit dem Handy
 
 - Eine einzige HTML-Datei (`wzp.html`), mit der man Winkelzählproben im Bestand erfasst und auswertet.
 - Kennwerte: G, N, V je ha, dg, mittlerer BHD, Hg, Baumartenanteile, Durchmesserverteilung, mit Genauigkeit und nötiger Punktzahl.
@@ -52,8 +52,8 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die laufende Fassung (1.32.0, Testphase).
-- `wzp-167.html` ist die Fassung 1.6.7 als Rückfall: Sie liest dieselben gespeicherten Punkte und dieselbe Kamera-Kalibrierung.
+- `wzp.html` ist die Testfassung (`1.34.39_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
 
@@ -95,6 +95,60 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.34.39_FC:** Fläche und Raster: Ausrichtung wählbar (Reihen Ost–West, Reihen Nord–Süd, zufällig gedreht).
+- **1.34.38_FC:** Rundumscan-Bild dreht und verschiebt sich mit der Ausrichtung am Baumplot, Kreuz = Stativ.
+- **1.34.37_FC:** Rundumscan: Ausrichtung am Baumplot (Versuch), Drehung und Stativ-Versatz zum Probepunkt.
+- **1.34.36_FC:** Einstellung „Ansage beim Zählen“ (Sprache und Vibration).
+- **1.34.35_FC:** Fadenkreuz als feste Zieloptik in der Bildmitte. „Spitze mit Handy“ startet das kleine Kamerabild.
+- **1.34.34_FC:** Startsperre als PIN mit Zifferntastatur.
+- **1.34.33_FC:** Startsperre zeigt ForestCheck und die Versionsnummer.
+- **1.34.32_FC:** Startsperre: je Gerät einmal je Fassung ein Startpasswort.
+- **1.34.31_FC:** „Spitze mit Handy“: bis 5 s anpeilen, zweites Tippen übernimmt sofort.
+- **1.34.30_FC:** Laser-Höhe: „Spitze mit Handy“ (Versuch, Winkel vom Neigungssensor). GLM-Messungen gehen bei laufender Kamera im Baumformular in die offene Laser-Höhe.
+- **1.34.29_FC:** Fadenkreuz folgt live der GLM-Strecke, solange der Laser an ist (Versuch).
+- **1.34.28_FC:** Fadenkreuz im kleinen Kamerabild nur bei eingeschaltetem GLM-Laser.
+- **1.34.27_FC:** Knopf „Freischalten“ etwas tiefer.
+- **1.34.26_FC:** Vollbild-Knopf: nur das Viereck orange.
+- **1.34.25_FC:** Vollbild-Knopf im kleinen Kamerabild orange. ARCore-Knöpfe nur noch mit Forschung.
+- **1.34.24_FC:** Laser-Fadenkreuz auch im kleinen Kamerabild im Baumformular, es folgt „Distanz · Rinde“. Einstellung heißt „Laser-Fadenkreuz anzeigen“.
+- **1.34.23_FC:** Kamera: „Mit Laser messen“ direkt neben „Höhe“. Eine GLM-Messung trägt im Laser-Modus den Laserabstand ein, das Fadenkreuz rückt mit.
+- **1.34.22_FC:** Laser-Knöpfe im Baumformular marineblau umrandet.
+- **1.34.21_FC:** Klapp-Pfeile im Forschungsbereich ganz marineblau, ohne orangen Rand.
+- **1.34.20_FC:** Rundumscan nur noch mit Forschung (Reiter Forschung und marineblauer Knopf unter Messen). Platzhalter „Bluetooth-Kluppe (geplant)“. Klapp-Pfeile im Forschungsbereich marineblau.
+- **1.34.19_FC:** Eigener Reiter „Forschung“ (Kolben-Symbol, nur mit Forschung) mit Versuchen, Modellprüfung, Mehrbild prüfen, Rindenmuster und Messvergleich-Export/GLM-Mitschnitt. Was an seinem Platz bleibt und noch ungetestet ist, ist marineblau markiert.
+- **1.34.18_FC:** Ohne Forschung ausgeblendet und abgeschaltet: Mehrbildmessung mit AR-Seitgang, GLM-Mitschnitt, Rindenmuster sammeln. Laser-Höhe startet mit Bezug Stammfuß.
+- **1.34.17_FC:** GLM-Funktion „indirekte Höhe“: Strecke und Winkel kommen per Bluetooth. Die Laser-Höhe füllt sich selbst (1. Stamm am Bezug, 2. Spitze), im Baumformular wird der waagerechte Abstand eingetragen.
+- **1.34.16_FC:** Aufnahme-Seite aufgeräumt: Karte „Messen“ (offene Punkte, Kamera-Relaskop, BHD & Höhe, Rundumscan); Punkt-Details, Mehrbildmessung und Baumliste klappbar; Referenzfelder eingeklappt. Klapp-Pfeil grün mit schmalerem orangem Rand.
+- **1.34.15_FC:** Laser-Höhe: Peilhöhe am Stamm frei wählbar, Vorschläge Stammfuß, 1,3 m und 1 m.
+- **1.34.14_FC:** Rundumscan mit Himmelsrichtungen (N rot, O/S/W) und dem Baumplot darunter. Laser-Höhe im Baumformular (Bezug Stammfuß, 1,3 m oder 1 m; Winkel von Hand). Einstellungen als klappbare Karten.
+- **1.34.13_FC:** Rundumscan wieder mit kurzer Pause, nach 0,8 s ohne Antwort sofort neu senden. Mitschnitt aller GLM-Pakete als Textdatei.
+- **1.34.12_FC:** Schalter „Forschung“ nur mit Passwort, bei neuen Geräten aus. Versuche wirken nur mit eingeschalteter Forschung. Rundumscan-Knopf in den Einstellungen außerhalb der Versuche.
+- **1.34.11_FC:** Rundumscan ohne Pause zwischen den Messungen. Drehachse wählbar (Standard Stativgewinde, 4,6 cm hinter der Vorderkante). „Höhe messen“: GLM senkrecht nach unten, die App setzt die Höhe.
+- **1.34.10_FC:** Rundumscan mit dem Laser auf dem Stativ fest eingebaut: ohne Passwort, Knopf „Rundumscan · Laser auf Stativ“ im Baumformular (sobald Bluetooth da ist) und unter Einstellungen.
+- **1.34.9_FC:** Rundumscan: kurze Pause zwischen Messungen, nach einer Trennung verbindet die App ohne Auswahlfenster neu und misst weiter; Ende-Grund und Rohprotokoll stehen in der Scan-CSV.
+- **1.34.8_FC:** Rundumscan-Versuch auch unter Einstellungen → Versuche und ohne geöffneten Punkt; ohne Kompass gilt die Kreiseldrehung.
+- **1.34.7_FC:** Forschung: Versuch Rundumscan mit dem Bosch-GLM auf dem Stativ (mit Passwort), Dauermessung beim Drehen, Polarplot, Abgleich mit dem Baumplot, CSV forestcheck_scan.csv.
+- **1.34.6_FC:** Totholz-Karte: bei „Kreis“ zeigt das Bild jetzt den Probekreis mit den Stücken, nach dem Wechsel von „Linie“ auf „Kreis“ verschwinden Linien-Felder und Linien-Bild. Zusatzkarten (Struktur, Verjüngung, Totholz) und die Zusatz-Auswertungen lassen sich auf- und zuklappen (Pfeil vor dem Titel), der Zustand bleibt je Gerät.
+- **1.34.5_FC:** Laser-Knopf auch im Baumformular unter „Distanz · Rinde“ (verbinden, „Laser an“, „Messen“); der Wert landet direkt im Feld und wird beim Speichern als Bosch-Messung gekennzeichnet (fc_quelle bosch), solange er nicht von Hand geändert wurde.
+- **1.34.4_FC:** Bosch GLM 50-27 CG aus der App auslösen wie mit der Gerätetaste: am Bild und am Baum „Laser an“, zielen, „Messen“ (Befehl C0 56 nach matom-642/Bosch-GLM-BLE). Nach dem Verbinden zeigt die App den Gerätenamen (GAP-Gerätename, beim Suchen sendet der GLM keinen). Auslösen am Gerät geht weiter; Daten und CSV unverändert.
+- **1.34.3_FC:** Forschung: Referenzfeld jetzt „Maßband waagerecht bis Rinde“ (1,3 m, Punktseite); gespeichert als ref_abstand_rinde_m, die App rechnet ref_abstand_m = Rinde + BHD/2 (Quelle massband_rinde). Alte Werte bis Stammmitte (Quelle massband) bleiben unverändert.
+- **1.34.2_FC:** Forschung: Standbild im Laser-Modus schlägt Stammkanten vor (bei Mehrbild und BHD-Berechnung an); verschobene Kanten werden mit dem Vorschlag als Lernbeispiel gespeichert (kante_auto_*/kante_korr_*/kante_bild_b_px in Baum- und Vergleich-CSV, Import). Modellprüfung zeigt den Abstandsfehler der App gegen Maßband.
+- **1.34.1_FC:** Forschung: Referenzfelder am Baum (Maßband bis Stammmitte, 2. Kluppung quer), in wzp_baeume.csv hinten angehängt und beim Import gelesen; forestcheck_vergleich.csv als Schema 2 mit geraet_id (lokale Zufallskennung) und den Referenzfeldern.
+- **1.34.0_FC:** Einstellungen: Schalter „Forschung“ (je Gerät, Standard an) blendet Versuche, Modellprüfung und Messvergleich ein oder aus. Neues Blatt „Modellprüfung“: optische BHD-Messungen (Mehrbild roh, median-1, AR-Seitgang) gegen Kluppe/Umfang mit n, Bias, MAE, RMSE und Ausfällen, aufteilbar nach Baumart, BHD-Klasse und Abstand; Vierfeldertafel für WZP-Grenzbäume. Rechnung FC.fehler/pruefTabelle/grenzTafel mit Tests.
+- **1.33.12_FC:** Bäume außerhalb der Probe mit Höhe als „nur Höhe“ markiert (zählen nicht, gehen in die Höhenkurve ein). Totholz: Kreis und Linie gemischt werden getrennt berichtet, ohne Gesamtmittel (Kennwerte totholz_verfahren). Warnung bei fehlenden Abständen (n-Baum: Baum ohne Abstand könnte näher sein; Kreis: ohne Abstand als innerhalb gezählt). Am Hang prüft die App Grenzbäume mit waagerechtem Abstand gegen den Grenzkreis zum wirksamen Zählfaktor K (keine doppelte Korrektur).
+- **1.33.11_FC:** Punkt ohne Baum zählt erst als Nullaufnahme (G = 0) ins Bestandsmittel, sonst gilt er als noch nicht aufgenommen (Auswertung nennt ihn, Kennwert punkte_ohne_aufnahme). n-Baum-Probe: zusätzlich Prodans Schätzer mit halbem letzten Baum (Nothdurft 2011) in Auswertung, Heft und wzp_ergebnisse.csv (N_ha_prodan_halb); G, dg, Vorrat weiter mit N (alle voll).
+- **1.33.10_FC:** Datensicherheit aus 1.33.1: zweites offenes Fenster überschreibt keine neueren Daten mehr, Baum bearbeiten behält gemessenen Abstand und Quelle, Laser-Altwerte werden beim Wechsel geleert, Eingabefokus springt nicht mehr nach. jsQR-Lizenztext beigelegt. Untere Leiste nach Neuladen nicht mehr verdeckt (App-Höhe = sichtbarer Bereich).
+- **1.33.9_FC:** Rechenkern-Korrekturen aus ChatGPTs 1.33.1 übernommen (Prüfungen in tests/rechenkern.test.js): nötige Punktzahl als kleinstes n mit t · VK / √n ≤ Ziel (VK 5/8/10 % bei ±10 %: 4/5/7 statt 2/4/6); Laser und Kamera am Hang erst waagerecht projizieren, dann Radius (40,0 statt 39,9 cm; Grenzbaum 10,01 m zählt nicht mehr); H100 offen, wenn die Rangfolge unbekannt ist; Formhöhen-Tarif ohne Gesamtwert, wenn eine Art keinen Tarif hat; QR packt nur, wenn deflate-raw wirklich geht.
+- **1.33.8_FC:** Luftbild-Karte: Bestand mit nur einem GPS-Punkt landete weit daneben (Maßstab „1 m“, graue Fläche) – Startansicht jetzt richtig auf Zoom 17. Ohne Standort-Erlaubnis Hinweis, wie man sie gibt.
+- **1.33.7_FC:** Punktliste neu: je Bestand eine Karte mit Fortschritt, G ± Fehler und Knöpfen (Hin zum nächsten offenen Punkt, Auswertung, Bearbeiten); Status je Punkt (fertig, unfertig mit Grund, Nullaufnahme, geplante Rasterpunkte); Suche, Filter, Nach Nähe; Bearbeiten/Löschen per langem Druck. Neuer Schalter „Als Nullaufnahme markieren“ (Feld nullaufnahme, nur Anzeige, bleibt in der Sicherung).
+- **1.33.6_FC:** Karte mit Luftbild leichter zu finden („Karte · Raster“ in der Punktliste und auf der Startseite, „Luftbild · Fläche und Raster …“ in der Auswertung). Kacheln ohne CORS-Anforderung geladen; ohne Daten springt die Karte zum eigenen GPS-Standort.
+- **1.33.5_FC:** QField-Paket wie forestcheck-auswertung PR #3: Grenzkreis für jeden Baum mit Richtung, ohne Abstand als x auf dem Kreis (Felder gemessen, innen NULL); Punkte mit „gezählt“ und „eingemessen“, Beschriftung ab 1:5 000.
+- **1.33.4_FC:** QField-Paket: In jedem WZP-Grenzkreis steht der Baum als Punkt (gefüllt = innerhalb, zählt; weiß = außerhalb); Felder innen, baum_x, baum_y wie im QGIS-Skript.
+- **1.33.3_FC:** QField-Paket: WZP-Grenzkreise nur noch für Bäume mit gemessenem Abstand und Richtung; der Baum steht als Punkt im Kreis (drin = zählt).
+- **1.33.2_FC:** Feldtest 11.12.: 1,3-m-Linie mit Handy am Stamm (Ausweich: Fuß über Bodenfläche) und Kontrolle über die erkannte Bodenfläche; Nah-Nachtragen lässt den Abstand zur Mitte; Fläche und Raster in der App (Karte mit Luftbild, Umranden, Raster wie das QGIS-Skript, Austausch in beide Richtungen, „Hin“ und „Hier Punkt anlegen“); Einstellung Touch-Handschuhe; Strom sparen (Kamera ruht nach 60 s, GPS beim Zählen hört früher auf); Strukturstichprobe entfernt; „Nur Daten“ nur für QGIS; QField-Paket mit Luftbild (Esri), WZP-Grenzkreisen und Raster.
+- **1.33.1_FC:** 7-m-Auswahl mit frei wählbarer BHD-Schwelle (Standard 30 cm, im Blatt „7 m“ einstellbar); im Baumplot zeigt Antippen erst eine Kurzinfo (Nr., Art, BHD, Entfernung, Höhe, fm), der Stift öffnet die Bearbeitung.
+- **1.33.0_FC:** Feldansicht, interaktiver Baumplot, Mehrbildmessung, 7-m-Auswahl, Beispielwald; Seitgang und Bosch-Laser experimentell.
+- **1.32.2_FC** zeigt das ForestCheck-Logo mit einem Nadelbaum und orangefarbenem Haken in der App und auf dem Startbildschirm. Die Messverfahren sind unverändert.
 - **1.32.0:** „Hin zu Punkt“ listet die Bäume im Uhrzeigersinn ab Nord (Art, BHD, Richtung, Abstand; nicht gemessene Abstände und Warnungen markiert), ein Baum lässt sich wählen und im Kamerabild suchen („… nach links drehen“, „vor dir“); im Kamerabild stehen zu einem gezählten Baum auch BHD und Abstand; „Nächster Punkt“ mit „Hin zu“ schon ab dem ersten Punkt (bis zum zweiten im 50-m-Raster).
 - **1.31.0:** BHD nachtragen auch als Umfang (Maßband, BHD = Umfang : π, `bhd_quelle` = `umfang`); ARCore-Kreuzkluppung prüft den Abstand gegen die 1,3-m-Linie (dünne Stämme: Kreuz traf oft den Hintergrund) und mittelt zwei Messungen nur, wenn sie höchstens 25 % auseinanderliegen; Rückfrage bei unplausiblem BHD vor dem Übernehmen.
 - **1.30.2:** „Hin zu Punkt“: der Baumplot des Zielpunkts mit deinem Standort, großer Pfeil zur Mitte, kleiner zu Baum 1; Nachtragen direkt im Kamera-Relaskop (auf den Baum zeigen oder seine Nummer antippen); nach dem Löschen eines Baums rücken die Nummern nach (1, 2, 3 … ohne Lücke).

@@ -1,11 +1,8 @@
-/* WZP-App – Service Worker
-   Legt die wenigen Dateien der App beim ersten Aufruf in einen Vorrat, damit die
-   Seite danach auch ohne Netz (und ohne laufenden Server) startet.
-   Läuft nur über https oder http://localhost, nicht per Doppelklick (file://).
-   ⚠️ Beim Ändern einer Datei VERSION hochzählen, sonst bleibt der alte Vorrat. */
+/* ForestCheck. Bei Änderungen der Offline-Dateien Version oder Cache-Revision erhöhen. */
 "use strict";
-const VERSION = "wzp-v58";
-const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./wzp-167.html", "./manifest.webmanifest", "./jsqr.min.js",
+const PRAEFIX = "forestcheck-mb1:" + self.registration.scope + ":";
+const VERSION = PRAEFIX + "1.34.39_FC";
+const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./manifest.webmanifest", "./jsqr.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",
   // Blatt und Frucht für die Baumarten-Auswahl (66 Arten)
@@ -13,51 +10,54 @@ const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./wzp-1
     "HBU", "HLA", "HNU", "HPA", "JLA", "KHT", "KMB", "KTA", "LBI", "LZE", "MBI", "NBS", "OBU", "OPL", "PLA", "RBU", "REI", "RER", "RLB", "RMB", "RO", "SAH",
     "SEI", "SFI", "SHI", "SIL", "SKI", "SLE", "SLI", "SPA", "SWE", "TEI", "TTA", "TUL", "UEI", "VKB", "WHT", "WLI", "WPA", "WRU", "WTA", "WWE", "ZAH", "ZEI"].map((c) => `./blaetter/${c}.webp`)];
 
+const URLS = new Set(DATEIEN.map((name) => new URL(name, self.registration.scope).href));
 self.addEventListener("install", (ev) => {
-  ev.waitUntil(caches.open(VERSION).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
+  // Entweder die vollständige Fassung oder die alte behalten.
+  ev.waitUntil(caches.open(VERSION).then((c) =>
+    c.addAll([...URLS].map((url) => new Request(url, { cache: "reload" })))
+  ).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (ev) => {
-  // alte Vorräte entfernen
-  ev.waitUntil(caches.keys()
-    .then((namen) => Promise.all(namen.filter((n) => n !== VERSION).map((n) => caches.delete(n))))
-    .then(() => self.clients.claim()));
+  ev.waitUntil((async () => {
+    const alt = (await caches.keys()).filter((name) => name.startsWith(PRAEFIX) && name !== VERSION);
+    await Promise.all(alt.map((name) => caches.delete(name)));
+    await self.clients.claim();
+    if (alt.length) {
+      const tabs = await self.clients.matchAll({ type: "window" });
+      for (const tab of tabs) if (tab.url.startsWith(self.registration.scope)) tab.postMessage({ typ: "neue-fassung" });
+    }
+  })());
 });
 
-/* Die App (wzp.html): Vorrat zuerst, damit die App im Wald auch bei schwachem Netz sofort startet.
-   Im Hintergrund wird die Datei neu geholt; ist sie anders, bekommt die Seite eine Nachricht („Neue Version geladen“). */
-const VORRAT_ZUERST = /\/wzp\.html$/;
-async function vorratZuerst(ev) {
-  const url = new URL(ev.request.url), schluessel = url.origin + url.pathname;
-  const c = await caches.open(VERSION);
-  const alt = await c.match(schluessel);
-  const altText = alt ? await alt.clone().text() : null;      // vor der Auslieferung lesen, danach ist der Inhalt vergeben
-  const netz = fetch(schluessel, { cache: "no-cache" }).then(async (antwort) => {
-    if (!antwort.ok) return antwort;
-    const neuText = await antwort.clone().text();
-    await c.put(schluessel, antwort.clone());
-    if (altText !== null && altText !== neuText) {
-      // kurz warten, bis die (alte) Seite fertig geladen ist und zuhört
-      ev.waitUntil(new Promise((fertig) => setTimeout(fertig, 3000))
-        .then(() => self.clients.matchAll({ type: "window" }))
-        .then((seiten) => seiten.forEach((s) => s.postMessage({ typ: "neue-fassung" }))));
-    }
-    return antwort;
-  });
-  if (alt) { ev.waitUntil(netz.catch(() => { /* ohne Netz bleibt der Vorrat */ })); return alt; }
-  return netz;
-}
-
-// Sonst: Netz zuerst, damit Änderungen sofort ankommen; ohne Netz aus dem Vorrat.
+// Ausschließlich mitgelieferte statische Ressourcen bedienen. QR-Inhalte in der
+// URL bleiben beim Aufrufer und gelangen nicht als Schlüssel in den Vorrat.
 self.addEventListener("fetch", (ev) => {
   if (ev.request.method !== "GET") return;
-  const ziel = new URL(ev.request.url);
-  if (ziel.origin === self.location.origin && VORRAT_ZUERST.test(ziel.pathname)) { ev.respondWith(vorratZuerst(ev)); return; }
-  ev.respondWith(fetch(ev.request).then((antwort) => {
-    if (antwort.ok && new URL(ev.request.url).origin === self.location.origin) {
-      const kopie = antwort.clone();
-      caches.open(VERSION).then((c) => c.put(ev.request, kopie));
+  const url = new URL(ev.request.url);
+  url.search = ""; url.hash = "";
+  if (!URLS.has(url.href)) return;
+  // Nur die ausdrücklich angeforderte Gegenprobe soll direkt zum Server gehen.
+  // Das Installationsmanifest bleibt im normalen Betrieb auch offline verfügbar.
+  if (ev.request.headers.get("X-ForestCheck") === "name" &&
+      url.href === new URL("./manifest.webmanifest", self.registration.scope).href) return;
+  ev.respondWith((async () => {
+    const c = await caches.open(VERSION);
+    const treffer = await c.match(url.href);
+    if (treffer) return treffer;
+    const antwort = await fetch(url.href, { cache: "no-cache" });
+    if (antwort.ok) {
+      try { await c.put(url.href, antwort.clone()); } catch { /* Netzwerkantwort bleibt nutzbar. */ }
     }
     return antwort;
-  }).catch(() => caches.match(ev.request, { ignoreSearch: true })));
+  })());
+});
+
+self.addEventListener("message", (ev) => {
+  if (ev.data?.typ !== "mb1-pruefen" || !ev.source) return;
+  ev.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    const drin = new Set((await cache.keys()).map((r) => r.url));
+    ev.source.postMessage({ typ: "mb1-vorrat", ok: [...URLS].every(url => drin.has(url)) });
+  })());
 });
