@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.34.39_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.34.39_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.35.0_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.35.0_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -1128,6 +1128,7 @@ header.kopf .kopf-logo{border-radius:9px}
   #start-sperre label { text-align: left; font-weight: 600; }
   html.gesperrt body { overflow: hidden; }
 </style>
+<script src="sprachen/en.js"></script>
 <script>
   /* Höhe der App = sichtbarer Bereich (window.innerHeight). 100dvh war nach dem Neuladen am Handy manchmal zu groß:
      dann rutschte die untere Leiste aus dem Bild und das Baumplot-Blatt lag über der Bedienung. */
@@ -1142,6 +1143,38 @@ header.kopf .kopf-logo{border-radius:9px}
   /* Hell oder dunkel nach Wahl auf diesem Gerät (sonst wie das Handy), vor dem ersten Zeichnen */
   try { const m = (JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).modus; if (m === "hell" || m === "dunkel") document.documentElement.dataset.modus = m; } catch (e) { /* ohne */ }
   try { if ((JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).handschuh) document.documentElement.dataset.handschuh = "1"; } catch (e) { /* ohne */ }
+  /* Sprache der Oberfläche (nur dieses Gerät, Einstellungen → Anzeige). Deutsch ist der Ausgangstext im Code;
+     weitere Sprachen liegen in sprachen/*.js (FC_SPRACHEN). Fehlt eine Übersetzung, bleibt der deutsche Text stehen.
+     Regeln für neue Texte und Fachwörter: sprachen/LIESMICH.md. */
+  window.FC_SPRACHEN = window.FC_SPRACHEN || {};
+  window.FC_SPRACHE = "de";
+  try { const s = (JSON.parse(localStorage.getItem(new URLSearchParams(location.search).get("beispiel")==="1"?"wzp.test.mb.demo.geraet.v1":"wzp.test.mb.geraet.v1") || "{}") || {}).sprache;
+    if (s && s !== "de" && FC_SPRACHEN[s]) { FC_SPRACHE = s; document.documentElement.lang = s; } } catch (e) { /* Deutsch */ }
+  /** Text in der gewählten Sprache: TX("{n} Punkte noch nicht gesichert", { n: 3 }) → „3 points not yet backed up“ */
+  function TX(de, werte) {
+    const tab = FC_SPRACHE !== "de" && FC_SPRACHEN[FC_SPRACHE] && FC_SPRACHEN[FC_SPRACHE].texte;
+    let s = (tab && tab[de]) || de;
+    if (werte) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in werte ? String(werte[k]) : m));
+    return s;
+  }
+  /** Feste Texte der Seite austauschen (nur wenn nicht Deutsch). Läuft vor dem Verbinden der Knöpfe. */
+  function spracheAnwenden(wurzel) {
+    const tab = FC_SPRACHE !== "de" && FC_SPRACHEN[FC_SPRACHE] && FC_SPRACHEN[FC_SPRACHE].texte;
+    if (!tab || !wurzel) return;
+    const norm = (t) => t.replace(/\s+/g, " ").trim();
+    const lauf = (e) => {
+      for (const a of ["title", "placeholder", "aria-label", "alt"]) { const v = e.getAttribute(a); if (v && tab[norm(v)]) e.setAttribute(a, tab[norm(v)]); }
+      if (/^(script|style|template|svg|textarea)$/i.test(e.nodeName)) return;
+      if (e.children.length && [...e.children].every((c) => /^(strong|em|b|i|a|code|small|br|span|sub|sup|kbd|abbr)$/i.test(c.nodeName)) && !e.querySelector("[id]")) {
+        const k = norm(e.innerHTML); if (tab[k]) { e.innerHTML = tab[k]; return; } }
+      for (const n of [...e.childNodes]) {
+        if (n.nodeType === 3) { const k = norm(n.nodeValue); if (k && tab[k]) { const m = n.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/); n.nodeValue = m[1] + tab[k] + m[2]; } }
+        else if (n.nodeType === 1) lauf(n);
+      }
+    };
+    lauf(wurzel);
+    if (tab[norm(document.title)]) document.title = tab[norm(document.title)];
+  }
 </script>
 </head>
 <body>
@@ -1161,7 +1194,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.34.39_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.35.0_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1198,8 +1231,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.34.39_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.34.39</small>
+      <img src="icons/logo-256.png?v=1.35.0_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.35.0</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1369,7 +1402,7 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.34.39</span>
+            <span id="fc-build">Version 1.35.0</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
           <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
@@ -1742,6 +1775,9 @@ header.kopf .kopf-logo{border-radius:9px}
         <label><input type="radio" name="modus" value="system" checked> Wie Gerät</label>
         <label><input type="radio" name="modus" value="hell"> Hell</label>
         <label><input type="radio" name="modus" value="dunkel"> Dunkel</label>
+      </div>
+      <div class="auswahl segment" id="e-sprache" role="radiogroup" aria-label="Sprache · Language">
+        <label><input type="radio" name="sprache" value="de" checked> Deutsch</label>
       </div>
       <label class="haken"><input type="checkbox" id="e-handschuh"> Mit Touch-Handschuhen: Knöpfe und Felder etwa 1,5-mal so groß</label>
       <label class="haken"><input type="checkbox" id="e-ansage"> Ansage beim Zählen: Sprache („Zählt, 6“) und Vibration</label>
@@ -2361,7 +2397,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.34.39_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.35.0_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -4812,10 +4848,11 @@ const MEHRBILD = (() => {
 /* ---------- 3c. SPEICHER, CSV, OBERFLÄCHE ---------- */
 (function () {
   if (typeof document === "undefined") return;   // für Tests ohne Seite
+  spracheAnwenden(document.body);   // feste Texte in der gewählten Sprache, bevor Knöpfe verbunden werden
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.34.39_FC";
+  const VERSIONSNUMMER = "1.35.0_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   /* Startsperre: je Gerät einmal je Fassung freischalten (PIN = Ziffern der Versionsnummer).
      Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
@@ -4837,7 +4874,7 @@ const MEHRBILD = (() => {
       if (ein && ein === pin) {
         try { localStorage.setItem(SP, VERSIONSNUMMER); } catch (x) { /* dann eben nur diese Sitzung */ }
         document.documentElement.classList.remove("gesperrt"); box.remove();
-      } else { document.getElementById("start-sperre-fehler").textContent = "PIN falsch."; wort.select(); }
+      } else { document.getElementById("start-sperre-fehler").textContent = TX("PIN falsch."); wort.select(); }
     });
   })();
   const $ = (id) => document.getElementById(id);
@@ -6470,7 +6507,7 @@ const MEHRBILD = (() => {
     if (!p) { karte.hidden=true; $("kopf-verfahren").textContent=""; $("fc-connect").hidden=!fcBle; return; }
     karte.hidden = false;
     $("kopf-punkt").textContent = `P ${p.punkt} · ${p.bestand}`;
-    $("kopf-punkt").setAttribute("aria-label", `Aktueller Punkt ${p.punkt}, Bestand ${p.bestand} – alle Punkte zeigen`);
+    $("kopf-punkt").setAttribute("aria-label", TX("Aktueller Punkt {punkt}, Bestand {bestand} – alle Punkte zeigen", { punkt: p.punkt, bestand: p.bestand }));
     $("ap-titel").textContent = `Punkt ${p.punkt} · Bestand ${p.bestand}`;
     const hang = p.hang_grad ? `Hang ${fmt(p.hang_grad, 0)}°${p.hang_durch_geraet ? " (Gerät korrigiert)" : ""}` : "eben";
     const laserBaeume = daten.baeume.some((b) => b.punktId === p.id && b.abstand_h_m != null);
@@ -8200,7 +8237,7 @@ const MEHRBILD = (() => {
     $("s-stand").className = u >= 3 ? "warnung" : "";
     $("s-sichern").disabled = !n;
     const m = $("nav-sicherung"); m.hidden = u < 3; m.textContent = String(u);
-    m.setAttribute("aria-label", u + " Punkte noch nicht gesichert");
+    m.setAttribute("aria-label", TX("{n} Punkte noch nicht gesichert", { n: u }));
   }
   /** Sicherung lesbar schreiben: eingerückt, je Punkt und je Baum eine Zeile (Import liest auch die alte einzeilige Form) */
   function sicherungText(stand) {
@@ -8884,22 +8921,22 @@ const MEHRBILD = (() => {
   function zeichneFormzahlen() {
     const tb = $("fz-tabelle").tBodies[0]; tb.replaceChildren();
     const arten = [...new Set([...daten.baeume.map((b) => b.baumart), ...daten.zuletzt, ...Object.keys(daten.formzahlen)])].filter((c) => ARTEN.has(c)).sort();
-    if (!arten.length) { tb.append(el("tr", {}, el("td", { colspan: "3", class: "leer", text: "Noch keine Baumarten erfasst." }))); return; }
+    if (!arten.length) { tb.append(el("tr", {}, el("td", { colspan: "3", class: "leer", text: TX("Noch keine Baumarten erfasst.") }))); return; }
     for (const c of arten) {
       const id = "fz-" + c;
       const inp = el("input", { type: "text", id, inputmode: "decimal", value: String(formzahl(c)).replace(".", ","), "aria-describedby": id + "-fehler" });
       inp.addEventListener("change", () => {
         const f = zahlLesen(inp.value);
-        if (!feldFehler(inp, f === null || (f > 0.2 && f < 0.9) ? "" : "zwischen 0,2 und 0,9")) return;
+        if (!feldFehler(inp, f === null || (f > 0.2 && f < 0.9) ? "" : TX("zwischen 0,2 und 0,9"))) return;
         if (f === null) delete daten.formzahlen[c]; else daten.formzahlen[c] = f;
-        speichern(); melde("Formzahl " + c + " gespeichert.");
+        speichern(); melde(TX("Formzahl {art} gespeichert.", { art: c }));
       });
       tb.append(el("tr", {}, el("th", { scope: "row" }, el("label", { for: id }, artZelle(c))),
         el("td", { class: "zahl" }, inp, el("p", { class: "fehlertext", id: id + "-fehler" })),
         el("td", { class: "zahl", text: fmt(formzahlStart(c, ARTEN.get(c).gruppe, ARTEN.get(c).lat), 2) })));
     }
   }
-  $("fz-zuruecksetzen").addEventListener("click", () => { daten.formzahlen = {}; speichern(); zeichneFormzahlen(); melde("Formzahlen auf Startwerte gesetzt."); });
+  $("fz-zuruecksetzen").addEventListener("click", () => { daten.formzahlen = {}; speichern(); zeichneFormzahlen(); melde(TX("Formzahlen auf Startwerte gesetzt.")); });
 
   /* ----- Kamera-Relaskop und Laser (Stufe 3–4) -----
      Lochkamera-Modell, Formeln in MESSUNG. Koordinaten von Bildpunkten: Pixel des Videobilds relativ zur Bildmitte.
@@ -8912,7 +8949,7 @@ const MEHRBILD = (() => {
     if (g && g.forschung === undefined) geraet.forschung = true; } catch (e) { /* Startwerte */ }
   /** Lokale Zufallskennung des Geräts für Forschungsexporte (keine Seriennummer) */
   function geraetId() { if (!geraet.id) { geraet.id = Math.random().toString(36).slice(2, 10); geraetSpeichern(); } return geraet.id; }
-  function geraetSpeichern() { try { localStorage.setItem(GERAET_SCHLUESSEL, JSON.stringify(geraet)); } catch (e) { melde("Geräte-Einstellung konnte nicht gespeichert werden."); } }
+  function geraetSpeichern() { try { localStorage.setItem(GERAET_SCHLUESSEL, JSON.stringify(geraet)); } catch (e) { melde(TX("Geräte-Einstellung konnte nicht gespeichert werden.")); } }
 
   const kam = {
     offen: false, modus: "zaehlen", stream: null, track: null, angehalten: false, lupe: 1,
@@ -11327,9 +11364,9 @@ const MEHRBILD = (() => {
   /* Einstellungen */
   function zeichneGeraet() {
     const k = geraet.kamera;
-    $("e-kamera-status").textContent = k ? `Kamera kalibriert am ${datumText(k.datum)}: Bildwinkel ${fmt(k.bildwinkel_grad, 1)}° (lange Seite, ${k.lang} × ${k.kurz} Pixel` +
-      (k.quelle === "arcore" ? ", mit ARCore" : "") + (k.messungen ? `, ${k.messungen.length} Messung${k.messungen.length > 1 ? "en" : ""}` + (k.abweichung != null ? `, Abweichung ${fmt(k.abweichung * 100, 1)} %` : "") : "") + ")."
-      : "Kamera noch nicht kalibriert.";
+    $("e-kamera-status").textContent = k ? TX("Kamera kalibriert am {datum}: Bildwinkel {winkel}° (lange Seite, {lang} × {kurz} Pixel", { datum: datumText(k.datum), winkel: fmt(k.bildwinkel_grad, 1), lang: k.lang, kurz: k.kurz }) +
+      (k.quelle === "arcore" ? TX(", mit ARCore") : "") + (k.messungen ? TX(k.messungen.length > 1 ? ", {n} Messungen" : ", {n} Messung", { n: k.messungen.length }) + (k.abweichung != null ? TX(", Abweichung {prozent} %", { prozent: fmt(k.abweichung * 100, 1) }) : "") : "") + ")."
+      : TX("Kamera noch nicht kalibriert.");
     $("ap-kal-fehlt").hidden = !!k;
     if(aktPunkt())fcPanel(aktPunkt());
     $("e-laser").checked = !!geraet.laser_an;
@@ -11378,7 +11415,7 @@ const MEHRBILD = (() => {
   });
   function forschungNeu() { try { if (aktPunkt()) zeichneAktuellenPunkt(); } catch (e) { /* Punktansicht noch nicht bereit */ } }
   function forschungFrei() {
-    if ($("e-forschung-wort").value.trim() !== "0000") { $("e-forschung-fehler").textContent = "Passwort falsch."; return; }
+    if ($("e-forschung-wort").value.trim() !== "0000") { $("e-forschung-fehler").textContent = TX("Passwort falsch."); return; }
     $("e-forschung-fehler").textContent = ""; $("e-forschung-pw").hidden = true; geraet.forschung = true; geraetSpeichern(); zeichneGeraet(); forschungNeu();
   }
   $("e-forschung-ok").addEventListener("click", forschungFrei);
@@ -11405,6 +11442,13 @@ const MEHRBILD = (() => {
     if (!$("b-auswertung").hidden) zeichneAuswertung();
   }));
   modusSetzen();
+  /* Sprache: Deutsch oder eine Datei aus sprachen/ (nur dieses Gerät). Umschalten lädt die Seite neu, Messdaten bleiben unberührt. */
+  for (const [code, sp] of Object.entries(window.FC_SPRACHEN || {}))
+    $("e-sprache").append(el("label", {}, el("input", { type: "radio", name: "sprache", value: code }), " " + sp.name));
+  document.querySelectorAll("#e-sprache input").forEach((i) => {
+    i.checked = i.value === (window.FC_SPRACHE || "de");
+    i.addEventListener("change", () => { geraet.sprache = i.value === "de" ? null : i.value; geraetSpeichern(); location.reload(); });
+  });
   /* Touch-Handschuhe: nur wenn eingeschaltet, werden Tippflächen etwa 1,5-mal so groß (Feldtest 11.12.: kalte Hände) */
   function handschuhSetzen() {
     if (geraet.handschuh) document.documentElement.dataset.handschuh = "1"; else delete document.documentElement.dataset.handschuh;
@@ -12426,7 +12470,7 @@ const MEHRBILD = (() => {
   function fcBTLabel(){
     const glmAn=!!(fcBle?.ready&&fcBle.laserOn);
     if(kam.glmLaserAn!==glmAn){kam.glmLaserAn=glmAn;if(!glmAn)kam.liveM=null;if(kam.offen)zeichneOverlay();}
-    const label=fcBle?.ready?"Laser trennen":fcBle?"Verbinde …":"Laser verbinden";
+    const label=fcBle?.ready?TX("Laser trennen"):fcBle?TX("Verbinde …"):TX("Laser verbinden");
     $("fc-connect-label").textContent=label;
     $("fc-connect").setAttribute("aria-label",label);
     $("fc-connect").setAttribute("aria-pressed",String(!!fcBle?.ready));
@@ -13161,7 +13205,7 @@ const MEHRBILD = (() => {
   function fcSummary(p,bs,e){
     const vf=WZP.verfahren(p),wzp=vf==="wzp",n=WZP.nBaeume(p);
     $("fc-name").textContent=p.bestand+" · Punkt "+String(p.punkt).padStart(2,"0");
-    $("kopf-verfahren").textContent=wzp?"WZP":vf==="sechs"?n+"-Baum":"Probekreis";
+    $("kopf-verfahren").textContent=wzp?TX("WZP"):vf==="sechs"?TX("{n}-Baum",{n}):TX("Probekreis");
     $("fc-k").hidden=!wzp;
     $("fc-connect").hidden=!wzp&&!fcBle;
     if(wzp)for(const button of $("fc-k").querySelectorAll("button")){
@@ -13205,7 +13249,7 @@ const MEHRBILD = (() => {
       ...WZP.ZAEHLFAKTOREN.map((k) => el("td", { class: "zahl", text: "≈ " + fmt(g / k, Number.isInteger(g / k) ? 0 : 1) }))))));
   // Die vollständige Kennung bleibt im Sicherungsformat und im Offline-Cache erhalten.
   $("kopf-version").textContent = VERSIONSNUMMER.replace(/_FC$/, "");
-  $("hilfe-auf").setAttribute("aria-label", "Handbuch öffnen – ForestCheck " + $("kopf-version").textContent);
+  $("hilfe-auf").setAttribute("aria-label", TX("Handbuch öffnen – ForestCheck {version}", { version: $("kopf-version").textContent }));
   function netz() { $("netzstatus").textContent = navigator.onLine ? "" : "offline"; }
   window.addEventListener("online", netz); window.addEventListener("offline", netz); netz();
   laden();

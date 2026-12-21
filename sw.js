@@ -1,8 +1,8 @@
 /* ForestCheck. Bei Änderungen der Offline-Dateien Version oder Cache-Revision erhöhen. */
 "use strict";
 const PRAEFIX = "forestcheck-mb1:" + self.registration.scope + ":";
-const VERSION = PRAEFIX + "1.34.39_FC";
-const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./manifest.webmanifest", "./jsqr.min.js",
+const VERSION = PRAEFIX + "1.35.0_FC";
+const DATEIEN = ["./", "./index.html", "./wzp.html", "./handbuch.html", "./manifest.webmanifest", "./jsqr.min.js", "./sprachen/en.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
   "./icons/favicon-48.png", "./icons/logo-96.png", "./icons/logo-256.png",
   // Blatt und Frucht für die Baumarten-Auswahl (66 Arten)

@@ -1,0 +1,39 @@
+de;en;beleg;vorschlag;hinweis
+Winkelzählprobe;angle count sampling;BW: Angle Count Sampling;;Kürzel ACS
+WZP;ACS;BW: Angle Count Sampling (ACS);;Kopfzeile zeigt ACS
+Zählfaktor;basal area factor;BW: Basal Area Factor (BAF);;Kürzel BAF
+Grenzbaum;borderline tree;BW: Borderline Trees;;
+Brusthöhendurchmesser;diameter at breast height;BW: Diameter Breast Height (dbh);;
+BHD;DBH;BW: Diameter Breast Height (dbh);;BW schreibt dbh, die App DBH
+Brusthöhe;breast height;BW: Breast Height (bh);;1,3 m
+Grundfläche;basal area;BW: Basal Area (tree g, stand G);;
+Stammzahl;number of trees;BW: Number of Trees (trees/ha);;Einheit trees/ha
+Vorrat;growing stock;IIASA: Growing stock;;Schaftholz mit Rinde aller lebenden Bäume
+Formzahl;form factor;BW: Form Factor (tree ff, stand F);;
+Kluppe;calipers;BW: Calipers;;brit. callipers
+Höhenkurve;height-diameter curve;BW: Height: Diameter Curves;;
+Rindenstärke;bark thickness;BW: Bark Thickness;;
+Relaskop;relascope;BW: Relaskop;;BW schreibt Relaskop
+Bestandesstruktur;stand structure;BW: Stand Structure;;
+Bestand;stand;BW: Stand;;
+Bonität;site index;BW: Site Index · IIASA: Bonitat (site index);;
+Probekreis;fixed area plot;BW: Stand basal area (fixed area plots);;
+Stichprobenpunkt;sample point;BW: Angle Count Sampling (sample point);;in der App meist nur Punkt
+Höhenmesser;hypsometer;BW: JAL Hypsometer;;
+Baumhöhe;tree height;BW: Shape (total tree height);;
+n-Baum-Stichprobe;;;n-tree sampling;Beleg offen
+Oberhöhe;;;top height;Beleg offen
+Totholz;;;deadwood;Beleg offen
+Verjüngung;;;regeneration;Beleg offen
+Verbiss;;;browsing;Beleg offen
+Abteilung;;;compartment;Beleg offen
+Forstamt;;;forest office;Beleg offen
+Revier;;;forest district;Beleg offen
+Festmeter;;;cubic metre (solid);Beleg offen
+Derbholz;;;merchantable wood (from 7 cm);Beleg offen
+Hangkorrektur;;;slope correction;Beleg offen
+Zählbaum;;;in tree / count tree;BW nennt IN trees · Beleg offen
+Kreuzkluppung;;;cross-calipering;Beleg offen
+Ertragstafel;;;yield table;Beleg offen
+Stichprobenfehler;;;sampling error;Beleg offen
+Formhöhentarif;;;form height tariff;BW kennt Tarrif · Beleg offen
