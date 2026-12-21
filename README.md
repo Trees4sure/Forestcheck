@@ -52,7 +52,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 ## Fassungen
 
-- `wzp.html` ist die Testfassung (`1.35.0_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
+- `wzp.html` ist die Testfassung (`1.36.0_FC`). Vorhandene MB1-Daten und die Kalibrierung bleiben erhalten.
 - `wzp-167.html` ist die frühere Fassung 1.6.7. Sie verwendet einen von MB1 getrennten Speicher für Punkte und Kamera-Kalibrierung.
 - Die neuen Felder Forstamt, Revier und Abteilung zeigt sie nicht an, lässt sie aber beim Bearbeiten stehen (geprüft).
 - `wzp.html` startet aus dem Vorrat (auch bei schwachem Netz sofort) und meldet „Neue Version geladen“, wenn im Hintergrund eine neuere Datei angekommen ist; „Neu starten“ zeigt sie.
@@ -95,6 +95,7 @@ Nach Änderungen an `wzp.html` in `sw.js` die `VERSION` hochzählen, sonst bleib
 
 Neueste zuerst.
 
+- **1.36.0_FC:** Wiederholung übersichtlicher: Karte „Noch offen an diesem Punkt“ (Höhe nötig je Baumart, Höhe freiwillig, BHD, Grenzbäume) mit „Nachtragen starten“ – nur Bäume mit fehlendem BHD oder fehlender Höhe, im Uhrzeigersinn ab Blickrichtung (nötige Höhen markiert), gleich ins fehlende Feld; Baumplot im Nachtragen und „Nachtragen“ in der Baumplot-Kurzinfo. Im Nachtragen „Höhe mit Handy peilen“ und „Höhe: Laser + Handy“, danach zurück. Höhe: neuer Bezug „Abstand bekannt“ (Laser auf den Stamm in beliebiger Höhe oder eintippen, Fuß und Spitze per Handy, MESSUNG.hoeheAusAbstand); „Für Baum“ steht auf dem nächsten Baum ohne Höhe. Zweites „Bearbeiten“ am Punkt ausgeblendet (oben gleiches). Höhe auch „Laser bis Kronenansatz“: Laser liefert Strecke (mit „indirekte Höhe“ auch Winkel), Handy peilt Fuß, Kronenansatz und Spitze; der Handyversatz am Kronenansatz wird herausgerechnet (MESSUNG.hoeheUeberAnsatz). Neue letzte Baum-Spalte `kronenansatz_m` (Sicherung, CSV, Import).
 - **1.35.0_FC:** Sprache: Einstellungen → Anzeige → Deutsch/English (nur dieses Gerät). Englisch zunächst für Startsperre, Kopfzeile, Navigation, Punktliste-Kopf und Einstellungen; übrige Texte folgen schrittweise. Fach-Wortliste mit Belegen in `sprachen/fachwoerter.csv`, Regeln in `sprachen/LIESMICH.md`. Daten, Exporte und Speicherschlüssel unverändert.
 - **1.34.39_FC:** Fläche und Raster: Ausrichtung wählbar (Reihen Ost–West, Reihen Nord–Süd, zufällig gedreht).
 - **1.34.38_FC:** Rundumscan-Bild dreht und verschiebt sich mit der Ausrichtung am Baumplot, Kreuz = Stativ.

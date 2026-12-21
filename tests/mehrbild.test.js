@@ -229,7 +229,8 @@ test("Nachtragen mit dem echten Tastenfeld – Abstand, Kluppwert und Auswahl bl
   }
   let speicher=0;
   const umgebung={MEHRBILD:M,WZP,el,$,aktPunkt:()=>p,daten:{baeume:[b]},kam:{richtung:null},baumWarnungen:()=>[],
-    speichern:()=>speicher++,zeichneAlles(){},melde(){}};
+    speichern:()=>speicher++,zeichneAlles(){},melde(){},
+    TX:(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o&&k in o?o[k]:m)};
   const start =teil("  const fmt = (x, dez)", "  /** 2026-12-09")+teil("  function tastenfeld(box, taste)", "  /* ----- Grenzbaum mit dem Maßband prüfen:");
   const {nach,nachGehe,nachText,nachSpeichern}=new Function(...Object.keys(umgebung),
     start+"\nreturn {nach,nachGehe,nachText,nachSpeichern};")(...Object.values(umgebung));
@@ -250,7 +251,7 @@ test("Nachtragen mit dem echten Tastenfeld – Abstand, Kluppwert und Auswahl bl
 function worker(scope="https://beispiel.invalid/Forestcheck/", fehlt=null) {
   const events={}, speicher=new Map(),meldungen=[];
   let claimed=false, skip=false;
-  const praefix="forestcheck-mb1:"+scope+":", aktiv=praefix+"1.35.0_FC";
+  const praefix="forestcheck-mb1:"+scope+":", aktiv=praefix+"1.36.0_FC";
   for (const key of ["wzp-v58","Andere-App","forestcheck-mb1:https://beispiel.invalid/Forestcheck/test/:0",praefix+"0"]) speicher.set(key,new Map());
   const caches={
     keys:async()=>[...speicher.keys()],delete:async key=>speicher.delete(key),
@@ -302,8 +303,8 @@ test("Service Worker lädt alle Dateien, löscht ausschließlich ältere eigene 
     await abfragen();cache.delete(scope+"wzp.html");await abfragen();assert.deepEqual(status,[true,false]);
   }
 });
-test("App, Startdatei, Handbuch und Manifest tragen 1.35.0_FC, der Testspeicher ist getrennt",()=>{
-  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.35\.0_FC/);
+test("App, Startdatei, Handbuch und Manifest tragen 1.36.0_FC, der Testspeicher ist getrennt",()=>{
+  for(const name of ["wzp.html","sw.js","index.html","handbuch.html","manifest.webmanifest"]) assert.match(read(name),/1\.36\.0_FC/);
   const m=JSON.parse(read("manifest.webmanifest"));
   assert.equal(m.start_url,"./wzp.html");assert.equal(m.scope,"./");assert.equal(m.display,"standalone");
   for(const i of m.icons) {
@@ -326,7 +327,7 @@ test("Alle sieben ForestCheck-Symbole sind nach dem Update mit Versionsangabe of
   assert.equal(links.size,7);
   for (const src of links) {
     const url=new URL(src,w.scope);
-    assert.equal(url.searchParams.get("v"),"1.35.0_FC");
+    assert.equal(url.searchParams.get("v"),"1.36.0_FC");
     const png=fs.readFileSync(path.join(root,src.split("?")[0]));
     assert.equal(png.toString("ascii",1,4),"PNG");
     assert.deepEqual(await w.fire("fetch",{request:new Request(url)}),png);
@@ -350,7 +351,7 @@ test("Realer Baumexport und Sicherung mit Rundlauf, einschließlich kleiner Stre
   ].join("\n");
   const e=new Function(...Object.keys(stub),exportCode)(...Object.values(stub));
   const sicherung=e.sicherungText(e.sicherungStand());
-  assert.match(JSON.parse(sicherung).app,/1\.35\.0_FC$/);
+  assert.match(JSON.parse(sicherung).app,/1\.36\.0_FC$/);
   for (const z of [CSV.lesen(e.csvBaeume()).zeilen[0], e.sicherungLesen(sicherung).baeume[0]]) {
     assert.equal(z.bhd_cm,"37,5"); assert.equal(z.bhd_quelle,"kluppe");
     assert.equal(z.mb_einzel_cm,z.mb_bhd_cm);

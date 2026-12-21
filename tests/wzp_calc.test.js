@@ -105,6 +105,39 @@ test("Höhe ohne Marke: Kamera 1,6 m hoch, Baum 10 m entfernt und 25 m hoch", { 
   nahe(e.h, 25, 1e-6, "Höhe");
 });
 
+test("Höhe aus bekanntem Abstand (Laser auf den Stamm oder Maßband), Fuß und Spitze mit dem Handy", { skip: !MESSUNG.hoeheAusAbstand && "erst ab 1.36.0" }, () => {
+  // Handrechnung: 11,4 · (tan 64° − tan(−8°)) = 11,4 · (2,0503 + 0,1405) = 24,98 m
+  nahe(MESSUNG.hoeheAusAbstand(-8, 64, 11.4).h, 24.98, 0.01, "Höhe");
+  // gleiche Geometrie wie „ohne Marke“: Kamera 1,6 m über dem Fuß, 10 m Abstand, Baum 25 m
+  const g = 180 / Math.PI;
+  nahe(MESSUNG.hoeheAusAbstand(-Math.atan(1.6 / 10) * g, Math.atan(23.4 / 10) * g, 10).h, 25, 1e-9, "wie ohne Marke");
+  // am Hang bergab: Fuß 5 m unter dem Auge, Spitze 20 m darüber, 15 m waagerecht → 25 m
+  nahe(MESSUNG.hoeheAusAbstand(-Math.atan(5 / 15) * g, Math.atan(20 / 15) * g, 15).h, 25, 1e-9, "Hang");
+  // Laser schräg 12 m bei 20° → waagerecht 11,28 m
+  nahe(MESSUNG.horizontal(12, 20), 11.276, 0.001, "waagerecht");
+  assert.strictEqual(MESSUNG.hoeheAusAbstand(-8, 64, 0), null);       // kein Abstand
+  assert.strictEqual(MESSUNG.hoeheAusAbstand(10, 5, 10), null);       // Spitze unter dem Fuß
+  assert.strictEqual(MESSUNG.hoeheAusAbstand(-8, 89.5, 10), null);    // senkrecht
+});
+
+test("Höhe über den Kronenansatz: Laser bis Kronenansatz, Fuß, Kronenansatz und Spitze mit dem Handy", { skip: !MESSUNG.hoeheUeberAnsatz && "erst ab 1.36.0" }, () => {
+  // Handrechnung: 14 · cos 35° = 11,468 m; H = 11,468 · (tan 60° + tan 8°) = 11,468 · (1,7321 + 0,1405) = 21,47 m;
+  // Kronenansatz = 11,468 · (tan 35° + tan 8°) = 11,468 · (0,7002 + 0,1405) = 9,64 m
+  const e = MESSUNG.hoeheUeberAnsatz(-8, 35, 60, 14, 35);
+  nahe(e.abstand, 11.468, 0.001, "waagerecht"); nahe(e.h, 21.47, 0.01, "Höhe"); nahe(e.ansatz, 9.64, 0.01, "Kronenansatz");
+  nahe(e.versatz, 0, 1e-12, "kein Versatz");
+  // Handy zeigt 1° zu viel (36° statt Laser 35°, ebenso Fuß −7°, Spitze 61°) → gleiches Ergebnis, Versatz 1°
+  const v = MESSUNG.hoeheUeberAnsatz(-7, 36, 61, 14, 35);
+  nahe(v.h, e.h, 1e-9, "Versatz herausgerechnet"); nahe(v.ansatz, e.ansatz, 1e-9, "Ansatz mit Versatz"); nahe(v.versatz, 1, 1e-12, "Versatz");
+  // ohne Laserwinkel (nur Strecke): Handywinkel am Kronenansatz gilt → wie oben
+  nahe(MESSUNG.hoeheUeberAnsatz(-8, 35, 60, 14, null).h, e.h, 1e-9, "nur Strecke");
+  // gleich wie „Abstand bekannt“ mit d = s · cos β
+  nahe(e.h, MESSUNG.hoeheAusAbstand(-8, 60, e.abstand).h, 1e-9, "wie Abstand bekannt");
+  assert.strictEqual(MESSUNG.hoeheUeberAnsatz(-8, 35, 60, 0, 35), null);     // keine Strecke
+  assert.strictEqual(MESSUNG.hoeheUeberAnsatz(-8, 65, 60, 14, 35), null);    // Ansatz über der Spitze
+  assert.strictEqual(MESSUNG.hoeheUeberAnsatz(-8, 55, 70, 14, 35), null);    // Versatz 20° → unplausibel
+});
+
 test("Höhe im Standbild wie die Kerben am Flaschenöffner", { skip: !MESSUNG.hoeheAusBild && "erst ab 1.8.0" }, () => {
   // ohne Kalibrierung als Anteil: Marke bei 8 % der Baumlänge → 2 m / 0,08 = 25 m
   nahe(MESSUNG.hoeheAusBild(400, 352, -200, 2).h, 25, 1e-9, "Anteil");

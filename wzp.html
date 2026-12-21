@@ -6,8 +6,8 @@
 <meta name="description" content="Winkelzählprobe (WZP) im Bestand erfassen und auswerten – offline, ohne Server, Ablage als CSV.">
 <meta name="theme-color" content="#1d4a45">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=1.35.0_FC" type="image/png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.35.0_FC">
+<link rel="icon" href="icons/favicon-48.png?v=1.36.0_FC" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1.36.0_FC">
 <meta name="application-name" content="ForestCheck">
 <meta name="apple-mobile-web-app-title" content="ForestCheck">
 <title>ForestCheck</title>
@@ -482,6 +482,19 @@
   .k-hinweis { pointer-events: none; }
   .k-feld { background: #111; padding: .5rem .6rem; display: flex; flex-direction: column; gap: .45rem; max-height: 48vh; overflow: auto; }
   .k-feld[hidden] { display: none; }
+  .offen-karte { border-left: 6px solid var(--gold); }
+  .k-plot-blatt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 72%; overflow: auto; background: var(--fl); color: var(--text);
+    border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.45); padding: 0 .8rem .8rem; }
+  .k-plot-blatt[hidden] { display: none; }
+  .kamera .k-plot-griff { display: block; width: 100%; border: 0; background: var(--fl); color: var(--text); font-weight: 650; padding: .3rem 0 .5rem; box-shadow: none; }
+  .k-plot-griff span { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--rand); margin: .3rem auto .4rem; }
+  #k-plot-chart svg { max-height: 46dvh; }
+  #k-plot-text { margin: .3rem 0 0; color: var(--text-2); }
+  .offen-karte .of-zeile { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-top: 1px solid var(--rand); }
+  .offen-karte .of-zeile:first-child { border-top: 0; }
+  .offen-karte .of-fehlt { color: var(--warn); font-weight: 700; text-align: right; }
+  .offen-karte .of-gut { color: var(--ok); font-weight: 700; }
+  .offen-karte #ap-nach-start { margin-top: .6rem; width: 100%; font-size: 1.1rem; }
   .k-zeile[hidden] { display: none; }
   .k-zeile { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
   .k-chips button { min-height: 36px; padding: .2rem .7rem; }
@@ -1194,7 +1207,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <button type="button" class="kopf-knopf" id="leiste-auf" aria-controls="seitenleiste" aria-expanded="false" aria-label="Alle Punkte">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <img class="kopf-logo" src="icons/logo-96.png?v=1.35.0_FC" alt="" width="42" height="42" onerror="this.remove()">
+  <img class="kopf-logo" src="icons/logo-96.png?v=1.36.0_FC" alt="" width="42" height="42" onerror="this.remove()">
   <h1><span>Forest<em>Check</em></span>
     <small><span id="kopf-verfahren"></span><span id="kopf-version"></span></small>
   </h1>
@@ -1231,8 +1244,8 @@ header.kopf .kopf-logo{border-radius:9px}
     <h2 id="h-punkt" class="nur-sr">Punkt erfassen</h2>
 
     <div class="karte leer-karte" id="leer-punkt">
-      <img src="icons/logo-256.png?v=1.35.0_FC" alt="" width="140" height="140" onerror="this.remove()">
-      <strong>ForestCheck</strong><br><small>Version 1.35.0</small>
+      <img src="icons/logo-256.png?v=1.36.0_FC" alt="" width="140" height="140" onerror="this.remove()">
+      <strong>ForestCheck</strong><br><small>Version 1.36.0</small>
       <p><strong>Noch kein Punkt offen.</strong><br>Lege einen Punkt an oder öffne einen aus der Liste.</p>
       <div class="knopfzeile mitte">
         <button type="button" class="haupt" id="leer-neu">+ Neuer Punkt</button>
@@ -1362,6 +1375,12 @@ header.kopf .kopf-logo{border-radius:9px}
       </section>
       <aside id="fc-aside" aria-label="Punktergebnis und Baumauswahl">
         <div class="karte" id="fc-kpi"></div>
+        <div class="karte offen-karte" id="ap-offen-karte" hidden>
+          <h3>Noch offen an diesem Punkt</h3>
+          <div id="ap-offen-zeilen"></div>
+          <button type="button" class="haupt breit" id="ap-nach-start">Nachtragen starten</button>
+          <p class="hinweis" id="ap-nach-hinweis">Die Kamera öffnet sich, der Pfeil zeigt zum Baum. Es kommen nur Bäume, bei denen BHD oder Höhe fehlt – im Uhrzeigersinn, nötige Höhen sind markiert.</p>
+        </div>
       <details class="karte aufklapp" id="ap-plot-karte">
         <summary>Baumplot <small class="auf-text">· öffnen</small><small class="zu-text">· schließen</small></summary>
         <div class="fc-plotbox">
@@ -1402,10 +1421,10 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="punktkopf">
           <div>
             <h3><span id="ap-titel">Punkt</span></h3>
-            <span id="fc-build">Version 1.35.0</span>
+            <span id="fc-build">Version 1.36.0</span>
             <p class="hinweis" id="ap-info"></p>
           </div>
-          <button type="button" class="klein" id="ap-bearbeiten">Bearbeiten</button>
+          <button type="button" class="klein" id="ap-bearbeiten" hidden>Bearbeiten</button>
         </div>
         <div class="gps-zeile" id="ap-gps">
           <span id="ap-gps-text" aria-live="polite"></span>
@@ -2397,7 +2416,7 @@ header.kopf .kopf-logo{border-radius:9px}
 </dialog>
 
 <dialog id="fc-dialog" aria-labelledby="fc-heading">
-  <div class="fc-title"><img src="icons/logo-96.png?v=1.35.0_FC" width="32" height="32" alt="">
+  <div class="fc-title"><img src="icons/logo-96.png?v=1.36.0_FC" width="32" height="32" alt="">
     <div><small id="fc-caption"></small><h2 id="fc-heading"></h2></div>
     <button type="button" id="fc-close" aria-label="Schließen">✕</button>
   </div>
@@ -2438,6 +2457,11 @@ header.kopf .kopf-logo{border-radius:9px}
 
 <!-- ================= KAMERA-RELASKOP (Stufe 3–4) ================= -->
 <div id="kamera" class="kamera" role="dialog" aria-modal="true" aria-labelledby="k-titel" hidden>
+  <div class="k-plot-blatt" id="k-plot-blatt" hidden>
+    <button type="button" class="k-plot-griff" id="k-plot-zu" aria-label="Baumplot schließen"><span></span>Baumplot · schließen</button>
+    <div class="fc-chart" id="k-plot-chart"></div>
+    <p class="hinweis" id="k-plot-text"></p>
+  </div>
   <div class="k-kopf">
     <strong id="k-titel">Kamera-Relaskop</strong>
     <span id="k-neigung" aria-label="Neigung">∡ –</span>
@@ -2538,6 +2562,7 @@ header.kopf .kopf-logo{border-radius:9px}
   <div class="k-feld" id="k-nach" hidden>
     <div class="k-zeile" id="fc-nach-bar">
       <select id="fc-jump" aria-label="Baum wählen"></select>
+      <button type="button" id="fc-nach-plot">Baumplot</button>
       <button type="button" id="fc-nach-edit">Messwerte &amp; Plot</button>
     </div>
     <p class="k-ergebnis" id="k-nach-text" aria-live="polite"></p>
@@ -2546,6 +2571,10 @@ header.kopf .kopf-logo{border-radius:9px}
       <button type="button" class="k-wert" id="k-nach-umfang" aria-pressed="false" title="Umfang in 1,3 m mit dem Maßband – die App rechnet BHD = Umfang : π">Umfang<strong>–</strong>cm</button>
       <button type="button" class="k-wert" id="k-nach-hoehe" aria-pressed="false">Höhe<strong>–</strong>m</button>
       <button type="button" class="k-wert" id="k-nach-rinde" aria-pressed="false" aria-describedby="k-nach-mb" hidden>Rinde<strong>–</strong>m</button>
+    </div>
+    <div class="k-zeile" id="k-nach-hoehe-wege">
+      <button type="button" class="klein" id="k-nach-h-handy">Höhe mit Handy peilen</button>
+      <button type="button" class="klein laser-knopf" id="k-nach-h-laser" hidden>Höhe: Laser + Handy</button>
     </div>
     <p class="k-ergebnis" id="k-nach-mb" aria-live="polite"></p>
     <div class="k-tasten" id="k-nach-tasten"></div>
@@ -2580,7 +2609,21 @@ header.kopf .kopf-logo{border-radius:9px}
         <div class="k-marke"><button type="button" class="klein" data-marke="2" aria-pressed="true">2 m</button><button type="button" class="klein" data-marke="4" aria-pressed="false">4 m</button><input type="text" id="k-hoehe-marke" inputmode="decimal" value="2" aria-label="Marke in m"></div></div>
       <div class="feld" id="k-hoehe-kamera-feld" hidden><label for="k-hoehe-kamera">Kamera über dem Boden in m</label><input type="text" id="k-hoehe-kamera" inputmode="decimal" value="1,6"></div>
     </div>
-    <label class="haken" id="k-hoehe-ohne-feld"><input type="checkbox" id="k-hoehe-ohne"> Ohne Marke (nur auf ebenem Boden: Abstand aus der Kamerahöhe)</label>
+    <div class="k-zeile k-weg" role="group" aria-label="Bezug für die Höhe" id="k-hoehe-bezug">
+      <button type="button" class="klein" data-hoehe-bezug="marke" aria-pressed="true">Marke am Stamm</button>
+      <button type="button" class="klein" data-hoehe-bezug="abstand" aria-pressed="false">Abstand bekannt</button>
+      <button type="button" class="klein" data-hoehe-bezug="kamera" aria-pressed="false">Kamerahöhe (eben)</button>
+      <button type="button" class="klein" data-hoehe-bezug="ansatz" aria-pressed="false">Laser bis Kronenansatz</button>
+    </div>
+    <div class="feld" id="k-hoehe-abstand-feld" hidden><label for="k-hoehe-abstand">Waagerechter Abstand zum Stamm (m)</label>
+      <div class="eingabe-knopf"><input type="text" id="k-hoehe-abstand" inputmode="decimal" aria-describedby="k-hoehe-abstand-hinweis"><button type="button" class="klein laser-knopf" id="k-hoehe-laser" hidden>Laser</button></div>
+      <p class="hinweis" id="k-hoehe-abstand-hinweis">Laser auf den Stamm, Höhe egal (die App rechnet waagerecht), oder Maßband/Schritte eintippen.</p></div>
+    <div class="k-zeile" id="k-hoehe-ansatz-feld" hidden>
+      <div class="feld"><label for="k-hoehe-ansatz-s">Laser bis Kronenansatz (m, schräg)</label>
+        <div class="eingabe-knopf"><input type="text" id="k-hoehe-ansatz-s" inputmode="decimal"><button type="button" class="klein laser-knopf" id="k-hoehe-ansatz-laser" hidden>Laser</button></div></div>
+      <div class="feld"><label for="k-hoehe-ansatz-w">Laserwinkel (°, leer = Handy)</label><input type="text" id="k-hoehe-ansatz-w" inputmode="decimal"></div>
+    </div>
+    <label class="haken" id="k-hoehe-ansatz-am-feld" hidden><input type="checkbox" id="k-hoehe-ansatz-am" checked> Handy liegt am Laser (sonst Laserwinkel ungenutzt, „Kronenansatz hier“ selbst tippen)</label>
     <p class="k-ergebnis" id="k-hoehe-text" aria-live="polite"></p>
     <div class="k-zeile">
       <button type="button" id="k-hoehe-peil" class="haupt gross">Fuß hier</button>
@@ -3534,6 +3577,28 @@ const MESSUNG = (function () {
     if (a == null || !(spitzeGrad > fussGrad) || Math.abs(spitzeGrad) >= 89) return null;
     return { h: a * (Math.tan(spitzeGrad * GRAD) - Math.tan(fussGrad * GRAD)), abstand: a };
   }
+  /** Höhe aus bekanntem waagerechtem Abstand d (m) zum Stamm und den Neigungswinkeln (Grad, abwärts negativ) zu Fuß und Spitze:
+      H = d · (tan Spitze − tan Fuß). d z. B. Laser auf den Stamm in beliebiger Höhe · cos(Laserwinkel) oder Maßband.
+      Beide Winkel vom selben Standpunkt, darum auch am Hang richtig. Beispiel: d 11,4 m, Fuß −8°, Spitze 64° → 25,0 m. */
+  function hoeheAusAbstand(fussGrad, spitzeGrad, d) {
+    if (!(d > 0) || !(spitzeGrad > fussGrad) || Math.abs(spitzeGrad) >= 89 || Math.abs(fussGrad) >= 89) return null;
+    return { h: d * (Math.tan(spitzeGrad * GRAD) - Math.tan(fussGrad * GRAD)), abstand: d };
+  }
+  /** Höhe über den Kronenansatz: Laser-Schrägstrecke s (m) zum Kronenansatz, Laserwinkel laserGrad (Grad; null = Handywinkel
+      am Kronenansatz gilt), Handywinkel zu Fuß, Kronenansatz und Spitze vom selben Standpunkt.
+      d = s · cos β; Versatz δ = Handy(Kronenansatz) − β wird bei Fuß und Spitze abgezogen;
+      H = d · (tan(Spitze − δ) − tan(Fuß − δ)), Kronenansatz KA = d · (tan β − tan(Fuß − δ)).
+      Beispiel: s 14 m bei 35°, Handy Fuß −8°, Ansatz 35°, Spitze 60° → d 11,47 m, H 21,5 m, KA 9,6 m.
+      null bei fehlenden Werten, falscher Reihenfolge (Fuß < Ansatz < Spitze) oder Versatz über 15°. */
+  function hoeheUeberAnsatz(fussGrad, ansatzGrad, spitzeGrad, s, laserGrad) {
+    const beta = laserGrad == null ? ansatzGrad : laserGrad;
+    if (!(s > 0) || ![fussGrad, ansatzGrad, spitzeGrad, beta].every(Number.isFinite)) return null;
+    if (!(fussGrad < ansatzGrad && ansatzGrad < spitzeGrad) || Math.abs(beta) >= 89) return null;
+    const versatz = ansatzGrad - beta, f = fussGrad - versatz, t = spitzeGrad - versatz;
+    if (Math.abs(versatz) > 15 || Math.abs(f) >= 89 || Math.abs(t) >= 89) return null;
+    const d = s * Math.cos(beta * GRAD), tf = Math.tan(f * GRAD);
+    return { h: d * (Math.tan(t * GRAD) - tf), ansatz: d * (Math.tan(beta * GRAD) - tf), abstand: d, versatz };
+  }
   /** BHD aus waagerechtem Abstand a (m) bis zur Rinde, Neigung der Kamera beim Blick auf 1,3 m (Grad) und Sehwinkel des Stamms (rad).
       Sichtlinie = a / cos(Neigung), dann wie beim Laser. */
   function bhdAusAbstand(a, neigungGrad, breiteRad) {
@@ -3713,7 +3778,7 @@ const MESSUNG = (function () {
     return { f, grad: Math.acos(Math.min(1, Math.min(fB, fH) / f)) * 180 / Math.PI, aus: fH > fB ? "hoehe" : "breite" };
   }
 
-  return { brennweitePx, brennweiteAusKanten, bildwinkelGrad, spaltPx, winkelZwischen, bhdAusLaser, abstandAusBhd, hoeheAusMarke, hoeheAusBild, bhdAusBild, hoeheBeiWinkel, winkelBeiHoehe, abstandAusKamerahoehe, hoeheAusKamerahoehe, bhdAusAbstand, zweiPeilungen, peilFehler, stammKanten, neigungAusLage, horizontal,
+  return { brennweitePx, brennweiteAusKanten, bildwinkelGrad, spaltPx, winkelZwischen, bhdAusLaser, abstandAusBhd, hoeheAusMarke, hoeheAusBild, bhdAusBild, hoeheBeiWinkel, winkelBeiHoehe, abstandAusKamerahoehe, hoeheAusKamerahoehe, hoeheAusAbstand, hoeheUeberAnsatz, bhdAusAbstand, zweiPeilungen, peilFehler, stammKanten, neigungAusLage, horizontal,
     zaehltMitAbstand, fadenkreuzModell, fadenkreuzBei, hellKanten, kalibrierung, schraeglage, brennweiteAusWinkel,
     richtungAusLage, richtungsAbstand, rundumAnteil, hoeheUeberKamera };
 })();
@@ -4852,7 +4917,7 @@ const MEHRBILD = (() => {
   const fcDemo=new URLSearchParams(location.search).get("beispiel")==="1";
   const SCHLUESSEL = fcDemo?"wzp.test.mb.demo.v1":"wzp.test.mb.v1";
   const SCHEMA = 1;
-  const VERSIONSNUMMER = "1.35.0_FC";
+  const VERSIONSNUMMER = "1.36.0_FC";
   const VERSION = "ForestCheck · " + VERSIONSNUMMER;
   /* Startsperre: je Gerät einmal je Fassung freischalten (PIN = Ziffern der Versionsnummer).
      Nur eine Sperre gegen versehentliches Öffnen, kein Schutz: der Code ist lesbar. Daten bleiben unberührt. */
@@ -6545,7 +6610,10 @@ const MEHRBILD = (() => {
         kachel("Hg", e.hg == null ? "–" : fmt(e.hg, 1), "m", e.hg == null && eigene.length ? "Höhe fehlt" : ""));
     }
     const offen = punktOffen(p, eigene);
-    $("ap-offen").hidden = !offen.length; $("ap-offen").textContent = offen.length ? "Noch offen: " + offen.join(" · ") : "";
+    offenKarte(p, eigene, offen);
+    // Höhe, BHD und Grenzbäume stehen in der Karte „Noch offen“; hier nur noch der Rest (Abstände, Rundblick, h/d prüfen)
+    const rest = $("ap-offen-karte").hidden ? offen : offen.filter((x) => !OFFEN_IN_KARTE.test(x));
+    $("ap-offen").hidden = !rest.length; $("ap-offen").textContent = rest.length ? "Noch offen: " + rest.join(" · ") : "";
     genauHinweis(p);
     $("ap-nachtragen").hidden = !eigene.length;
     const liste = $("baum-liste"); liste.replaceChildren();
@@ -6590,6 +6658,25 @@ const MEHRBILD = (() => {
     zeile("mittlerer BHD (gewichtet)", e.dm == null ? "–" : fmt(e.dm, 1) + " cm");
     zeile("Hg", e.hg == null ? "– (Höhe fehlt)" : fmt(e.hg, 1) + " m");
     zeile("Volumen V (grob)", e.V == null ? "– (Höhe fehlt)" : fmt(e.V, 0) + " m³/ha");
+  }
+  /** Karte „Noch offen an diesem Punkt“: was fehlt, und ein Knopf, der Baum für Baum durchführt */
+  const OFFEN_IN_KARTE = /^keine Höhe für |ohne BHD$|Grenzb(aum|äume) ungeprüft$/;
+  function offenKarte(p, eigene) {
+    const karte = $("ap-offen-karte"); karte.hidden = !p || !eigene.length; if (karte.hidden) return;
+    const mitH = new Set(eigene.filter((b) => b.hoehe_m != null).map((b) => b.baumart));
+    const ohneH = eigene.filter((b) => b.hoehe_m == null), noetig = ohneH.filter((b) => !mitH.has(b.baumart)), frei = ohneH.length - noetig.length;
+    const arten = [...new Set(noetig.map((b) => b.baumart))].map((a) => { const n = noetig.filter((b) => b.baumart === a);
+      return n.length === 1 ? `${a} Nr. ${n[0].nr}` : TX("{art} ({n} Bäume)", { art: a, n: n.length }); });
+    const ohneBhd = eigene.filter((b) => b.bhd_cm == null).length;
+    const halb = WZP.verfahren(p) === "wzp" ? eigene.filter((b) => b.zaehlung === 0.5 && b.abstand_h_m == null).length : null;
+    const zeile = (links, rechts, ok) => el("div", { class: "of-zeile" }, el("span", { text: links }), el("span", { class: ok ? "of-gut" : "of-fehlt", text: rechts }));
+    const z = [zeile(TX("Höhe nötig (Höhenkurve)"), arten.length ? arten.join(", ") : TX("alle Arten ✓"), !arten.length),
+      zeile(TX("Höhe freiwillig"), frei ? TX("{n} Bäume", { n: frei }) : "–", true),
+      zeile("BHD", ohneBhd ? TX("{n} fehlen", { n: ohneBhd }) : TX("alle da ✓"), !ohneBhd)];
+    if (halb != null) z.push(zeile(TX("Grenzbäume prüfen"), halb ? String(halb) : TX("keiner ✓"), !halb));
+    $("ap-offen-zeilen").replaceChildren(...z);
+    const n = nachReihe(p).length, k = $("ap-nach-start");
+    k.disabled = !n; k.textContent = n ? (n === 1 ? TX("Nachtragen starten · {n} Baum", { n }) : TX("Nachtragen starten · {n} Bäume", { n })) : TX("Alles da ✓");
   }
   /** Was am Punkt noch fehlt (für die Punkt-Seite und den Abschluss beim Nachtragen) */
   function punktOffen(p, eigene) {
@@ -8084,9 +8171,10 @@ const MEHRBILD = (() => {
         ...MEHRBILD.ausgabe(b), richtung_grad: CSV.zahl(b.richtung_grad), kanten_v: CSV.zahl(b.kanten_v), kanten_hinweis: b.kanten_hinweis || "", bhd_blick_grad: blickText(b.bhd_blick),
         ref_abstand_m: CSV.zahl(b.ref_abstand_m), ref_abstand_quelle: b.ref_abstand_quelle || "", ref_bhd2_cm: CSV.zahl(b.ref_bhd2_cm),
         ...Object.fromEntries(KANTE_SPALTEN.map((k) => [k, CSV.zahl(b[k])])), ref_abstand_rinde_m: CSV.zahl(b.ref_abstand_rinde_m),
+        kronenansatz_m: CSV.zahl(b.kronenansatz_m),
       }));
     }
-    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten,"fc_formzahl_eigen","ref_abstand_m","ref_abstand_quelle","ref_bhd2_cm",...KANTE_SPALTEN,"ref_abstand_rinde_m"], zeilen);
+    return CSV.schreiben([...BAUM_KOPF, "richtung_grad", "kanten_v", "kanten_hinweis", "bhd_blick_grad", ...FM_KOPF, "kreis", "faktor_ha", "merkmale", "kronenbruch", "guete", "auszeichnen", ...MEHRBILD.spalten,"fc_formzahl_eigen","ref_abstand_m","ref_abstand_quelle","ref_bhd2_cm",...KANTE_SPALTEN,"ref_abstand_rinde_m","kronenansatz_m"], zeilen);
   }
   $("x-baeume").addEventListener("click", () => herunterladen("wzp_baeume.csv", csvBaeume()));
   $("x-struktur").addEventListener("click", () => herunterladen("wzp_struktur.csv", csvStruktur()));
@@ -8781,6 +8869,7 @@ const MEHRBILD = (() => {
           if (b.ref_abstand_m == null && b.bhd_cm != null) b.ref_abstand_m = Math.round((rr + b.bhd_cm / 200) * 1000) / 1000; }
         if (rd != null && rd >= 7 && rd <= 250) b.ref_bhd2_cm = rd;
         for (const k of KANTE_SPALTEN) { const v = zahl(r[k]); if (v != null && Math.abs(v) <= 20000) b[k] = v; } }
+      { const ka = zahl(r.kronenansatz_m); if (ka != null) { if (ka > 0 && ka <= 70 && !(b.hoehe_m != null && ka >= b.hoehe_m)) b.kronenansatz_m = ka; else fehler.push(`${zeile}: kronenansatz_m 0–70 m und unter der Höhe oder leer.`); } }
       try { Object.assign(b, MEHRBILD.einlesen(r, zahl)); }
       catch (e) { fehler.push(`${zeile} • ${e.message}`); }
       const blick = blickLesen(r.bhd_blick_grad); if (blick) b.bhd_blick = blick;
@@ -9157,11 +9246,11 @@ const MEHRBILD = (() => {
   /** Peilen: nach Fuß und Marke läuft eine Meter-Skala am Stamm mit (braucht die Kalibrierung), am Kreuz steht die Höhe (nur Neigung) */
   function zeichneMeterSkala(ctx, box, linie, mx, my) {
     const d = skalaAbstand(); if (!d || kam.neigung == null) return;
-    const aF = hm.winkel[0], f = fPx();
+    const v = skalaVersatz(), aF = hm.winkel[0] - v, f = fPx();   // v: Handy neben dem Laser (nur „Laser bis Kronenansatz“)
     if (f && kam.geo) {
       const xs = mx + 70, ys = [];
       for (let m = 0; m <= 70; m++) {
-        const a = MESSUNG.winkelBeiHoehe(aF, d, m), um = kam.neigung - a;
+        const a = MESSUNG.winkelBeiHoehe(aF, d, m) + v, um = kam.neigung - a;
         if (Math.abs(um) > 60) continue;
         ys.push([m, aufSchirm(0, f * Math.tan(um * Math.PI / 180))[1]]);
       }
@@ -9179,7 +9268,7 @@ const MEHRBILD = (() => {
       }
       linie(mx + 34, my, xs, my, ORANGE, 2);
     }
-    const h = MESSUNG.hoeheBeiWinkel(aF, d, kam.neigung);
+    const h = MESSUNG.hoeheBeiWinkel(aF, d, kam.neigung - v);
     if (h > -5 && h < 90) schild(ctx, `hier ${fmt(h, 1)} m`, Math.max(8, mx - 175), my, ORANGE, true);
   }
   /** Richtungsleiste unten im Bild: Mitte = Blickrichtung, ±180°. Hell hinterlegt = schon angesehen,
@@ -9565,6 +9654,7 @@ const MEHRBILD = (() => {
     if ((modus === "zaehlen" || modus === "laser" || modus === "nach" || modus === "grenz") && !aktPunkt()) { melde("Erst einen Punkt anlegen oder öffnen."); return; }
     kam.fokusZurueck = document.activeElement;
     kam.ruht = false; $("k-ruhe").hidden = true; kam.ruheT = performance.now(); kam.ruheLage = null;
+    $("k-plot-blatt").hidden = true;
     kam.offen = true; kam.dock = docked; kam.modus = modus; kam.angehalten = false; kam.taps = []; kam.sitzung = []; kam.angesehen = 0; kam.fkMessungen = [];
     kam.aktiv = -1; kam.zug = null; kam.lupenOrt = null; kam.kalMessungen = []; kam.kalHinweis = ""; kam.besucht = new Set(); kam.nachKal = null; kam.suchen = null;
     kam.lupe = modus === "zaehlen" || modus === "laser" || modus === "nach" ? (LUPEN.includes(geraet.lupe) ? geraet.lupe : 3) : modus === "kalibrieren" ? 2 : 1;
@@ -9593,6 +9683,7 @@ const MEHRBILD = (() => {
     await kameraStarten();
   }
   function kameraSchliessen() {
+    $("k-plot-blatt").hidden = true;
     const p0 = aktPunkt();                       // abgedrehten Rundblick am Punkt merken (größter Wert)
     if (p0 && kam.besucht.size) {
       const r = Math.round(MESSUNG.rundumAnteil([...kam.besucht].map((f) => f * 10)) * 100);
@@ -9899,14 +9990,48 @@ const MEHRBILD = (() => {
   /* Höhe mit dem Neigungssensor: Fuß, Marke in bekannter Höhe (z. B. 2 m), Spitze – kein Abstand nötig */
   const hm = { winkel: [], erg: null, bhd: null, bhdSchritt: false, bild: false };
   const HM_SCHRITTE = ["Fuß", "Marke", "Spitze"];
-  const hmOhne = () => $("k-hoehe-ohne").checked;
-  const hmSchritte = () => (hmOhne() ? ["Fuß", "Spitze"] : HM_SCHRITTE);
+  /** Bezug der Höhe: „marke“ (Fuß, Marke, Spitze), „abstand“ (waagerechter Abstand bekannt, z. B. Laser) oder „kamera“ (Kamerahöhe, nur eben) */
+  const hmBezug = () => (["marke", "abstand", "kamera", "ansatz"].includes(geraet.hoehe_bezug) ? geraet.hoehe_bezug : "marke");
+  const hmOhne = () => hmBezug() === "kamera";
+  const hmSchritte = () => (hmBezug() === "marke" ? HM_SCHRITTE : hmBezug() === "ansatz" ? ["Fuß", "Kronenansatz", "Spitze"] : ["Fuß", "Spitze"]);
+  /** Laser-Werte zum Kronenansatz aus den Feldern: s (m, schräg), w (Grad oder null = Handywinkel) */
+  const hmAmLaser = () => geraet.ansatz_am_laser !== false;
+  const hmAnsatzWerte = () => ({ s: zahlLesen($("k-hoehe-ansatz-s").value),
+    w: !hmAmLaser() || $("k-hoehe-ansatz-w").value.trim() === "" ? null : zahlLesen($("k-hoehe-ansatz-w").value) });
+  /** Bosch-Messung im Weg „Laser bis Kronenansatz“: Strecke (und Winkel) eintragen; ist der Fuß schon gepeilt, zählt die
+      jetzige Handyneigung als Kronenansatz (Handy liegt am Laser) */
+  function hmAnsatzLaser(m, grad) {
+    $("k-hoehe-ansatz-s").value = String(Math.round(m * 100) / 100).replace(".", ",");
+    $("k-hoehe-ansatz-w").value = grad == null ? "" : String(Math.round(grad * 10) / 10).replace(".", ",");
+    const auto = hmAmLaser() && hm.winkel.length === 1 && kam.neigung != null;
+    if (auto) { hm.winkel.push(kam.neigung); vib(30); }
+    hoeheText(); zeichneOverlay();
+    fcNotice(TX(grad == null ? "Bosch · {m} m zum Kronenansatz." : "Bosch · {m} m bei {g}° zum Kronenansatz.", { m: fmt(m, 2), g: fmt(grad ?? 0, 1) }) + " "
+      + TX(auto ? "Handywinkel am Kronenansatz übernommen. Jetzt die Spitze." : "Jetzt mit dem Handy Fuß, Kronenansatz und Spitze."));
+  }
   function hmNeu() { hm.winkel = []; hm.erg = null; hm.bhd = null; hm.bhdSchritt = false; }
-  function hoeheBaeume() {
+  /** Bäume des Punkts ohne Höhe in sinnvoller Reihenfolge: zuerst Baumarten ganz ohne Höhe am Punkt (für die Höhenkurve nötig), dann die übrigen, je nach Nr. */
+  function hoeheReihe(p) {
+    const bs = p ? daten.baeume.filter((b) => b.punktId === p.id) : [];
+    const mitH = new Set(bs.filter((b) => b.hoehe_m != null).map((b) => b.baumart));
+    return bs.filter((b) => b.hoehe_m == null).sort((a, b) => (mitH.has(a.baumart) - mitH.has(b.baumart)) || a.nr - b.nr);
+  }
+  /** Liste „Für Baum“; vorschlagen = auf den nächsten Baum ohne Höhe stellen (nötige zuerst) */
+  function hoeheBaeume(vorschlagen) {
     const p = aktPunkt(), sel = $("k-hoehe-baum"), alt = sel.value;
     const bs = p ? daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => b.nr - a.nr) : [];
-    sel.replaceChildren(...bs.map((b) => el("option", { value: b.id, text: `Nr. ${b.nr} · ${b.baumart}${b.hoehe_m != null ? " · " + fmt(b.hoehe_m, 1) + " m" : ""}` })));
-    if (bs.some((b) => b.id === alt)) sel.value = alt;
+    sel.replaceChildren(...bs.map((b) => el("option", { value: b.id, text: `Nr. ${b.nr} · ${b.baumart}${b.hoehe_m != null ? " · " + fmt(b.hoehe_m, 1) + " m" : " · " + TX("Höhe fehlt")}` })));
+    const naechster = vorschlagen ? (hoeheReihe(p)[0] || {}).id : null;
+    if (naechster) sel.value = naechster; else if (bs.some((b) => b.id === alt)) sel.value = alt;
+  }
+  /** aus „Nachtragen“ gekommen: zurück zum selben Baum, ist er vollständig, zum nächsten */
+  function hoeheZurueckNach() {
+    const id = hm.zurueck; hm.zurueck = null; hmNeu(); hm.bild = false;
+    kam.modus = "nach"; kam.lupe = LUPEN.includes(geraet.lupe) ? geraet.lupe : 3; geometrie();
+    const i = nach.liste.indexOf(id), b = daten.baeume.find((x) => x.id === id);
+    nachGehe(i < 0 ? nach.i : b && b.bhd_cm != null && b.hoehe_m != null ? i + 1 : i);
+    $("k-hoehe-ende").textContent = TX("Zurück zum Zählen");
+    anhalten(false);
   }
   /* Standbild wie die Kerben am Flaschenöffner: drei waagerechte Linien Fuß, Spitze, Marke (kam.taps in dieser Reihenfolge) */
   const HB = { FUSS: 0, SPITZE: 1, MARKE: 2, LINKS: 3, RECHTS: 4 };
@@ -9941,17 +10066,26 @@ const MEHRBILD = (() => {
     $("k-hoehe-weg-peil").setAttribute("aria-pressed", String(!hm.bild)); $("k-hoehe-weg-bild").setAttribute("aria-pressed", String(hm.bild));
     const rM = zahlLesen($("k-hoehe-marke").value);
     document.querySelectorAll("[data-marke]").forEach((k) => k.setAttribute("aria-pressed", String(Number(k.dataset.marke) === rM)));
-    $("k-hoehe-ohne-feld").hidden = hm.bild;
+    const bezug = hmBezug();
+    $("k-hoehe-bezug").hidden = hm.bild;
+    document.querySelectorAll("[data-hoehe-bezug]").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.hoeheBezug === bezug)));
+    $("k-hoehe-abstand-feld").hidden = hm.bild || bezug !== "abstand";
+    $("k-hoehe-ansatz-feld").hidden = hm.bild || bezug !== "ansatz"; $("k-hoehe-ansatz-am-feld").hidden = hm.bild || bezug !== "ansatz";
+    $("k-hoehe-ansatz-am").checked = hmAmLaser(); $("k-hoehe-ansatz-w").disabled = !hmAmLaser();
+    $("k-hoehe-laser").hidden = !navigator.bluetooth?.requestDevice; $("k-hoehe-ansatz-laser").hidden = !navigator.bluetooth?.requestDevice;
     $("k-hoehe-peil").hidden = false; $("k-hoehe-bhd").hidden = false; $("k-hoehe-neu").hidden = false; $("k-hoehe-neu").textContent = "Neu";
     if (hm.bild) { $("k-hoehe-marke-feld").hidden = false; $("k-hoehe-kamera-feld").hidden = true; hoeheBildText(); return; }
     const S = hmSchritte(), n = S.length, i = hm.winkel.length, ohne = hmOhne();
-    const r = zahlLesen($("k-hoehe-marke").value), c = zahlLesen($("k-hoehe-kamera").value);
-    $("k-hoehe-marke-feld").hidden = ohne; $("k-hoehe-kamera-feld").hidden = !ohne;
+    const r = zahlLesen($("k-hoehe-marke").value), c = zahlLesen($("k-hoehe-kamera").value), d = zahlLesen($("k-hoehe-abstand").value);
+    $("k-hoehe-marke-feld").hidden = bezug !== "marke"; $("k-hoehe-kamera-feld").hidden = bezug !== "kamera";
     $("k-hoehe-peil").textContent = i < n ? S[i] + " hier" : hm.bhdSchritt ? "BHD hier" : "Fertig";
     $("k-hoehe-peil").disabled = i >= n && !hm.bhdSchritt;
-    const ziel = { "Fuß": "den Stammfuß", "Marke": `die Marke in ${fmt(r || 0, 1)} m`, "Spitze": "die Baumspitze" };
+    const ziel = { "Fuß": "den Stammfuß", "Marke": `die Marke in ${fmt(r || 0, 1)} m`, "Spitze": "die Baumspitze", "Kronenansatz": TX("den Kronenansatz") };
+    const la = hmAnsatzWerte();
     let t = "";
     if (!$("k-hoehe-baum").options.length) t = "Erst einen Baum zählen, dann seine Höhe messen. ";
+    if (bezug === "abstand" && !(d > 0)) t += TX("Erst den waagerechten Abstand: Laser auf den Stamm (Höhe egal) oder eintippen.") + " ";
+    if (bezug === "ansatz" && !(la.s > 0)) t += TX("Laser auf den Kronenansatz (mit „indirekte Höhe“ kommt der Winkel mit) oder Strecke eintippen.") + " ";
     if (kam.neigung == null) t += "Keine Neigung vom Sensor" + (sensorFreigabeNoetig ? " – erst „Neigung freigeben“." : ".");
     else if (i < n) t += `Kreuz auf ${ziel[S[i]]}, dann „${S[i]} hier“. Stehen bleiben, nur das Handy neigen. Jetzt ${fmt(kam.neigung, 1)}°.` +
       (S[i] === "Spitze" && skalaAbstand() ? " Die Meter-Skala läuft am Stamm mit, am Kreuz steht die Höhe." : "");
@@ -9959,11 +10093,17 @@ const MEHRBILD = (() => {
     hm.erg = null; $("k-hoehe-uebernehmen").disabled = true; $("k-hoehe-uebernehmen").classList.remove("haupt"); $("k-hoehe-bhd").disabled = true;
     if (i === n) {
       const e = ohne ? (c > 0 ? MESSUNG.hoeheAusKamerahoehe(hm.winkel[0], hm.winkel[1], c) : null)
+        : bezug === "abstand" ? (d > 0 ? MESSUNG.hoeheAusAbstand(hm.winkel[0], hm.winkel[1], d) : null)
+        : bezug === "ansatz" ? (la.s > 0 ? MESSUNG.hoeheUeberAnsatz(hm.winkel[0], hm.winkel[1], hm.winkel[2], la.s, la.w) : null)
         : (r > 0 ? MESSUNG.hoeheAusMarke(hm.winkel[0], hm.winkel[1], hm.winkel[2], r) : null);
-      if (!e) t += ohne ? " Winkel passen nicht (Fuß muss unter der Waagerechten liegen) – „Neu“." : " Winkel passen nicht (Fuß < Marke < Spitze) – „Neu“.";
+      if (!e && bezug === "abstand") t += d > 0 ? " " + TX("Winkel passen nicht (Spitze muss über dem Fuß liegen) – „Neu“.") : "";
+      else if (!e && bezug === "ansatz") t += la.s > 0 ? " " + TX("Winkel passen nicht (Fuß < Kronenansatz < Spitze, Handy höchstens 15° neben dem Laser) – „Neu“.") : "";
+      else if (!e) t += ohne ? " Winkel passen nicht (Fuß muss unter der Waagerechten liegen) – „Neu“." : " Winkel passen nicht (Fuß < Marke < Spitze) – „Neu“.";
       else if (!(e.h >= 1.3 && e.h <= 70)) t += ` Höhe ${fmt(e.h, 1)} m unplausibel – „Neu“.`;
       else {
         hm.erg = e; t += ` → Höhe ${fmt(e.h, 1)} m · Abstand ${fmt(e.abstand, 1)} m`;
+        if (e.ansatz != null) t += " · " + TX("Kronenansatz {a} m", { a: fmt(e.ansatz, 1) })
+          + (la.w != null ? " · " + TX(Math.abs(e.versatz) > 3 ? "Handy {v}° neben dem Laser – Handy am Laser prüfen" : "Handy {v}° neben dem Laser", { v: fmt(e.versatz, 1) }) : "");
         const b = daten.baeume.find((x) => x.id === $("k-hoehe-baum").value), p = aktPunkt();
         const bhd = hm.bhd ? hm.bhd.bhd_cm : b ? b.bhd_cm : null;
         if (hm.bhd) t += ` · BHD ${fmt(hm.bhd.bhd_cm, 0)} cm`;
@@ -9981,10 +10121,20 @@ const MEHRBILD = (() => {
     $("k-hoehe-text").textContent = t;
   }
   /** waagerechter Abstand für die mitlaufende Meter-Skala: nach Fuß und Marke (oder ohne Marke nach dem Fuß), sonst null */
+  /** Winkelversatz Handy − Laser am Kronenansatz (Grad), sonst 0 */
+  function skalaVersatz() {
+    if (hm.bild || hmBezug() !== "ansatz" || hm.winkel.length < 2) return 0;
+    const lw = hmAnsatzWerte().w; return lw == null ? 0 : hm.winkel[1] - lw;
+  }
   function skalaAbstand() {
     if (hm.bild || kam.modus !== "hoehe") return null;
     const w = hm.winkel;
     if (hmOhne()) { const c = zahlLesen($("k-hoehe-kamera").value); return w.length >= 1 && c > 0 ? MESSUNG.abstandAusKamerahoehe(w[0], c) : null; }
+    if (hmBezug() === "abstand") { const d = zahlLesen($("k-hoehe-abstand").value); return w.length >= 1 && d > 0.5 && d < 200 ? d : null; }
+    if (hmBezug() === "ansatz") {
+      const { s, w: lw } = hmAnsatzWerte(), beta = lw ?? w[1], d = w.length >= 2 && s > 0 ? s * Math.cos(beta * Math.PI / 180) : null;
+      return d > 0.5 && d < 200 ? d : null;
+    }
     const r = zahlLesen($("k-hoehe-marke").value);
     if (w.length < 2 || !(r > 0)) return null;
     const d = r / (Math.tan(w[1] * Math.PI / 180) - Math.tan(w[0] * Math.PI / 180));
@@ -9992,10 +10142,19 @@ const MEHRBILD = (() => {
   }
   $("k-hoehe-start").addEventListener("click", () => {
     hmNeu(); hm.bild = geraet.hoehe_weg !== "peil"; $("k-hoehe-kamera").value = String(geraet.kamerahoehe || 1.6).replace(".", ",");
-    kam.modus = "hoehe"; hoeheBaeume();
+    hm.zurueck = null; $("k-hoehe-ende").textContent = TX("Zurück zum Zählen");
+    kam.modus = "hoehe"; hoeheBaeume(true);
     if (hm.bild) { kam.lupe = 1; geometrie(); }
     anhalten(false);
   });
+  document.querySelectorAll("[data-hoehe-bezug]").forEach((k) => k.addEventListener("click", () => {
+    geraet.hoehe_bezug = k.dataset.hoeheBezug; geraetSpeichern(); hmNeu(); hoeheText(); zeichneOverlay();
+  }));
+  $("k-hoehe-abstand").addEventListener("input", () => { hoeheText(); zeichneOverlay(); });
+  $("k-hoehe-laser").addEventListener("click", () => (fcBle?.ready ? fcMessen() : fcConnect()));
+  $("k-hoehe-ansatz-laser").addEventListener("click", () => (fcBle?.ready ? fcMessen() : fcConnect()));
+  $("k-hoehe-ansatz-am").addEventListener("change", () => { geraet.ansatz_am_laser = $("k-hoehe-ansatz-am").checked; geraetSpeichern(); hoeheText(); zeichneOverlay(); });
+  ["k-hoehe-ansatz-s", "k-hoehe-ansatz-w"].forEach((id) => $(id).addEventListener("input", () => { hoeheText(); zeichneOverlay(); }));
   function hoeheWeg(bild) {
     hmNeu(); hm.bild = bild; geraet.hoehe_weg = bild ? "bild" : "peil"; geraetSpeichern();
     if (bild) { kam.lupe = 1; geometrie(); }
@@ -10025,7 +10184,6 @@ const MEHRBILD = (() => {
   });
   $("k-hoehe-bhd").addEventListener("click", () => { hm.bhdSchritt = true; hm.bhd = null; kantenReset(); hoeheText(); });
   $("k-hoehe-neu").addEventListener("click", () => { if (hm.bild) { anhalten(false); return; } hmNeu(); hoeheText(); zeichneOverlay(); });
-  $("k-hoehe-ohne").addEventListener("change", () => { hmNeu(); hoeheText(); });
   $("k-hoehe-marke").addEventListener("input", hoeheText);
   $("k-hoehe-kamera").addEventListener("input", () => {
     const c = zahlLesen($("k-hoehe-kamera").value); if (c >= 0.5 && c <= 2.5) { geraet.kamerahoehe = c; geraetSpeichern(); }
@@ -10033,12 +10191,14 @@ const MEHRBILD = (() => {
   });
   $("k-hoehe-baum").addEventListener("change", hoeheText);
   $("k-hoehe-ende").addEventListener("click", () => {
+    if (hm.zurueck) { hoeheZurueckNach(); return; }
     hmNeu(); hm.bild = false; kam.modus = "zaehlen"; kam.lupe = LUPEN.includes(geraet.lupe) ? geraet.lupe : 3; geometrie(); anhalten(false);
   });
   $("k-hoehe-uebernehmen").addEventListener("click", () => {
     const b = daten.baeume.find((x) => x.id === $("k-hoehe-baum").value); if (!b || !hm.erg) return;
     b.hoehe_m = Math.round(hm.erg.h * 10) / 10;
     let dazu = "";
+    if (hm.erg.ansatz != null && hm.erg.ansatz > 0 && hm.erg.ansatz < hm.erg.h) { b.kronenansatz_m = Math.round(hm.erg.ansatz * 10) / 10; dazu = ", " + TX("Kronenansatz {a} m", { a: fmt(b.kronenansatz_m, 1) }); }
     if (hm.bhd && (b.bhd_cm == null || (b.bhd_quelle !== "kluppe" && b.bhd_quelle !== "umfang"))) { b.bhd_cm = hm.bhd.bhd_cm; b.bhd_quelle = "neigung"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm`; }
     if (hm.bild && hm.erg.bhd != null && (b.bhd_cm == null || (b.bhd_quelle !== "kluppe" && b.bhd_quelle !== "umfang"))) { b.bhd_cm = Math.round(hm.erg.bhd); b.bhd_quelle = "bild"; dazu = `, BHD ${fmt(b.bhd_cm, 0)} cm (Bild)`; }
     // Abstand zur Punktmitte bleibt: Die Höhe wird oft nah am Baum gemessen, nicht vom Mittelpunkt (Feldtest 11.12.).
@@ -10049,8 +10209,9 @@ const MEHRBILD = (() => {
     }
     speichern(); zeichneAlles();
     melde(`Höhe ${fmt(b.hoehe_m, 1)} m${dazu} für Baum ${b.nr} übernommen.${rinde}`);
-    if (hm.bild) { anhalten(false); hoeheBaeume(); return; }
-    hmNeu(); hoeheBaeume(); hoeheText();
+    if (hm.zurueck) { hoeheZurueckNach(); return; }
+    if (hm.bild) { anhalten(false); hoeheBaeume(true); return; }
+    hmNeu(); hoeheBaeume(true); hoeheText();
   });
   $("k-pruef-start").addEventListener("click", () => { kam.modus = "pruefen"; anhalten(false); });
   $("k-pruef-ende").addEventListener("click", () => { kam.modus = "zaehlen"; anhalten(false); });
@@ -10081,17 +10242,28 @@ const MEHRBILD = (() => {
   /* ----- BHD und Höhe nachtragen: gezählte Bäume der Reihe nach ----- */
   const nach = { liste: [], i: 0, id: null, feld: "bhd", bhd: "", hoehe: "", frisch: {}, direkt: false, vorn: null };
   function nachGehe(i) {
-    nach.i = Math.max(0, Math.min(i, nach.liste.length)); nach.id = nach.liste[nach.i] || null; nach.feld = "bhd";
+    nach.i = Math.max(0, Math.min(i, nach.liste.length)); nach.id = nach.liste[nach.i] || null;
     const b = daten.baeume.find((x) => x.id === nach.id);
+    nach.feld = b && b.bhd_cm != null && b.hoehe_m == null ? "hoehe" : "bhd";        // gleich ins fehlende Feld
     nach.bhd = b && b.bhd_cm != null ? String(b.bhd_cm).replace(".", ",") : "";
     nach.hoehe = b && b.hoehe_m != null ? String(b.hoehe_m).replace(".", ",") : "";
     nach.rinde = b && b.mb_rinde_h_m != null ? String(b.mb_rinde_h_m).replace(".", ",") : "";
     nach.frisch = { bhd: true, hoehe: true, umfang: true, rinde: true }; nach.umfang = "";
     if(typeof fcNach==="function")fcNach();
   }
-  function nachStart(direkt, zielId) {
+  /** Bäume mit fehlendem BHD oder fehlender Höhe im Uhrzeigersinn (JP 21.12.): ab der Blickrichtung der Kamera, sonst ab Nord;
+      Bäume ohne Richtung danach nach Nr. Nötige Höhen werden im Text markiert, nicht vorgezogen. */
+  function nachReihe(p, abGrad) {
+    const bs = p ? daten.baeume.filter((b) => b.punktId === p.id && (b.bhd_cm == null || b.hoehe_m == null)) : [];
+    const ab = abGrad == null ? 0 : abGrad, rel = (b) => (((b.richtung_grad - ab) % 360) + 360) % 360;
+    const mit = bs.filter((b) => b.richtung_grad != null).sort((a, b) => rel(a) - rel(b) || a.nr - b.nr);
+    return mit.concat(bs.filter((b) => b.richtung_grad == null).sort((a, b) => a.nr - b.nr));
+  }
+  function nachStart(direkt, zielId, nurOffen) {
     const p = aktPunkt(); if (!p) return false;
-    const bs = daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
+    const bs = nurOffen ? nachReihe(p, kam.richtung) : daten.baeume.filter((b) => b.punktId === p.id).sort((a, b) => a.nr - b.nr);
+    if (nurOffen && zielId && !bs.some((b) => b.id === zielId)) { const z = daten.baeume.find((b) => b.id === zielId); if (z) bs.unshift(z); }
+    if (nurOffen && !bs.length) { melde(TX("Am Punkt fehlt nichts mehr.")); return false; }
     if (!bs.length) { melde("Erst Bäume zählen, dann BHD nachtragen."); return false; }
     nach.liste = bs.map((b) => b.id); nach.direkt = !!direkt;
     const vorn = zielId || (baumVorDir(p, SCHON_GEZAEHLT_GRAD) || {}).id;      // Baum, auf den das Handy zeigt (Nummer im Kamerabild)
@@ -10106,6 +10278,13 @@ const MEHRBILD = (() => {
       .map((b) => ({ b, d: MESSUNG.richtungsAbstand(b.richtung_grad, kam.richtung) })).sort((a, c) => a.d - c.d)[0];
     return t && t.d < grad ? t.b : null;
   }
+  /** Stelle eines Baums in der Nachtrage-Liste; fehlt er (z. B. schon vollständig), kommt er direkt nach dem aktuellen dazu.
+      So gilt der Baum, auf den die Kamera zeigt oder der im Baumplot/in der Auswahl gewählt wurde, immer. */
+  function nachIndex(id) {
+    let i = nach.liste.indexOf(id);
+    if (i < 0 && daten.baeume.some((b) => b.id === id)) { i = Math.min(nach.i + 1, nach.liste.length); nach.liste.splice(i, 0, id); }
+    return i;
+  }
   /** Nachtragen: zeigt das Handy auf einen anderen gezählten Baum, springt die Eingabe zu ihm (nur ohne getippte, ungespeicherte Werte) */
   function nachFolgen() {
     if (kam.modus !== "nach") return;
@@ -10113,6 +10292,7 @@ const MEHRBILD = (() => {
     if (!b) { if (!baumVorDir(p, SCHON_GEZAEHLT_GRAD)) nach.vorn = null; return; }
     if (b.id === nach.vorn) return;                    // erst ein neu angepeilter Baum springt (sonst nähme „Weiter“ nichts an)
     nach.vorn = b.id;
+    // nur offene Bäume der Liste: Beim Drehen soll kein vollständiger Baum dazwischenrutschen (den holt ein Tipp auf seine Nummer)
     const i = nach.liste.indexOf(b.id);
     if (i >= 0 && i !== nach.i && nach.frisch.bhd && nach.frisch.hoehe && nach.frisch.umfang && nach.frisch.rinde && nach.feld !== "rinde") { nachGehe(i); vib(10); }
   }
@@ -10120,7 +10300,7 @@ const MEHRBILD = (() => {
   async function nachZu(id) {
     if (kam.modus === "nach") {
       if (!(await nachSpeichern())) return;
-      const i = nach.liste.indexOf(id); if (i >= 0) nachGehe(i);
+      nachGehe(nachIndex(id));
       nachText(); zeichneOverlay(); return;
     }
     if (kam.modus === "zaehlen" && nachStart(false, id)) { kam.modus = "nach"; anhalten(false); }
@@ -10158,7 +10338,11 @@ const MEHRBILD = (() => {
         t += Math.abs(um) < 5 ? " · vor dir" : ` · ${fmt(Math.abs(um), 0)}° nach ${um > 0 ? "rechts" : "links"}`;
       }
       t += wzp ? " · Kluppwert unter BHD." : ". BHD und Höhe nur eintragen, wenn gemessen.";
+      if (b.hoehe_m == null && p && !daten.baeume.some((x) => x.punktId === p.id && x.baumart === b.baumart && x.hoehe_m != null))
+        t += " " + TX("Höhe nötig für die Höhenkurve {art}.", { art: b.baumart });
     }
+    $("k-nach-hoehe-wege").hidden = !b;
+    $("k-nach-h-laser").hidden = !navigator.bluetooth?.requestDevice;
     $("k-nach-text").textContent = t;
     $("k-nach-weiter").disabled = !b; $("k-nach-weiter").textContent = b && nach.i === n - 1 ? "Speichern ✓" : "Weiter ›";
     $("k-nach-zurueck").disabled = nach.i === 0;
@@ -10212,6 +10396,21 @@ const MEHRBILD = (() => {
     am.ziel = nach.id; $("k-am-ende").textContent = "Zurück zum Nachtragen"; amStart();
   });
   $("k-nach-start").addEventListener("click", () => { if (nachStart(false)) { kam.modus = "nach"; anhalten(false); } });
+  /** Aus „Nachtragen“ die Höhe messen: Handy (gewohnter Weg) oder Laser für den Abstand + Handy für Fuß und Spitze; danach zurück */
+  async function nachHoehe(laser) {
+    if (!nach.id || !(await nachSpeichern())) return;
+    hm.zurueck = nach.id; hmNeu();
+    if (laser) { if (hmBezug() !== "ansatz") { geraet.hoehe_bezug = "abstand"; geraetSpeichern(); } hm.bild = false; } else hm.bild = geraet.hoehe_weg !== "peil";
+    $("k-hoehe-kamera").value = String(geraet.kamerahoehe || 1.6).replace(".", ",");
+    kam.modus = "hoehe"; hoeheBaeume(); $("k-hoehe-baum").value = hm.zurueck;
+    $("k-hoehe-ende").textContent = TX("Zurück zum Nachtragen");
+    if (hm.bild) { kam.lupe = 1; geometrie(); }
+    anhalten(false);
+    if (laser && !fcBle?.ready) fcConnect();
+  }
+  $("k-nach-h-handy").addEventListener("click", () => nachHoehe(false));
+  $("k-nach-h-laser").addEventListener("click", () => nachHoehe(true));
+  $("ap-nach-start").addEventListener("click", () => { if (nachStart(true, null, true)) kameraOeffnen("nach"); });
   $("ap-nachtragen").addEventListener("click", () => {
     const p=aktPunkt(),bs=fcTrees(p);
     if(fcIsWzp(p)&&bs.length)fcEdit((bs.find(b=>b.bhd_cm==null)||bs[0]).id);
@@ -12216,6 +12415,8 @@ const MEHRBILD = (() => {
     const hoehe=b.hoehe_m>0?fcTxt(b.hoehe_m,1," m")+" gemessen":Number.isFinite(hq?.h)?"≈ "+fcTxt(hq.h,1," m")+" aus Höhenkurve":"–";
     const zeile=(k,v)=>el("div",{class:"fc-info-zeile"},el("span",{text:k}),el("b",{text:v}));
     const pen=fcBtn("✎ Bearbeiten",()=>fcSelect(b),"fc-save");pen.setAttribute("aria-label",`Baum ${b.nr} bearbeiten`);
+    // Baumplot → Nachtragen in der Kamera für genau diesen Baum (danach weiter mit den offenen)
+    const nachK=fcBtn(TX("📷 Nachtragen"),()=>fcLeave(()=>{fcHide();if(nachStart(true,b.id,true))kameraOeffnen("nach");}));nachK.setAttribute("aria-label",TX("Baum {nr} in der Kamera nachtragen",{nr:b.nr}));
     return el("div",{class:"fc-readout fc-info",role:"status"},
       el("strong",{class:"fc-main",text:`Nr. ${b.nr} · ${artName(b.baumart)}${b.zaehlung===.5?" · ½":""}`}),
       zeile("BHD",fcTxt(b.bhd_cm,1," cm")+(b.bhd_cm>0&&quelle?" · "+quelle:"")),
@@ -12223,7 +12424,7 @@ const MEHRBILD = (() => {
       zeile("Richtung",fcTxt(b.richtung_grad,0,"°")),
       zeile("Höhe",hoehe),
       ...(fm?[zeile("Holz",fcTxt(fm.fm,2," fm m. R.")+(fm.hoehe==="kurve"?" (Höhe aus Kurve)":""))]:[]),
-      fcLine(pen));
+      fcLine(pen,nachK));
   }
   function fcPlot(ar=false,sel=null){
     const p=aktPunkt();if(!p)return;
@@ -12399,10 +12600,21 @@ const MEHRBILD = (() => {
   function fcNach(){
     const sel=$("fc-jump"),bs=fcTrees(aktPunkt());
     sel.replaceChildren(...bs.map(x=>el("option",{value:x.id,text:`Nr. ${x.nr} · ${x.baumart}`})));
-    sel.value=nach.id||"";sel.onchange=async()=>{const to=sel.value;sel.value=nach.id||"";if(await nachSpeichern()){nachGehe(nach.liste.indexOf(to));nachText();zeichneOverlay();}};
+    sel.value=nach.id||"";sel.onchange=async()=>{const to=sel.value;sel.value=nach.id||"";if(await nachSpeichern()){nachGehe(nachIndex(to));nachText();zeichneOverlay();}};
   }
+  /** Baumplot als Blatt von unten in der Vollbild-Kamera (JP 21.12.: „von unten hochholen“). Baum antippen →
+      Nachtragen springt zu ihm (beim Zählen: Nachtragen für diesen Baum). Die Kamera bleibt offen. */
+  function kPlotAuf(){
+    const p=aktPunkt(),bs=fcTrees(p);if(!p||!bs.length){melde("Erst einen Baum aufnehmen.");return;}
+    const offen=(kam.modus==="nach"?nach.liste.map(id=>daten.baeume.find(b=>b.id===id)).filter(b=>b&&(b.bhd_cm==null||b.hoehe_m==null)):nachReihe(p,kam.richtung));
+    fcChart($("k-plot-chart"),p,bs,async b=>{fcHide();$("k-plot-blatt").hidden=true;await nachZu(b.id);},kam.modus==="nach"?nach.id:null);
+    $("k-plot-text").textContent=TX("Baum antippen: Nachtragen springt dorthin.")+(offen.length?" "+TX("Offen: {liste}.",{liste:offen.map(b=>"Nr. "+b.nr).join(", ")}):" "+TX("Am Punkt fehlt nichts mehr."));
+    $("k-plot-blatt").hidden=false;
+  }
+  $("k-plot-zu").onclick=()=>{$("k-plot-blatt").hidden=true;};
+  $("fc-nach-plot").onclick=async()=>{if(await nachSpeichern())kPlotAuf();};
   $("fc-nach-edit").onclick=async()=>{const id=nach.id;if(!id||!(await nachSpeichern()))return;kameraSchliessen();fcEdit(id);};
-  $("fc-cam-plot").onclick=()=>{if(!fcTrees(aktPunkt()).length){melde("Erst einen Baum aufnehmen.");return;}kameraSchliessen();fcPlot();};
+  $("fc-cam-plot").onclick=()=>kPlotAuf();
 
   /* Messleiste. Die optische Entscheidung bleibt unabhängig von der Zähltaste. */
   function fcLive() {
@@ -12539,6 +12751,10 @@ const MEHRBILD = (() => {
     if(type==="winkel"&&!(fcDlg.open&&fcMode==="scan")&&link.lastCounter!==counter){
       Object.assign(link,{lastCounter:counter,lastValue:m,lastTime:time});
       if(!fcDlg.open&&kam.offen&&kam.modus==="laser"){$("k-abstand").value=String(m).replace(".",",");$("k-abstand").dispatchEvent(new Event("input",{bubbles:true}));fcNotice(`Bosch · ${fmt(m,2)} m als Laserabstand eingetragen.`);return;}
+      if(!fcDlg.open&&kam.offen&&kam.modus==="hoehe"&&!hm.bild&&hmBezug()==="ansatz"){hmAnsatzLaser(m,grad);return;}
+      if(!fcDlg.open&&kam.offen&&kam.modus==="hoehe"&&!hm.bild&&hmBezug()==="abstand"){
+        const h=rnd(MESSUNG.horizontal(m,grad),2);$("k-hoehe-abstand").value=String(h).replace(".",",");hmNeu();hoeheText();zeichneOverlay();
+        fcNotice(TX("Bosch · {m} m bei {g}° → waagerecht {h} m. Jetzt Fuß und Spitze mit dem Handy.",{m:fmt(m,2),g:fmt(grad,1),h:fmt(h,2)}));return;}
       if(!fcDlg.open&&(!kam.offen||kam.dock)&&!$("b-lh").hidden&&$("b-lh").offsetParent){lhGlmWinkel(m,grad);return;}
       if(!fcDlg.open&&!kam.offen&&aktPunkt()&&$("b-abstand").offsetParent){
         const h=rnd(m*Math.cos(grad*Math.PI/180),3);
@@ -12561,6 +12777,12 @@ const MEHRBILD = (() => {
           accept({mb_rinde_h_m:m,fc_laser_m:m,fc_quelle:"bosch",fc_ble_ms:time,fc_laser_grad:0,fc_offset_cm:0});
         else if(ok)fcNotice("Wert nicht gültig oder Messung abgelaufen.");
       }finally{fcBusy=false;}
+    }else if(!fcDlg.open&&kam.offen&&kam.modus==="hoehe"&&!hm.bild&&hmBezug()==="ansatz"){
+      hmAnsatzLaser(m,null);
+    }else if(!fcDlg.open&&kam.offen&&kam.modus==="hoehe"&&!hm.bild&&hmBezug()==="abstand"){
+      // Höhe mit bekanntem Abstand: ohne Winkel vom Laser gilt die Strecke als waagerecht
+      $("k-hoehe-abstand").value=String(rnd(m,2)).replace(".",",");hmNeu();hoeheText();zeichneOverlay();
+      fcNotice(TX("Bosch · {m} m ohne Winkel – als waagerecht übernommen. Jetzt Fuß und Spitze mit dem Handy.",{m:fmt(m,2)}));
     }else if(!fcDlg.open&&kam.offen&&kam.modus==="laser"){
       // Kamera „Mit Laser messen“: Strecke wie am Laser angezeigt (schräg) ins Feld, Fadenkreuz rückt mit.
       $("k-abstand").value=String(m).replace(".",",");$("k-abstand").dispatchEvent(new Event("input",{bubbles:true}));
