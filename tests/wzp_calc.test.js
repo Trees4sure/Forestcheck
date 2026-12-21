@@ -298,3 +298,14 @@ test("Merkmale und Auszeichnung je ha", () => {
   assert.deepStrictEqual(e.kronenbruch.map((x) => [x.code, x.N]), [[2, 25]]);
   assert.strictEqual(WZP.merkmaleAuswerten([z(10, 1, 1, {})], 1), null);
 });
+
+test("Nötige Punktzahl: kleinstes n mit t · VK / √n ≤ Ziel (wie R-Paket forestcheck)", () => {
+  // Sollwerte aus fc_noetige_punkte (R, qt) für Ziel 10 % und 15 %
+  const vk = [0, 5, 8, 10, 15, 22.5, 40];
+  assert.deepStrictEqual(vk.map((v) => WZP.noetigePunkte(v, 10)), [2, 4, 5, 7, 12, 22, 64]);
+  assert.deepStrictEqual([5, 11.6, 30].map((v) => WZP.noetigePunkte(v, 15)), [3, 5, 18]);
+  // Handrechnung VK 5 %, Ziel 10 %: n = 3 → 4,303 · 5 / √3 = 12,4 > 10; n = 4 → 3,182 · 5 / 2 = 7,95 ≤ 10
+  assert.strictEqual(WZP.noetigePunkte(5, 10), 4);
+  assert.strictEqual(WZP.noetigePunkte(null, 10), null);
+  assert.strictEqual(WZP.noetigePunkte(10, 0), null);
+});

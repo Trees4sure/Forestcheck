@@ -2044,17 +2044,25 @@ const WZP = (function () {
       + (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * fg ** 3);
   }
 
-  /** Nötige Punktzahl für Zielgenauigkeit e (%) bei Variationskoeffizient vk (%).
-      n = (t · vk / e)², t hängt von n ab → 20-mal einsetzen. */
+  /** Nötige Punktzahl für Zielgenauigkeit e (%) bei Variationskoeffizient vk (%):
+      kleinstes n ≥ 2 mit t(97,5 %; n − 1) · vk / √n ≤ e. Gesucht wird direkt (verdoppeln, dann halbieren),
+      weil t von n abhängt. Die frühere Fixpunkt-Iteration n = (t · vk / e)² blieb bis zu 2 Punkte zu tief
+      (vk 5 %, e 10 %: 2 statt 4). Gleiche Rechnung wie R-Paket forestcheck (fc_noetige_punkte). */
   function noetigePunkte(vk, e) {
-    if (vk == null || !isFinite(vk)) return null;
-    if (vk === 0) return 2;
-    let n = (1.959963985 * vk / e) ** 2;
-    for (let i = 0; i < 20; i++) {
-      const fg = Math.max(Math.ceil(n) - 1, 1);
-      n = (tQuantil975(fg) * vk / e) ** 2;
+    if (!Number.isFinite(vk) || vk < 0 || !Number.isFinite(e) || e <= 0) return null;
+    const reicht = (n) => tQuantil975(n - 1) * vk / Math.sqrt(n) <= e;
+    let unten = 1, oben = 2;
+    while (!reicht(oben)) {
+      if (oben >= 1e9) return null;
+      unten = oben;
+      oben *= 2;
     }
-    return Math.max(2, Math.ceil(n));
+    while (oben - unten > 1) {
+      const mitte = unten + Math.floor((oben - unten) / 2);
+      if (reicht(mitte)) oben = mitte;
+      else unten = mitte;
+    }
+    return oben;
   }
 
   /** Höhenkurve nach Michailoff: h = 1,3 + a · exp(−b / d), d in cm.
@@ -3370,7 +3378,7 @@ const ORT = (() => {
   const TESTFASSUNG = /wzp-test\.html$/.test(location.pathname);   // Testfassung: eigener Datenbestand, gleiche Kalibrierung
   const SCHLUESSEL = TESTFASSUNG ? "wzp.test.v1" : "wzp.v1";
   const SCHEMA = 1;
-  const VERSION = "WZP-App 1.32.0" + (TESTFASSUNG ? " – Testfassung" : "");
+  const VERSION = "WZP-App 1.32.1" + (TESTFASSUNG ? " – Testfassung" : "");
   const $ = (id) => document.getElementById(id);
   const ARTEN = new Map(BAUMARTEN.map(([code, name, gruppe, nr, lat]) => [code, { code, name, gruppe, nr, lat,
     nadel: ["KI", "LA", "FI", "DG", "SN"].includes(gruppe), strauch: nr >= 900, fremd: FREMD.includes(code) }]));
